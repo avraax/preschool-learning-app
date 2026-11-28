@@ -35,8 +35,10 @@
   await waitFor(() => window.__blocks && window.__blocks.size === 14 && host()?.querySelector('canvas[data-blocks-frames]'))
   await sleep(500)
   check('let: three tools, no zoom or home buttons', !!document.querySelector('[data-krea-control=undo]') && !document.querySelector('[data-krea-control=home],[data-krea-control=zoom-in],[data-krea-control=zoom-out]'))
-  check('let: no roof, no theme picker', !document.querySelector('[data-blocks-special=roof]') && !document.querySelector('[data-blocks-theme-pick]'))
+  check('let: five folder tabs, no theme picker', document.querySelectorAll('[data-blocks-tab-button]').length === 5 && !document.querySelector('[data-blocks-theme-pick]'))
+  const tabTo = async (t) => { press(`[data-blocks-tab-button=${t}]`); await sleep(120) }
   const c = 7
+  await tabTo('hus')
   press('[data-blocks-special=brick]'); await sleep(80)
   for (let x = c - 1; x <= c + 1; x++) await tap(at(x, 0, c))
   check('let: three bricks', count() === 3, count())
@@ -50,6 +52,7 @@
   press('[data-krea-control=undo]'); await sleep(200)
   check('let: undo twice → three bricks', count() === 3, count())
   // Hold to move: brick (c+1) onto the top of brick (c-1)
+  await tabTo('klodser')
   press('[data-blocks-chip=gul]'); await sleep(80)
   const a = at(c + 1, 0, c, 1), b = at(c - 1, 0, c, 1)
   ev('pointerdown', a.x, a.y); await sleep(600)
@@ -70,6 +73,54 @@
   check('let: holding "Ny" clears', count() === 0, count())
   press('[data-krea-control=undo]'); await sleep(300)
   check('let: Fortryd brings the cleared build back', count() === before, count())
+  // ---------------- PRD-04: the pieces (HFXG8, owner 2026-11-28) ----------------
+  press('[data-krea-control=new-build]'); await sleep(300); await holdFresh()
+  const panel = () => { const r = document.querySelector('[data-blocks-panel]').getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}` }
+  const sizes = new Set()
+  for (const t of ['klodser', 'hus', 'natur', 'dyr', 'folk']) { await tabTo(t); sizes.add(panel()) }
+  check('pieces: a tab switch never resizes the panel (the build never jumps)', sizes.size === 1, [...sizes].join(' '))
+  await tabTo('dyr'); await sleep(300)
+  check('pieces: the animal chips are renders of the models', document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length === 10, document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length)
+  await tabTo('folk'); await sleep(200)
+  check('pieces: the people chips are renders of the models', document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length === 7, document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length)
+  // The HFXG8 ring: a far wall (z=1) and two side walls (x=1, x=4) two high; the near side is a 2-wide gap
+  // (x=2..3, z=4) facing the start view, so the aim sees it.
+  await tabTo('klodser'); press('[data-blocks-chip=roed]'); await sleep(80)
+  // Far to near (the start view looks along −z): a near block would hide a far cell from the aim.
+  const ring = [[1, 1], [2, 1], [3, 1], [4, 1], [1, 2], [4, 2], [1, 3], [4, 3], [1, 4], [4, 4]]
+  for (const [x, z] of ring) await tap(at(x, 0, z))
+  for (const [x, z] of ring) await tap(at(x, 0, z, 1))
+  check('pieces: the ring is built (20 cubes)', count() === 20, count())
+  await tabTo('hus'); press('[data-blocks-special=door]'); await sleep(80)
+  await tap(at(3, 0, 4))
+  const doorCells = kinds().split(' ').filter((k) => k.includes(':door:'))
+  check('pieces: a door tapped into the 2-wide gap fills it, facing out, centred (HFXG8)', doorCells.length === 6 && doorCells.every((k) => /^[23],[0-2],4:door:(pz|nz)/.test(k) && !k.includes(':hung')), doorCells.join(' '))
+  press('[data-blocks-special=roof]'); await sleep(80)
+  await tap(at(1, 1, 1, 1))
+  const roofAnchor = () => kinds().split(' ').find((k) => k.includes(':roof:') && !k.includes(':part')) ?? ''
+  check('pieces: one roof covers the whole ring in one tap', /:span4x4/.test(roofAnchor()) && count() === 22, roofAnchor() + ' n=' + count())
+  const rf0 = roofAnchor().split(':')[2]
+  // The roof rests on the 2-high walls (y 2..3); aim at its ridge.
+  await tap(at(2.5, 3, 2.5, 0.3))
+  check('pieces: tapping the roof again with the roof turns its ridge', roofAnchor().split(':')[2] !== rf0 && count() === 22, rf0 + '→' + roofAnchor())
+  await tabTo('klodser'); press('[data-blocks-chip=blaa]'); await sleep(80)
+  await tap(at(2.5, 3, 2.5, 0.3))
+  check('pieces: a colour cube repaints the roof', cells().split(' ').filter((k) => /^\d+,[23],\d+:blaa$/.test(k)).length >= 16, cells())
+  await tabTo('natur'); press('[data-blocks-special=water]'); await sleep(80)
+  await tap(at(9, 0, 10)); await tap(at(10, 0, 10))
+  check('pieces: two water tiles lie at y = −1', cells().includes('9,-1,10:') && cells().includes('10,-1,10:'), cells())
+  await tabTo('dyr'); press('[data-blocks-special=cow]'); await sleep(80)
+  await tap(at(9, 0, 10))
+  check('pieces: a cow stands on the pond tile', kinds().includes('9,0,10:cow:'), kinds())
+  const cowF = () => (kinds().split(' ').find((k) => k.startsWith('9,0,10:cow')) ?? '').split(':')[2]
+  const cf = cowF()
+  await tap(at(9, 0, 10, 0.25))
+  check('pieces: tapping the cow with the cow turns it', cowF() && cowF() !== cf && (kinds().match(/:cow:/g) || []).length === 1, cf + '→' + cowF())
+  press('[data-krea-control=eraser]'); await sleep(80)
+  await tap(at(9, 0, 10, 0.25))
+  await tap(at(9, 0, 10))
+  check('pieces: the eraser takes the cow, then the tile under it', !kinds().includes(':cow:') && !cells().includes('9,-1,10:') && cells().includes('10,-1,10:'), cells())
+  press('[data-krea-control=eraser]'); await sleep(80)
   // Context loss → same build; 0 frames at rest
   const cv = host().querySelector('canvas')
   const k0 = kinds(), ext = cv.getContext('webgl2').getExtension('WEBGL_lose_context')
@@ -84,6 +135,7 @@
   await waitFor(() => window.__blocks && window.__blocks.size === 128 && host()?.querySelector('canvas[data-blocks-frames]'))
   await sleep(800)
   const W = 64
+  await tabTo('klodser')
   press('[data-blocks-chip=roed]'); await sleep(80)
   await tap(at(W, 0, W))
   const p0 = at(W, 0, W)
@@ -99,11 +151,14 @@
   const cn = count()
   await tap(at(W + 6, 0, W))
   check('normal: build after a pan', count() === cn + 1, count())
-  // The wheel zooms (no buttons): rolling down moves the view out, so the block's square sits nearer the middle.
-  const cx = innerWidth / 2, cy = innerHeight / 2, d0 = Math.hypot(at(W, 0, W).x - cx, at(W, 0, W).y - cy)
+  // The wheel zooms (no buttons): rolling down moves the view out, so two squares six apart draw closer
+  // (measured between them, not to the screen's middle — the view centres in the area the panel leaves).
+  const cx = innerWidth / 2, cy = innerHeight / 2
+  const gap = () => Math.hypot(at(W, 0, W).x - at(W + 6, 0, W).x, at(W, 0, W).y - at(W + 6, 0, W).y)
+  const d0 = gap()
   for (let k = 0; k < 6; k++) { host().dispatchEvent(new WheelEvent('wheel', { bubbles: true, cancelable: true, deltaY: 60, clientX: cx, clientY: cy })); await sleep(30) }
   await sleep(200)
-  const d1 = Math.hypot(at(W, 0, W).x - cx, at(W, 0, W).y - cy)
+  const d1 = gap()
   check('normal: the wheel zooms out', d1 < d0 * 0.8, `${Math.round(d0)}→${Math.round(d1)}`)
   const before2 = count()
   await tap(at(127 + 3, 0, W))

@@ -60,10 +60,24 @@ export const NEW_BUILD_LINE = 'Vil du have en ny byggeplade? Dine klodser forsvi
 export const BLOCK_SPECIAL_NAME = { window: 'vindue', door: 'dør' } as const
 /** Byggeklodser's material boxes, spoken when picked (owner 2026-11-07). */
 export const BLOCK_MATERIAL_NAME = { wood: 'træ', brick: 'mursten', stone: 'sten', metal: 'metal', glass: 'glas' } as const
+/**
+ * Byggeklodser's new pieces (Krea PRD-04, owner 2026-11-28), said on pick. The leafy tree is "æbletræ" —
+ * "træ" is already the wood box's name. Keys are the piece kinds in `blocks/blockKinds.ts`.
+ */
+export const BLOCK_NEW_PIECE_NAME = {
+  roof: 'tag', fence: 'hegn', stairs: 'trappe',
+  appleTree: 'æbletræ', pine: 'grantræ', bush: 'busk', flower: 'blomst', rock: 'klippe', water: 'vand', path: 'sti',
+  cow: 'ko', pig: 'gris', sheep: 'får', horse: 'hest', hen: 'høne', dog: 'hund', cat: 'kat', rabbit: 'kanin', duck: 'and', frog: 'frø',
+  man: 'mand', woman: 'kvinde', boy: 'dreng', girl: 'pige', baby: 'baby', grandma: 'bedstemor', grandpa: 'bedstefar',
+} as const
+/** Every piece but the cube (which says its colour), by kind. */
+export const BLOCK_PIECE_NAME = { ...BLOCK_MATERIAL_NAME, ...BLOCK_SPECIAL_NAME, ...BLOCK_NEW_PIECE_NAME } as const
+/** The panel's four picture tabs, said when picked (a tab is a picture, not a word, to a non-reader). */
+export const BLOCK_TAB_NAME = { klodser: 'klodser', hus: 'hus', natur: 'natur', dyr: 'dyr', folk: 'mennesker' } as const
 
 /** Every Krea line the app can speak — the enumerator walks this, and the guards read it too. */
 export function allKreaLines(): string[] {
-  const lines: string[] = [...KREA_WELCOME_TITLES, NEW_PAPER_LINE, NEW_BOARD_LINE, NEW_BUILD_LINE, KREA_RAINBOW_NAME, ...Object.values(BLOCK_SPECIAL_NAME), ...Object.values(BLOCK_MATERIAL_NAME)]
+  const lines: string[] = [...KREA_WELCOME_TITLES, NEW_PAPER_LINE, NEW_BOARD_LINE, NEW_BUILD_LINE, KREA_RAINBOW_NAME, ...Object.values(BLOCK_PIECE_NAME), ...Object.values(BLOCK_TAB_NAME)]
   for (const c of KREA_COLORS) lines.push(KREA_COLOR_NAME[c])
   for (const id of KREA_STAMP_IDS) lines.push(KREA_STAMP_NAME[id])
   lines.push(...allSubjectLines(), ...allPageLines(), ...allBeadLines())

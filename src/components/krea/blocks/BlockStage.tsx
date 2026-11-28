@@ -1,7 +1,8 @@
 import React, { useEffect, useImperativeHandle, useRef, useState } from 'react'
 import { Box } from '@mui/material'
 import { TAP_SLOP_DISTANCE } from '../../common/dnd/dragActivation'
-import { BlockScene, type FaceArt } from './engine/BlockScene'
+import { BlockScene, type FaceArt, type GhostPiece } from './engine/BlockScene'
+import type { BlockKind } from './blockKinds'
 import { CAMERA, clampPose, dragTurn, homePose, pinchZoom, type Pose } from './cameraRig'
 import type { Block, Cell, Target } from './blockWorld'
 import { AFTER_CAPTURE_EVENT, BEFORE_CAPTURE_EVENT } from '../../../services/captureExclude'
@@ -30,8 +31,12 @@ export interface BlockStageHandle {
   pickStage: (x: number, y: number, ignore?: Cell[]) => Target | null
   /** A cell point's CLIENT position (probe aid). */
   projectClient: (cell: Cell, fy?: number) => { x: number; y: number } | null
-  /** Show cells as a ghost in `tint`, or hide it (null). */
-  setGhost: (cells: Cell[] | null, tint: string | null, halo?: boolean) => void
+  /** Show a piece as a see-through ghost in `tint` (its own shape, PRD-04), or hide it (null). */
+  setGhost: (piece: GhostPiece | null, tint: string | null, halo?: boolean) => void
+  /** Pop a placed piece in, or spin a turned one (bounded frames). */
+  animatePiece: (anchor: Cell, kind: 'pop' | 'spin') => void
+  /** Chip pictures of pieces, rendered by the scene (empty until it is ready, or without WebGL). */
+  thumbnails: (items: { kind: BlockKind; color: string }[], px?: number) => Record<string, string>
   /** The block being moved floats above its cells (null: put down). */
   setLifted: (cells: Cell[] | null) => void
   getPose: () => Pose
@@ -59,6 +64,8 @@ export interface BlockStageProps {
   onHoldStart?: (target: Target) => boolean
   onHoldMove?: (p: { x: number; y: number }) => void
   onHoldEnd?: (p: { x: number; y: number } | null) => void
+  /** The scene is up (mount, or the GPU came back): the chip pictures can be drawn now. */
+  onReady?: () => void
   /** The camera moved by a gesture (for buttons that grey out at a clamp). */
   onPose?: (p: Pose) => void
   disabled?: boolean
@@ -71,7 +78,7 @@ type Pt = { x: number; y: number }
 export const HOLD_MS = 450
 
 const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function BlockStage(
-  { islandSize, heightCap, faces, horizon, insets, blocks, onTap, onPreview, onHoldStart, onHoldMove, onHoldEnd, onPose, disabled },
+  { islandSize, heightCap, faces, horizon, insets, blocks, onTap, onPreview, onHoldStart, onHoldMove, onHoldEnd, onPose, onReady, disabled },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null)
@@ -84,6 +91,8 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
   const [lost, setLost] = useState(false)
   const onPoseRef = useRef(onPose)
   onPoseRef.current = onPose
+  const onReadyRef = useRef(onReady)
+  onReadyRef.current = onReady
   const disabledRef = useRef(disabled)
   disabledRef.current = disabled
   const onPreviewRef = useRef(onPreview)
@@ -115,6 +124,7 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
         onContextRestored: () => {
           setLost(false)
           scene.setBlocks(blocksRef.current)
+          onReadyRef.current?.()
         },
       })
     } catch (err) {
@@ -132,6 +142,7 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
     scene.setPose(homePose(horizon))
     scene.setBlocks(blocksRef.current)
     onPoseRef.current?.(scene.getPose())
+    onReadyRef.current?.()
     const ro = new ResizeObserver((entries) => {
       const box = entries[0]?.contentRect
       if (box) scene.resize(box.width, box.height)
@@ -197,7 +208,9 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
       const p = scene.project(cell, fy)
       return { x: r.left + p.x, y: r.top + p.y }
     },
-    setGhost: (cells, tint, halo) => sceneRef.current?.setGhost(cells, tint, halo),
+    setGhost: (piece, tint, halo) => sceneRef.current?.setGhost(piece, tint, halo),
+    animatePiece: (anchor, kind) => sceneRef.current?.animatePiece(anchor, kind),
+    thumbnails: (items, px) => sceneRef.current?.thumbnails(items, px) ?? {},
     setLifted: (cells) => sceneRef.current?.setLifted(cells),
     getPose: () => sceneRef.current?.getPose() ?? { ...CAMERA.home },
     setPose: (p) => {

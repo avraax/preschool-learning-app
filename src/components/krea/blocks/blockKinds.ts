@@ -20,8 +20,8 @@ export type PieceShape =
   /** A flat ground tile at y = −1 (pond, path): anything can stand on it. */
   | 'tile'
 
-/** The panel's four folder tabs (owner 2026-11-28). */
-export const PIECE_TABS = ['klodser', 'hus', 'natur', 'dyr'] as const
+/** The panel's folder tabs (owner 2026-11-28: four, then people got their own — "a man, a woman, a girl, a boy and a baby"). */
+export const PIECE_TABS = ['klodser', 'hus', 'natur', 'dyr', 'folk'] as const
 export type PieceTab = (typeof PIECE_TABS)[number]
 
 export interface PieceInfo {
@@ -74,8 +74,13 @@ export const PIECES = {
   rabbit: obj('dyr'),
   duck: obj('dyr'),
   frog: obj('dyr'),
-  child: obj('dyr', 2),
-  adult: obj('dyr', 2),
+  man: obj('folk', 2),
+  woman: obj('folk', 2),
+  boy: obj('folk', 2),
+  girl: obj('folk', 2),
+  baby: obj('folk'),
+  grandma: obj('folk', 2),
+  grandpa: obj('folk', 2),
 } as const satisfies Record<string, PieceInfo>
 
 export type BlockKind = keyof typeof PIECES

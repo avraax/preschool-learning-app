@@ -14,7 +14,7 @@ import { sfx } from '../../services/sfxClient'
 import { kreaSession } from '../../services/kreaSession'
 import { KREA_BLOCKS } from '../../config/difficulty'
 import { PALETTE_13, type CrayonColor } from '../../config/kreaPalette'
-import { BLOCK_MATERIAL_NAME, BLOCK_SPECIAL_NAME, KREA_COLOR_NAME, NEW_BUILD_LINE, NEW_BUILD_TITLE } from '../../config/kreaPhrases'
+import { BLOCK_PIECE_NAME, BLOCK_TAB_NAME, KREA_COLOR_NAME, NEW_BUILD_LINE, NEW_BUILD_TITLE } from '../../config/kreaPhrases'
 import { BLOCK_PLATE, BLOCK_SKY, BLOCK_STUDIO } from '../../config/kreaBlocks'
 import { KREA_ART } from '../../assets/games/krea'
 import { BLOCK_FACE_ART } from '../../assets/games/krea/blocks'
@@ -26,20 +26,23 @@ import { PHONE_LANDSCAPE } from '../../theme/phoneMedia'
 import { DEV } from '../../utils/devHarness'
 import BlockStage, { type BlockStageHandle } from './blocks/BlockStage'
 import { MATERIAL_BASE, materialChipUrl } from './blocks/materialArt'
+import { BLOCK_KINDS, PIECE_TABS, pieceInfo, piecesInTab, type PieceTab } from './blocks/blockKinds'
+import type { GhostPiece } from './blocks/engine/BlockScene'
 import {
+  blockAt,
   blockCount,
   blockList,
   clearWorld,
   emptyWorld,
   isMaterial,
-  MATERIAL_KINDS,
   moveBlock,
-  previewCells,
+  previewPiece,
   removeBlock,
   resolvePlacement,
   restoreWorld,
   serialiseWorld,
   SPECIAL_KINDS,
+  tileAt,
   undo,
   wholeBlockCells,
   type BlockKind,
@@ -85,8 +88,20 @@ const CHIP = 'clamp(44px, 6.4vmin, 58px)'
 const SIDE_BTN = CHIP
 /** Air between the floating panel and the plate's free area / the header. */
 const PANEL_GAP_PX = 8
-/** What the ghost wears for the fixed-look specials and for the eraser's pick. */
-const GHOST_LOOK: Record<'window' | 'door' | 'erase', string> = { window: '#BFE3F7', door: '#9A5E2E', erase: '#FFFFFF' }
+/** What the ghost wears for the fixed-look panels and tiles; the eraser's ghost and the models are white. */
+const GHOST_LOOK: Partial<Record<BlockKind, string>> = { window: '#BFE3F7', door: '#9A5E2E', water: '#7CC6EE', path: '#E3D2AA' }
+const WHITE = '#FFFFFF'
+/** The piece a ghost should show for the piece at `c`: its anchor and its block, or null when empty. */
+const pieceAt = (w: BlockWorld, c: Cell): GhostPiece | null => {
+  const cells = wholeBlockCells(w, c)
+  const block = cells.length ? blockAt(w, cells[0]) : undefined
+  return block ? { anchor: cells[0], block } : null
+}
+/** Pieces whose chip is a render of the model itself (PRD-04 §2b); the rest keep their drawn chips. */
+const THUMB_KINDS = BLOCK_KINDS.filter((k) => ['object', 'stairs', 'roof'].includes(pieceInfo(k).shape) || k === 'fence')
+const thumbColor = (k: BlockKind, color: CrayonColor): CrayonColor => (pieceInfo(k).tinted ? color : 'roed')
+const tabOf = (k: BlockKind): PieceTab => pieceInfo(k).tab
+const reducedMotion = (): boolean => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 type Tool = 'block' | 'eraser'
 
@@ -119,6 +134,8 @@ const ByggeklodserGame: React.FC = () => {
   const toolRef = useRef(tool)
   toolRef.current = tool
   const [confirmOpen, setConfirmOpen] = useState(false)
+  /** Bumped on every bounce: the selected chip re-mounts and wiggles once. */
+  const [nudge, setNudge] = useState(0)
   const [drag, setDrag] = useState<Held | null>(null)
   const stage = useRef<BlockStageHandle>(null)
   // DEV/harness probe hook: where a cell is on screen, so rung 1/2 drivers aim at real squares on every
@@ -165,19 +182,30 @@ const ByggeklodserGame: React.FC = () => {
     const r = resolvePlacement(worldRef.current, target, item, facingNow())
     if ('placed' in r) {
       setWorld(r.placed)
-      sfx.play('block-place')
-      placedCount.current += 1
-      if (placedCount.current === BUILT_AT) reportBlocksBuilt()
+      // Something visible on every tap (PRD-04 §2b): a new piece pops in, a turned one spins; a repaint
+      // is its own feedback. Only a NEW piece counts towards "really built".
+      if (r.did === 'place') {
+        sfx.play('block-place')
+        placedCount.current += 1
+        if (placedCount.current === BUILT_AT) reportBlocksBuilt()
+      } else sfx.play('krea-pick')
+      if (r.did !== 'paint' && !reducedMotion()) stage.current?.animatePiece(r.cell, r.did === 'turn' ? 'spin' : 'pop')
       return true
     }
-    // A bounce: a soft sound, the world untouched — never a buzzer (§5).
+    // A bounce: a soft sound, the world untouched — never a buzzer (§5) — and the chip in hand gives a
+    // small "not there" wiggle (PRD-04 §2b: something visible answers every tap).
     sfx.play('block-back')
+    setNudge((n) => n + 1)
     return false
   }
 
+  /** What the eraser would take: the piece tapped, or the pond/path tile on the ground tapped (PRD-04 §4.5). */
+  const eraseCell = (target: Target | null): Cell | null =>
+    !target ? null : target.on === 'block' ? target.cell : tileAt(worldRef.current, target.x, target.z)
   const erase = (target: Target | null) => {
-    if (!target || target.on !== 'block') return
-    const next = removeBlock(worldRef.current, target.cell)
+    const at = eraseCell(target)
+    if (!at) return
+    const next = removeBlock(worldRef.current, at)
     if (!next) return
     setWorld(next)
     sfx.play('block-remove')
@@ -213,7 +241,7 @@ const ByggeklodserGame: React.FC = () => {
     sfx.play('krea-pick')
     // It rises into the dragged look the moment the hold takes: lifted, in its halo (owner 2026-11-07).
     stage.current?.setLifted(cells)
-    stage.current?.setGhost(cells, HALO, true)
+    stage.current?.setGhost(pieceAt(worldRef.current, cells[0]), HALO, true)
     return true
   }
   // At most ONE redraw a frame, and only when the landing spot changes: every move used to re-render the
@@ -235,16 +263,19 @@ const ByggeklodserGame: React.FC = () => {
       const key = drop ? drop.map((c) => `${c.x},${c.y},${c.z}`).join(' ') : 'home'
       if (key === lastDrop.current) return
       lastDrop.current = key
+      let piece: GhostPiece | null
       if (r && 'placed' in r && drop) {
         m.drawn = drop
         setMovePreview(r.placed)
+        piece = pieceAt(r.placed, r.cell)
       } else {
         // Nowhere it can go: it waits at home.
         m.drawn = wholeBlockCells(worldRef.current, m.from)
         setMovePreview(null)
+        piece = pieceAt(worldRef.current, m.from)
       }
       stage.current?.setLifted(m.drawn)
-      stage.current?.setGhost(m.drawn, HALO, true)
+      stage.current?.setGhost(piece, HALO, true)
     })
   }
   const onHoldEnd = (p: { x: number; y: number } | null) => {
@@ -263,19 +294,20 @@ const ByggeklodserGame: React.FC = () => {
   }
 
   // ----- the preview: where the block will land while the finger is down (owner, JYJ5F) -----------------
-  const lookOf = (h: Held): string => (h.kind === 'cube' ? CRAYON_HEX[h.color] : isMaterial(h.kind) ? MATERIAL_BASE[h.kind] : ((GHOST_LOOK as Record<string, string>)[h.kind] ?? GHOST_LOOK.erase))
+  // The ghost IS the piece (PRD-04 §2b): its own shape where it would land, turn or be repainted.
+  const lookOf = (b: { kind: BlockKind; color: CrayonColor }): string =>
+    pieceInfo(b.kind).tinted ? CRAYON_HEX[b.color] : isMaterial(b.kind) ? MATERIAL_BASE[b.kind] : (GHOST_LOOK[b.kind] ?? WHITE)
   const showPreview = (target: Target | null, item: Held | null, erasing: boolean) => {
     const s = stage.current
     if (!s) return
     if (!target || (!item && !erasing)) return s.setGhost(null, null)
     if (erasing) {
-      if (target.on !== 'block') return s.setGhost(null, null)
-      // A door goes whole: show all of it.
-      const cells = wholeBlockCells(worldRef.current, target.cell)
-      return s.setGhost(cells.length ? cells : null, GHOST_LOOK.erase)
+      // A door, a roof, a tree goes whole: show all of it — and a pond tile under a bare patch of ground.
+      const at = eraseCell(target)
+      return s.setGhost(at ? pieceAt(worldRef.current, at) : null, WHITE)
     }
-    const cells = previewCells(worldRef.current, target, item!, facingNow())
-    s.setGhost(cells, cells ? lookOf(item!) : null)
+    const p = previewPiece(worldRef.current, target, item!, facingNow())
+    s.setGhost(p ? { anchor: p.anchor, block: p.block } : null, p ? lookOf(p.block) : null)
   }
   const onStagePreview = (target: Target | null) => {
     if (confirmOpen) return showPreview(null, null, false)
@@ -296,14 +328,37 @@ const ByggeklodserGame: React.FC = () => {
     say(KREA_COLOR_NAME[c])
   }
   /** A special (window, door) or a material box: a fixed look, so the held colour just rides along. */
-  const pickSpecial = (k: Exclude<BlockKind, 'cube'>) => {
+  /** Any piece but the cube: the held colour rides along (the roof and the flower wear it). */
+  const pickPiece = (k: Exclude<BlockKind, 'cube'>) => {
     touched()
     setHeld((h) => ({ kind: k, color: h.color }))
     setTool('block')
     sfx.play('krea-pick')
-    const name = isMaterial(k) ? BLOCK_MATERIAL_NAME[k] : (BLOCK_SPECIAL_NAME as Record<string, string>)[k]
-    if (name) say(name)
+    say(BLOCK_PIECE_NAME[k])
   }
+
+  // ----- the four picture tabs (PRD-04 §2.7, §2b): the pick survives a tab switch; the tab is spoken ---
+  const [tab, setTab] = useState<PieceTab>('klodser')
+  const pickTab = (t: PieceTab) => {
+    touched()
+    sfx.play('tap')
+    setTab(t)
+    say(BLOCK_TAB_NAME[t])
+  }
+
+  // ----- chip pictures: each model rendered by the scene itself (the chip IS the piece) ------------------
+  const [thumbs, setThumbs] = useState<Record<string, string>>({})
+  const drawThumbs = (kinds: BlockKind[], color: CrayonColor) => {
+    const got = stage.current?.thumbnails(kinds.map((k) => ({ kind: k, color: thumbColor(k, color) })))
+    if (got && Object.keys(got).length) setThumbs((t) => ({ ...t, ...got }))
+  }
+  const onSceneReady = () => drawThumbs(THUMB_KINDS, heldRef.current.color)
+  // The roof and the flower show the colour in hand: redraw just those two when it changes.
+  useEffect(() => {
+    const tinted = THUMB_KINDS.filter((k) => pieceInfo(k).tinted && !thumbs[`${k}:${held.color}`])
+    if (tinted.length) drawThumbs(tinted, held.color)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [held.color])
 
   const pickEraser = () => {
     touched()
@@ -392,9 +447,9 @@ const ByggeklodserGame: React.FC = () => {
       const c = id.slice(5) as CrayonColor
       return PALETTE_13.includes(c) ? { kind: 'cube', color: c } : null
     }
-    if (id.startsWith('special:')) {
-      const k = id.slice(8) as BlockKind
-      return (SPECIAL_KINDS as readonly string[]).includes(k) || isMaterial(k) ? { kind: k, color: held.color } : null
+    if (id.startsWith('piece:')) {
+      const k = id.slice(6) as BlockKind
+      return (BLOCK_KINDS as readonly string[]).includes(k) && k !== 'cube' ? { kind: k, color: held.color } : null
     }
     return null
   }
@@ -441,7 +496,7 @@ const ByggeklodserGame: React.FC = () => {
     // A tap the finger smeared past the drag threshold is still a tap: the sticky pick.
     if (wasWobbledTap({ x: x - start.x, y: y - start.y }) && !e.over) {
       if (id.startsWith('chip:')) pickColor(item.color)
-      else pickSpecial(item.kind as Exclude<BlockKind, 'cube'>)
+      else pickPiece(item.kind as Exclude<BlockKind, 'cube'>)
       return
     }
     if (e.over?.id !== 'stage') {
@@ -476,7 +531,7 @@ const ByggeklodserGame: React.FC = () => {
           data-blocks-count={blockCount(world)}
           // Probe hook: the world as sorted `x,y,z:colour` (rung 1/2 drivers read it; a few hundred bytes).
           data-blocks-cells={Object.entries(world.cells).map(([k, b]) => `${k}:${b.color}`).sort().join(' ')}
-          data-blocks-kinds={Object.entries(world.cells).map(([k, b]) => `${k}:${b.kind}:${b.facing}${b.anchor ? ':part' : ''}`).sort().join(' ')}
+          data-blocks-kinds={Object.entries(world.cells).map(([k, b]) => `${k}:${b.kind}:${b.facing}${b.anchor ? ':part' : ''}${b.hung ? ':hung' : ''}${b.span ? `:span${b.span.join('x')}` : ''}`).sort().join(' ')}
           data-blocks-level={level}
           data-blocks-held={`${held.kind}:${held.color}`}
           sx={{ position: 'fixed', inset: 0, zIndex: 1, background: BLOCK_SKY.horizon }}
@@ -496,6 +551,7 @@ const ByggeklodserGame: React.FC = () => {
               onHoldStart={onHoldStart}
               onHoldMove={onHoldMove}
               onHoldEnd={onHoldEnd}
+              onReady={onSceneReady}
             />
           </DroppableZone>
         </Box>
@@ -542,29 +598,72 @@ const ByggeklodserGame: React.FC = () => {
               [PHONE_LANDSCAPE]: { gap: '6px', p: '8px', flexDirection: 'row' },
             }}
           >
-            {/* The 13 colours, then the 5 materials and the 2 specials on their own row (held tools on the right, owner rule).
-                Tap = the sticky pick; drag = one block. */}
-            <Box data-blocks-tray sx={{ display: 'grid', gridTemplateColumns: `repeat(7, ${CHIP})`, gap: '6px', '@media (orientation: landscape)': { gridTemplateColumns: `repeat(3, ${CHIP})` }, [PHONE_LANDSCAPE]: { gridTemplateColumns: `repeat(5, ${CHIP})`, gap: '4px' } }}>
-              {PALETTE_13.map((c) => (
-                <DraggableItem key={c} id={`chip:${c}`} inline onActivate={() => pickColor(c)} lift={{ scale: 1.12, rotate: 0 }}>
-                  <ClayChip color={c} selected={tool === 'block' && held.color === c && held.kind === 'cube'} />
-                </DraggableItem>
-              ))}
-              {MATERIAL_KINDS.map((k, i) => (
-                <Box key={k} sx={i === 0 ? { gridColumnStart: 1 } : undefined}>
-                  <DraggableItem id={`special:${k}`} inline onActivate={() => pickSpecial(k)} lift={{ scale: 1.12, rotate: 0 }}>
-                    <MaterialChip kind={k} selected={tool === 'block' && held.kind === k} />
-                  </DraggableItem>
-                </Box>
-              ))}
-              {SPECIAL_KINDS.map((k, i) => (
-                // Window and door start their own row in the landscape column (3 wide), after the materials.
-                <Box key={k} sx={i === 0 ? { '@media (orientation: landscape)': { gridColumnStart: 1 } } : undefined}>
-                  <DraggableItem id={`special:${k}`} inline onActivate={() => pickSpecial(k)} lift={{ scale: 1.12, rotate: 0 }}>
-                    <SpecialChip kind={k} selected={tool === 'block' && held.kind === k} />
-                  </DraggableItem>
-                </Box>
-              ))}
+            {/* FOLDER TABS over the pieces (PRD-04 §2.7, §2b): Klodser · Hus · Natur · Dyr · Folk, a picture each,
+                spoken when picked. The grid below RESERVES the tallest tab's rows in every orientation, so a tab
+                switch never changes the panel's size — the build never jumps. Tap = the sticky pick; drag = one piece. */}
+            <Box data-blocks-trayblock sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
+              <Box
+                data-blocks-tabs
+                role="tablist"
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(${PIECE_TABS.length}, minmax(0, 1fr))`,
+                  gap: '3px',
+                  // Landscape iPad: the panel stays THREE chips wide (owner 2026-11-28: the panel "takes up
+                  // quite a bit of space"), so the five tabs stand in two rows — three over two — each ≥ 44 px.
+                  '@media (orientation: landscape)': { gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', '& > :nth-of-type(-n+3)': { gridColumn: 'span 2' }, '& > :nth-of-type(n+4)': { gridColumn: 'span 3' } },
+                  [PHONE_LANDSCAPE]: { gridTemplateColumns: `repeat(${PIECE_TABS.length}, minmax(0, 1fr))`, '& > *': { gridColumn: 'auto' } },
+                  mb: '4px',
+                }}
+              >
+                {PIECE_TABS.map((t) => (
+                  <PieceTabButton
+                    key={t}
+                    tab={t}
+                    active={tab === t}
+                    // A dot on the tab that holds the piece in hand, while another tab is open.
+                    holdsPick={tool === 'block' && tab !== t && (held.kind === 'cube' ? t === 'klodser' : tabOf(held.kind) === t)}
+                    thumbs={thumbs}
+                    onPick={() => pickTab(t)}
+                  />
+                ))}
+              </Box>
+              <Box
+                data-blocks-tray
+                data-blocks-tab={tab}
+                // A new tab's pieces ease in (keyed by the tab, so it replays on every switch).
+                key={tab}
+                sx={{
+                  '@keyframes blocks-tab-in': { from: { opacity: 0.25, transform: 'translateY(4px)' }, to: { opacity: 1, transform: 'none' } },
+                  animation: 'blocks-tab-in 140ms ease-out',
+                  '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+                  display: 'grid',
+                  gridTemplateColumns: `repeat(7, ${CHIP})`,
+                  gridTemplateRows: `repeat(2, ${CHIP})`,
+                  gridAutoRows: CHIP,
+                  alignContent: 'start',
+                  gap: '6px',
+                  p: '8px',
+                  borderRadius: '16px',
+                  background: '#FFFFFF',
+                  // Landscape: three wide, the tabs in two rows above it — the pieces fill the panel's width
+                  // and the panel stays narrow (owner 2026-11-28, both).
+                  '@media (orientation: landscape)': { gridTemplateColumns: `repeat(3, ${CHIP})`, gridTemplateRows: `repeat(5, ${CHIP})` },
+                  [PHONE_LANDSCAPE]: { gridTemplateColumns: `repeat(5, ${CHIP})`, gridTemplateRows: `repeat(3, ${CHIP})`, gap: '4px', p: '6px' },
+                }}
+              >
+                {tab === 'klodser'
+                  ? PALETTE_13.map((c) => (
+                      <DraggableItem key={c} id={`chip:${c}`} inline onActivate={() => pickColor(c)} lift={{ scale: 1.12, rotate: 0 }}>
+                        <ClayChip key={tool === 'block' && held.color === c && held.kind === 'cube' ? `n${nudge}` : 'n'} color={c} selected={tool === 'block' && held.color === c && held.kind === 'cube'} />
+                      </DraggableItem>
+                    ))
+                  : piecesInTab(tab).map((k) => (
+                      <DraggableItem key={k} id={`piece:${k}`} inline onActivate={() => pickPiece(k as Exclude<BlockKind, 'cube'>)} lift={{ scale: 1.12, rotate: 0 }}>
+                        <PieceChip key={tool === 'block' && held.kind === k ? `n${nudge}` : 'n'} kind={k} color={held.color} thumbs={thumbs} selected={tool === 'block' && held.kind === k} />
+                      </DraggableItem>
+                    ))}
+              </Box>
             </Box>
             {/* Three tools (owner 2026-11-07: no zoom or home buttons — a pinch zooms, the edge holds the view).
                 Viskelæder + Fortryd side by side (the editing pair); "Ny" apart from them with a wider gap, so the
@@ -603,6 +702,15 @@ const Img: React.FC<{ src: string }> = ({ src }) => (
 const chipSx = (selected: boolean) => ({
   width: CHIP,
   height: CHIP,
+  // The selected chip wiggles once when it mounts after a bounce ("not there"); the first mount too, which
+  // reads as the pick landing. Keyed re-mount, so no loop (animation-and-performance.md).
+  ...(selected
+    ? {
+        '@keyframes blocks-nudge': { '0%': { transform: 'rotate(0deg)' }, '30%': { transform: 'rotate(-7deg)' }, '60%': { transform: 'rotate(5deg)' }, '100%': { transform: 'rotate(0deg)' } },
+        animation: 'blocks-nudge 260ms ease-out',
+        '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
+      }
+    : {}),
   borderRadius: '22%',
   boxShadow: selected
     ? '0 0 0 4px #fff, 0 0 0 7px rgba(255,190,60,0.95), 0 6px 10px rgba(60,40,20,0.35)'
@@ -624,7 +732,7 @@ const ClayChip: React.FC<{ color: CrayonColor; selected: boolean }> = ({ color, 
 /** A material box as a chip: the same painting the 3D box wears (`materialArt.ts`). */
 const MaterialChip: React.FC<{ kind: MaterialKind; selected: boolean }> = ({ kind, selected }) => (
   <Box
-    aria-label={BLOCK_MATERIAL_NAME[kind]}
+    aria-label={BLOCK_PIECE_NAME[kind]}
     aria-pressed={selected}
     data-blocks-special={kind}
     sx={[chipSx(selected), { backgroundColor: MATERIAL_BASE[kind], backgroundImage: `url(${materialChipUrl(kind)})`, backgroundSize: 'cover' }]}
@@ -633,7 +741,7 @@ const MaterialChip: React.FC<{ kind: MaterialKind; selected: boolean }> = ({ kin
 
 /** A special block (window, door) as a chip, drawn in code. */
 const SpecialChip: React.FC<{ kind: (typeof SPECIAL_KINDS)[number]; selected: boolean }> = ({ kind, selected }) => (
-  <Box aria-label={BLOCK_SPECIAL_NAME[kind]} aria-pressed={selected} data-blocks-special={kind} sx={[chipSx(selected), { background: '#FBF7F0', display: 'flex', alignItems: 'center', justifyContent: 'center' }]}>
+  <Box aria-label={BLOCK_PIECE_NAME[kind]} aria-pressed={selected} data-blocks-special={kind} sx={[chipSx(selected), { background: '#FBF7F0', display: 'flex', alignItems: 'center', justifyContent: 'center' }]}>
     <svg viewBox="0 0 48 48" width="78%" height="78%" aria-hidden>
       {kind === 'window' ? (
         <g>
@@ -653,6 +761,118 @@ const SpecialChip: React.FC<{ kind: (typeof SPECIAL_KINDS)[number]; selected: bo
     </svg>
   </Box>
 )
+
+/** A pond or path tile as a chip: a rounded patch, drawn in code (a flat tile reads badly as a 3D render). */
+const TileChip: React.FC<{ kind: 'water' | 'path'; selected: boolean }> = ({ kind, selected }) => (
+  <Box aria-label={BLOCK_PIECE_NAME[kind]} aria-pressed={selected} data-blocks-special={kind} sx={[chipSx(selected), { background: '#FBF7F0', display: 'flex', alignItems: 'center', justifyContent: 'center' }]}>
+    <svg viewBox="0 0 48 48" width="84%" height="84%" aria-hidden>
+      {kind === 'water' ? (
+        <g>
+          <path d="M8 26c0-9 8-15 17-15s16 5 16 13-6 14-16 14S8 34 8 26z" fill="#5FB6E4" />
+          <path d="M15 24c3-2 5 2 8 0s5-2 8 0M18 31c3-2 5 2 8 0" stroke="#D8F0FB" strokeWidth="2.2" fill="none" strokeLinecap="round" />
+        </g>
+      ) : (
+        <g>
+          <path d="M6 30c4-10 12-16 22-17 7 0 14 3 14 8-6 0-10 2-13 7s-8 10-15 10c-6 0-9-4-8-8z" fill="#D8C49A" />
+          {[[16, 30, 2.6], [24, 24, 2.2], [31, 18, 2.4], [20, 35, 1.8]].map(([x, y, r]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r={r} fill="#BFA97C" />
+          ))}
+        </g>
+      )}
+    </svg>
+  </Box>
+)
+
+/** Any non-cube piece's chip: the scene's own render of it where there is one (PRD-04 §2b), else the drawn chip. */
+const PieceChip: React.FC<{ kind: BlockKind; color: CrayonColor; thumbs: Record<string, string>; selected: boolean }> = ({ kind, color, thumbs, selected }) => {
+  if (isMaterial(kind)) return <MaterialChip kind={kind} selected={selected} />
+  if (kind === 'window' || kind === 'door') return <SpecialChip kind={kind} selected={selected} />
+  if (kind === 'water' || kind === 'path') return <TileChip kind={kind} selected={selected} />
+  const src = thumbs[`${kind}:${thumbColor(kind, color)}`] ?? (pieceInfo(kind).tinted ? undefined : thumbs[`${kind}:roed`])
+  const name = kind === 'cube' ? '' : BLOCK_PIECE_NAME[kind]
+  return (
+    <Box
+      aria-label={name}
+      aria-pressed={selected}
+      data-blocks-special={kind}
+      data-blocks-thumb={src ? 'render' : 'pending'}
+      sx={[chipSx(selected), { background: '#FBF7F0', backgroundImage: src ? `url(${src})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }]}
+    />
+  )
+}
+
+/** The little picture on each folder tab: the scene's render of a typical piece, or a drawn stand-in. */
+// Hus is a drawn house (a roof render there was the roof chip's twin, owner 2026-11-28).
+const TAB_PICTURE: Record<PieceTab, BlockKind | null> = { klodser: null, hus: null, natur: 'appleTree', dyr: 'cow', folk: 'man' }
+const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; holdsPick: boolean; thumbs: Record<string, string>; onPick: () => void }> = ({ tab, active, holdsPick, thumbs, onPick }) => {
+  const kind = TAB_PICTURE[tab]
+  const src = kind ? thumbs[`${kind}:roed`] : undefined
+  return (
+    <Box
+      component="button"
+      type="button"
+      role="tab"
+      aria-selected={active}
+      aria-label={BLOCK_TAB_NAME[tab]}
+      data-blocks-tab-button={tab}
+      onClick={onPick}
+      sx={{
+        position: 'relative',
+        minWidth: '44px',
+        height: '46px',
+        p: '4px',
+        border: 'none',
+        cursor: 'pointer',
+        touchAction: 'manipulation',
+        // Picture tabs over the pieces' card: the open one is the card's white with an orange underline,
+        // the others sit back, a shade darker.
+        borderRadius: '12px',
+        background: active ? '#FFFFFF' : 'rgba(120, 90, 60, 0.10)',
+        boxShadow: active ? 'inset 0 -4px 0 rgba(255,170,40,0.95), 0 2px 4px rgba(60,40,20,0.10)' : 'inset 0 -3px 0 rgba(60,40,20,0.08)',
+        opacity: active ? 1 : 0.78,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+      }}
+    >
+      {src ? (
+        <Box component="img" src={src} alt="" draggable={false} sx={{ width: '36px', height: '36px', objectFit: 'contain', pointerEvents: 'none', borderRadius: '8px' }} />
+      ) : (
+        <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden>
+          {tab === 'klodser' ? (
+            <g>
+              <rect x="5" y="20" width="14" height="14" rx="3" fill={CRAYON_HEX.roed} />
+              <rect x="21" y="20" width="14" height="14" rx="3" fill={CRAYON_HEX.blaa} />
+              <rect x="13" y="5" width="14" height="14" rx="3" fill={CRAYON_HEX.gul} />
+            </g>
+          ) : tab === 'hus' ? (
+            <g>
+              <rect x="10" y="19" width="20" height="16" rx="1.5" fill="#E8D6BC" stroke="rgba(0,0,0,0.25)" strokeWidth="1.2" />
+              <rect x="17" y="25" width="6" height="10" rx="1" fill="#9A5E2E" />
+              <path d="M5 21 L20 7 L35 21 Z" fill={CRAYON_HEX.roed} />
+            </g>
+          ) : tab === 'natur' ? (
+            <g>
+              <rect x="18" y="22" width="4" height="12" fill="#8A6548" />
+              <circle cx="20" cy="16" r="11" fill="#69A84E" />
+            </g>
+          ) : tab === 'folk' ? (
+            <g>
+              <circle cx="20" cy="11" r="6" fill="#EFC6A0" />
+              <path d="M11 34 L14 19 H26 L29 34 Z" fill="#E5634F" />
+            </g>
+          ) : (
+            <g>
+              <ellipse cx="20" cy="24" rx="13" ry="9" fill="#FFFFFF" stroke="rgba(0,0,0,0.2)" />
+              <circle cx="28" cy="16" r="6" fill="#FFFFFF" stroke="rgba(0,0,0,0.2)" />
+            </g>
+          )}
+        </svg>
+      )}
+      {holdsPick ? <Box aria-hidden sx={{ position: 'absolute', top: '5px', right: '6px', width: '9px', height: '9px', borderRadius: '50%', background: 'rgba(255,170,40,0.95)', boxShadow: '0 0 0 2px #fff' }} /> : null}
+    </Box>
+  )
+}
 
 /** The plate as a little picture (the "Ny byggeplade" button and its confirm) — drawn in code. */
 const PlatePicture: React.FC = () => (

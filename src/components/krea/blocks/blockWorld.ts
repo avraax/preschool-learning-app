@@ -162,6 +162,15 @@ const solidAt = (w: BlockWorld, c: Cell): boolean => {
   const b = blockAt(w, c)
   return !!b && isSolid(b.kind)
 }
+/** A WALL a panel can hang on: a box or stairs — never another panel (a window hung on a door, showcase 2026-11-28). */
+const wallAt = (w: BlockWorld, c: Cell, boxOnly = false): boolean => {
+  const b = blockAt(w, c)
+  return !!b && (pieceInfo(b.kind).shape === 'box' || (!boxOnly && pieceInfo(b.kind).shape === 'stairs'))
+}
+const panelAt = (w: BlockWorld, c: Cell): boolean => {
+  const b = blockAt(w, c)
+  return !!b && pieceInfo(b.kind).shape === 'panel'
+}
 const add = (c: Cell, d: { x: number; z: number }, n = 1, dy = 0): Cell => ({ x: c.x + d.x * n, y: c.y + dy, z: c.z + d.z * n })
 
 /** Round a hit normal to its dominant axis (§4.5: rounded edges skew normals; never trust one raw). */
@@ -208,16 +217,22 @@ const fitPanel = (w: BlockWorld, base: Cell, kind: BlockKind, side: { x: number;
   const { w: pw } = pieceInfo(kind)
   const cellsOf = (a: Cell, f: Facing) => blockCells(a, { kind, facing: f })
   const bottom = (a: Cell, f: Facing) => Array.from({ length: pw }, (_, i) => add(a, doorWidthDir(f), i))
-  const backed = (a: Cell, f: Facing) => bottom(a, f).every((c) => solidAt(w, add(c, facingVector(f), -1)))
+  const backed = (a: Cell, f: Facing) => bottom(a, f).every((c) => wallAt(w, add(c, facingVector(f), -1)))
   if (side) {
+    // Hung on the wall: slide it along AND down so as much of it as possible lies on the wall — a 2-high
+    // window tapped on a wall's top block would otherwise stick out over it (and lift a roof, showcase 2026-11-28).
     const f = facingOf(side)
+    const { h: ph } = pieceInfo(kind)
     let best: { fit: Fit; n: number } | null = null
-    for (let o = 0; o < pw; o++) {
-      const a = add(base, doorWidthDir(f), -o)
-      if (!free(w, cellsOf(a, f))) continue
-      const n = bottom(a, f).filter((c) => solidAt(w, add(c, facingVector(f), -1))).length
-      if (!best || n > best.n) best = { fit: { anchor: a, facing: f, hung: kind !== 'fence' }, n }
-    }
+    for (let v = 0; v < ph; v++)
+      for (let o = 0; o < pw; o++) {
+        const a = add(base, doorWidthDir(f), -o, -v)
+        const cells = cellsOf(a, f)
+        if (!free(w, cells)) continue
+        // Cells on the wall count; a cell over another panel (a door, a window) counts against.
+        const n = cells.filter((c) => wallAt(w, add(c, facingVector(f), -1))).length - cells.filter((c) => panelAt(w, add(c, facingVector(f), -1))).length
+        if (!best || n > best.n) best = { fit: { anchor: a, facing: f, hung: kind !== 'fence' }, n }
+      }
     return best?.fit ?? null
   }
   let best: { fit: Fit; score: number } | null = null
@@ -261,38 +276,56 @@ const mergeChanges = (w: BlockWorld, oldCells: Cell[], next: Change[]): Change[]
 
 const without = (w: BlockWorld, cells: Cell[]): BlockWorld => ({ ...w, cells: apply(w, cells.map((c) => change(c, blockAt(w, c))), 'after') })
 
+/** A building's cells to flood at most — a sprawling build can't stall a tap. */
+const ROOF_FLOOD_MAX = 1500
+
 /**
- * THE ROOF (PRD-04 §4.4): from any face of a building, climb the tapped column to its top, flood that layer
- * over solid blocks with air above, and cover the bounding rectangle with ONE gable roof, ridge along the
- * longer side. A ring of walls has air inside — one roof over the whole ring.
+ * THE ROOF (PRD-04 §4.4): from any face of a building, flood the BUILDING — every solid block touching
+ * the tapped one, in 3D — and cover its footprint's bounding rectangle with ONE gable roof just above its
+ * highest block, ridge along the longer side. A ring of walls has air inside — one roof over the whole ring;
+ * a 3-high door in 2-high walls lifts the roof to the door's top instead of refusing (probe, 2026-11-28).
  */
 const planRoof = (w: BlockWorld, tapped: Cell, color: CrayonColor): Change[] | BounceReason => {
-  let top = tapped
-  while (solidAt(w, { ...top, y: top.y + 1 })) top = { ...top, y: top.y + 1 }
-  if (!solidAt(w, top)) return 'no-attach'
-  const y = top.y
-  const seen = new Set<string>([cellKey(top)])
-  const queue = [top]
-  let x0 = top.x, x1 = top.x, z0 = top.z, z1 = top.z
+  if (!solidAt(w, tapped)) return 'no-attach'
+  const seen = new Set<string>([cellKey(tapped)])
+  const queue = [tapped]
+  let x0 = tapped.x, x1 = tapped.x, z0 = tapped.z, z1 = tapped.z, top = tapped.y
   while (queue.length) {
     const c = queue.pop()!
-    x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); z0 = Math.min(z0, c.z); z1 = Math.max(z1, c.z)
-    if (x1 - x0 >= ROOF_MAX || z1 - z0 >= ROOF_MAX) return 'no-room'
-    for (const d of [{ x: 1, z: 0 }, { x: -1, z: 0 }, { x: 0, z: 1 }, { x: 0, z: -1 }]) {
-      const n = add(c, d)
-      if (seen.has(cellKey(n)) || !solidAt(w, n) || blockAt(w, { ...n, y: y + 1 })) continue
+    x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); z0 = Math.min(z0, c.z); z1 = Math.max(z1, c.z); top = Math.max(top, c.y)
+    if (x1 - x0 >= ROOF_MAX || z1 - z0 >= ROOF_MAX || seen.size > ROOF_FLOOD_MAX) return 'no-room'
+    for (const d of [{ x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 1, z: 0 }, { x: 0, y: -1, z: 0 }]) {
+      const n = { x: c.x + d.x, y: c.y + d.y, z: c.z + d.z }
+      if (seen.has(cellKey(n)) || !solidAt(w, n)) continue
       seen.add(cellKey(n))
       queue.push(n)
     }
   }
+  // The roof rests on the WALLS (the highest box), not on a door or window poking above them: those run up
+  // under the eaves and their cells are simply not the roof's (review 2026-11-28: a 2-high barn with a
+  // 3-high door got a roof floating a cell above its walls).
+  let wallTop = -1
+  for (const k of seen) {
+    const c = parseKey(k)
+    if (wallAt(w, c, true)) wallTop = Math.max(wallTop, c.y)
+  }
+  if (wallTop >= 0) top = wallTop
   const span: [number, number] = [x1 - x0 + 1, z1 - z0 + 1]
   const facing: Facing = span[0] >= span[1] ? 'px' : 'pz'
-  const anchor = { x: x0, y: y + 1, z: z0 }
-  const block: Block = { kind: 'roof', color, facing, span }
+  const anchor = { x: x0, y: top + 1, z: z0 }
+  return roofChanges(w, anchor, { kind: 'roof', color, facing, span })
+}
+
+/**
+ * A roof's cells as changes: a panel under the eaves (a door or window taller than the walls) keeps its
+ * cell; anything else in the way — or a panel in the anchor corner — stops it.
+ */
+const roofChanges = (w: BlockWorld, anchor: Cell, block: Block): Change[] | BounceReason => {
   const cells = blockCells(anchor, block)
   if (cells.some((c) => c.y >= w.heightCap)) return 'too-high'
-  if (!free(w, cells)) return 'no-room'
-  return pieceChanges(w, anchor, block)
+  const mine = cells.filter((c) => !panelAt(w, c))
+  if (blockAt(w, anchor) || mine.some((c) => blockAt(w, c))) return 'no-room'
+  return mine.map((c, i) => change(c, undefined, i === 0 ? block : { ...block, anchor }))
 }
 
 /** Turn the placed piece at `at` a quarter (PRD-04 §2.2): panels and the roof swap plane, the rest step round. */
@@ -305,7 +338,9 @@ const planTurn = (w: BlockWorld, at: Cell, cam: { x: number; z: number }): Chang
   let next: { anchor: Cell; block: Block } | null = null
   if (shape === 'roof') {
     const block: Block = { kind: b.kind, color: b.color, facing: ridgeAlongX(b.facing) ? 'pz' : 'px', span: b.span }
-    if (free(lifted, blockCells(a, block))) next = { anchor: a, block }
+    const ch = roofChanges(lifted, a, block)
+    if (typeof ch === 'string') return 'no-room'
+    return mergeChanges(w, cells, ch)
   } else if (shape === 'panel') {
     // The other plane, facing the child; shifted along it so it fits (a door turned in a corner).
     const r = turnRight(b.facing), l = turnRight(turnRight(r))
@@ -370,8 +405,9 @@ const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number 
   if (blockAt(w, base)) return 'occupied'
   if (blockCount(w) >= MAX_BLOCKS) return 'full'
   const side = sideNormal(t)
-  // Trees, animals, people and the fence stand on something: a wall's side won't hold them (§4.6).
-  if (info.support && side) return 'no-attach'
+  // Trees, animals, people and the fence stand on something: a wall's side won't hold them (§4.6) — and
+  // only the ground, a tile or a BOX's top will: on a door's thin edge or a stair's front step they'd float.
+  if (info.support && (side || (base.y > 0 && !wallAt(w, { ...base, y: base.y - 1 }, true)))) return 'no-attach'
   let anchor = base
   let facing = facingFor(t, cam)
   let hung = false

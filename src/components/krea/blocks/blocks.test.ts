@@ -57,7 +57,9 @@ test('render on demand: no animation loop, and every requestAnimationFrame is a 
   const scene = read(SCENE)
   assert.doesNotMatch(scene, /setAnimationLoop/, 'a three.js animation loop renders every frame forever')
   const rafs = [...scene.matchAll(/requestAnimationFrame\(/g)].length
-  assert.equal(rafs, 5, 'requestAnimationFrame sites in BlockScene changed — re-check each one is bounded')
+  assert.equal(rafs, 7, 'requestAnimationFrame sites in BlockScene changed — re-check each one is bounded')
+  // The placing pop / turning spin (PRD-04 §2b): re-arms only while t < 1, then stops.
+  assert.match(scene, /this\.pieceAnim = t < 1 \? requestAnimationFrame\(tick\) : 0/)
   // requestRender: one frame, guarded by `pending`, never re-scheduled from inside its own callback.
   const rr = scene.match(/requestRender\(\): void \{([\s\S]*?)\n {2}\}/)
   assert.ok(rr)

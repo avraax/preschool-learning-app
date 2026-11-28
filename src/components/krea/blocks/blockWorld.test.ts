@@ -289,6 +289,20 @@ test('a window tapped on the ground in front of a wall hangs on it; a window on 
   const b = blockAt(r.placed, r.cell)!
   assert.equal(b.facing, 'pz', 'looking away from the wall')
   assert.equal(b.hung, true, 'hung on the wall behind it')
+  // Tapped on the side of a 3-high wall's TOP block, a 2-high window slides down onto the wall, not over it.
+  let tall = emptyWorld(8, 8)
+  for (const y of [0, 1, 2]) tall = solid(tall, row(y, 0, 0, 5))
+  const onTop = resolvePlacement(tall, { on: 'block', cell: { x: 2, y: 2, z: 0 }, normal: { x: 0, y: 0, z: 1 } }, window_, T)
+  assert.ok('placed' in onTop)
+  assert.equal(onTop.cell.y, 1, 'its top row lies against the wall\'s top block')
+  assert.equal(blockAt(onTop.placed, onTop.cell)!.hung, true)
+  // A wall block with a door beside it: the window hangs on the WALL, never over the door's face.
+  let wd = solid(emptyWorld(8, 8), [[2, 0, 0], [2, 1, 0], [1, 0, 0], [1, 1, 0]])
+  wd = put(wd, { on: 'island', x: 3, z: 0 }, door)
+  assert.ok(Object.keys(wd.cells).filter((k) => wd.cells[k].kind === 'door').every((k) => Number(k.split(',')[0]) >= 3), 'the door stands right of the wall')
+  const wr = resolvePlacement(wd, { on: 'block', cell: { x: 2, y: 0, z: 0 }, normal: { x: 0, y: 0, z: 1 } }, window_, T)
+  assert.ok('placed' in wr)
+  for (const k of Object.keys(wr.placed.cells).filter((k) => wr.placed.cells[k].kind === 'window')) assert.ok(Number(k.split(',')[0]) <= 2, `window cell ${k} hangs over the door`)
   const alone = put(emptyWorld(8, 8), { on: 'island', x: 1, z: 1 }, window_)
   assert.equal(Object.keys(alone.cells).length, 4, 'a window is 2 wide × 2 tall')
   assert.equal(blockCount(alone), 1)
@@ -341,6 +355,13 @@ test('nothing attaches to nature, animals, the fence or the roof; a colour cube 
   const wall = solid(emptyWorld(8, 8), [[4, 1, 4], [4, 0, 4]])
   const side = resolvePlacement(wall, { on: 'block', cell: { x: 4, y: 1, z: 4 }, normal: { x: 1, y: 0, z: 0 } }, { kind: 'dog', color: 'roed' }, T)
   assert.ok('bounce' in side && side.bounce === 'no-attach')
+  // Not on a door's thin top edge, nor a stair's front step — they would float there (review 2026-11-28).
+  const dw = put(emptyWorld(8, 8), { on: 'island', x: 1, z: 1 }, door)
+  const onDoor = resolvePlacement(dw, { on: 'block', cell: { x: 1, y: 2, z: 1 }, normal: up }, { kind: 'dog', color: 'roed' }, T)
+  assert.ok('bounce' in onDoor && onDoor.bounce === 'no-attach', 'a dog on a door')
+  const sw = put(emptyWorld(8, 8), { on: 'island', x: 4, z: 4 }, { kind: 'stairs', color: 'roed' })
+  const onStairs = resolvePlacement(sw, { on: 'block', cell: { x: 4, y: 0, z: 4 }, normal: up }, { kind: 'cat', color: 'roed' }, T)
+  assert.ok('bounce' in onStairs && onStairs.bounce === 'no-attach', 'a cat on a stair')
   // On top of a wall, yes.
   assert.equal(blockAt(put(wall, { on: 'block', cell: { x: 4, y: 1, z: 4 }, normal: up }, { kind: 'dog', color: 'roed' }), { x: 4, y: 2, z: 4 })?.kind, 'dog')
 })
@@ -364,6 +385,15 @@ test('a roof tapped on a ring of walls covers the whole ring in one piece; it er
   const t = resolvePlacement(r.placed, { on: 'block', cell: { x: 1, y: 2, z: 1 }, normal: up }, roof, T)
   assert.ok('placed' in t && t.did === 'turn')
   assert.notEqual(blockAt(t.placed, t.cell)!.facing, a.facing, 'the ridge turned')
+  // A 3-high door in 2-high walls: the roof rests on the WALLS; the door's top runs up under the eaves and
+  // keeps its cell (review 2026-11-28: a roof lifted over the door floated a cell above the walls).
+  const withDoor = put(w, { on: 'block', cell: { x: 1, y: 0, z: 3 }, normal: { x: 0, y: 0, z: 1 } }, door)
+  const rd = resolvePlacement(withDoor, { on: 'block', cell: { x: 3, y: 1, z: 3 }, normal: up }, roof, T)
+  assert.ok('placed' in rd, 'the door does not block the roof')
+  assert.equal(rd.cell.y, 2, 'on the walls')
+  const doorTop = Object.keys(rd.placed.cells).find((k) => k.split(',')[1] === '2' && rd.placed.cells[k].kind === 'door')
+  assert.ok(doorTop, 'the door keeps its top cell under the eaves')
+  assert.deepEqual(removeBlock(rd.placed, rd.cell)!.cells, withDoor.cells, 'erasing the roof leaves the door whole')
   // A roof needs a building: on the plate it bounces.
   const g = resolvePlacement(w, { on: 'island', x: 7, z: 7 }, roof, T)
   assert.ok('bounce' in g && g.bounce === 'no-attach')
@@ -390,7 +420,7 @@ test('a v2 session round-trips hung panels, roofs, tiles, turns and repaints exa
   w = put(w, { on: 'island', x: 4, z: 4 }, red)
   w = put(w, { on: 'block', cell: { x: 4, y: 0, z: 4 }, normal: { x: 1, y: 0, z: 0 } }, window_)
   w = put(w, { on: 'block', cell: { x: 4, y: 0, z: 4 }, normal: up }, { kind: 'roof', color: 'gul' })
-  w = put(w, { on: 'block', cell: { x: 4, y: 1, z: 4 }, normal: up }, blue)
+  w = put(w, { on: 'island', x: 8, z: 8 }, blue)
   w = put(w, { on: 'island', x: 7, z: 7 }, { kind: 'horse', color: 'roed' })
   w = put(w, { on: 'block', cell: { x: 7, y: 1, z: 7 }, normal: up }, { kind: 'horse', color: 'roed' })
   const raw = serialiseWorld(w)

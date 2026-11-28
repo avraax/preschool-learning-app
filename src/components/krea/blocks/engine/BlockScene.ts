@@ -12,8 +12,10 @@
 //     never in render (StrictMode's dev double-mount, the trap Farvelæg hit).
 //
 // The look (owner, 2026-11-06): the plate rests on a calm STUDIO floor that fades into the wall — no
-// floating island, no painted landscape, ONE plain plate (2026-11-07, J8PYR: no themes). Doors (1×2) and
-// windows are thin panels, set into a wall or standing on their own; there are no wheels and no roofs.
+// floating island, no painted landscape, ONE plain plate (2026-11-07, J8PYR: no themes). Doors (2×3) and
+// windows (2×2) are thin panels, centred in the wall line or hung on a wall's face (PRD-04 §4.2); the
+// roof, fence, stairs, trees, animals and people are clay models from `models.ts`; ponds and paths are
+// flat tile quarters on the ground.
 //
 // Imports name `three` core classes one by one — never `import * as THREE`, never the addons barrel —
 // and the whole module is reached only through the lazy `/krea/klodser` route (`blocks.test.ts`).
@@ -50,12 +52,17 @@ import {
   PCFSoftShadowMap,
   SRGBColorSpace,
   DynamicDrawUsage,
+  Euler,
+  Quaternion,
   type Material,
   type Texture,
   type Object3D,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
-import { DOOR_H, DOOR_W, MATERIAL_KINDS, MAX_BLOCKS, isMaterial, type Block, type BlockKind, type Cell, type MaterialKind, type Target } from '../blockWorld.ts'
+import { blockCells, DOOR_H, DOOR_W, MATERIAL_KINDS, MAX_BLOCKS, isMaterial, ridgeAlongX, type Block, type BlockKind, type Cell, type MaterialKind, type Target } from '../blockWorld.ts'
+import { pieceInfo } from '../blockKinds.ts'
+import { buildModel, fenceParts, MODEL_KINDS, roofPrism, tileQuarter } from './models.ts'
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { BLOCK_CLOUDS, BLOCK_EDGE, BLOCK_HILLS, BLOCK_SUN, BLOCK_OUTSIDE_GRID, BLOCK_PLATE, BLOCK_SKY, BLOCK_TREES } from '../../../../config/kreaBlocks.ts'
 import { facingAngle } from './geometry.ts'
 import { clayNormalMap, loadTexture, materialTexture } from './textures.ts'
@@ -100,15 +107,126 @@ const LIFT = 0.3
 const LIFT_MS = 140
 /** Window and door panels: thin slabs, framed in these colours on their edges. */
 const PANEL_DEPTH = 0.16
-/** Panels hang at the BACK of their cell, against whatever they were tapped onto (owner QHYV8: nothing
- * replaces a block any more, so a window tapped onto a wall must sit ON the wall, not a cell in front). */
+/** A HUNG panel sits at the BACK of its cell, against the wall it was tapped onto (owner QHYV8: nothing
+ * replaces a block, so a window tapped onto a wall must sit ON the wall). Every other panel stands centred
+ * in its cell — in the wall line (PRD-04 §4.2, HFXG8). The offset is in the instance matrix, not the shape. */
 const PANEL_OUT = -(0.5 - PANEL_DEPTH / 2 - 0.01)
+/** A roof's eaves reach this far past the walls, all round. */
+const EAVES = 0.24
+/** The placing pop and the turning spin (PRD-04 §2b): short, bounded frames. */
+const PIECE_ANIM_MS = 160
+/** Ground tiles lie this far above the ground (plus a depth offset): WebKit drew decals under the grass on the offset alone. */
+const TILE_Y = 0.012
+const TILE_LOOK: Record<'water' | 'path', { color: string; roughness: number }> = { water: { color: '#6FBFE6', roughness: 0.18 }, path: { color: '#D8C49A', roughness: 0.95 } }
+/**
+ * The POND (owner 2026-11-28: "the water looks a bit unnatural ... frogs and ducks seem to be hovering"): a
+ * muddy BANK rim round the water (the same quarters, a little larger, under it), a soft ripple texture with
+ * a sheen, and a piece standing in the water SINKS into it - the ground cuts its body at the waterline, a
+ * faint ripple ring round it - so a duck swims and a frog sits in the pond instead of standing on a sheet.
+ */
+const POND_BANK = { color: '#8E8F5C', scale: 1.16 } as const
+const POND_SINK: Partial<Record<BlockKind, number>> = { duck: 0.17, frog: 0.13, hen: 0.08 }
+const POND_SINK_DEFAULT = 0.1
+/**
+ * GROUNDING (owner 2026-11-28: "all new elements seem to be hovering"): every model gets the soft contact
+ * shadow the boxes have, sized to its foot - thin legs alone cast a sun shadow that falls off to one side,
+ * which reads as floating. The contact quad is 2x2 cells with the block's edge at its middle ring, so a
+ * scale of 0.5 hugs a ~half-cell foot.
+ */
+const CONTACT_SCALE: Partial<Record<BlockKind, number>> = {
+  appleTree: 0.55, pine: 0.6, bush: 0.75, flower: 0.22, rock: 0.75, stairs: 1,
+  cow: 0.6, pig: 0.55, sheep: 0.55, horse: 0.6, hen: 0.34, dog: 0.45, cat: 0.38, rabbit: 0.38, duck: 0.38, frog: 0.42,
+  man: 0.42, woman: 0.42, boy: 0.36, girl: 0.36, baby: 0.34, grandma: 0.42, grandpa: 0.42, fence: 0.5,
+}
+/**
+ * WATERY (owner 2026-11-28: "looks better but too stiff and not watery"): the pond's colour is painted per
+ * build from how far each spot is from the shore (shallow turquoise at the bank, deep blue in the middle),
+ * two ripple layers DRIFT with time and make glints where they cross, and the surface takes more of the sky
+ * at a low angle (fresnel). Time moves on every frame the scene draws — a turn, a pan, a placing — and the
+ * scene still draws nothing at rest (render on demand): the water moves when the child does.
+ */
+const POND = { shallow: '#93D7EE', deep: '#2E82C2', sky: '#CFE6F5', ppc: 8 } as const
+/** Ripple streaks: light lines on black, tiling (seeded: the same every redraw). */
+function waterTexture(px = 128): Texture {
+  const c = document.createElement('canvas')
+  c.width = c.height = px
+  const g = c.getContext('2d')!
+  g.fillStyle = '#000000'
+  g.fillRect(0, 0, px, px)
+  const rand = seeded(91)
+  for (let i = 0; i < 9; i++) {
+    const x = rand() * px, y = rand() * px, w = px * (0.18 + rand() * 0.22)
+    const grd = g.createLinearGradient(x - w / 2, 0, x + w / 2, 0)
+    grd.addColorStop(0, 'rgba(255,255,255,0)')
+    grd.addColorStop(0.5, 'rgba(255,255,255,1)')
+    grd.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = grd
+    g.fillRect(x - w / 2, y, w, 2.2)
+  }
+  const t = new CanvasTexture(c)
+  t.wrapS = t.wrapT = RepeatWrapping
+  return t
+}
+/**
+ * Roof TILES (review 2026-11-28: seen straight on, a plain slope read as a flat slab of colour): rows of soft
+ * scalloped tiles, white so the roof's own colour tints them; a shade darker towards the eave.
+ */
+function roofTexture(px = 128): Texture {
+  const c = document.createElement('canvas')
+  c.width = c.height = px
+  const g = c.getContext('2d')!
+  const shade = g.createLinearGradient(0, 0, 0, px)
+  shade.addColorStop(0, '#E4E4E4')
+  shade.addColorStop(1, '#FFFFFF')
+  g.fillStyle = shade
+  g.fillRect(0, 0, px, px)
+  const rows = 5, h = px / rows, w = px / 6
+  for (let r = 0; r < rows; r++) {
+    const y = r * h
+    g.fillStyle = 'rgba(0,0,0,0.16)'
+    g.fillRect(0, y, px, 2)
+    for (let i = 0; i <= 6; i++) {
+      const x = i * w + (r % 2 ? w / 2 : 0)
+      g.fillStyle = 'rgba(0,0,0,0.09)'
+      g.fillRect(x, y, 1.5, h)
+    }
+  }
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  t.wrapS = RepeatWrapping
+  return t
+}
+/** The waterline ring round a piece standing in the pond: a soft pale ring, transparent elsewhere. */
+function rippleTexture(px = 64): Texture {
+  const c = document.createElement('canvas')
+  c.width = c.height = px
+  const g = c.getContext('2d')!
+  const r = g.createRadialGradient(px / 2, px / 2, px * 0.2, px / 2, px / 2, px / 2)
+  r.addColorStop(0, 'rgba(255,255,255,0)')
+  r.addColorStop(0.45, 'rgba(240,250,255,0.75)')
+  r.addColorStop(0.62, 'rgba(240,250,255,0.25)')
+  r.addColorStop(1, 'rgba(255,255,255,0)')
+  g.fillStyle = r
+  g.fillRect(0, 0, px, px)
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  return t
+}
+/** A tile quarter's turn for the quadrant (sx, sz) — the shape is built in (+x, −z). */
+const quarterAngle = (sx: number, sz: number): number => (sx > 0 ? (sz < 0 ? 0 : 1.5 * Math.PI) : sz < 0 ? 0.5 * Math.PI : Math.PI)
+/** easeOutBack: the pop overshoots a hair and settles. */
+const popScale = (t: number): number => {
+  const c1 = 1.70158, c3 = c1 + 1
+  return 0.55 + 0.45 * (1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2))
+}
 const WINDOW_FRAME = '#F2EEE6'
 const DOOR_FRAME = '#6B4423'
 /** How strongly the seeded clay grain bends the light. Subtle (owner: "subtle clay"). */
 const CLAY_GRAIN = 0.18
 
 export type FaceArt = { window: string; door: string }
+/** A piece as the ghost shows it: its anchor and the block standing there. */
+export type GhostPiece = { anchor: Cell; block: Block }
 
 /**
  * One instanced mesh and the cells its instances draw, so a raycast hit (mesh + instanceId) maps back to
@@ -116,9 +234,13 @@ export type FaceArt = { window: string; door: string }
  */
 class Layer {
   cells: Cell[] = []
+  /** Every cell of a multi-cell piece's instance (door, window, tree, roof …), so a hit finds the cell it lies in. */
+  parts: (Cell[] | null)[] = []
+  private drawn = 0
   constructor(readonly mesh: InstancedMesh, readonly pickable: boolean) {
     mesh.instanceMatrix.setUsage(DynamicDrawUsage)
     mesh.count = 0
+    mesh.visible = false
     mesh.castShadow = true
     mesh.receiveShadow = true
     // Instances move inside the plate's box, so the mesh's own bounds never decide culling.
@@ -126,21 +248,37 @@ class Layer {
   }
   begin(): void {
     this.cells = []
+    this.parts = []
   }
-  add(cell: Cell, m: Matrix4, color?: Color): void {
+  add(cell: Cell, m: Matrix4, color?: Color, parts: Cell[] | null = null): void {
     const i = this.cells.length
+    if (i >= this.mesh.instanceMatrix.count) return // never past the buffer (MAX_BLOCKS bounds the world)
     this.mesh.setMatrixAt(i, m)
     if (color) this.mesh.setColorAt(i, color)
     this.cells.push(cell)
+    this.parts.push(parts)
   }
   commit(): void {
-    this.mesh.count = this.cells.length
+    const n = this.cells.length
+    // An empty layer is skipped outright (PRD-04 §4.8): ~30 piece layers, most empty, each a draw setup
+    // per pass otherwise — and an untouched empty layer uploads nothing.
+    if (n === 0 && this.drawn === 0) return
+    this.drawn = n
+    this.mesh.count = n
+    this.mesh.visible = n > 0
     // three CACHES an instanced mesh's bounds on its first raycast — with an empty plate that is an
     // empty sphere, and every later tap misses every block (measured: the eraser could hit nothing).
     this.mesh.computeBoundingSphere()
     this.mesh.computeBoundingBox()
+    // Upload only the instances in use: the buffers are sized to MAX_BLOCKS, ~192 KB each.
+    this.mesh.instanceMatrix.clearUpdateRanges()
+    this.mesh.instanceMatrix.addUpdateRange(0, Math.max(1, n) * 16)
     this.mesh.instanceMatrix.needsUpdate = true
-    if (this.mesh.instanceColor) this.mesh.instanceColor.needsUpdate = true
+    if (this.mesh.instanceColor) {
+      this.mesh.instanceColor.clearUpdateRanges()
+      this.mesh.instanceColor.addUpdateRange(0, Math.max(1, n) * 3)
+      this.mesh.instanceColor.needsUpdate = true
+    }
   }
 }
 
@@ -431,6 +569,28 @@ export class BlockScene {
   /** One layer per material box: its painted surface on the rounded cube. */
   private readonly materials: Record<MaterialKind, Layer>
   private readonly doors: Layer
+  /** The clay models (PRD-04): per kind, the fixed-colour part and (flower) the part that wears the picked colour. */
+  private readonly models = new Map<BlockKind, { fixed: Layer; tinted?: Layer }>()
+  /** Fences: a post per cell, a half rail towards each neighbour it joins (corners, crossings). */
+  private readonly fencePosts: Layer
+  private readonly fenceRails: Layer
+  private readonly fenceStraight: BufferGeometry
+  /** Every roof: one unit prism, scaled to its span by the instance matrix. */
+  private readonly roofs: Layer
+  /** Ponds and paths: square and rounded quarters per tile kind (not pickable — a tap there is the ground). */
+  private readonly tiles: Record<'water' | 'path', { square: Layer; round: Layer }>
+  /** The pond's bank rim, and the ripple rings round pieces standing in it. */
+  private readonly bank: { square: Layer; round: Layer }
+  private readonly ripples: Layer
+  /** "x,z" of every water tile, as last drawn - what sinks a piece into the pond. */
+  private water = new Set<string>()
+  /** The pond's depth picture over the whole build area, repainted only when the water changes. */
+  private readonly pondCanvas: HTMLCanvasElement
+  private readonly pondTex: CanvasTexture
+  private pondKey = ''
+  private readonly waterUniforms = { uTime: { value: 0 } }
+  private readonly modelMat: MeshStandardMaterial
+  private readonly roofMat: MeshStandardMaterial
   private readonly layers: Layer[]
   private readonly textures: Texture[] = []
   private readonly island: Mesh
@@ -448,7 +608,12 @@ export class BlockScene {
     return new Vector3(d.x * r, d.y * r, d.z * r)
   }
   private readonly groundPlane = new Plane(new Vector3(0, 1, 0), 0)
-  private readonly ghosts: Mesh[]
+  /** The GHOST is the piece itself, see-through (PRD-04 §2b): one mesh, its shape swapped per piece. */
+  private readonly ghost: Mesh
+  private readonly ghostGeos = new Map<string, BufferGeometry>()
+  /** The piece popping in or spinning round right now (bounded frames), by its anchor's key. */
+  private anim: { key: string; kind: 'pop' | 'spin'; t: number } | null = null
+  private pieceAnim = 0
   private readonly key: DirectionalLight
   private readonly half: number
   private readonly canvas: HTMLCanvasElement
@@ -678,10 +843,103 @@ export class BlockScene {
       return [edge, edge, edge, edge, front, front]
     }
     this.cubes = new Layer(inst(this.cubeGeo, this.cubeMat, true), true)
-    this.windows = new Layer(inst(new BoxGeometry(0.98, 0.98, PANEL_DEPTH).translate(0, 0, PANEL_OUT), panel(WINDOW_FRAME, wTex), false), true)
-    // A door spans 2×3 cells (owner 6BC2N): drawn once from its anchor (bottom-left from the front), so the
-    // shape reaches one cell to the local right (+x) and two up.
-    this.doors = new Layer(inst(new BoxGeometry(DOOR_W - 0.1, DOOR_H - 0.04, PANEL_DEPTH).translate((DOOR_W - 1) / 2, (DOOR_H - 1) / 2, PANEL_OUT), panel(DOOR_FRAME, dTex), false), true)
+    // A window spans 2×2 (PRD-04), a door 2×3 (owner 6BC2N): drawn once from the anchor (bottom-left from
+    // the front), so the shape reaches to the local right (+x) and up, its foot ON the floor (no hover). CENTRED
+    // in depth: a hung one is moved to the back of its cell by its instance matrix.
+    const ww = pieceInfo('window').w, wh = pieceInfo('window').h
+    this.windows = new Layer(inst(new BoxGeometry(ww - 0.1, wh - 0.1, PANEL_DEPTH).translate((ww - 1) / 2, -0.5 + (wh - 0.1) / 2, 0), panel(WINDOW_FRAME, wTex), false), true)
+    this.doors = new Layer(inst(new BoxGeometry(DOOR_W - 0.1, DOOR_H - 0.04, PANEL_DEPTH).translate((DOOR_W - 1) / 2, -0.5 + (DOOR_H - 0.04) / 2, 0), panel(DOOR_FRAME, dTex), false), true)
+    // The clay models: ONE vertex-coloured clay material for all of them (one shader program); a tinted
+    // part is white and takes its instance colour.
+    this.modelMat = clay({ vertexColors: true })
+    const modelLayers: Layer[] = []
+    for (const k of MODEL_KINDS) {
+      const model = buildModel(k)!
+      const fixed = new Layer(inst(model.fixed, this.modelMat, false), true)
+      const tinted = model.tinted ? new Layer(inst(model.tinted, this.modelMat, true), true) : undefined
+      this.models.set(k, { fixed, tinted })
+      modelLayers.push(fixed, ...(tinted ? [tinted] : []))
+    }
+    const fence = fenceParts()
+    this.fencePosts = new Layer(inst(fence.post, this.modelMat, false), true)
+    this.fenceRails = new Layer(inst(fence.half, this.modelMat, false), true)
+    this.fenceStraight = fence.straight
+    modelLayers.push(this.fencePosts, this.fenceRails)
+    const tiles = roofTexture()
+    tiles.repeat.set(3, 1)
+    this.textures.push(tiles)
+    this.roofMat = clay({ vertexColors: true, map: tiles })
+    this.roofs = new Layer(inst(roofPrism(), this.roofMat, true), true)
+    const streaks = waterTexture()
+    this.pondCanvas = document.createElement('canvas')
+    this.pondCanvas.width = this.pondCanvas.height = Math.max(8, islandSize * POND.ppc)
+    this.pondTex = new CanvasTexture(this.pondCanvas)
+    this.pondTex.colorSpace = SRGBColorSpace
+    this.pondTex.flipY = false
+    this.textures.push(streaks, this.pondTex)
+    const waterMat = new MeshStandardMaterial({ color: '#FFFFFF', roughness: TILE_LOOK.water.roughness, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+    const half = (islandSize - 1) / 2
+    waterMat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, this.waterUniforms, {
+        uPond: { value: this.pondTex },
+        uStreaks: { value: streaks },
+        uPondOffset: { value: half + 0.5 },
+        uPondSize: { value: islandSize },
+        uSky: { value: new Color(POND.sky) },
+      })
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vPondXZ;')
+        .replace(
+          '#include <project_vertex>',
+          `#include <project_vertex>
+          vec4 pondWorld = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            pondWorld = instanceMatrix * pondWorld;
+          #endif
+          vPondXZ = (modelMatrix * pondWorld).xz;`,
+        )
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec2 vPondXZ;
+          uniform sampler2D uPond;
+          uniform sampler2D uStreaks;
+          uniform float uTime;
+          uniform float uPondOffset;
+          uniform float uPondSize;
+          uniform vec3 uSky;`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          vec3 pondCol = texture2D(uPond, (vPondXZ + uPondOffset) / uPondSize).rgb;
+          float r1 = texture2D(uStreaks, vPondXZ * 0.42 + vec2(uTime * 0.035, uTime * 0.021)).r;
+          float r2 = texture2D(uStreaks, vec2(-vPondXZ.y, vPondXZ.x) * 0.29 + vec2(-uTime * 0.026, uTime * 0.032) + 0.37).r;
+          float fres = pow(1.0 - clamp(abs(dot(normalize(vViewPosition), normal)), 0.0, 1.0), 2.5);
+          diffuseColor.rgb = mix(pondCol, uSky, 0.55 * fres) + vec3(0.16 * r1 + 0.1 * r2 + 0.35 * r1 * r2);`,
+        )
+    }
+    const tileLayer = (k: 'water' | 'path', round: boolean) => {
+      const mat = k === 'water' ? waterMat : new MeshStandardMaterial({ color: TILE_LOOK[k].color, roughness: TILE_LOOK[k].roughness, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+      const l = new Layer(inst(tileQuarter(round), mat, false), false)
+      l.mesh.castShadow = false
+      return l
+    }
+    this.tiles = { water: { square: tileLayer('water', false), round: tileLayer('water', true) }, path: { square: tileLayer('path', false), round: tileLayer('path', true) } }
+    // The bank: drawn UNDER the water (a smaller depth offset), so only its rim past the water shows.
+    const bankMat = new MeshStandardMaterial({ color: POND_BANK.color, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
+    const bankLayer = (round: boolean) => {
+      const l = new Layer(inst(tileQuarter(round), bankMat, false), false)
+      l.mesh.castShadow = false
+      return l
+    }
+    this.bank = { square: bankLayer(false), round: bankLayer(true) }
+    const ringTex = rippleTexture()
+    this.textures.push(ringTex)
+    this.ripples = new Layer(inst(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: ringTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), false), false)
+    this.ripples.mesh.castShadow = false
+    this.ripples.mesh.receiveShadow = false
     const mats = {} as Record<MaterialKind, Layer>
     for (const k of MATERIAL_KINDS) {
       const map = materialTexture(k)
@@ -705,17 +963,16 @@ export class BlockScene {
     this.contact = new Layer(inst(new PlaneGeometry(2, 2).rotateX(-Math.PI / 2), aoMat, false), false)
     this.contact.mesh.castShadow = false
     this.contact.mesh.receiveShadow = false
-    this.layers = [this.cubes, ...MATERIAL_KINDS.map((k) => mats[k]), this.windows, this.doors, this.contact]
+    const tileLayers = [this.bank.square, this.bank.round, this.tiles.water.square, this.tiles.water.round, this.tiles.path.square, this.tiles.path.round, this.ripples]
+    this.layers = [this.cubes, ...MATERIAL_KINDS.map((k) => mats[k]), this.windows, this.doors, ...modelLayers, this.roofs, ...tileLayers, this.contact]
     for (const l of this.layers) this.scene.add(l.mesh)
 
-    // ----- the ghosts: where a block would land (a door needs two), or what the eraser would take
-    this.ghosts = Array.from({ length: DOOR_W * DOOR_H }, () => {
-      const g = new Mesh(this.cubeGeo, new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }))
-      g.visible = false
-      g.renderOrder = 2
-      this.scene.add(g)
-      return g
-    })
+    // ----- the ghost: the piece itself, see-through — where it would land, or what the eraser would take
+    this.ghost = new Mesh(this.cubeGeo, new MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.5, depthWrite: false }))
+    this.ghost.matrixAutoUpdate = false
+    this.ghost.visible = false
+    this.ghost.renderOrder = 2
+    this.scene.add(this.ghost)
 
     // ----- context loss (§4.1): preventDefault so it CAN come back; truth stays in the pure world
     this.onLost = (ev: Event) => {
@@ -738,16 +995,15 @@ export class BlockScene {
     return new Vector3(c.x - this.half, c.y + 0.5, c.z - this.half)
   }
 
-  /** Redraw the blocks from the world. */
-  /** The cells of the block being moved (it floats, `LIFT`), and how far it has risen right now. */
+  /** The cells of the piece being moved (it floats, `LIFT`), and how far it has risen right now. */
   private lifted = new Set<string>()
   private liftY = 0
   private liftAnim = 0
   private lastList: { cell: Cell; block: Block }[] = []
-  private ghostState: { cells: Cell[] | null; tint: string | null; halo: boolean } = { cells: null, tint: null, halo: false }
+  private ghostState: { piece: GhostPiece | null; tint: string | null; halo: boolean } = { piece: null, tint: null, halo: false }
 
   /**
-   * The block being moved floats (owner 2026-11-07: holding must already LOOK like dragging). A new pick-up
+   * The piece being moved floats (owner 2026-11-07: holding must already LOOK like dragging). A new pick-up
    * rises over `LIFT_MS`; following the finger keeps it up; null puts it down. Frames run only while it rises.
    */
   setLifted(cells: Cell[] | null): void {
@@ -775,75 +1031,387 @@ export class BlockScene {
 
   private drawLift(): void {
     this.setBlocks(this.lastList)
-    this.setGhost(this.ghostState.cells, this.ghostState.tint, this.ghostState.halo)
+    this.setGhost(this.ghostState.piece, this.ghostState.tint, this.ghostState.halo)
+  }
+
+  /**
+   * The placing POP or the turning SPIN of the piece anchored at `anchor` (PRD-04 §2b: something visible
+   * happens on every tap). Bounded frames — PIECE_ANIM_MS, then it stops; the shadow is redrawn once, at the end.
+   */
+  animatePiece(anchor: Cell, kind: 'pop' | 'spin'): void {
+    cancelAnimationFrame(this.pieceAnim)
+    const t0 = performance.now()
+    this.anim = { key: `${anchor.x},${anchor.y},${anchor.z}`, kind, t: 0 }
+    const tick = (now: number) => {
+      if (this.disposed || !this.anim) return
+      const t = Math.min(1, (now - t0) / PIECE_ANIM_MS)
+      this.anim.t = t
+      if (t >= 1) this.anim = null
+      this.writeBlocks(this.lastList, t >= 1)
+      this.pieceAnim = t < 1 ? requestAnimationFrame(tick) : 0
+    }
+    this.pieceAnim = requestAnimationFrame(tick)
+  }
+
+  /**
+   * Where a piece's shape stands: its anchor cell, turned to its facing — a hung panel at the back of its
+   * cell, a roof stretched over its span, a tile flat on the ground — plus the lift and any pop/spin.
+   */
+  private pieceMatrix(cell: Cell, block: Block, lift = 0, anim: { kind: 'pop' | 'spin'; t: number } | null = null, out = new Matrix4()): Matrix4 {
+    const s = anim?.kind === 'pop' ? popScale(anim.t) : 1
+    const spin = anim?.kind === 'spin' ? -(Math.PI / 2) * Math.pow(1 - anim.t, 3) : 0
+    const q = new Quaternion()
+    if (block.kind === 'roof') {
+      const [sx, sz] = block.span ?? [1, 1]
+      const alongX = ridgeAlongX(block.facing)
+      const len = (alongX ? sx : sz) + EAVES, cross = (alongX ? sz : sx) + EAVES
+      q.setFromEuler(new Euler(0, (alongX ? 0 : Math.PI / 2) + spin, 0))
+      return out.compose(new Vector3(cell.x - this.half + (sx - 1) / 2, cell.y + lift, cell.z - this.half + (sz - 1) / 2), q, new Vector3(len * s, cross * s, cross * s))
+    }
+    const p = this.centre(cell)
+    if (pieceInfo(block.kind).shape === 'tile') return out.makeTranslation(p.x, TILE_Y, p.z)
+    p.y += lift + 0.5 * (s - 1) - this.sinkAt(cell, block.kind)
+    q.setFromEuler(new Euler(0, facingAngle(block.facing) + spin, 0))
+    if (block.hung) p.add(new Vector3(0, 0, PANEL_OUT).applyQuaternion(q))
+    return out.compose(p, q, new Vector3(s, s, s))
+  }
+
+  /** How far a piece standing in the pond sinks into it (0 off the water, and for anything but a model). */
+  private sinkAt(cell: Cell, kind: BlockKind): number {
+    if (cell.y !== 0 || pieceInfo(kind).shape !== 'object' || !this.water.has(`${cell.x},${cell.z}`)) return 0
+    return POND_SINK[kind] ?? POND_SINK_DEFAULT
+  }
+
+  /**
+   * The pond's colour, painted over the build area: each water cell shaded by its distance from the shore
+   * (a breadth-first count inward), blended across its corners so the deep middle has no squares.
+   * Only when the water changed — a key of its cells.
+   */
+  private paintPond(): void {
+    const key = [...this.water].sort().join(' ')
+    if (key === this.pondKey) return
+    this.pondKey = key
+    const n = this.opts.islandSize, P = POND.ppc
+    const g = this.pondCanvas.getContext('2d')
+    if (!g || !this.water.size) return
+    const dist = new Map<string, number>()
+    const queue: [number, number][] = []
+    for (const xz of this.water) {
+      const [x, z] = xz.split(',').map(Number)
+      const shore = [[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dz]) => !this.water.has(`${x + dx},${z + dz}`))
+      if (shore) {
+        dist.set(xz, 1)
+        queue.push([x, z])
+      }
+    }
+    for (let i = 0; i < queue.length; i++) {
+      const [x, z] = queue[i]
+      const d = dist.get(`${x},${z}`)!
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k = `${x + dx},${z + dz}`
+        if (this.water.has(k) && !dist.has(k)) {
+          dist.set(k, d + 1)
+          queue.push([x + dx, z + dz])
+        }
+      }
+    }
+    const depth = (x: number, z: number) => dist.get(`${x},${z}`) ?? 0
+    // A corner's depth: the mean of the four cells around it (land counts 0) — the shore shallows smoothly.
+    const corner = (x: number, z: number) => (depth(x - 1, z - 1) + depth(x, z - 1) + depth(x - 1, z) + depth(x, z)) / 4
+    const sh = new Color(POND.shallow), dp = new Color(POND.deep), c = new Color()
+    const img = g.createImageData(P, P)
+    for (const xz of this.water) {
+      const [x, z] = xz.split(',').map(Number)
+      const d00 = corner(x, z), d10 = corner(x + 1, z), d01 = corner(x, z + 1), d11 = corner(x + 1, z + 1)
+      for (let j = 0; j < P; j++)
+        for (let i = 0; i < P; i++) {
+          const u = (i + 0.5) / P, v = (j + 0.5) / P
+          const d = d00 * (1 - u) * (1 - v) + d10 * u * (1 - v) + d01 * (1 - u) * v + d11 * u * v
+          const t = Math.min(1, Math.max(0, (d - 0.25) / 1.6))
+          c.copy(sh).lerp(dp, t * t * (3 - 2 * t))
+          const o = (j * P + i) * 4
+          img.data[o] = Math.round(c.r * 255)
+          img.data[o + 1] = Math.round(c.g * 255)
+          img.data[o + 2] = Math.round(c.b * 255)
+          img.data[o + 3] = 255
+        }
+      if (x >= 0 && z >= 0 && x < n && z < n) g.putImageData(img, x * P, z * P)
+    }
+    this.pondTex.needsUpdate = true
   }
 
   setBlocks(list: { cell: Cell; block: Block }[]): void {
     this.lastList = list
-    const m = new Matrix4()
-    const col = new Color()
-    for (const l of this.layers) l.begin()
-    for (const { cell, block } of list) {
-      if (block.anchor) continue // a door is drawn once, from its anchor
-      const p = this.centre(cell)
-      if (this.lifted.has(`${cell.x},${cell.y},${cell.z}`)) p.y += this.liftY
-      // Turn the +z-facing shape to the block's facing, then move it to its cell.
-      m.makeRotationY(facingAngle(block.facing)).setPosition(p.x, p.y, p.z)
-      // A box on the ground gets its contact shadow (panels are thin, they don't need one).
-      if (cell.y === 0 && (block.kind === 'cube' || isMaterial(block.kind))) {
-        const q = this.centre(cell)
-        // 1 cm up as well as the depth offset: WebKit drew it UNDER the grass with the offset alone.
-        this.contact.add(cell, new Matrix4().makeTranslation(q.x, 0.012, q.z))
-      }
-      switch (block.kind as BlockKind) {
-        case 'cube':
-          this.cubes.add(cell, m, col.set(CRAYON_HEX[block.color]))
-          break
-        case 'window':
-          this.windows.add(cell, m)
-          break
-        case 'door':
-          this.doors.add(cell, m)
-          break
-        default:
-          if (isMaterial(block.kind)) this.materials[block.kind].add(cell, m)
-      }
-    }
-    for (const l of this.layers) l.commit()
+    this.writeBlocks(list, false)
     this.renderer.shadowMap.needsUpdate = true
     this.requestRender()
   }
 
-  /**
-   * Show where a block would land (one cell, or a door's two), or what the eraser would take — or hide
-   * it (null). `tint` is the colour the ghost wears.
-   */
-  setGhost(cells: Cell[] | null, tint: string | null, halo = false): void {
-    this.ghostState = { cells, tint, halo }
-    let changed = false
-    // A HALO (a block being moved, T59B2) is a faint, slightly larger shell, so the block inside it —
-    // its real look — stays visible; the placing ghost is a half-opaque cell of the held colour.
-    const scale = halo ? 1.12 : 1
-    const opacity = halo ? 0.3 : 0.5
-    this.ghosts.forEach((g, i) => {
-      const c = cells?.[i]
-      if (!c || !tint) {
-        if (g.visible) changed = true
-        g.visible = false
-        return
+  /** Every instance from the list; `shadow` re-arms the shadow pass (a change of the world, or an animation's end). */
+  private writeBlocks(list: { cell: Cell; block: Block }[], shadow: boolean): void {
+    const m = new Matrix4()
+    const col = new Color()
+    for (const l of this.layers) l.begin()
+    // Where the fences are, and what a fence joins: another fence, or a wall it meets.
+    const fences = new Set<string>()
+    for (const { cell, block } of list) if (block.kind === 'fence') fences.add(`${cell.x},${cell.y},${cell.z}`)
+    const occupied = new Map<string, BlockKind>()
+    for (const { cell, block } of list) occupied.set(`${cell.x},${cell.y},${cell.z}`, block.kind)
+    const tileSet = new Map<string, BlockKind>()
+    for (const { cell, block } of list) if (cell.y === -1) tileSet.set(`${cell.x},${cell.z}`, block.kind)
+    this.water = new Set([...tileSet].filter(([, k]) => k === 'water').map(([xz]) => xz))
+    this.paintPond()
+    for (const { cell, block } of list) {
+      if (block.anchor) continue // a multi-cell piece is drawn once, from its anchor
+      const key = `${cell.x},${cell.y},${cell.z}`
+      const lift = this.lifted.has(key) ? this.liftY : 0
+      const anim = this.anim && this.anim.key === key ? this.anim : null
+      this.pieceMatrix(cell, block, lift, anim, m)
+      const info = pieceInfo(block.kind)
+      const parts = block.kind === 'roof' || info.w * info.h > 1 ? blockCells(cell, block) : null
+      // A box on the ground gets its contact shadow; a model gets one sized to its foot wherever it stands
+      // (the ground, a path, a block's top) - not in the pond, where a ripple ring takes its place.
+      if (cell.y === 0 && (block.kind === 'cube' || isMaterial(block.kind))) {
+        const q = this.centre(cell)
+        // 1 cm up as well as the depth offset: WebKit drew it UNDER the grass with the offset alone.
+        this.contact.add(cell, new Matrix4().makeTranslation(q.x, 0.012, q.z))
+      } else if (CONTACT_SCALE[block.kind] && !this.sinkAt(cell, block.kind) && !lift) {
+        const q = this.centre(cell)
+        const k = CONTACT_SCALE[block.kind]! * (anim?.kind === 'pop' ? popScale(anim.t) : 1)
+        this.contact.add(cell, new Matrix4().makeScale(k, 1, k).setPosition(q.x, cell.y + 0.012, q.z))
       }
-      const p = this.centre(c)
-      // The halo floats with the block it wraps.
-      if (halo && this.lifted.has(`${c.x},${c.y},${c.z}`)) p.y += this.liftY
-      const mat = g.material as MeshBasicMaterial
-      if (!g.visible || !g.position.equals(p) || mat.color.getHexString() !== new Color(tint).getHexString() || g.scale.x !== scale) changed = true
-      g.position.copy(p)
-      g.scale.setScalar(scale)
-      mat.opacity = opacity
-      mat.color.set(tint)
-      g.visible = true
-    })
+      const kind = block.kind
+      if (kind === 'water' || kind === 'path') {
+        // Four quarters: a quarter is ROUNDED where neither neighbour at its corner is the same tile —
+        // neighbouring tiles melt into one pond / one path (PRD-04 §4.5).
+        const p = this.centre(cell)
+        for (const [sx, sz] of [[1, -1], [-1, -1], [-1, 1], [1, 1]]) {
+          const round = tileSet.get(`${cell.x + sx},${cell.z}`) !== kind && tileSet.get(`${cell.x},${cell.z + sz}`) !== kind
+          const layer = round ? this.tiles[kind].round : this.tiles[kind].square
+          const q = new Matrix4().makeRotationY(quarterAngle(sx, sz)).setPosition(p.x, TILE_Y, p.z)
+          layer.add(cell, q)
+          // The bank: the same quarter a little larger, under the water - its rim is the shore.
+          if (kind === 'water') (round ? this.bank.round : this.bank.square).add(cell, q.clone().multiply(new Matrix4().makeScale(POND_BANK.scale, 1, POND_BANK.scale)).setPosition(p.x, TILE_Y - 0.002, p.z))
+        }
+        continue
+      }
+      // In the pond: a pale ring at the waterline round it.
+      if (this.sinkAt(cell, kind) > 0) {
+        const q = this.centre(cell)
+        // A piece landing in the water sends its ring out as it pops in.
+        const r = anim?.kind === 'pop' ? 0.3 + 0.75 * anim.t : 0.78
+        this.ripples.add(cell, new Matrix4().makeScale(r, 1, r).setPosition(q.x, TILE_Y + 0.004, q.z))
+      }
+      const model = this.models.get(kind)
+      if (model) {
+        model.fixed.add(cell, m, undefined, parts)
+        model.tinted?.add(cell, m, col.set(CRAYON_HEX[block.color]), parts)
+        continue
+      }
+      switch (kind) {
+        case 'cube':
+          this.cubes.add(cell, m, col.set(CRAYON_HEX[block.color]))
+          break
+        case 'window':
+          this.windows.add(cell, m, undefined, parts)
+          break
+        case 'door':
+          this.doors.add(cell, m, undefined, parts)
+          break
+        case 'roof':
+          this.roofs.add(cell, m, col.set(CRAYON_HEX[block.color]), parts)
+          break
+        case 'fence': {
+          // A post here; a half rail towards each neighbour fence (or a box wall it meets) — a real corner
+          // where two lines meet. On its own (or only touching walls on one side) it keeps its facing's line.
+          this.fencePosts.add(cell, m)
+          const joins = ([[1, 0], [-1, 0], [0, 1], [0, -1]] as const).filter(([dx, dz]) => {
+            const k = `${cell.x + dx},${cell.y},${cell.z + dz}`
+            const n = occupied.get(k)
+            return fences.has(k) || (n !== undefined && pieceInfo(n).shape === 'box')
+          })
+          const fenceJoins = joins.filter(([dx, dz]) => fences.has(`${cell.x + dx},${cell.y},${cell.z + dz}`))
+          const dirs = fenceJoins.length ? joins : (() => {
+            const a = facingAngle(block.facing)
+            const ax = Math.round(Math.cos(a)), az = Math.round(-Math.sin(a))
+            return [[ax, az], [-ax, -az]] as const
+          })()
+          const base = new Matrix4().copy(m)
+          for (const [dx, dz] of dirs) {
+            // The half rail points +x; turn it to (dx, dz) about the post, keeping the instance's position/scale.
+            const turn = new Matrix4().makeRotationY(Math.atan2(-dz, dx) - facingAngle(block.facing))
+            this.fenceRails.add(cell, base.clone().multiply(turn))
+          }
+          break
+        }
+        default:
+          if (isMaterial(kind)) this.materials[kind].add(cell, m)
+      }
+    }
+    for (const l of this.layers) l.commit()
+    if (shadow) this.renderer.shadowMap.needsUpdate = true
+    this.requestRender()
+  }
+
+  /** The ghost's shape for a kind: the layer's own geometry, or a model's parts merged into one. */
+  private ghostGeometry(kind: BlockKind): BufferGeometry {
+    const hit = this.ghostGeos.get(kind)
+    if (hit) return hit
+    let g: BufferGeometry
+    const model = this.models.get(kind)
+    if (model) g = (model.tinted && mergeGeometries([model.fixed.mesh.geometry, model.tinted.mesh.geometry], false)) || model.fixed.mesh.geometry
+    else if (kind === 'window') g = this.windows.mesh.geometry
+    else if (kind === 'door') g = this.doors.mesh.geometry
+    else if (kind === 'roof') g = this.roofs.mesh.geometry
+    else if (kind === 'fence') return this.fenceStraight
+    else if (kind === 'water' || kind === 'path') g = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
+    else g = this.cubeGeo
+    this.ghostGeos.set(kind, g)
+    return g
+  }
+
+  /**
+   * Show the piece where it would land (or turn, or repaint), or what the eraser would take — the piece's
+   * OWN shape, see-through (PRD-04 §2b) — or hide it (null). `tint` is the colour the ghost wears; a HALO
+   * (a piece being moved, T59B2) is a faint, slightly larger shell, so the piece inside stays visible.
+   */
+  setGhost(piece: GhostPiece | null, tint: string | null, halo = false): void {
+    this.ghostState = { piece, tint, halo }
+    const g = this.ghost
+    const mat = g.material as MeshBasicMaterial
+    if (!piece || !tint) {
+      if (g.visible) {
+        g.visible = false
+        this.requestRender()
+      }
+      return
+    }
+    const { anchor, block } = piece
+    const lift = halo && this.lifted.has(`${anchor.x},${anchor.y},${anchor.z}`) ? this.liftY : 0
+    const m = this.pieceMatrix(anchor, block, lift)
+    if (halo) {
+      // Grow about the piece's middle, not its anchor's floor.
+      const cells = blockCells(anchor, block)
+      const c = new Vector3()
+      for (const x of cells) c.add(this.centre(x))
+      c.divideScalar(cells.length)
+      c.y += lift
+      m.premultiply(new Matrix4().makeTranslation(-c.x, -c.y, -c.z)).premultiply(new Matrix4().makeScale(1.08, 1.08, 1.08)).premultiply(new Matrix4().makeTranslation(c.x, c.y, c.z))
+    }
+    const geo = this.ghostGeometry(block.kind)
+    const opacity = halo ? 0.3 : 0.5
+    const changed = !g.visible || g.geometry !== geo || !g.matrix.equals(m) || mat.color.getHexString() !== new Color(tint).getHexString() || mat.opacity !== opacity
+    g.geometry = geo
+    g.matrix.copy(m)
+    g.matrixWorldNeedsUpdate = true
+    mat.opacity = opacity
+    mat.color.set(tint)
+    g.visible = true
     if (changed) this.requestRender()
+  }
+
+  /**
+   * Chip pictures (PRD-04 §2b: the chip IS the piece): each piece rendered alone, 3/4 from the front, by
+   * THIS renderer into a corner of the canvas and copied out in the same task, then the real frame drawn
+   * again before the task ends — no second context, no preserved buffer. `px` is the picture's size.
+   */
+  thumbnails(items: { kind: BlockKind; color: string }[], px = 112): Record<string, string> {
+    const out: Record<string, string> = {}
+    if (this.disposed || this.lost || !items.length) return out
+    const r = this.renderer
+    const dpr = r.getPixelRatio()
+    const size = Math.min(px, Math.floor(Math.min(this.canvas.width, this.canvas.height)))
+    if (size < 16) return out
+    const css = size / dpr
+    const shot = document.createElement('canvas')
+    shot.width = shot.height = size
+    const g2 = shot.getContext('2d')
+    if (!g2) return out
+    const scene = new Scene()
+    scene.add(new HemisphereLight(0xfffaf0, 0x9a8a76, 1.9))
+    const key = new DirectionalLight(0xfff3dc, 1.6)
+    key.position.set(-2, 4, 5)
+    scene.add(key)
+    const cam = new PerspectiveCamera(28, 1, 0.1, 100)
+    const pendingShadow = r.shadowMap.needsUpdate
+    r.shadowMap.needsUpdate = false
+    const clear = new Color()
+    r.getClearColor(clear)
+    const clearAlpha = r.getClearAlpha()
+    r.setClearColor('#FBF7F0', 1)
+    r.setScissorTest(true)
+    const made: Material[] = []
+    try {
+      for (const it of items) {
+        const group: Mesh[] = []
+        const tint = new Color(CRAYON_HEX[it.color as keyof typeof CRAYON_HEX] ?? it.color)
+        const model = this.models.get(it.kind)
+        if (model) {
+          group.push(new Mesh(model.fixed.mesh.geometry, this.modelMat))
+          if (model.tinted) {
+            const m = this.modelMat.clone()
+            m.color.copy(tint)
+            made.push(m)
+            group.push(new Mesh(model.tinted.mesh.geometry, m))
+          }
+        } else if (it.kind === 'roof') {
+          // A roof alone is a wedge nobody reads as a roof (the 2026-11-07 failure), and a roof on a solid
+          // house reads as "a house" (owner 2026-11-28): the roof in colour over a FAINT ghost of a house.
+          const m = this.roofMat.clone()
+          m.color.copy(tint)
+          made.push(m)
+          const roof = new Mesh(this.roofs.mesh.geometry, m)
+          roof.scale.set(1 + EAVES, 1 + EAVES, 1 + EAVES)
+          roof.position.y = 0.5
+          const wall = new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.32, depthWrite: false })
+          made.push(wall)
+          group.push(new Mesh(this.cubeGeo, wall), roof)
+        } else if (it.kind === 'fence') {
+          group.push(new Mesh(this.fenceStraight, this.modelMat))
+        } else continue
+        for (const o of group) scene.add(o)
+        // Frame the piece: its bounds, seen from 3/4 front and a little above.
+        const lo = new Vector3(Infinity, Infinity, Infinity), hi = new Vector3(-Infinity, -Infinity, -Infinity)
+        for (const o of group) {
+          o.updateMatrixWorld()
+          o.geometry.computeBoundingBox()
+          const bb = o.geometry.boundingBox!.clone().applyMatrix4(o.matrixWorld)
+          lo.min(bb.min)
+          hi.max(bb.max)
+        }
+        // People share ONE frame, the tallest's (owner 2026-11-28: "the icons with people should be more
+        // relative") — so the man stands tall, the children reach his chest and the baby sits small.
+        if (pieceInfo(it.kind).tab === 'folk') {
+          lo.set(-0.45, -0.5, -0.45)
+          hi.set(0.45, 1.42, 0.45)
+        }
+        const mid = lo.clone().add(hi).multiplyScalar(0.5)
+        const radius = new Vector3().subVectors(hi, lo).length() / 2
+        const dist = (radius / Math.sin((cam.fov * Math.PI) / 360)) * 0.92
+        // Stairs from the SIDE, so the steps show in profile (owner: "stairs or roof?").
+        const az = it.kind === 'stairs' ? 1.15 : 0.5, el = it.kind === 'stairs' ? 0.38 : 0.32
+        cam.position.set(mid.x + dist * Math.sin(az) * Math.cos(el), mid.y + dist * Math.sin(el), mid.z + dist * Math.cos(az) * Math.cos(el))
+        cam.lookAt(mid)
+        r.setViewport(0, 0, css, css)
+        r.setScissor(0, 0, css, css)
+        r.render(scene, cam)
+        g2.clearRect(0, 0, size, size)
+        g2.drawImage(this.canvas, 0, this.canvas.height - size, size, size, 0, 0, size, size)
+        out[`${it.kind}:${it.color}`] = shot.toDataURL('image/png')
+        for (const o of group) scene.remove(o)
+      }
+    } catch {
+      // A failed picture leaves that chip on its plain look; never the game.
+    } finally {
+      for (const m of made) m.dispose()
+      r.setScissorTest(false)
+      r.setViewport(0, 0, this.width, this.height)
+      r.setClearColor(clear, clearAlpha)
+      r.shadowMap.needsUpdate = pendingShadow
+      // The real frame, in this same task, so the corner never shows.
+      this.render()
+    }
+    return out
   }
 
   getPose(): Pose {
@@ -1033,10 +1601,14 @@ export class BlockScene {
         // is a rotated panel). The resolver still rounds it to one axis (rounded edges skew it).
         layer.mesh.getMatrixAt(h.instanceId, m)
         const n = h.face.normal.clone().transformDirection(m)
-        // A door is ONE mesh over six cells: the cell is wherever the hit lies (a hair inside the face).
-        if (layer === this.doors) {
+        // A multi-cell piece (door, window, tree, roof …) is ONE instance over several cells: the cell is
+        // the one of ITS cells nearest the hit (a hair inside the face) — a tree's crown overhangs its
+        // column, so a raw rounded point can land in a neighbour.
+        const parts = layer.parts[h.instanceId]
+        if (parts) {
           const q = h.point.clone().addScaledVector(n, -0.02)
-          cell = { x: Math.round(q.x + this.half), y: Math.floor(q.y), z: Math.round(q.z + this.half) }
+          const at = { x: q.x + this.half, y: q.y - 0.5, z: q.z + this.half }
+          cell = parts.reduce((best, c) => ((c.x - at.x) ** 2 + (c.y - at.y) ** 2 + (c.z - at.z) ** 2 < (best.x - at.x) ** 2 + (best.y - at.y) ** 2 + (best.z - at.z) ** 2 ? c : best), parts[0])
         }
         return { on: 'block', cell, normal: { x: n.x, y: n.y, z: n.z } }
       }
@@ -1075,6 +1647,8 @@ export class BlockScene {
 
   private render(): void {
     if (this.disposed || this.lost) return
+    // The water drifts on every frame that is drawn anyway (none at rest).
+    this.waterUniforms.uTime.value = (performance.now() / 1000) % 1000
     this.renderer.render(this.scene, this.camera)
     this.frames++
     this.canvas.dataset.blocksFrames = String(this.frames)
@@ -1086,6 +1660,7 @@ export class BlockScene {
     this.disposed = true
     cancelAnimationFrame(this.pending)
     cancelAnimationFrame(this.liftAnim)
+    cancelAnimationFrame(this.pieceAnim)
     this.stopAnimation()
     this.canvas.removeEventListener('webglcontextlost', this.onLost, false)
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored, false)
@@ -1104,6 +1679,8 @@ export class BlockScene {
       else mat?.dispose()
     })
     for (const l of this.layers) l.mesh.dispose()
+    // The ghost's merged / flat shapes are its own (the rest are the layers').
+    for (const g of this.ghostGeos.values()) g.dispose()
     // Materials don't own their maps: the grain, the faces and the checker go explicitly.
     for (const t of this.textures) t.dispose()
     this.key.shadow.map?.dispose()

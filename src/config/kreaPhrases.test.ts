@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync, readdirSync } from 'node:fs'
-import { allKreaLines, BLOCK_MATERIAL_NAME, BLOCK_SPECIAL_NAME, KREA_COLOR_NAME, KREA_RAINBOW_NAME, KREA_WELCOME_TITLES, NEW_BOARD_LINE, NEW_BUILD_LINE, NEW_PAPER_LINE } from './kreaPhrases.ts'
+import { allKreaLines, BLOCK_MATERIAL_NAME, BLOCK_NEW_PIECE_NAME, BLOCK_PIECE_NAME, BLOCK_SPECIAL_NAME, BLOCK_TAB_NAME, KREA_COLOR_NAME, KREA_RAINBOW_NAME, KREA_WELCOME_TITLES, NEW_BOARD_LINE, NEW_BUILD_LINE, NEW_PAPER_LINE } from './kreaPhrases.ts'
 import { PALETTE_13 } from './kreaPalette.ts'
 
 // Pinned as LITERALS: the app and the enumerator call the same builder, so "they agree" would pass
@@ -14,7 +14,14 @@ test('the Krea lines say exactly this', () => {
   assert.deepEqual(BLOCK_SPECIAL_NAME, { window: 'vindue', door: 'dør' })
   assert.ok(KREA_WELCOME_TITLES.includes('Byggeklodser'))
   assert.deepEqual(BLOCK_MATERIAL_NAME, { wood: 'træ', brick: 'mursten', stone: 'sten', metal: 'metal', glass: 'glas' })
-  for (const l of [NEW_BUILD_LINE, ...Object.values(BLOCK_SPECIAL_NAME), ...Object.values(BLOCK_MATERIAL_NAME), 'Byggeklodser']) assert.ok(allKreaLines().includes(l), l)
+  assert.deepEqual(BLOCK_NEW_PIECE_NAME, {
+    roof: 'tag', fence: 'hegn', stairs: 'trappe',
+    appleTree: 'æbletræ', pine: 'grantræ', bush: 'busk', flower: 'blomst', rock: 'klippe', water: 'vand', path: 'sti',
+    cow: 'ko', pig: 'gris', sheep: 'får', horse: 'hest', hen: 'høne', dog: 'hund', cat: 'kat', rabbit: 'kanin', duck: 'and', frog: 'frø',
+    man: 'mand', woman: 'kvinde', boy: 'dreng', girl: 'pige', baby: 'baby', grandma: 'bedstemor', grandpa: 'bedstefar',
+  })
+  assert.deepEqual(BLOCK_TAB_NAME, { klodser: 'klodser', hus: 'hus', natur: 'natur', dyr: 'dyr', folk: 'mennesker' })
+  for (const l of [NEW_BUILD_LINE, ...Object.values(BLOCK_PIECE_NAME), ...Object.values(BLOCK_TAB_NAME), 'Byggeklodser']) assert.ok(allKreaLines().includes(l), l)
   assert.deepEqual(PALETTE_13.map((c) => KREA_COLOR_NAME[c]), [
     'rød', 'orange', 'gul', 'lysegrøn', 'grøn', 'lyseblå', 'blå', 'lilla', 'lyserød', 'beige', 'brun', 'sort', 'hvid',
   ])
