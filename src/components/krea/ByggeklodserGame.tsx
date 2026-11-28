@@ -649,7 +649,7 @@ const ByggeklodserGame: React.FC = () => {
                   // Landscape: three wide, the tabs in two rows above it — the pieces fill the panel's width
                   // and the panel stays narrow (owner 2026-11-28, both).
                   '@media (orientation: landscape)': { gridTemplateColumns: `repeat(3, ${CHIP})`, gridTemplateRows: `repeat(5, ${CHIP})` },
-                  [PHONE_LANDSCAPE]: { gridTemplateColumns: `repeat(5, ${CHIP})`, gridTemplateRows: `repeat(3, ${CHIP})`, gap: '4px', p: '6px' },
+                  [PHONE_LANDSCAPE]: { gridTemplateColumns: `repeat(5, ${CHIP})`, gridTemplateRows: `repeat(3, ${CHIP})`, gap: '6px', p: '6px' },
                 }}
               >
                 {tab === 'klodser'
@@ -713,7 +713,8 @@ const chipSx = (selected: boolean) => ({
     : {}),
   borderRadius: '22%',
   boxShadow: selected
-    ? '0 0 0 4px #fff, 0 0 0 7px rgba(255,190,60,0.95), 0 6px 10px rgba(60,40,20,0.35)'
+    ? // The ring stays inside the 6 px gap: it never covers a neighbouring chip (owner 2026-11-28).
+      '0 0 0 2px #fff, 0 0 0 5px rgba(255,170,40,0.95)'
     : 'inset 0 -5px 0 rgba(0,0,0,0.18), 0 3px 5px rgba(60,40,20,0.3)',
   touchAction: 'none',
   cursor: 'grab',

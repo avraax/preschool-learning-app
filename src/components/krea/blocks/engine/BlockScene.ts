@@ -1381,13 +1381,12 @@ export class BlockScene {
         }
         // People share ONE frame, the tallest's (owner 2026-11-28: "the icons with people should be more
         // relative") — so the man stands tall, the children reach his chest and the baby sits small.
-        if (pieceInfo(it.kind).tab === 'folk') {
-          lo.set(-0.45, -0.5, -0.45)
-          hi.set(0.45, 1.42, 0.45)
-        }
+        // Each piece is CENTRED in its chip with a margin all round (owner 2026-11-28: "center in the chip
+        // … the icons don't go outside the chip"); people keep the tallest's distance, so they stay to scale.
         const mid = lo.clone().add(hi).multiplyScalar(0.5)
-        const radius = new Vector3().subVectors(hi, lo).length() / 2
-        const dist = (radius / Math.sin((cam.fov * Math.PI) / 360)) * 0.92
+        const folk = pieceInfo(it.kind).tab === 'folk'
+        const radius = folk ? new Vector3(0.9, 1.92, 0.9).length() / 2 : new Vector3().subVectors(hi, lo).length() / 2
+        const dist = (radius / Math.sin((cam.fov * Math.PI) / 360)) * (folk ? 0.95 : 1.12)
         // Stairs from the SIDE, so the steps show in profile (owner: "stairs or roof?").
         const az = it.kind === 'stairs' ? 1.15 : 0.5, el = it.kind === 'stairs' ? 0.38 : 0.32
         cam.position.set(mid.x + dist * Math.sin(az) * Math.cos(el), mid.y + dist * Math.sin(el), mid.z + dist * Math.cos(az) * Math.cos(el))
