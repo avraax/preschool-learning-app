@@ -85,6 +85,10 @@ the child's only correction is "tap it again".**
 - **Panel**: three chips wide in landscape (a four-wide tray made it "take quite a bit of space"); the five
   tabs stand in two rows (3 over 2) there, one row on phones. Selected ring stays inside the 6 px gap.
 - Polish (no art): tab content eases in; a bounced tap wiggles the chip in hand.
+- **No grooves between stacked blocks** ("the gap between the rows … fix it all over"): material boxes are
+  near-sharp (radius 0.01), clay cubes softly rounded (0.035, was 0.08). Tabs and chips all WHITE.
+- **Stacking on a hung window/door** goes into the wall line behind it; a roof ignores hung panels.
+- **Swimming ducks/frogs: skipped** (owner: "rather skip than unnatural") — it needs a frame every tick.
 
 ## 2b. The UX rules (owner asked for these to be thought through — they are part of the spec)
 
@@ -105,7 +109,7 @@ A non-reader of 5 must find ~45 pieces and predict what a tap does. Every rule b
 - **Tabs never move the build.** The panel reserves the tallest tab's height in every orientation, so a
   tab switch never changes the stage insets (else the camera re-fits and the plate jumps).
 - **Switching tabs keeps the pick.** The held piece stays held; its chip shows the selected ring inside
-  its own tab, and that tab's icon carries a small dot while another tab is open.
+  its own tab. (A dot on the holding tab was tried and dropped — owner 2026-11-28: "not relevant".)
 - **Tabs look like tabs, not pieces**: folder tabs on the panel's top edge, the active one merged with
   the panel, a picture each (a stack of cubes / a house / a tree / a cow's head), ≥ 44 px.
 - **The default is unchanged**: entering opens Klodser with the red cube held.

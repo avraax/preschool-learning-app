@@ -82,7 +82,14 @@ export const DPR_CAP = 1.5
  */
 const ANISO_CAP = 4
 /** Edge rounding as a share of a cell (§4.7: ≈ 0.08). */
-const RADIUS = 0.08
+/**
+ * Edge rounding, as a share of a cell. Two stacked rounded blocks make a V-groove that the top light turns
+ * into a light ledge over a dark gap (owner 2026-11-28: "the gap between the rows … fix it all over"):
+ * the clay cube keeps only a soft round, the MATERIAL boxes are near-sharp so a wall reads as one surface
+ * (their painted joints — mortar, plank seams — already meet across blocks).
+ */
+const RADIUS = 0.035
+const MATERIAL_RADIUS = 0.01
 /** The plate's clay slab, resting on the studio floor. */
 const SLAB_DEPTH = 0.6
 /** The camera always looks here: the plate's centre, a little above its top (§2.3: no panning). */
@@ -561,6 +568,8 @@ export class BlockScene {
   private readonly camera = new PerspectiveCamera(CAMERA.fovDeg, 1, 0.1, 400)
   private readonly raycaster = new Raycaster()
   private readonly cubeGeo: RoundedBoxGeometry
+  /** The material boxes' shape: near-sharp, so a wall of them has no grooves. */
+  private readonly materialGeo: RoundedBoxGeometry
   private readonly cubeMat: MeshStandardMaterial
   private readonly cubes: Layer
   private readonly windows: Layer
@@ -828,6 +837,7 @@ export class BlockScene {
     const clay = (extra: Partial<ConstructorParameters<typeof MeshStandardMaterial>[0]> = {}) =>
       new MeshStandardMaterial({ roughness: 0.88, metalness: 0, normalMap: grain, normalScale: new Vector2(CLAY_GRAIN, CLAY_GRAIN), ...extra })
     this.cubeGeo = new RoundedBoxGeometry(1, 1, 1, 2, RADIUS)
+    this.materialGeo = new RoundedBoxGeometry(1, 1, 1, 1, MATERIAL_RADIUS)
     this.cubeMat = clay()
     // Sized to what the world can hold: the cells on a plate, MAX_BLOCKS on the horizon ground.
     const capacity = Math.min(islandSize * islandSize * heightCap, MAX_BLOCKS)
@@ -952,7 +962,7 @@ export class BlockScene {
       const mat = glass
         ? new MeshStandardMaterial({ map, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.6, depthWrite: false })
         : clay({ map, roughness: k === 'metal' ? 0.45 : 0.85, metalness: k === 'metal' ? 0.35 : 0 })
-      const layer = new Layer(inst(this.cubeGeo, mat, false), true)
+      const layer = new Layer(inst(this.materialGeo, mat, false), true)
       // Glass lets the light through: no hard shadow under a see-through box.
       if (glass) layer.mesh.castShadow = false
       mats[k] = layer
@@ -1270,7 +1280,7 @@ export class BlockScene {
     else if (kind === 'roof') g = this.roofs.mesh.geometry
     else if (kind === 'fence') return this.fenceStraight
     else if (kind === 'water' || kind === 'path') g = new PlaneGeometry(1, 1).rotateX(-Math.PI / 2)
-    else g = this.cubeGeo
+    else g = isMaterial(kind) ? this.materialGeo : this.cubeGeo
     this.ghostGeos.set(kind, g)
     return g
   }

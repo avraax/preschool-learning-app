@@ -100,7 +100,6 @@ const pieceAt = (w: BlockWorld, c: Cell): GhostPiece | null => {
 /** Pieces whose chip is a render of the model itself (PRD-04 §2b); the rest keep their drawn chips. */
 const THUMB_KINDS = BLOCK_KINDS.filter((k) => ['object', 'stairs', 'roof'].includes(pieceInfo(k).shape) || k === 'fence')
 const thumbColor = (k: BlockKind, color: CrayonColor): CrayonColor => (pieceInfo(k).tinted ? color : 'roed')
-const tabOf = (k: BlockKind): PieceTab => pieceInfo(k).tab
 const reducedMotion = (): boolean => typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 type Tool = 'block' | 'eraser'
@@ -621,8 +620,6 @@ const ByggeklodserGame: React.FC = () => {
                     key={t}
                     tab={t}
                     active={tab === t}
-                    // A dot on the tab that holds the piece in hand, while another tab is open.
-                    holdsPick={tool === 'block' && tab !== t && (held.kind === 'cube' ? t === 'klodser' : tabOf(held.kind) === t)}
                     thumbs={thumbs}
                     onPick={() => pickTab(t)}
                   />
@@ -805,7 +802,7 @@ const PieceChip: React.FC<{ kind: BlockKind; color: CrayonColor; thumbs: Record<
 /** The little picture on each folder tab: the scene's render of a typical piece, or a drawn stand-in. */
 // Hus is a drawn house (a roof render there was the roof chip's twin, owner 2026-11-28).
 const TAB_PICTURE: Record<PieceTab, BlockKind | null> = { klodser: null, hus: null, natur: 'appleTree', dyr: 'cow', folk: 'man' }
-const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; holdsPick: boolean; thumbs: Record<string, string>; onPick: () => void }> = ({ tab, active, holdsPick, thumbs, onPick }) => {
+const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; thumbs: Record<string, string>; onPick: () => void }> = ({ tab, active, thumbs, onPick }) => {
   const kind = TAB_PICTURE[tab]
   const src = kind ? thumbs[`${kind}:roed`] : undefined
   return (
@@ -869,7 +866,6 @@ const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; holdsPick: bool
           )}
         </svg>
       )}
-      {holdsPick ? <Box aria-hidden sx={{ position: 'absolute', top: '5px', right: '6px', width: '9px', height: '9px', borderRadius: '50%', background: 'rgba(255,170,40,0.95)', boxShadow: '0 0 0 2px #fff' }} /> : null}
     </Box>
   )
 }
