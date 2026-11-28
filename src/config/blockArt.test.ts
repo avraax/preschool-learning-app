@@ -7,8 +7,8 @@ import { existsSync, readdirSync, readFileSync } from 'node:fs'
 const DIR = new URL('../assets/games/krea/blocks/', import.meta.url)
 const manifest = readFileSync(new URL('index.ts', DIR), 'utf8')
 
-test('the window and door faces exist, and nothing else ships (one plain plate, no theme renders)', () => {
-  const need = ['face-window', 'face-door']
+test('the door face exists, and nothing else ships (one plain plate; the window is code with see-through glass)', () => {
+  const need = ['face-door']
   for (const name of need) {
     assert.ok(existsSync(new URL(`${name}.webp`, DIR)), `${name}.webp is missing`)
     assert.match(manifest, new RegExp(String.raw`from '\./${name}\.webp'`), `${name} is not imported by the manifest`)

@@ -100,6 +100,7 @@ const C = {
   trousers: '#3E5B8C',
   trousers2: '#5B5B66',
   wood: '#C49A6C',
+  windowFrame: '#F2EEE6',
   woodDark: '#A97E53',
   stairRiser: '#B5A893',
   stair: '#CFC4B4',
@@ -286,6 +287,28 @@ const MODELS: Partial<Record<BlockKind, () => Model>> = {
       cuboid(1, 0.04, 1 / 3, C.stair, { y: FLOOR + 1 - 0.02, z: -1 / 3 }),
     ]),
   }),
+}
+
+/**
+ * The WINDOW, built in code so its glass is SEE-THROUGH like the glass box (owner 2026-11-28: "the glass in
+ * windows are not transparent ... I want window glass to be transparent as well" — a painted face can't be).
+ * 2 wide x 2 tall from its anchor (bottom-left from the front), its foot on the floor: a white frame, a
+ * cross dividing four panes, a deeper sill; the GLASS is its own thin pane for a transparent material.
+ */
+export function windowParts(): { frame: BufferGeometry; glass: BufferGeometry } {
+  const W = 1.9, H = 1.9, D = 0.16, t = 0.1
+  const cx = 0.5, cy = FLOOR + H / 2
+  const bar = (w: number, h: number, x: number, y: number, d = D) => cuboid(w, h, d, C.windowFrame, { x, y, z: 0 })
+  const frame = merge([
+    bar(W, t, cx, FLOOR + H - t / 2),
+    bar(W + 0.06, t * 1.2, cx, FLOOR + t * 0.6, D + 0.06),
+    bar(t, H, cx - W / 2 + t / 2, cy),
+    bar(t, H, cx + W / 2 - t / 2, cy),
+    bar(t * 0.7, H - 2 * t, cx, cy, D * 0.7),
+    bar(W - 2 * t, t * 0.7, cx, cy, D * 0.7),
+  ])
+  const glass = merge([cuboid(W - 2 * t, H - 2 * t, 0.03, C.white, { x: cx, y: cy })])
+  return { frame, glass }
 }
 
 /**

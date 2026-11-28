@@ -61,7 +61,7 @@ import {
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { blockCells, DOOR_H, DOOR_W, MATERIAL_KINDS, MAX_BLOCKS, isMaterial, ridgeAlongX, type Block, type BlockKind, type Cell, type MaterialKind, type Target } from '../blockWorld.ts'
 import { pieceInfo } from '../blockKinds.ts'
-import { buildModel, fenceParts, MODEL_KINDS, roofPrism, tileQuarter } from './models.ts'
+import { buildModel, fenceParts, MODEL_KINDS, roofPrism, tileQuarter, windowParts } from './models.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { BLOCK_CLOUDS, BLOCK_EDGE, BLOCK_HILLS, BLOCK_SUN, BLOCK_OUTSIDE_GRID, BLOCK_PLATE, BLOCK_SKY, BLOCK_TREES } from '../../../../config/kreaBlocks.ts'
 import { facingAngle } from './geometry.ts'
@@ -219,12 +219,12 @@ const popScale = (t: number): number => {
   const c1 = 1.70158, c3 = c1 + 1
   return 0.55 + 0.45 * (1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2))
 }
-const WINDOW_FRAME = '#F2EEE6'
 const DOOR_FRAME = '#6B4423'
 /** How strongly the seeded clay grain bends the light. Subtle (owner: "subtle clay"). */
 const CLAY_GRAIN = 0.18
 
-export type FaceArt = { window: string; door: string }
+/** The door's painted face (the window is built in code, with see-through glass). */
+export type FaceArt = { door: string }
 /** A piece as the ghost shows it: its anchor and the block standing there. */
 export type GhostPiece = { anchor: Cell; block: Block }
 
@@ -564,6 +564,8 @@ export class BlockScene {
   private readonly cubeMat: MeshStandardMaterial
   private readonly cubes: Layer
   private readonly windows: Layer
+  /** The window's see-through glass (its own transparent layer). */
+  private readonly windowGlass: Layer
   /** The contact shadows under boxes on the ground (not pickable). */
   private readonly contact: Layer
   /** One layer per material box: its painted surface on the rounded cube. */
@@ -821,9 +823,8 @@ export class BlockScene {
     // ----- the blocks: one instanced mesh per SHAPE, colour per instance, a shared seeded clay grain
     const redraw = () => this.requestRender()
     const grain = clayNormalMap()
-    const wTex = loadTexture(opts.faces.window, redraw)
     const dTex = loadTexture(opts.faces.door, redraw)
-    this.textures.push(grain, wTex, dTex)
+    this.textures.push(grain, dTex)
     const clay = (extra: Partial<ConstructorParameters<typeof MeshStandardMaterial>[0]> = {}) =>
       new MeshStandardMaterial({ roughness: 0.88, metalness: 0, normalMap: grain, normalScale: new Vector2(CLAY_GRAIN, CLAY_GRAIN), ...extra })
     this.cubeGeo = new RoundedBoxGeometry(1, 1, 1, 2, RADIUS)
@@ -846,8 +847,11 @@ export class BlockScene {
     // A window spans 2×2 (PRD-04), a door 2×3 (owner 6BC2N): drawn once from the anchor (bottom-left from
     // the front), so the shape reaches to the local right (+x) and up, its foot ON the floor (no hover). CENTRED
     // in depth: a hung one is moved to the back of its cell by its instance matrix.
-    const ww = pieceInfo('window').w, wh = pieceInfo('window').h
-    this.windows = new Layer(inst(new BoxGeometry(ww - 0.1, wh - 0.1, PANEL_DEPTH).translate((ww - 1) / 2, -0.5 + (wh - 0.1) / 2, 0), panel(WINDOW_FRAME, wTex), false), true)
+    // The window: a code-built frame + a GLASS pane in a see-through material, like the glass box.
+    const win = windowParts()
+    this.windows = new Layer(inst(win.frame, clay({ vertexColors: true }), false), true)
+    this.windowGlass = new Layer(inst(win.glass, new MeshStandardMaterial({ color: '#BFE6F5', roughness: 0.12, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false }), false), true)
+    this.windowGlass.mesh.castShadow = false
     this.doors = new Layer(inst(new BoxGeometry(DOOR_W - 0.1, DOOR_H - 0.04, PANEL_DEPTH).translate((DOOR_W - 1) / 2, -0.5 + (DOOR_H - 0.04) / 2, 0), panel(DOOR_FRAME, dTex), false), true)
     // The clay models: ONE vertex-coloured clay material for all of them (one shader program); a tinted
     // part is white and takes its instance colour.
@@ -964,7 +968,7 @@ export class BlockScene {
     this.contact.mesh.castShadow = false
     this.contact.mesh.receiveShadow = false
     const tileLayers = [this.bank.square, this.bank.round, this.tiles.water.square, this.tiles.water.round, this.tiles.path.square, this.tiles.path.round, this.ripples]
-    this.layers = [this.cubes, ...MATERIAL_KINDS.map((k) => mats[k]), this.windows, this.doors, ...modelLayers, this.roofs, ...tileLayers, this.contact]
+    this.layers = [this.cubes, ...MATERIAL_KINDS.map((k) => mats[k]), this.windows, this.windowGlass, this.doors, ...modelLayers, this.roofs, ...tileLayers, this.contact]
     for (const l of this.layers) this.scene.add(l.mesh)
 
     // ----- the ghost: the piece itself, see-through — where it would land, or what the eraser would take
@@ -1214,6 +1218,7 @@ export class BlockScene {
           break
         case 'window':
           this.windows.add(cell, m, undefined, parts)
+          this.windowGlass.add(cell, m, undefined, parts)
           break
         case 'door':
           this.doors.add(cell, m, undefined, parts)
@@ -1260,7 +1265,7 @@ export class BlockScene {
     let g: BufferGeometry
     const model = this.models.get(kind)
     if (model) g = (model.tinted && mergeGeometries([model.fixed.mesh.geometry, model.tinted.mesh.geometry], false)) || model.fixed.mesh.geometry
-    else if (kind === 'window') g = this.windows.mesh.geometry
+    else if (kind === 'window') g = mergeGeometries([this.windows.mesh.geometry, this.windowGlass.mesh.geometry], false) ?? this.windows.mesh.geometry
     else if (kind === 'door') g = this.doors.mesh.geometry
     else if (kind === 'roof') g = this.roofs.mesh.geometry
     else if (kind === 'fence') return this.fenceStraight

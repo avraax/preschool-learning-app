@@ -23,7 +23,6 @@ const OUT = path.join(ROOT, 'src', 'assets', 'games', 'krea', 'blocks')
 /** crop: [left, top, width, height] in source px (1024 frames). size: output square side (or width for skies). */
 const SPECS = {
   // Faces: window and door are tiles on white (trim ≈ 115–121, ~790²); the white frame IS the window.
-  'face-window': { crop: [128, 132, 767, 761], size: 512 },
   'face-door': { crop: [140, 141, 745, 744], size: 512 },
 }
 
