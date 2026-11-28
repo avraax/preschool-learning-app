@@ -124,6 +124,9 @@ const PANEL_OUT = -(0.5 - PANEL_DEPTH / 2 - 0.01)
  * still meets the wall's top edge, so nothing floats — and the gable ends stick out ROOF_GABLE.
  */
 const ROOF_EAVE = 0.34
+/** The pond's ripple frames per second while it is awake, and how long it stays awake after a touch. */
+const WATER_FPS = 10
+const WATER_CALM_MS = 20000
 const ROOF_GABLE = 0.3
 /** The placing pop and the turning spin (PRD-04 §2b): short, bounded frames. */
 const PIECE_ANIM_MS = 160
@@ -630,6 +633,31 @@ export class BlockScene {
   /** The piece popping in or spinning round right now (bounded frames), by its anchor's key. */
   private anim: { key: string; kind: 'pop' | 'spin'; t: number } | null = null
   private pieceAnim = 0
+  /** The pond's own frames: running while there is water and the child touched the build lately. */
+  private waterAnim = 0
+  private lastActive = 0
+
+  /**
+   * LIVELY WATER (owner 2026-11-28: "it would be nice and lively if the water was moving a bit"): while the
+   * build has water, the ripples keep drifting at WATER_FPS for WATER_CALM_MS after the last thing the child
+   * did, then the pond comes to rest and the scene draws nothing again — never a loop that runs forever, and
+   * nothing while the page is hidden. The ticker draws with `render()` directly, so its own frames never
+   * count as activity (that would keep it alive for ever).
+   */
+  private wakeWater(): void {
+    this.lastActive = performance.now()
+    if (this.waterAnim || this.disposed || this.lost || !this.water.size) return
+    let last = 0
+    const tick = (now: number) => {
+      const alive = !this.disposed && !this.lost && this.water.size > 0 && document.visibilityState !== 'hidden' && now - this.lastActive < WATER_CALM_MS
+      if (alive && now - last >= 1000 / WATER_FPS && !this.pending) {
+        last = now
+        this.render()
+      }
+      this.waterAnim = alive ? requestAnimationFrame(tick) : 0
+    }
+    this.waterAnim = requestAnimationFrame(tick)
+  }
   private readonly key: DirectionalLight
   private readonly half: number
   private readonly canvas: HTMLCanvasElement
@@ -1647,6 +1675,8 @@ export class BlockScene {
 
   /** Ask for ONE frame. Many asks inside one frame collapse to one draw. */
   requestRender(): void {
+    // Anything the child does asks for a frame: the pond wakes up for a while (`wakeWater`).
+    this.wakeWater()
     if (this.pending || this.disposed || this.lost) return
     this.pending = requestAnimationFrame(() => {
       this.pending = 0
@@ -1684,6 +1714,7 @@ export class BlockScene {
     cancelAnimationFrame(this.pending)
     cancelAnimationFrame(this.liftAnim)
     cancelAnimationFrame(this.pieceAnim)
+    cancelAnimationFrame(this.waterAnim)
     this.stopAnimation()
     this.canvas.removeEventListener('webglcontextlost', this.onLost, false)
     this.canvas.removeEventListener('webglcontextrestored', this.onRestored, false)

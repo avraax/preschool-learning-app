@@ -114,12 +114,17 @@
   check('pieces: a cow stands on the pond tile', kinds().includes('9,0,10:cow:'), kinds())
   const cowF = () => (kinds().split(' ').find((k) => k.startsWith('9,0,10:cow')) ?? '').split(':')[2]
   const cf = cowF()
-  await tap(at(9, 0, 10, 0.25))
+  await tap(at(9, 0, 10, 0.5))
   check('pieces: tapping the cow with the cow turns it', cowF() && cowF() !== cf && (kinds().match(/:cow:/g) || []).length === 1, cf + '→' + cowF())
   press('[data-krea-control=eraser]'); await sleep(80)
-  await tap(at(9, 0, 10, 0.25))
+  await tap(at(9, 0, 10, 0.5))
   await tap(at(9, 0, 10))
+  // The pond stays lively a while after a touch (owner 2026-11-28)…
+  const cvw = host().querySelector('canvas'); const w0 = +cvw.dataset.blocksFrames; await sleep(1200)
+  check('pieces: the pond ripples keep moving after a touch', +cvw.dataset.blocksFrames - w0 >= 5, +cvw.dataset.blocksFrames - w0)
+  // …then the last tile goes, so the rest checks below see a build with no water.
   check('pieces: the eraser takes the cow, then the tile under it', !kinds().includes(':cow:') && !cells().includes('9,-1,10:') && cells().includes('10,-1,10:'), cells())
+  await tap(at(10, 0, 10))
   press('[data-krea-control=eraser]'); await sleep(80)
   // Context loss → same build; 0 frames at rest
   const cv = host().querySelector('canvas')
