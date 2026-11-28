@@ -251,6 +251,12 @@ const fitPanel = (w: BlockWorld, base: Cell, kind: BlockKind, side: { x: number;
   return best?.fit ?? null
 }
 
+/** The wall cell a hung panel's cell `c` hangs against (behind it), or null when there is none. */
+const hungWall = (w: BlockWorld, c: Cell, b: Block): Cell | null => {
+  const behind = add(c, facingVector(b.facing), -1)
+  return wallAt(w, behind) ? behind : null
+}
+
 /** Stairs on the plate or a top: climb onto a solid block right behind them, else face the child. */
 const stairsFacing = (w: BlockWorld, base: Cell, cam: { x: number; z: number }): Facing => {
   let best: { f: Facing; s: number } | null = null
@@ -286,6 +292,10 @@ const ROOF_FLOOD_MAX = 1500
  * a 3-high door in 2-high walls lifts the roof to the door's top instead of refusing (probe, 2026-11-28).
  */
 const planRoof = (w: BlockWorld, tapped: Cell, color: CrayonColor): Change[] | BounceReason => {
+  // A hung window or door is decoration ON a wall face: start from its wall, and never let it widen the
+  // footprint (it stood a cell in front, so the roof overhung the wall's face).
+  const t0 = blockAt(w, tapped)
+  if (t0?.hung) tapped = hungWall(w, tapped, t0) ?? tapped
   if (!solidAt(w, tapped)) return 'no-attach'
   const seen = new Set<string>([cellKey(tapped)])
   const queue = [tapped]
@@ -296,7 +306,7 @@ const planRoof = (w: BlockWorld, tapped: Cell, color: CrayonColor): Change[] | B
     if (x1 - x0 >= ROOF_MAX || z1 - z0 >= ROOF_MAX || seen.size > ROOF_FLOOD_MAX) return 'no-room'
     for (const d of [{ x: 1, y: 0, z: 0 }, { x: -1, y: 0, z: 0 }, { x: 0, y: 0, z: 1 }, { x: 0, y: 0, z: -1 }, { x: 0, y: 1, z: 0 }, { x: 0, y: -1, z: 0 }]) {
       const n = { x: c.x + d.x, y: c.y + d.y, z: c.z + d.z }
-      if (seen.has(cellKey(n)) || !solidAt(w, n)) continue
+      if (seen.has(cellKey(n)) || !solidAt(w, n) || blockAt(w, n)?.hung) continue
       seen.add(cellKey(n))
       queue.push(n)
     }
@@ -388,6 +398,15 @@ const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number 
       return wrap(planRoof(w, t.cell, held.color))
     }
     if (!onInfo.attach) return 'no-attach'
+    // A HUNG window/door sits a cell in front of its wall: a piece tapped onto its top or side belongs IN
+    // THE WALL LINE behind it (owner 2026-11-28: bricks stacked on a hung window stood a cell proud of the
+    // wall — "the gap between the top layers"). Its front face still takes a piece in front of it.
+    // (Even above the wall's top: a window taller than its wall still means "build on in the wall line".)
+    const behind = on.hung ? add(t.cell, facingVector(on.facing), -1) : null
+    if (behind) {
+      const n = axisNormal(t.normal), f = facingVector(on.facing)
+      if (!(n.y === 0 && n.x === f.x && n.z === f.z)) t = { on: 'block', cell: behind, normal: t.normal }
+    }
   }
   if (held.kind === 'roof') return 'no-attach' // a roof needs a building under it
   if (info.shape === 'tile') {

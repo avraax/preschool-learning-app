@@ -431,6 +431,28 @@ test('a v2 session round-trips hung panels, roofs, tiles, turns and repaints exa
   assert.deepEqual(undo(back)!.cells, undo(w)!.cells)
 })
 
+// Owner 2026-11-28 (screenshot): bricks stacked on a hung window stood a cell in front of the wall.
+test('a piece tapped onto a hung window\'s top or side goes into the wall line; its front still takes one in front', () => {
+  // A 2-high brick wall along x at z = 0; a window hung on its front (+z) face.
+  let w = emptyWorld(10, 10)
+  for (const y of [0, 1]) w = solid(w, row(y, 0, 0, 5), { kind: 'brick', color: 'roed' })
+  w = put(w, { on: 'block', cell: { x: 2, y: 0, z: 0 }, normal: { x: 0, y: 0, z: 1 } }, window_)
+  const win = Object.keys(w.cells).filter((k) => w.cells[k].kind === 'window')
+  assert.ok(win.every((k) => k.endsWith(',1')) && w.cells[win[0]].hung, 'the window hangs in front (z = 1)')
+  const [wx, wy] = win.map((k) => k.split(',').map(Number)).sort((a, b) => b[1] - a[1] || a[0] - b[0])[0]
+  // On its top: the brick lands ABOVE THE WALL (z = 0), not above the window (z = 1).
+  const top = put(w, { on: 'block', cell: { x: wx, y: wy, z: 1 }, normal: up }, { kind: 'brick', color: 'roed' })
+  assert.equal(blockAt(top, { x: wx, y: wy + 1, z: 0 })?.kind, 'brick', 'in the wall line')
+  assert.equal(blockAt(top, { x: wx, y: wy + 1, z: 1 }), undefined, 'not a cell proud of the wall')
+  // On its front face: a piece in front of it, as before.
+  const front = put(w, { on: 'block', cell: { x: wx, y: 0, z: 1 }, normal: { x: 0, y: 0, z: 1 } }, red)
+  assert.equal(blockAt(front, { x: wx, y: 0, z: 2 })?.kind, 'cube')
+  // A roof on that wall ignores the window: its footprint stays the wall's (z 0 only).
+  const r = resolvePlacement(w, { on: 'block', cell: { x: wx, y: wy, z: 1 }, normal: up }, { kind: 'roof', color: 'roed' }, T)
+  assert.ok('placed' in r)
+  assert.deepEqual(blockAt(r.placed, r.cell)!.span, [6, 1], 'the roof covers the wall, not the window in front')
+})
+
 test('"Ny byggeplade" is one undoable action — Fortryd brings every block back', () => {
   let w = emptyWorld(8, 8)
   w = put(w, { on: 'island', x: 1, z: 1 }, red)
