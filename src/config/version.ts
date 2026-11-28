@@ -2,9 +2,9 @@
 // This file is updated automatically during the build process
 
 export const BUILD_INFO = {
-  buildTime: 1784067689466,
-  version: '1.0.45',
-  commitHash: 'ca49bd0'
+  buildTime: 1795877860224,
+  version: '1.3.1',
+  commitHash: '5fc64da'
 }
 
 export default BUILD_INFO
