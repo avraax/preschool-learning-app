@@ -10,6 +10,8 @@
 //     this at all" — and batching it would mean a child who plays for twenty seconds reports nothing
 //     when the hide event fails to fire, which on iOS Safari and in a backgrounded Capacitor shell it
 //     regularly does. Undercounting opens is the one error the data cannot reveal about itself.
+//     Since 2026-11-28 "immediately" means at the first tap: nothing leaves before a human touches
+//     the screen (see "crawlers" below).
 //   * Route events BATCH in memory and flush every 30s, on hide, and when the buffer fills. A sitting
 //     produces one request per half-minute instead of one per screen — roughly a 20x reduction.
 //
@@ -63,6 +65,7 @@ import {
 } from '../config/usageEvents.ts'
 import { devSessionGapMs } from '../utils/devHarness.ts'
 import { isNativeShell } from '../config/runtimeTarget.ts'
+import { isBotBrowser } from '../config/botFilter.ts'
 
 /**
  * The coarse device bucket that rides along with every `app_open` (`PLATFORM_EVENTS`). Read live, not
@@ -135,6 +138,11 @@ function schedule(run: () => void): void {
  */
 function post(events: string[], immediate: boolean): void {
   if (!events.length) return
+  if (botBrowser()) return
+  if (!humanSeen) {
+    holdUntilHuman(events)
+    return
+  }
   const body = JSON.stringify({ events, appVersion: BUILD_INFO.version })
   const send = () => {
     try {
@@ -156,6 +164,58 @@ function post(events: string[], immediate: boolean): void {
   }
   if (immediate) send()
   else schedule(send)
+}
+
+// ---- crawlers: never counted ---------------------------------------------------------------------
+//
+// Owner, 2026-11-28. A crawler that runs JavaScript loads the page and used to post `app_open` on
+// its way past. Two filters:
+//   * A browser that SAYS it is a bot (`botFilter.ts`) sends nothing at all, ever.
+//   * Everything else is HELD in memory until the first real tap or key. A child always touches the
+//     screen; a crawler never does. Held requests then go out immediately, in order, so an open that
+//     waited for its tap is still counted on the same day.
+// The price is an open by someone who leaves without touching anything, and that is not a sitting.
+// The hold is in memory for the same ePrivacy reason as the buffer (see the header).
+
+let humanSeen = false
+let held: string[][] = []
+let gestureListening = false
+let botCache: boolean | null = null
+
+/** Read once: the UA cannot change mid-session, and the check runs on every post. */
+function botBrowser(): boolean {
+  if (botCache === null) botCache = isBotBrowser()
+  return botCache
+}
+
+/** Bounds a page that never sees a tap. `app_open` is always first, so it survives the cap. */
+const MAX_HELD_REQUESTS = 20
+
+function holdUntilHuman(events: string[]): void {
+  if (held.length < MAX_HELD_REQUESTS) held.push(events)
+  listenForHuman()
+}
+
+function onHuman(): void {
+  if (humanSeen) return
+  humanSeen = true
+  const queue = held
+  held = []
+  for (const events of queue) post(events, true)
+}
+
+function listenForHuman(): void {
+  if (gestureListening || typeof window === 'undefined') return
+  gestureListening = true
+  try {
+    // Capture + passive: sees the tap before any game handler can stop it, and never delays it.
+    const opts = { capture: true, passive: true, once: true } as AddEventListenerOptions
+    window.addEventListener('pointerdown', onHuman, opts)
+    window.addEventListener('touchstart', onHuman, opts)
+    window.addEventListener('keydown', onHuman, opts)
+  } catch {
+    /* no window: nothing is ever sent, which is the safe direction */
+  }
 }
 
 // ---- the in-memory batch ------------------------------------------------------------------------
@@ -394,8 +454,16 @@ export function reportRoute(pathname: string, fourDoors = false): void {
   }
 }
 
-/** Test seam only — resets the once-per-start latch, the buffer, the timer and the session clock. */
-export function __resetUsagePingForTests(): void {
+/**
+ * Test seam only — resets the once-per-start latch, the buffer, the timer and the session clock.
+ * `human` defaults to TRUE (a tap already happened) so the batching tests need not tap; the crawler
+ * tests pass `{ human: false }`. `bot` overrides the UA read.
+ */
+export function __resetUsagePingForTests(opts: { human?: boolean; bot?: boolean } = {}): void {
+  humanSeen = opts.human ?? true
+  held = []
+  gestureListening = false
+  botCache = opts.bot ?? false
   openReported = false
   buffer = []
   if (timer) clearTimeout(timer)
@@ -426,6 +494,11 @@ export function reportTaskResult(gameId: string, firstTry: boolean): void {
   } catch {
     /* a counter may never break an answer */
   }
+}
+
+/** Test seam only — the first human tap, as the window listener would deliver it. */
+export function __humanTapForTests(): void {
+  onHuman()
 }
 
 /** Test seam only — shrink the 30-minute session gap so a test need not wait for it. */

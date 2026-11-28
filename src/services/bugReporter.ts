@@ -9,6 +9,7 @@
 
 import { BUILD_INFO } from '../config/version'
 import { apiUrl } from '../config/apiBase'
+import { isBotBrowser } from '../config/botFilter'
 import { getDeviceSnapshot } from '../utils/deviceDetection'
 import { simplifiedAudioController } from '../utils/SimplifiedAudioController'
 import { ttsClient } from './ttsClient'
@@ -236,6 +237,10 @@ function crashSignature(message: string, stack?: string): string {
 }
 
 async function uploadCrash(message: string, stack?: string, componentStack?: string): Promise<void> {
+  // A crawler running the app headless is not a crash anyone has (owner, 2026-11-28: "LaraCityBot"
+  // filed two). DEV is exempt: the ui-screenshot recipe fires a crash from headless Chrome on purpose
+  // to read the app's own state back. `api/bug-report.ts` drops these server-side too.
+  if (!import.meta.env?.DEV && isBotBrowser()) return
   const signature = crashSignature(message, stack)
   // Dedupe + cap per session. If sessionStorage is unavailable we cannot bound a crash
   // loop, so we skip auto-reporting entirely rather than risk a storm.

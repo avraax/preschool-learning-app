@@ -10,6 +10,7 @@ import {
 } from '../config/usageEvents.ts'
 import {
   __flushUsagePingForTests,
+  __humanTapForTests,
   __resetUsagePingForTests,
   __sessionStateForTests,
   __setSessionGapForTests,
@@ -933,6 +934,66 @@ test('leaving a game before 30s sends no stay for it', async () => {
     await settle()
     const all = f.calls.flatMap((c) => bodyOf(c).events)
     assert.ok(!all.includes('stay:farver_quiz'), 'a 15s visit counted as played')
+  } finally {
+    f.restore()
+    __resetUsagePingForTests()
+  }
+})
+
+// ---- crawlers -----------------------------------------------------------------------------------
+//
+// Owner, 2026-11-28: a crawler that runs JS loaded the page and was counted. Nothing may leave before
+// a human taps, and a browser that says it is a bot sends nothing at all.
+
+test('NOTHING is sent before the first tap, and everything held goes out at it', async () => {
+  __resetUsagePingForTests({ human: false })
+  const f = installFetch(ok)
+  try {
+    reportAppOpen()
+    reportRoute('/math', true)
+    __flushUsagePingForTests()
+    for (let i = 0; i < 4; i++) __tickSessionForTests(15_000)
+    await settle()
+    assert.equal(f.calls.length, 0, 'a request left before any human touched the screen')
+
+    __humanTapForTests()
+    await settle()
+    const all = f.calls.flatMap((c) => bodyOf(c).events)
+    assert.equal(all[0], 'app_open', 'the held open was not sent first')
+    assert.ok(all.includes('route:door_math'), 'a held route was lost at the tap')
+    assert.ok(all.includes('session:1min'), 'a held session mark was lost at the tap')
+  } finally {
+    f.restore()
+    __resetUsagePingForTests()
+  }
+})
+
+test('a page that is never tapped sends nothing, however long it sits', async () => {
+  __resetUsagePingForTests({ human: false })
+  const f = installFetch(ok)
+  try {
+    reportAppOpen()
+    for (let i = 0; i < 80; i++) __tickSessionForTests(15_000) // 20 minutes
+    __flushUsagePingForTests()
+    await settle()
+    assert.equal(f.calls.length, 0, 'an untouched page was counted')
+  } finally {
+    f.restore()
+    __resetUsagePingForTests()
+  }
+})
+
+test('a self-declared bot sends nothing, even after a "tap"', async () => {
+  __resetUsagePingForTests({ human: false, bot: true })
+  const f = installFetch(ok)
+  try {
+    reportAppOpen()
+    __humanTapForTests()
+    reportRoute('/math', true)
+    reportStickersEarned(1)
+    __flushUsagePingForTests()
+    await settle()
+    assert.equal(f.calls.length, 0, 'a bot was counted')
   } finally {
     f.restore()
     __resetUsagePingForTests()

@@ -25,11 +25,10 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 // `.js`, NOT `.ts` — Vercel compiles each file to a sibling `.js` and rewrites no specifiers, so a
 // `.ts` specifier here is a production-only ERR_MODULE_NOT_FOUND. Pinned by `lib/serverImports.test.ts`.
-import { applyCors, isAllowedOrigin, rateLimit } from '../lib/server-utils.js'
+import { applyCors, isAllowedOrigin, isBotRequest, rateLimit } from '../lib/server-utils.js'
 import { createPool, query as mainQuery } from '../lib/db.js'
 import { optionalEnv } from '../lib/env.js'
 import { MAX_EVENTS_PER_REQUEST, isAppVersion, isUsageEvent } from '../src/config/usageEvents.js'
-
 /**
  * Sized against the CLIENT'S FLUSH INTERVAL, not against a guess about screens.
  *
@@ -147,6 +146,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse): 
   // counter must not tell a prober which of its inputs was the invalid one, and it must not report a
   // database fault to a child's device. Every rejection below is silent on purpose.
   if (optionalEnv('USAGE_COUNTER') === 'off') return void res.status(204).end()
+  // A crawler that says what it is (owner, 2026-11-28). The client already refuses to send from
+  // one; this catches a bot posting directly. Mirrored in dev-server.js.
+  if (isBotRequest(req)) return void res.status(204).end()
 
   try {
     const body = readBody(req.body)

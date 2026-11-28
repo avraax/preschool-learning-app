@@ -26,6 +26,7 @@ import {
   normalizeAvatarId,
 } from './src/config/avatars.ts';
 import { MAX_EVENTS_PER_REQUEST, isAppVersion, isUsageEvent } from './src/config/usageEvents.ts';
+import { isBotUserAgent } from './src/config/botFilter.ts';
 import { createPool, query as dbQuery } from './lib/db.ts';
 
 const app = express();
@@ -226,6 +227,8 @@ app.post('/api/usage', async (req, res) => {
   if (!rateLimit(req, res, { scope: 'usage', limit: 600, windowMs: 60 * 60 * 1000 })) return;
 
   if (process.env.USAGE_COUNTER?.trim() === 'off') return res.status(204).end();
+  // Mirrors api/usage.ts: a self-declared crawler is dropped silently.
+  if (isBotUserAgent(req.headers['user-agent'])) return res.status(204).end();
 
   // Always 204 past this point — see the comment in api/usage.ts for why the rejections are silent.
   try {

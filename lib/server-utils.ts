@@ -1,4 +1,5 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
+import { isBotUserAgent } from '../src/config/botFilter.js'
 
 /**
  * Decide whether a request's Origin is allowed to call our TTS endpoint.
@@ -11,6 +12,17 @@ import type { VercelRequest, VercelResponse } from '@vercel/node'
  * are still allowed here; the real billing/abuse guard for those is the per-IP rate limiter.
  * This is a light guard, not hard auth.
  */
+/**
+ * Does this request say it comes from a crawler or a script? Reads the user-agent HERE so endpoints
+ * that must never touch an identifier (`api/usage.ts`, guarded by `lib/usageEndpoint.test.ts`) can
+ * ask the question without the header ever being in their scope. The answer is a boolean and
+ * nothing is kept; the same pattern as `rateLimit` reading the IP internally.
+ */
+export function isBotRequest(req: VercelRequest): boolean {
+  const ua = req.headers['user-agent']
+  return isBotUserAgent(Array.isArray(ua) ? ua[0] : ua)
+}
+
 export function isAllowedOrigin(req: VercelRequest): boolean {
   const origin = req.headers.origin
   if (!origin) return true

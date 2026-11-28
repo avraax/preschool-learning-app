@@ -1,6 +1,6 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { put, list } from '@vercel/blob'
-import { applyCors, isAllowedOrigin, logServerError, rateLimit } from '../lib/server-utils.js'
+import { applyCors, isAllowedOrigin, isBotRequest, logServerError, rateLimit } from '../lib/server-utils.js'
 import { folderHasId, parseReportFolder, reportFolder } from '../lib/report-paths.js'
 
 // Bug report storage (Bug Report feature).
@@ -90,13 +90,21 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return res.status(400).json({ error: 'screenshot must be a jpeg data URL under 3MB' })
     }
 
+    // A crawler's AUTO-uploads are dropped (owner, 2026-11-28: "LaraCityBot" filed two crash reports
+    // on 2026-10-31). Answered 200 with no id so it learns nothing; a `manual` report is always kept,
+    // because a person typed it. NOT mirrored in dev-server.js on purpose: the ui-screenshot recipe
+    // fires a crash from headless Chrome to read the app's own state back, and its UA says Headless.
+    const reportType = (report as { type?: unknown }).type
+    if (reportType !== 'manual' && isBotRequest(req)) {
+      return res.status(200).json({ ok: true, id: null })
+    }
+
     const date = new Date().toISOString().slice(0, 10)
 
     // addRandomSuffix defaults to false, so put() throws if the pathname already exists —
     // that IS the collision check; retry with a fresh id.
     // The origin comes from the payload's own `type`, normalised — an unrecognised value is filed as
-    // `ukendt` rather than guessed into one of the three.
-    const reportType = (report as { type?: unknown }).type
+    // `ukendt` rather than guessed into one of the three. (`reportType` is read above.)
     let id = makeId()
     let stored: { url: string } | null = null
     for (let attempt = 0; attempt < 3 && !stored; attempt++) {
