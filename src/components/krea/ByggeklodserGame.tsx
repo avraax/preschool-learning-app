@@ -53,6 +53,7 @@ import {
   type Target,
 } from './blocks/blockWorld'
 import { CAMERA, towardsCamera } from './blocks/cameraRig'
+import { parseView, serialiseView } from './blocks/viewState'
 
 // Byggeklodser (`krea.blocks`, Krea PRD-03), released in 1.3.1. Free build: cubes in
 // the 13 crayon colours, five material boxes (træ, mursten, sten, metal, glas), vindue and dør; eraser, undo, "Ny byggeplade?". Models come in W3–W4.
@@ -77,6 +78,8 @@ import { CAMERA, towardsCamera } from './blocks/cameraRig'
 const GAME_ID = 'krea.blocks'
 /** The session's one free build. */
 const ITEM_ID = 'fri'
+/** The view (camera, tab, piece in hand) saved beside the build — only while the build has actions. */
+const VIEW_ID = 'fri-view'
 /** Placements in one opening that count as "really built" for the usage counter (once per opening). */
 const BUILT_AT = 5
 const SAVE_DEBOUNCE_MS = 500
@@ -126,7 +129,9 @@ const ByggeklodserGame: React.FC = () => {
     worldRef.current = w
     setWorldState(w)
   }
-  const [held, setHeld] = useState<Held>({ kind: 'cube', color: 'roed' })
+  // Coming back to a build you worked on puts you back where you were (owner 2026-11-28): camera, tab, piece.
+  const savedView = useRef(world.actions.length ? parseView(kreaSession.load(GAME_ID, VIEW_ID), level, tuning.island / 2) : null)
+  const [held, setHeld] = useState<Held>(() => savedView.current?.held ?? { kind: 'cube', color: 'roed' })
   const heldRef = useRef(held)
   heldRef.current = held
   const [tool, setTool] = useState<Tool>('block')
@@ -156,18 +161,39 @@ const ByggeklodserGame: React.FC = () => {
 
   // ----- session only (§4.12): the action list, debounced -----------------------------------------------
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // The view goes with the build, and ONLY while the build has actions (a game opened and left untouched
+  // opens on the default view next time). Camera moves never re-render the game, so the pose is read from
+  // the scene when saving: with the build, on leaving, and when the page hides.
+  const levelRef = useRef(level)
+  levelRef.current = level
+  const saveView = () => {
+    if (!worldRef.current.actions.length) return kreaSession.clearItem(GAME_ID, VIEW_ID)
+    const pose = stage.current?.getPose()
+    if (!pose) return
+    kreaSession.save(GAME_ID, VIEW_ID, serialiseView({ level: levelRef.current, pose, tab: tabRef.current, held: heldRef.current }))
+  }
   useEffect(() => {
     if (saveTimer.current) clearTimeout(saveTimer.current)
     saveTimer.current = setTimeout(() => {
       if (world.actions.length) kreaSession.save(GAME_ID, ITEM_ID, serialiseWorld(world))
       else kreaSession.clearItem(GAME_ID, ITEM_ID)
+      saveView()
     }, SAVE_DEBOUNCE_MS)
   }, [world])
-  useEffect(() => () => {
-    if (saveTimer.current) clearTimeout(saveTimer.current)
-    // Leaving mid-debounce must not lose the last block.
-    const w = worldRef.current
-    if (w.actions.length) kreaSession.save(GAME_ID, ITEM_ID, serialiseWorld(w))
+  useEffect(() => {
+    const hide = () => saveView()
+    const vis = () => document.visibilityState === 'hidden' && saveView()
+    window.addEventListener('pagehide', hide)
+    document.addEventListener('visibilitychange', vis)
+    return () => {
+      window.removeEventListener('pagehide', hide)
+      document.removeEventListener('visibilitychange', vis)
+      if (saveTimer.current) clearTimeout(saveTimer.current)
+      // Leaving mid-debounce must not lose the last block — nor where the child was looking.
+      const w = worldRef.current
+      if (w.actions.length) kreaSession.save(GAME_ID, ITEM_ID, serialiseWorld(w))
+      saveView()
+    }
   }, [])
 
   const touched = () => audio.updateUserInteraction()
@@ -337,7 +363,9 @@ const ByggeklodserGame: React.FC = () => {
   }
 
   // ----- the four picture tabs (PRD-04 §2.7, §2b): the pick survives a tab switch; the tab is spoken ---
-  const [tab, setTab] = useState<PieceTab>('klodser')
+  const [tab, setTab] = useState<PieceTab>(() => savedView.current?.tab ?? 'klodser')
+  const tabRef = useRef(tab)
+  tabRef.current = tab
   const pickTab = (t: PieceTab) => {
     touched()
     sfx.play('tap')
@@ -351,7 +379,12 @@ const ByggeklodserGame: React.FC = () => {
     const got = stage.current?.thumbnails(kinds.map((k) => ({ kind: k, color: thumbColor(k, color) })))
     if (got && Object.keys(got).length) setThumbs((t) => ({ ...t, ...got }))
   }
-  const onSceneReady = () => drawThumbs(THUMB_KINDS, heldRef.current.color)
+  const onSceneReady = () => {
+    drawThumbs(THUMB_KINDS, heldRef.current.color)
+    // Back where the child left it — the same level only, and only for a build they worked on.
+    const v = worldRef.current.actions.length ? parseView(kreaSession.load(GAME_ID, VIEW_ID), levelRef.current, tuning.island / 2) : null
+    if (v) stage.current?.setPose(v.pose)
+  }
   // The roof and the flower show the colour in hand: redraw just those two when it changes.
   useEffect(() => {
     const tinted = THUMB_KINDS.filter((k) => pieceInfo(k).tinted && !thumbs[`${k}:${held.color}`])
@@ -713,7 +746,8 @@ const chipSx = (selected: boolean) => ({
   boxShadow: selected
     ? // The ring stays inside the 6 px gap: it never covers a neighbouring chip (owner 2026-11-28).
       '0 0 0 2px #fff, 0 0 0 5px rgba(255,170,40,0.95)'
-    : 'inset 0 -5px 0 rgba(0,0,0,0.18), 0 3px 5px rgba(60,40,20,0.3)',
+    : // Light: a hairline edge and a soft lift (owner 2026-11-28: "less box shadow").
+      'inset 0 0 0 1px rgba(0,0,0,0.08), 0 1px 3px rgba(60,40,20,0.16)',
   touchAction: 'none',
   cursor: 'grab',
 })
@@ -724,7 +758,9 @@ const ClayChip: React.FC<{ color: CrayonColor; selected: boolean }> = ({ color, 
     aria-label={KREA_COLOR_NAME[color]}
     aria-pressed={selected}
     data-blocks-chip={color}
-    sx={[chipSx(selected), { background: `radial-gradient(circle at 32% 28%, rgba(255,255,255,0.45), rgba(255,255,255,0) 55%), ${CRAYON_HEX[color]}` }]}
+    // A flat block face (owner 2026-11-28: chips should look like the hard-edged blocks): the colour with
+    // a faint top light, no glossy highlight.
+    sx={[chipSx(selected), { background: `linear-gradient(180deg, rgba(255,255,255,0.16), rgba(255,255,255,0) 45%, rgba(0,0,0,0.06)), ${CRAYON_HEX[color]}` }]}
   />
 )
 
