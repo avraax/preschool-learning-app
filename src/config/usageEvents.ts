@@ -36,6 +36,8 @@ export const SESSION_MARKS: ReadonlyArray<{ afterMs: number; event: string }> = 
   { afterMs: 60_000, event: 'session:1min' },
   { afterMs: 5 * 60_000, event: 'session:5min' },
   { afterMs: 15 * 60_000, event: 'session:15min' },
+  // Added 2026-11-28: 22% of sittings already passed 15 minutes, so the ladder's top was cut off.
+  { afterMs: 30 * 60_000, event: 'session:30min' },
 ]
 
 /**
@@ -188,6 +190,96 @@ export type KreaPiece = keyof typeof KREA_EVENTS
 export const KREA_BUILT_EVENT = 'krea:built_blocks'
 
 /**
+ * FIRST TRY OR NOT, PER QUIZ GAME (2026-11-28, `docs/usage-analytics.md` §9.6).
+ *
+ * Difficulty is static and tuned by hand, and until now the tuning had nothing to read: route counts
+ * say a game was opened, never whether its questions are pitched right. One count per completed task,
+ * split by whether the child got it on the first tap. `first / (first + retry)` per game per day is the
+ * whole reading — near 100% says the level is too easy, a falling rate says it got too hard.
+ *
+ * Reported from the ONE shared seam, `useTaskRun.completeTask(firstTry)`, so every task game gets it
+ * and none can drift. Only the games listed here report — Krea always passes `firstTry: true` (it has
+ * no wrong answer, and `krea:finished_*` already counts it), and the memory games never reach
+ * `useTaskRun`. A gameId not in this map reports NOTHING, which is the safe failure.
+ *
+ * Keyed by gameId but spelled with `_` in the event, the same way the route events are.
+ */
+export const TASK_EVENTS: Readonly<Record<string, { first: string; retry: string }>> = Object.fromEntries(
+  [
+    'alphabet.quiz',
+    'ordleg.read',
+    'ordleg.spelling',
+    'math.counting',
+    'math.addition',
+    'math.subtraction',
+    'math.boat',
+    'math.comparison',
+    'math.patterns',
+    'colors.quiz',
+    'colors.farvejagt',
+    'colors.nuancer',
+    'colors.ramfarven',
+    'english.listen',
+    'english.word',
+  ].map((id) => {
+    const key = id.replace('.', '_')
+    return [id, { first: `task:${key}:first`, retry: `task:${key}:retry` }]
+  }),
+)
+
+/** The task event for a completed task, or null for a game that does not report answers. */
+export function taskEventFor(gameId: string, firstTry: boolean): string | null {
+  const pair = Object.prototype.hasOwnProperty.call(TASK_EVENTS, gameId) ? TASK_EVENTS[gameId] : undefined
+  if (!pair) return null
+  return firstTry ? pair.first : pair.retry
+}
+
+/**
+ * WHAT KIND OF DEVICE, AND APP OR BROWSER — sent with every `app_open` (2026-11-28, §9.6).
+ *
+ * Six coarse buckets and nothing finer: never a model, an OS version, a screen size or a locale. Each of
+ * those is harmless alone and together a fingerprint, which is the line the whole counter is built not
+ * to cross (`usagePing.ts` header). Six buckets across all of Denmark identify no one.
+ *
+ * The question it answers: the app is designed for an iPad, and we did not know how many sittings
+ * happen on an iPhone or in a browser — which decides whether iPhone-only work (the zoomed header) is
+ * worth doing.
+ */
+export const PLATFORM_EVENTS = {
+  ipadApp: 'platform:ipad_app',
+  iphoneApp: 'platform:iphone_app',
+  ipadWeb: 'platform:ipad_web',
+  iphoneWeb: 'platform:iphone_web',
+  androidWeb: 'platform:android_web',
+  desktopWeb: 'platform:desktop_web',
+} as const
+
+/**
+ * Pure classifier, so it is testable without a browser. iPadOS (Safari AND the app's WKWebView) reports
+ * a desktop "Macintosh" user agent by default, so an iPad is recognised by that plus a touch screen —
+ * the same rule `src/utils/deviceDetection.ts` uses. There is no Android app, so Android is web only;
+ * an Android UA inside the shell would be a build nobody shipped, and it falls through to web.
+ */
+export function platformEventFor(input: {
+  userAgent: string
+  maxTouchPoints: number
+  shell: boolean
+}): string {
+  const ua = input.userAgent || ''
+  const iphone = /iPhone|iPod/.test(ua)
+  const ipad = !iphone && (/iPad/.test(ua) || (/Macintosh/.test(ua) && input.maxTouchPoints > 1))
+  if (input.shell && ipad) return PLATFORM_EVENTS.ipadApp
+  if (input.shell && iphone) return PLATFORM_EVENTS.iphoneApp
+  if (ipad) return PLATFORM_EVENTS.ipadWeb
+  if (iphone) return PLATFORM_EVENTS.iphoneWeb
+  if (/Android/.test(ua)) return PLATFORM_EVENTS.androidWeb
+  return PLATFORM_EVENTS.desktopWeb
+}
+
+/** How long a child must stay in one game, in ACTIVE time, for it to count as played rather than tried. */
+export const STAY_AFTER_MS = 30_000
+
+/**
  * Pathname → event key. EXACT matches only.
  *
  * `/learning/memory/:type` is listed by its two real types rather than by its pattern: `:type` is a URL
@@ -261,6 +353,32 @@ export const ROUTE_EVENTS: Readonly<Record<string, string>> = {
   '/voicelab': 'route:voicelab',
 }
 
+/**
+ * PLAYED, NOT JUST OPENED — one per visit to a GAME screen that lasts {@link STAY_AFTER_MS} of active
+ * time (2026-11-28, §9.6). `stay:x / route:x` is the share of openings that turned into play.
+ *
+ * Complements the session ladder rather than replacing it: `session:*` says how long the APP was used
+ * in a sitting, and cannot say which game held the child — fifteen minutes spread over six games and
+ * fifteen in one read the same there.
+ *
+ * Games only. Doors, home, the book and the info pages are places a child passes through or reads,
+ * and "stayed 30 seconds on the home page" means nothing.
+ */
+const NOT_A_GAME = new Set([
+  'route:home',
+  'route:album',
+  'route:privacy',
+  'route:support',
+  'route:voicelab',
+  'route:ordleg_menu',
+  'route:krea_menu',
+])
+export const STAY_EVENTS: Readonly<Record<string, string>> = Object.fromEntries(
+  Object.values(ROUTE_EVENTS)
+    .filter((e) => !NOT_A_GAME.has(e) && !e.startsWith('route:door_'))
+    .map((e) => [e, `stay:${e.slice('route:'.length)}`]),
+)
+
 // WHAT IS DELIBERATELY NOT COUNTED (owner decision, 2026-09-18 — a decision, not an oversight):
 // every screen that is not a URL. The adult area ("Indstillinger") is a MUI `Dialog`, not a route, so
 // `location.pathname` never changes for it; the same is true of the profile picker ("Hvem spiller?"),
@@ -311,6 +429,9 @@ export const USAGE_EVENTS: readonly string[] = [
   ...Object.values(SIGNIN_EVENTS),
   ...Object.values(KREA_EVENTS),
   KREA_BUILT_EVENT,
+  ...Object.values(TASK_EVENTS).flatMap((p) => [p.first, p.retry]),
+  ...Object.values(PLATFORM_EVENTS),
+  ...Object.values(STAY_EVENTS),
   ...SESSION_MARKS.map((m) => m.event),
   ...Object.values(ROUTE_EVENTS),
   ...Object.values(PRE_DOOR_ROUTE_EVENTS),

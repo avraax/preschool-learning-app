@@ -690,6 +690,40 @@ The route is staging-only until the game releases, so production sees neither ke
 
 ---
 
+### 9.6 2026-11-28 — first try per game, played-30s per game, device bucket, `session:30min`
+
+Read against 30 days of production (~70 sittings/week) before adding anything. Four additions, all in
+the same `day × event × version` table — **no new column, no migration, no new App Privacy data type.**
+
+- **`task:<game>:first` / `:retry`** (15 quiz games, 30 keys). Difficulty is static and tuned by hand,
+  and the tuning had nothing to read. One per completed task from `useTaskRun.completeTask(firstTry)` —
+  the one seam every task game shares — so `first / (first + retry)` is a first-try rate per game per
+  day. Krea (always `firstTry: true`, already has `krea:finished_*`) and memory (never reaches
+  `useTaskRun`) are excluded; a test scans `src/components` for task gameIds so a new quiz cannot ship
+  uncounted.
+- **`stay:<game>`** (every game route; never doors, home, Min Bog or the info pages). One per visit that
+  lasts 30 s of ACTIVE time — the session ladder's clock, so background time never counts. It
+  complements the ladder rather than replacing it: `session:*` is the length of the sitting and cannot say
+  which game held the child. **Door counts are NOT interest** — every back arrow lands on a door, so
+  `route:door_*` ran ~4× the game opens; `stay:x / route:x` is the reading to use.
+- **`platform:{ipad,iphone}_app` / `{ipad,iphone,android,desktop}_web`**, in the same request as every
+  `app_open`. Six buckets, never a model, OS version, screen size or locale (each alone harmless, together
+  a fingerprint). iPadOS reports a desktop "Macintosh" UA in Safari and the WKWebView, so an iPad is that
+  plus a touch screen. Question it answers: how much iPhone-only work (the zoomed header) is worth.
+- **`session:30min`** — 22% of sittings already passed 15 minutes, so the ladder's top was cut off.
+
+**Considered and NOT added:** the active difficulty level (only 3 visits to Læring in 30 days, so it would
+measure the default); audio/TTS failure counts from the device (Apple's "Other Diagnostic Data" — a new
+App Privacy type plus a `PrivacyInfo.xcprivacy` change, i.e. a new binary; count live synthesis on the
+server in `api/tts-azure` instead if it is ever needed); any per-install id, hour, OS version or model.
+
+**App Store Connect: no change.** Everything above is *Product Interaction*, *not linked*, *Analytics*,
+already declared (listing.md §3.3) and in `PrivacyInfo.xcprivacy`. No third party is involved, so
+Guideline 1.3 has no subject. The privacy policy's enumeration of what is counted was updated (DA and
+EN — the EN one had been stale since 1.2) and its date moved to 28 November 2026.
+
+---
+
 ## 10. Naming: it is the SETTINGS AREA
 
 Owner, 2026-10-17: **do not call it "the adult area" or "adult tools" in writing.** It is the

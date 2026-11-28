@@ -343,3 +343,16 @@ test('the weekly-reminder funnel is wired to every step it counts', () => {
   const app = read('../src/App.tsx')
   assert.match(app, /reminders\.start\(\)/, 'App no longer starts the reminder service — no tap is ever counted')
 })
+
+test('task results are reported from the ONE shared seam, with the real first-try flag', () => {
+  // `useTaskRun.completeTask` is where every quiz game's task ends; a call anywhere else would let a
+  // game count twice or not at all. Reported inside the `gameId` branch so a gameless run stays silent.
+  const hook = code(readFileSync(new URL('../src/hooks/useTaskRun.ts', import.meta.url), 'utf8'))
+  assert.match(hook, /if \(gameId\) \{[\s\S]*?reportTaskResult\(gameId, firstTry\)/, 'useTaskRun no longer reports task results')
+})
+
+test('the device bucket travels with BOTH kinds of app_open — cold start and resume', () => {
+  const opens = serviceCode.match(/post\(\[APP_OPEN_EVENT, \.\.\.platformEvent\(\)\]/g) ?? []
+  assert.equal(opens.length, 2, `expected the bucket on both opens, found ${opens.length}`)
+  assert.ok(!/post\(\[APP_OPEN_EVENT\]/.test(serviceCode), 'an app_open is sent without its device bucket')
+})

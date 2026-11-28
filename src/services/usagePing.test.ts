@@ -22,6 +22,7 @@ import {
   reportStickersEarned,
   reportAppOpen,
   reportRoute,
+  reportTaskResult,
 } from './usagePing.ts'
 
 // THE PROMISE THIS PINS (owner, 2026-09-18, restated 2026-09-20): a usage ping must never reach the
@@ -61,7 +62,9 @@ test('app_open is sent IMMEDIATELY and alone, never batched', async () => {
     await settle()
     // The headline number must not wait for a flush that a backgrounded iOS app may never run.
     assert.equal(f.calls.length, 1, 'app_open did not go out on its own')
-    assert.deepEqual(bodyOf(f.calls[0]).events, ['app_open'])
+    // The device bucket rides IN the open's own request (Node's global navigator → desktop_web), so
+    // the two always count the same sittings. Nothing else may join it.
+    assert.deepEqual(bodyOf(f.calls[0]).events, ['app_open', 'platform:desktop_web'])
   } finally {
     f.restore()
   }
@@ -431,7 +434,7 @@ test('a resumed session is sent IMMEDIATELY, never left in the batch', async () 
     visibility('visible')
     await settle()
     const body = JSON.parse(String(f.calls[before].init.body)) as { events: string[] }
-    assert.deepEqual(body.events, ['app_open'], 'the resume did not go out on its own')
+    assert.deepEqual(body.events, ['app_open', 'platform:desktop_web'], 'the resume did not go out on its own')
   } finally {
     f.restore()
     __resetUsagePingForTests()
@@ -844,6 +847,92 @@ test('reporting a finish never throws into the ceremony it precedes', async () =
   try {
     reportKreaFinished('guide')  // must not throw
     await settle()
+  } finally {
+    f.restore()
+    __resetUsagePingForTests()
+  }
+})
+
+// ---- 2026-11-28: first-try per game, played-30s per game, device bucket (usage-analytics §9.6) ----
+
+test('a completed task reports first-try or retry for its game, batched', async () => {
+  __resetUsagePingForTests()
+  const f = installFetch(ok)
+  try {
+    reportTaskResult('math.addition', true)
+    reportTaskResult('math.addition', false)
+    await settle()
+    assert.equal(f.calls.length, 0, 'a task result was sent immediately — it must batch')
+    __flushUsagePingForTests()
+    await settle()
+    assert.deepEqual(bodyOf(f.calls[0]).events, ['task:math_addition:first', 'task:math_addition:retry'])
+  } finally {
+    f.restore()
+    __resetUsagePingForTests()
+  }
+})
+
+test('Krea and unknown games report NO task result', async () => {
+  __resetUsagePingForTests()
+  const f = installFetch(ok)
+  try {
+    reportTaskResult('krea.guide', true)
+    reportTaskResult('quiz.whatever', false)
+    __flushUsagePingForTests()
+    await settle()
+    assert.equal(f.calls.length, 0, 'a game without task events still reported one')
+  } finally {
+    f.restore()
+    __resetUsagePingForTests()
+  }
+})
+
+test('a game visit counts as PLAYED after 30s of active time, once — and never on a door', async () => {
+  __resetUsagePingForTests()
+  const f = installFetch(ok)
+  try {
+    reportAppOpen()
+    reportRoute('/math/addition', true)
+    __tickSessionForTests(15_000)
+    __tickSessionForTests(10_000)
+    __flushUsagePingForTests()
+    await settle()
+    const early = f.calls.flatMap((c) => bodyOf(c).events)
+    assert.ok(!early.includes('stay:math_addition'), 'counted as played before 30s')
+    __tickSessionForTests(15_000)
+    __tickSessionForTests(15_000)
+    __tickSessionForTests(15_000)
+    __flushUsagePingForTests()
+    await settle()
+    const all = f.calls.flatMap((c) => bodyOf(c).events)
+    assert.equal(all.filter((e) => e === 'stay:math_addition').length, 1, 'expected exactly one stay')
+
+    // A door is passed through, not played.
+    reportRoute('/math', true)
+    for (let i = 0; i < 4; i++) __tickSessionForTests(15_000)
+    __flushUsagePingForTests()
+    await settle()
+    const after = f.calls.flatMap((c) => bodyOf(c).events)
+    assert.ok(!after.some((e) => e.startsWith('stay:door')), 'a door counted as played')
+  } finally {
+    f.restore()
+    __resetUsagePingForTests()
+  }
+})
+
+test('leaving a game before 30s sends no stay for it', async () => {
+  __resetUsagePingForTests()
+  const f = installFetch(ok)
+  try {
+    reportAppOpen()
+    reportRoute('/farver/quiz', true)
+    __tickSessionForTests(15_000)
+    reportRoute('/farver', true)
+    for (let i = 0; i < 4; i++) __tickSessionForTests(15_000)
+    __flushUsagePingForTests()
+    await settle()
+    const all = f.calls.flatMap((c) => bodyOf(c).events)
+    assert.ok(!all.includes('stay:farver_quiz'), 'a 15s visit counted as played')
   } finally {
     f.restore()
     __resetUsagePingForTests()

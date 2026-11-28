@@ -219,3 +219,73 @@ function readVersion(): string {
   assert.ok(m, 'could not read the version out of src/config/version.ts')
   return m![1]
 }
+
+// ---- 2026-11-28 additions (docs/usage-analytics.md §9.6) ---------------------------------------
+
+test('the device bucket is one of SIX coarse values, and an iPad is recognised by its desktop UA', async () => {
+  const { platformEventFor, PLATFORM_EVENTS } = await import('./usageEvents.ts')
+  const ipadUa = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko)'
+  const iphoneUa = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_7 like Mac OS X) AppleWebKit/605.1.15'
+  const androidUa = 'Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 Chrome/120 Mobile'
+  assert.equal(platformEventFor({ userAgent: ipadUa, maxTouchPoints: 5, shell: true }), 'platform:ipad_app')
+  assert.equal(platformEventFor({ userAgent: ipadUa, maxTouchPoints: 5, shell: false }), 'platform:ipad_web')
+  // The same UA with no touch screen is a real Mac.
+  assert.equal(platformEventFor({ userAgent: ipadUa, maxTouchPoints: 0, shell: false }), 'platform:desktop_web')
+  assert.equal(platformEventFor({ userAgent: iphoneUa, maxTouchPoints: 5, shell: true }), 'platform:iphone_app')
+  assert.equal(platformEventFor({ userAgent: iphoneUa, maxTouchPoints: 5, shell: false }), 'platform:iphone_web')
+  assert.equal(platformEventFor({ userAgent: androidUa, maxTouchPoints: 5, shell: false }), 'platform:android_web')
+  assert.equal(platformEventFor({ userAgent: '', maxTouchPoints: 0, shell: false }), 'platform:desktop_web')
+  // Coarse BY CONSTRUCTION: no model, version or size can ever be in the name.
+  assert.equal(Object.keys(PLATFORM_EVENTS).length, 6)
+  for (const e of Object.values(PLATFORM_EVENTS)) {
+    assert.ok(isUsageEvent(e), `${e} would be dropped`)
+    assert.ok(!/\d/.test(e), `${e} carries a number — that is a version or a model`)
+  }
+})
+
+test('every task event is accepted, and Krea / memory have none', async () => {
+  const { TASK_EVENTS, taskEventFor } = await import('./usageEvents.ts')
+  for (const [id, pair] of Object.entries(TASK_EVENTS)) {
+    assert.ok(isUsageEvent(pair.first) && isUsageEvent(pair.retry), `${id} would be dropped`)
+  }
+  for (const id of ['krea.guide', 'krea.color', 'krea.beads', 'memory.letters', 'memory.numbers', '__proto__', 'toString']) {
+    assert.equal(taskEventFor(id, true), null, `${id} reports task results`)
+  }
+})
+
+test('every task game in the source reports task results — a new game cannot silently go dark', async () => {
+  const { TASK_EVENTS } = await import('./usageEvents.ts')
+  const { readdirSync } = await import('node:fs')
+  const { join } = await import('node:path')
+  const ids = new Set<string>(['math.addition', 'math.subtraction']) // MathOperationGame picks one at runtime
+  const walk = (dir: string): void => {
+    for (const ent of readdirSync(dir, { withFileTypes: true })) {
+      const p = join(dir, ent.name)
+      if (ent.isDirectory()) walk(p)
+      else if (p.endsWith('.tsx') && !p.endsWith('.test.tsx')) {
+        for (const m of readFileSync(p, 'utf8').matchAll(/gameId: '([a-z]+\.[a-z]+)'/g)) ids.add(m[1])
+      }
+    }
+  }
+  walk(new URL('../components', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'))
+  assert.ok(ids.size > 10, `found only ${ids.size} gameIds — the scan is broken`)
+  for (const id of ids) {
+    if (id.startsWith('krea.') || id.startsWith('memory.')) continue
+    assert.ok(TASK_EVENTS[id], `${id} completes tasks but has no TASK_EVENTS entry — its answers go uncounted`)
+  }
+})
+
+test('stay events cover every GAME route and no door, home or info page', async () => {
+  const { STAY_EVENTS } = await import('./usageEvents.ts')
+  for (const [route, stay] of Object.entries(STAY_EVENTS)) {
+    assert.ok(isUsageEvent(stay), `${stay} would be dropped`)
+    assert.ok(!/door_|home|album|privacy|support|voicelab|_menu/.test(route), `${route} is not a game`)
+  }
+  for (const game of ['route:math_addition', 'route:krea_blocks', 'route:krea_draw', 'route:memory_letters', 'route:alphabet_learn']) {
+    assert.ok(STAY_EVENTS[game], `${game} has no stay event`)
+  }
+})
+
+test('the session ladder reaches 30 minutes', () => {
+  assert.ok(isUsageEvent('session:30min'))
+})

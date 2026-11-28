@@ -48,7 +48,11 @@ import {
   SESSION_MARKS,
   SETTINGS_PANE_EVENTS,
   SIGNIN_EVENTS,
+  STAY_AFTER_MS,
+  STAY_EVENTS,
   eventForPath,
+  platformEventFor,
+  taskEventFor,
   type AdultStep,
   type KreaPiece,
   type NotifyStep,
@@ -56,6 +60,27 @@ import {
   type SignInStep,
 } from '../config/usageEvents.ts'
 import { devSessionGapMs } from '../utils/devHarness.ts'
+import { isNativeShell } from '../config/runtimeTarget.ts'
+
+/**
+ * The coarse device bucket that rides along with every `app_open` (`PLATFORM_EVENTS`). Read live, not
+ * cached at import, and contained: a missing `navigator` (Node tests) or a throwing getter must not cost
+ * the `app_open` it travels with — the open is the number that matters, the bucket is a bonus.
+ */
+function platformEvent(): string[] {
+  try {
+    const nav = (globalThis as { navigator?: { userAgent?: string; maxTouchPoints?: number } }).navigator
+    return [
+      platformEventFor({
+        userAgent: nav?.userAgent ?? '',
+        maxTouchPoints: nav?.maxTouchPoints ?? 0,
+        shell: isNativeShell(),
+      }),
+    ]
+  } catch {
+    return []
+  }
+}
 
 /**
  * `apiUrl()` IS LOAD-BEARING, not a nicety. In the native shell the page origin is
@@ -201,6 +226,14 @@ let marksSent = 0
 let ticker: ReturnType<typeof setInterval> | null = null
 
 /**
+ * The game screen the child is on, if it still owes a `stay:*` (`STAY_EVENTS`), and the active time at
+ * which they entered it. Cleared once sent, and replaced on every route change — so it is at most one
+ * per VISIT, and leaving before 30s sends nothing.
+ */
+let stayEvent: string | null = null
+let stayStartMs = 0
+
+/**
  * Accumulate ACTIVE time and emit any mark just passed.
  *
  * THE CAP IS THE POINT. `delta` is clamped to twice the tick, so a device that suspended our timers
@@ -218,6 +251,13 @@ function tickSession(now: number): void {
     // that never fires would cost exactly the number this ladder exists to produce.
     post([SESSION_MARKS[marksSent].event], false)
     marksSent++
+  }
+  // Same ACTIVE clock as the ladder, so time in the background never makes a visit count as play.
+  // Batched: one per game visit, and losing a few to an unflushed buffer only undercounts.
+  if (stayEvent && activeMs - stayStartMs >= STAY_AFTER_MS) {
+    buffer.push(stayEvent)
+    stayEvent = null
+    arm()
   }
 }
 
@@ -239,6 +279,8 @@ function stopTicker(): void {
 function beginSession(now: number): void {
   activeMs = 0
   marksSent = 0
+  // The child may still be on the same game across a resume; its clock restarts with the sitting's.
+  stayStartMs = 0
   lastTickAt = now
   startTicker()
 }
@@ -249,7 +291,7 @@ function maybeCountResume(now: number): void {
   // Clear BOTH signals, or the route event that follows a visibility resume counts a second time.
   lastHiddenAt = null
   lastActivityAt = now
-  post([APP_OPEN_EVENT], true)
+  post([APP_OPEN_EVENT, ...platformEvent()], true)
   beginSession(now)
 }
 
@@ -312,7 +354,8 @@ export function reportAppOpen(): void {
     const now = Date.now()
     lastActivityAt = now
     installHideListeners()
-    post([APP_OPEN_EVENT], false)
+    // The device bucket travels IN the open's own request, so the two can never disagree in count.
+    post([APP_OPEN_EVENT, ...platformEvent()], false)
     beginSession(now)
   } catch {
     /* unreachable today, and still contained — this is called from a useEffect */
@@ -337,6 +380,9 @@ export function reportRoute(pathname: string, fourDoors = false): void {
     const now = Date.now()
     maybeCountResume(now)
     lastActivityAt = now
+    // AFTER the resume check, which may restart the active clock this is measured against.
+    stayEvent = STAY_EVENTS[event] ?? null
+    stayStartMs = activeMs
     buffer.push(event)
     // Never let the buffer exceed what one request may carry — flush instead of dropping.
     if (buffer.length >= MAX_EVENTS_PER_REQUEST) flush()
@@ -357,8 +403,27 @@ export function __resetUsagePingForTests(): void {
   sessionGapMs = 30 * 60 * 1000
   activeMs = 0
   marksSent = 0
+  stayEvent = null
+  stayStartMs = 0
   lastTickAt = Date.now()
   stopTicker()
+}
+
+/**
+ * One completed quiz task, split by first try (`TASK_EVENTS`). Called from the one shared seam,
+ * `useTaskRun.completeTask`, so no game can forget it. Batched — several per minute while playing.
+ * A gameId with no task events (Krea, anything new) reports nothing.
+ */
+export function reportTaskResult(gameId: string, firstTry: boolean): void {
+  try {
+    const event = taskEventFor(gameId, firstTry)
+    if (!event) return
+    buffer.push(event)
+    if (buffer.length >= MAX_EVENTS_PER_REQUEST) flush()
+    else arm()
+  } catch {
+    /* a counter may never break an answer */
+  }
 }
 
 /** Test seam only — shrink the 30-minute session gap so a test need not wait for it. */
