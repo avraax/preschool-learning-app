@@ -89,7 +89,8 @@ the child's only correction is "tap it again".**
   near-sharp (radius 0.01), clay cubes softly rounded (0.035, was 0.08). Tabs and chips all WHITE.
 - **Stacking on a hung window/door** goes into the wall line behind it; a roof ignores hung panels.
 - **Round 2 pieces, NO catch-all tab** ("meaningful categories"): seven tabs — Klodser, Hus (building parts),
-  Have (hegn, bænk, lygtepæl, postkasse, flagstang, gynge, rutsjebane, sandkasse, trampolin, telt), Natur (+
+  Legeplads (gynge, rutsjebane, sandkasse, trampolin, telt, bænk, lygtepæl; hegn, postkasse, flagstang went to
+  Hus — "fence and bench don't fit" a tab whose picture is a swing: ONE theme per tab), Natur (+
   solsikke, svamp), Dyr (+ fisk), Folk, Køretøjer (bil, traktor, cykel, båd). Båd and fisk on water only. No
   chimney (it would need something on a roof). Tabs 3+2+2 in landscape, 4+3 on a phone.
 - **The pond keeps moving** 20 s after the last touch at 10 fps, then rests (0 frames on an untouched iPad).

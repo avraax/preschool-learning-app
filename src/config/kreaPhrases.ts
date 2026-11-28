@@ -76,7 +76,7 @@ export const BLOCK_NEW_PIECE_NAME = {
 /** Every piece but the cube (which says its colour), by kind. */
 export const BLOCK_PIECE_NAME = { ...BLOCK_MATERIAL_NAME, ...BLOCK_SPECIAL_NAME, ...BLOCK_NEW_PIECE_NAME } as const
 /** The panel's four picture tabs, said when picked (a tab is a picture, not a word, to a non-reader). */
-export const BLOCK_TAB_NAME = { klodser: 'klodser', hus: 'hus', natur: 'natur', have: 'have', dyr: 'dyr', folk: 'mennesker', trafik: 'køretøjer' } as const
+export const BLOCK_TAB_NAME = { klodser: 'klodser', hus: 'hus', natur: 'natur', legeplads: 'legeplads', dyr: 'dyr', folk: 'mennesker', trafik: 'køretøjer' } as const
 
 /** Every Krea line the app can speak — the enumerator walks this, and the guards read it too. */
 export function allKreaLines(): string[] {

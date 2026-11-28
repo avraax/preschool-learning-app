@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28T21:25:29.017Z",
+  "updatedAt": "2026-11-28T21:33:03.384Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -33384,6 +33384,14 @@
       "text": "køretøjer",
       "group": "krea",
       "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|legeplads": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "legeplads",
+      "group": "krea",
+      "updatedAt": 1795901583383
     }
   }
 }

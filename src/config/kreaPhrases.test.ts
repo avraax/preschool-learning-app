@@ -23,7 +23,7 @@ test('the Krea lines say exactly this', () => {
     sandbox: 'sandkasse', trampoline: 'trampolin', flag: 'flagstang', mailbox: 'postkasse', tent: 'telt',
     man: 'mand', woman: 'kvinde', boy: 'dreng', girl: 'pige', baby: 'baby', grandma: 'bedstemor', grandpa: 'bedstefar',
   })
-  assert.deepEqual(BLOCK_TAB_NAME, { klodser: 'klodser', hus: 'hus', natur: 'natur', have: 'have', dyr: 'dyr', folk: 'mennesker', trafik: 'køretøjer' })
+  assert.deepEqual(BLOCK_TAB_NAME, { klodser: 'klodser', hus: 'hus', natur: 'natur', legeplads: 'legeplads', dyr: 'dyr', folk: 'mennesker', trafik: 'køretøjer' })
   for (const l of [NEW_BUILD_LINE, ...Object.values(BLOCK_PIECE_NAME), ...Object.values(BLOCK_TAB_NAME), 'Byggeklodser']) assert.ok(allKreaLines().includes(l), l)
   assert.deepEqual(PALETTE_13.map((c) => KREA_COLOR_NAME[c]), [
     'rød', 'orange', 'gul', 'lysegrøn', 'grøn', 'lyseblå', 'blå', 'lilla', 'lyserød', 'beige', 'brun', 'sort', 'hvid',

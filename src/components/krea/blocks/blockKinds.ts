@@ -21,7 +21,7 @@ export type PieceShape =
   | 'tile'
 
 /** The panel's folder tabs (owner 2026-11-28: four, then people got their own — "a man, a woman, a girl, a boy and a baby"). */
-export const PIECE_TABS = ['klodser', 'hus', 'have', 'natur', 'dyr', 'folk', 'trafik'] as const
+export const PIECE_TABS = ['klodser', 'hus', 'legeplads', 'natur', 'dyr', 'folk', 'trafik'] as const
 export type PieceTab = (typeof PIECE_TABS)[number]
 
 export interface PieceInfo {
@@ -57,7 +57,7 @@ export const PIECES = {
   window: { shape: 'panel', tab: 'hus', w: 2, h: 2, attach: true, turns: true, tinted: false, support: false },
   door: { shape: 'panel', tab: 'hus', w: 2, h: 3, attach: true, turns: true, tinted: false, support: false },
   roof: { shape: 'roof', tab: 'hus', w: 1, h: 1, attach: false, turns: true, tinted: true, support: false },
-  fence: { shape: 'panel', tab: 'have', w: 1, h: 1, attach: false, turns: true, tinted: false, support: true },
+  fence: { shape: 'panel', tab: 'hus', w: 1, h: 1, attach: false, turns: true, tinted: false, support: true },
   stairs: { shape: 'stairs', tab: 'hus', w: 1, h: 1, attach: true, turns: true, tinted: false, support: false },
   appleTree: obj('natur', 3),
   pine: obj('natur', 3),
@@ -86,16 +86,17 @@ export const PIECES = {
   baby: obj('folk'),
   grandma: obj('folk', 2),
   grandpa: obj('folk', 2),
-  // Round 2 (owner 2026-11-28): no catch-all tab — the garden (Have) and the vehicles (Køretøjer).
-  bench: obj('have'),
-  lamp: obj('have', 2),
-  mailbox: obj('have'),
-  flag: obj('have', 3),
-  swing: { ...obj('have', 2), w: 2 },
-  slide: { ...obj('have', 2), w: 2 },
-  sandbox: obj('have'),
-  trampoline: obj('have'),
-  tent: obj('have', 1, true),
+  // Round 2 (owner 2026-11-28): no catch-all tab, every tab ONE theme a child sees in its picture — what
+  // stands at a house (postkasse, flagstang) is Hus; the playground (with its bench and lamp) is Legeplads.
+  mailbox: obj('hus'),
+  flag: obj('hus', 3),
+  swing: { ...obj('legeplads', 2), w: 2 },
+  slide: { ...obj('legeplads', 2), w: 2 },
+  sandbox: obj('legeplads'),
+  trampoline: obj('legeplads'),
+  tent: obj('legeplads', 1, true),
+  bench: obj('legeplads'),
+  lamp: obj('legeplads', 2),
   car: obj('trafik', 1, true),
   tractor: obj('trafik'),
   bike: obj('trafik'),

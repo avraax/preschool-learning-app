@@ -37,13 +37,13 @@ test('the owner\'s piece decisions: window 2×2, door 2×3, what turns, what tak
   assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).tinted).sort(), ['boat', 'car', 'cube', 'flower', 'roof', 'sunflower', 'tent'])
   assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).onWater).sort(), ['boat', 'fish'])
   // No catch-all tab (owner 2026-11-28): every piece belongs somewhere meaningful.
-  assert.deepEqual(PIECE_TABS, ['klodser', 'hus', 'have', 'natur', 'dyr', 'folk', 'trafik'])
-  assert.deepEqual(piecesInTab('have'), ['fence', 'bench', 'lamp', 'mailbox', 'flag', 'swing', 'slide', 'sandbox', 'trampoline', 'tent'])
+  assert.deepEqual(PIECE_TABS, ['klodser', 'hus', 'legeplads', 'natur', 'dyr', 'folk', 'trafik'])
+  assert.deepEqual(piecesInTab('legeplads'), ['swing', 'slide', 'sandbox', 'trampoline', 'tent', 'bench', 'lamp'])
   assert.deepEqual(piecesInTab('trafik'), ['car', 'tractor', 'bike', 'boat'])
   assert.deepEqual(piecesInTab('dyr'), ['cow', 'pig', 'sheep', 'horse', 'hen', 'dog', 'cat', 'rabbit', 'duck', 'frog', 'fish'])
   assert.deepEqual(piecesInTab('folk'), ['man', 'woman', 'boy', 'girl', 'baby', 'grandma', 'grandpa'])
   assert.deepEqual(piecesInTab('natur'), ['appleTree', 'pine', 'bush', 'flower', 'sunflower', 'mushroom', 'rock', 'water', 'path'])
-  assert.deepEqual(piecesInTab('hus'), ['wood', 'brick', 'stone', 'metal', 'glass', 'window', 'door', 'roof', 'stairs'])
+  assert.deepEqual(piecesInTab('hus'), ['wood', 'brick', 'stone', 'metal', 'glass', 'window', 'door', 'roof', 'fence', 'stairs', 'mailbox', 'flag'])
 })
 
 // PRD-04 §4.8: ~30 piece layers, most empty — an empty one must cost no draw and upload nothing.

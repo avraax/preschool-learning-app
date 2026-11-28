@@ -77,7 +77,7 @@
   press('[data-krea-control=new-build]'); await sleep(300); await holdFresh()
   const panel = () => { const r = document.querySelector('[data-blocks-panel]').getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}` }
   const sizes = new Set()
-  for (const t of ['klodser', 'hus', 'have', 'natur', 'dyr', 'folk', 'trafik']) { await tabTo(t); sizes.add(panel()) }
+  for (const t of ['klodser', 'hus', 'legeplads', 'natur', 'dyr', 'folk', 'trafik']) { await tabTo(t); sizes.add(panel()) }
   check('pieces: a tab switch never resizes the panel (the build never jumps)', sizes.size === 1, [...sizes].join(' '))
   await tabTo('dyr'); await sleep(300)
   check('pieces: the animal chips are renders of the models', document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length === 11, document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length)
