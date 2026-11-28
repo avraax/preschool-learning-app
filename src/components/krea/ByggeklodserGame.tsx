@@ -742,7 +742,7 @@ const MaterialChip: React.FC<{ kind: MaterialKind; selected: boolean }> = ({ kin
 
 /** A special block (window, door) as a chip, drawn in code. */
 const SpecialChip: React.FC<{ kind: (typeof SPECIAL_KINDS)[number]; selected: boolean }> = ({ kind, selected }) => (
-  <Box aria-label={BLOCK_PIECE_NAME[kind]} aria-pressed={selected} data-blocks-special={kind} sx={[chipSx(selected), { background: '#FBF7F0', display: 'flex', alignItems: 'center', justifyContent: 'center' }]}>
+  <Box aria-label={BLOCK_PIECE_NAME[kind]} aria-pressed={selected} data-blocks-special={kind} sx={[chipSx(selected), { background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }]}>
     <svg viewBox="0 0 48 48" width="78%" height="78%" aria-hidden>
       {kind === 'window' ? (
         <g>
@@ -765,7 +765,7 @@ const SpecialChip: React.FC<{ kind: (typeof SPECIAL_KINDS)[number]; selected: bo
 
 /** A pond or path tile as a chip: a rounded patch, drawn in code (a flat tile reads badly as a 3D render). */
 const TileChip: React.FC<{ kind: 'water' | 'path'; selected: boolean }> = ({ kind, selected }) => (
-  <Box aria-label={BLOCK_PIECE_NAME[kind]} aria-pressed={selected} data-blocks-special={kind} sx={[chipSx(selected), { background: '#FBF7F0', display: 'flex', alignItems: 'center', justifyContent: 'center' }]}>
+  <Box aria-label={BLOCK_PIECE_NAME[kind]} aria-pressed={selected} data-blocks-special={kind} sx={[chipSx(selected), { background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }]}>
     <svg viewBox="0 0 48 48" width="84%" height="84%" aria-hidden>
       {kind === 'water' ? (
         <g>
@@ -797,7 +797,7 @@ const PieceChip: React.FC<{ kind: BlockKind; color: CrayonColor; thumbs: Record<
       aria-pressed={selected}
       data-blocks-special={kind}
       data-blocks-thumb={src ? 'render' : 'pending'}
-      sx={[chipSx(selected), { background: '#FBF7F0', backgroundImage: src ? `url(${src})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }]}
+      sx={[chipSx(selected), { background: '#FFFFFF', backgroundImage: src ? `url(${src})` : 'none', backgroundSize: 'cover', backgroundPosition: 'center' }]}
     />
   )
 }
@@ -825,12 +825,11 @@ const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; holdsPick: bool
         border: 'none',
         cursor: 'pointer',
         touchAction: 'manipulation',
-        // Picture tabs over the pieces' card: the open one is the card's white with an orange underline,
-        // the others sit back, a shade darker.
+        // Picture tabs: ALL white (owner 2026-11-28: "white in both so it looks clean"); the open one is
+        // marked by its orange underline alone, on the same white as the pictures and the chips.
         borderRadius: '12px',
-        background: active ? '#FFFFFF' : 'rgba(120, 90, 60, 0.10)',
-        boxShadow: active ? 'inset 0 -4px 0 rgba(255,170,40,0.95), 0 2px 4px rgba(60,40,20,0.10)' : 'inset 0 -3px 0 rgba(60,40,20,0.08)',
-        opacity: active ? 1 : 0.78,
+        background: '#FFFFFF',
+        boxShadow: active ? 'inset 0 -4px 0 rgba(255,170,40,0.95), 0 2px 4px rgba(60,40,20,0.10)' : '0 1px 3px rgba(60,40,20,0.12)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

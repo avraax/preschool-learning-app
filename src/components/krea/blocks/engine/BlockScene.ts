@@ -1343,7 +1343,8 @@ export class BlockScene {
     const clear = new Color()
     r.getClearColor(clear)
     const clearAlpha = r.getClearAlpha()
-    r.setClearColor('#FBF7F0', 1)
+    // White: the chips and the tabs are white, so the picture has no square of its own.
+    r.setClearColor('#FFFFFF', 1)
     r.setScissorTest(true)
     const made: Material[] = []
     try {
