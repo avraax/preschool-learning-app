@@ -86,7 +86,13 @@ gated again) — with the four front-page doors, where Krea's games stand in **F
   crawl (mipmapped tile); WebKit draws a decal under the ground on polygonOffset alone (lift it 1 cm).
 - Fill rate is the A10X's limit (2026-11-28): `DPR_CAP` 1.5, no MSAA, ground anisotropy ≤ 4, no
   `preserveDrawingBuffer` — the feedback shot gets a same-task `snapshot()` still via `BEFORE_CAPTURE_EVENT`.
-- Probe: `.claude/skills/ui-screenshot/blocks-probe.js` (Let + Normal, `FAILED: []`).
+- Pieces (PRD-04): `blockKinds.ts` is the table (tab, footprint, attach/turns/tinted/support). Turn (same
+  piece tapped again) and repaint (colour cube on roof/flower) are `plan()` branches — still ONE resolver.
+  Panels fit the wall (`fitPanel` scores); the roof floods the building in 3D and rests on its highest BOX
+  (taller panels run up under the eaves); tiles live at y = −1; models stand only on ground/tile/box.
+  Models are code (`models.ts`, no art), chips are the scene's own renders, the ghost is the piece. The
+  pond's ripples move only on drawn frames (`uTime` set in `render()`), never a loop. Session format v2.
+- Probe: `.claude/skills/ui-screenshot/blocks-probe.js` (Let + Normal + pieces, `FAILED: []`).
 
 ## Persistence & controls
 - **"Ny …?" clears only after a HOLD** (`HOLD_CONFIRM_MS`, a ring fills; a tap wiggles) and every game's

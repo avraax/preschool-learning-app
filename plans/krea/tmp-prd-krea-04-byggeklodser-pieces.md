@@ -1,6 +1,8 @@
 # PRD — Krea 04: Byggeklodser pieces (smart doors/windows, tap to turn, roof, nature, animals, tiles)
 
-**Status:** authored 2026-11-28, **NOT implemented**. Source: staging feedback HFXG8 (build 144bac4,
+**Status:** authored 2026-11-28; **IMPLEMENTED the same day** (W0 013cad9, W1+W2 1f196be, W3 e1176ef,
+window ac9536f). The owner reviewed it live on localhost while it was built; those answers are §2c and
+WIN over anything above them. Source: staging feedback HFXG8 (build 144bac4,
 `/krea/klodser`) + three rounds of owner answers the same day.
 **Supersedes, in `tmp-prd-krea-03-byggeklodser.md`:** §2.2.7 / §4.6 "there is never a rotate step" (now:
 tap the same piece again turns it), §8 "more specials (trees, flowers, figures, props)" out of scope (now
@@ -59,6 +61,30 @@ the child's only correction is "tap it again".**
 9. **Tapping a roof or flower with a colour cube repaints it** (one undo step). The roof and flower chips
    show the current colour.
 10. **Animals: the spoken name on pick only**, no animal sounds this round.
+
+## 2c. Owner's live review, 2026-11-28 — overrides §2/§2b/§4 where they differ, do not re-litigate
+
+- **People get their own tab, Folk** ("a man, a woman, a girl, a boy and a baby"): mand, kvinde, dreng,
+  pige, baby (sitting, 1 cell), bedstemor, bedstefar; barn/voksen left Dyr. Tab spoken "mennesker". People
+  chips share ONE camera distance so they are to scale, centred in the chip.
+- **Nothing may look like it hovers**: every model gets a contact shadow sized to it; door/window feet are
+  flush with the floor; models stand only on ground, a tile or a BOX top (never a door's edge or a stair).
+- **The pond must look watery**: a bank rim, a depth-shaded colour per build, two drifting ripple layers
+  (moving only on frames drawn anyway — still 0 frames at rest), more sky at a low angle; animals in the
+  pond sink to the waterline with a ring that spreads as they land.
+- **Arms** hang from the shoulders, touching the body. **The horse** got a forward neck and long head (it
+  read as a llama).
+- **Fences join** their neighbours: a post per cell, a half rail to each neighbouring fence (or box wall)
+  — real corners and crossings; a lone fence keeps its facing's line.
+- **Window glass is see-through** like the glass box: the window is code (frame + cross + sill + a glass
+  pane in a transparent layer); `face-window.webp` left the set.
+- **Roof**: rests on the building's highest BOX; a door/window taller than the walls runs up under the
+  eaves and keeps its cells (§4.4's "lift over it" was tried and floated). Roof-tile rows on the slopes.
+  The roof chip shows the roof over a FAINT ghost of a house (a solid house read as "place a house"); the
+  Hus tab is a drawn house. Stairs show tread vs riser and are rendered from the side.
+- **Panel**: three chips wide in landscape (a four-wide tray made it "take quite a bit of space"); the five
+  tabs stand in two rows (3 over 2) there, one row on phones. Selected ring stays inside the 6 px gap.
+- Polish (no art): tab content eases in; a bounced tap wiggles the chip in hand.
 
 ## 2b. The UX rules (owner asked for these to be thought through — they are part of the spec)
 

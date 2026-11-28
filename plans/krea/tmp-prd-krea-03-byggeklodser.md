@@ -590,6 +590,10 @@ before play). Owner's decisions, commit `e6fae32`:
 - Verified rung 1+2 (Chrome + WebKit): move onto another block's top, undo, tap still places, unmoved
   hold unchanged; horizon probe; Normal regression. UNKNOWN (rung 3): whether 450 ms feels right.
 
+### 2026-11-28 — PRD-04 (HFXG8): pieces, tabs, turn, roof, nature, animals, people
+Superseded in part by `tmp-prd-krea-04-byggeklodser-pieces.md` (implemented): tap the same piece to turn it,
+one-tap roof, windows 2x2 and see-through, 27 code-built models in five tabs, ponds/paths. Read its §2c first.
+
 ### After the sixth look (2026-11-07) — the current shape, read this first
 - **Levels:** Let = a 14² plate standing on plain grass; **Normal and Svær = the same 128² open world**
   (owner: "Normal and Svær see the same game"; `krea.blocks` is in difficulty `EXEMPT`). Every level is
