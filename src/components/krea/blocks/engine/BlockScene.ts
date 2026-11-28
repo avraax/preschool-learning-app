@@ -54,6 +54,8 @@ import {
   DynamicDrawUsage,
   Euler,
   Quaternion,
+  Frustum,
+  Sphere,
   type Material,
   type Texture,
   type Object3D,
@@ -125,8 +127,7 @@ const PANEL_OUT = -(0.5 - PANEL_DEPTH / 2 - 0.01)
  */
 const ROOF_EAVE = 0.34
 /** The pond's ripple frames per second while it is awake, and how long it stays awake after a touch. */
-const WATER_FPS = 10
-const WATER_CALM_MS = 20000
+const WATER_FPS = 20
 const ROOF_GABLE = 0.3
 /** The placing pop and the turning spin (PRD-04 §2b): short, bounded frames. */
 const PIECE_ANIM_MS = 160
@@ -654,28 +655,43 @@ export class BlockScene {
   /** The piece popping in or spinning round right now (bounded frames), by its anchor's key. */
   private anim: { key: string; kind: 'pop' | 'spin'; t: number } | null = null
   private pieceAnim = 0
-  /** The pond's own frames: running while there is water and the child touched the build lately. */
+  /** The pond's and the flag's own frames. */
   private waterAnim = 0
-  private lastActive = 0
+  /** Where the things that move by themselves are: a sphere per water tile and per flag cloth. */
+  private livelySpheres: { x: number; y: number; z: number; r: number }[] = []
+  private readonly frustum = new Frustum()
+  private readonly viewProj = new Matrix4()
+  private readonly probeSphere = new Sphere()
 
   /**
-   * LIVELY WATER (owner 2026-11-28: "it would be nice and lively if the water was moving a bit"): while the
-   * build has water, the ripples keep drifting at WATER_FPS for WATER_CALM_MS after the last thing the child
-   * did, then the pond comes to rest and the scene draws nothing again — never a loop that runs forever, and
-   * nothing while the page is hidden. The ticker draws with `render()` directly, so its own frames never
-   * count as activity (that would keep it alive for ever).
+   * LIVELY WATER AND FLAGS (owner 2026-11-28: "only move when in frame but then always — I don't mind the
+   * battery"): while a pond or a flag is IN THE VIEW and the page shows, the ripples drift and the flag waves
+   * at WATER_FPS, always; turn away from them or leave the app and the scene draws nothing again. The ticker
+   * draws with `render()` directly; it starts on any requested frame (a camera move brings them into view).
    */
   /** Is there anything that moves by itself — a pond, a flag? */
   private lively(): boolean {
-    return this.water.size > 0 || this.flagCloth.cells.length > 0
+    return this.livelySpheres.length > 0
+  }
+
+  /** Is any pond tile or flag inside the camera's view right now? */
+  private livelyInView(): boolean {
+    this.camera.updateMatrixWorld()
+    this.viewProj.multiplyMatrices(this.camera.projectionMatrix, this.camera.matrixWorldInverse)
+    this.frustum.setFromProjectionMatrix(this.viewProj)
+    for (const s of this.livelySpheres) {
+      this.probeSphere.center.set(s.x, s.y, s.z)
+      this.probeSphere.radius = s.r
+      if (this.frustum.intersectsSphere(this.probeSphere)) return true
+    }
+    return false
   }
 
   private wakeWater(): void {
-    this.lastActive = performance.now()
     if (this.waterAnim || this.disposed || this.lost || !this.lively()) return
     let last = 0
     const tick = (now: number) => {
-      const alive = !this.disposed && !this.lost && this.lively() && document.visibilityState !== 'hidden' && now - this.lastActive < WATER_CALM_MS
+      const alive = !this.disposed && !this.lost && this.lively() && document.visibilityState !== 'hidden' && this.livelyInView()
       if (alive && now - last >= 1000 / WATER_FPS && !this.pending) {
         last = now
         this.render()
@@ -1263,6 +1279,13 @@ export class BlockScene {
     const tileSet = new Map<string, BlockKind>()
     for (const { cell, block } of list) if (cell.y === -1) tileSet.set(`${cell.x},${cell.z}`, block.kind)
     this.water = new Set([...tileSet].filter(([, k]) => k === 'water').map(([xz]) => xz))
+    // What moves by itself, and where: each water tile, and each flag's cloth near its top.
+    this.livelySpheres = []
+    for (const xz of this.water) {
+      const [x, z] = xz.split(',').map(Number)
+      this.livelySpheres.push({ x: x - this.half, y: 0, z: z - this.half, r: 0.75 })
+    }
+    for (const { cell, block } of list) if (block.kind === 'flag' && !block.anchor) this.livelySpheres.push({ x: cell.x - this.half, y: cell.y + FLAG.top, z: cell.z - this.half, r: 1.3 })
     this.paintPond()
     for (const { cell, block } of list) {
       if (block.anchor) continue // a multi-cell piece is drawn once, from its anchor

@@ -58,10 +58,10 @@ test('render on demand: no animation loop, and every requestAnimationFrame is a 
   assert.doesNotMatch(scene, /setAnimationLoop/, 'a three.js animation loop renders every frame forever')
   const rafs = [...scene.matchAll(/requestAnimationFrame\(/g)].length
   assert.equal(rafs, 9, 'requestAnimationFrame sites in BlockScene changed — re-check each one is bounded')
-  // The pond's ripples (owner 2026-11-28): alive only while there is water, the page shows and the child
-  // touched the build within WATER_CALM_MS — then it stops; its frames never re-wake it.
+  // The pond and the flag (owner 2026-11-28: "only move when in frame but then always"): alive only while one
+  // is IN THE VIEW and the page shows — out of view or hidden, it stops; its frames never re-wake it.
   assert.match(scene, /this\.waterAnim = alive \? requestAnimationFrame\(tick\) : 0/)
-  assert.match(scene, /now - this\.lastActive < WATER_CALM_MS/)
+  assert.match(scene, /document\.visibilityState !== 'hidden' && this\.livelyInView\(\)/)
   const wake = scene.slice(scene.indexOf('  private wakeWater(): void {'), scene.indexOf('\n  }\n', scene.indexOf('  private wakeWater(): void {')))
   assert.doesNotMatch(wake.slice(wake.indexOf('const tick')), /requestRender\(/, 'the pond ripples own frames would keep it awake for ever')
   // The placing pop / turning spin (PRD-04 §2b): re-arms only while t < 1, then stops.

@@ -90,8 +90,9 @@ gated again) — with the four front-page doors, where Krea's games stand in **F
   piece tapped again) and repaint (colour cube on roof/flower) are `plan()` branches — still ONE resolver.
   Panels fit the wall (`fitPanel` scores); the roof floods the building in 3D and rests on its highest BOX
   (taller panels run up under the eaves); tiles live at y = −1; models stand only on ground/tile/box.
-  Models are code (`models.ts`, no art), chips are the scene's own renders, the ghost is the piece. The
-  pond's ripples move only on drawn frames (`uTime` set in `render()`), never a loop. Session format v2.
+  Models are code (`models.ts`, no art), chips are the scene's own renders, the ghost is the piece. A pond or
+  flag IN VIEW animates always at 20 fps (owner 2026-11-28 accepted the battery cost); out of view or hidden,
+  0 frames — the only exception to render-on-demand. Session format v2, the view (camera/tab/piece) beside it.
 - Probe: `.claude/skills/ui-screenshot/blocks-probe.js` (Let + Normal + pieces, `FAILED: []`).
 
 ## Persistence & controls

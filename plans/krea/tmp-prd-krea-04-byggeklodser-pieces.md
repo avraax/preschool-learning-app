@@ -93,7 +93,9 @@ the child's only correction is "tap it again".**
   Hus — "fence and bench don't fit" a tab whose picture is a swing: ONE theme per tab), Natur (+
   solsikke, svamp), Dyr (+ fisk), Folk, Køretøjer (bil, traktor, cykel, båd). Båd and fisk on water only. No
   chimney (it would need something on a roof). Tabs 3+2+2 in landscape, 4+3 on a phone.
-- **The pond keeps moving** 20 s after the last touch at 10 fps, then rests (0 frames on an untouched iPad).
+- **The pond and the flag move ALWAYS while in view** (20 fps), nothing when out of view or the app is hidden —
+  owner: "only move when in frame but then always — I don't mind the battery … he might soon get a new one".
+  (A 20-s awake window was tried first; it read as freezing.)
 - **Coming back restores the view** (camera, tab, piece) once anything was done; session only, like the build.
 - **Roof**: overhangs 0.34 at the eaves / 0.3 at the gables, closed underneath. Door/window fill their
   cells exactly and stand flush with the wall's front. Chips, tabs, panel: sharp corners, light shadow.
