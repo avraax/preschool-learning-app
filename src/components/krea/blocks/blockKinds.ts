@@ -89,7 +89,8 @@ export const PIECES = {
   // Round 2 (owner 2026-11-28): no catch-all tab, every tab ONE theme a child sees in its picture — what
   // stands at a house (postkasse, flagstang) is Hus; the playground (with its bench and lamp) is Legeplads.
   mailbox: obj('hus'),
-  flag: obj('hus', 3),
+  // Ten cells: a Danish garden flagpole stands well above a one-storey house (owner 2026-11-28; models.ts).
+  flag: obj('hus', 10),
   swing: { ...obj('legeplads', 2), w: 2 },
   slide: { ...obj('legeplads', 2), w: 2 },
   sandbox: obj('legeplads'),

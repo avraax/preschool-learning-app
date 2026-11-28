@@ -61,7 +61,7 @@ import {
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { blockCells, DOOR_H, DOOR_W, MATERIAL_KINDS, MAX_BLOCKS, isMaterial, ridgeAlongX, type Block, type BlockKind, type Cell, type MaterialKind, type Target } from '../blockWorld.ts'
 import { pieceInfo } from '../blockKinds.ts'
-import { buildModel, fenceParts, MODEL_KINDS, roofPrism, tileQuarter, windowParts } from './models.ts'
+import { buildModel, fenceParts, FLAG, flagCloth, MODEL_KINDS, roofPrism, tileQuarter, windowParts } from './models.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { BLOCK_CLOUDS, BLOCK_EDGE, BLOCK_HILLS, BLOCK_SUN, BLOCK_OUTSIDE_GRID, BLOCK_PLATE, BLOCK_SKY, BLOCK_TREES } from '../../../../config/kreaBlocks.ts'
 import { facingAngle } from './geometry.ts'
@@ -211,6 +211,22 @@ function roofTexture(px = 128): Texture {
   const t = new CanvasTexture(c)
   t.colorSpace = SRGBColorSpace
   t.wrapS = RepeatWrapping
+  return t
+}
+/** Dannebrog, painted in code: red with the white cross, its upright 12/37 from the hoist, 4/28 wide. */
+function dannebrogTexture(w = 148, h = 112): Texture {
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const g = c.getContext('2d')!
+  g.fillStyle = '#C8102E'
+  g.fillRect(0, 0, w, h)
+  g.fillStyle = '#FFFFFF'
+  const bar = (h * 4) / 28
+  g.fillRect((w * 12) / 37, 0, bar, h)
+  g.fillRect(0, h / 2 - bar / 2, w, bar)
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
   return t
 }
 /** The waterline ring round a piece standing in the pond: a soft pale ring, transparent elsewhere. */
@@ -592,6 +608,9 @@ export class BlockScene {
   private readonly doors: Layer
   /** The clay models (PRD-04): per kind, the fixed-colour part and (flower) the part that wears the picked colour. */
   private readonly models = new Map<BlockKind, { fixed: Layer; tinted?: Layer }>()
+  /** The flag's cloth, waving (owner 2026-11-28: "make the flag wave naturally"). */
+  private readonly flagCloth: Layer
+  private readonly flagMat: MeshStandardMaterial
   /** Fences: a post per cell, a half rail towards each neighbour it joins (corners, crossings). */
   private readonly fencePosts: Layer
   private readonly fenceRails: Layer
@@ -646,12 +665,17 @@ export class BlockScene {
    * nothing while the page is hidden. The ticker draws with `render()` directly, so its own frames never
    * count as activity (that would keep it alive for ever).
    */
+  /** Is there anything that moves by itself — a pond, a flag? */
+  private lively(): boolean {
+    return this.water.size > 0 || this.flagCloth.cells.length > 0
+  }
+
   private wakeWater(): void {
     this.lastActive = performance.now()
-    if (this.waterAnim || this.disposed || this.lost || !this.water.size) return
+    if (this.waterAnim || this.disposed || this.lost || !this.lively()) return
     let last = 0
     const tick = (now: number) => {
-      const alive = !this.disposed && !this.lost && this.water.size > 0 && document.visibilityState !== 'hidden' && now - this.lastActive < WATER_CALM_MS
+      const alive = !this.disposed && !this.lost && this.lively() && document.visibilityState !== 'hidden' && now - this.lastActive < WATER_CALM_MS
       if (alive && now - last >= 1000 / WATER_FPS && !this.pending) {
         last = now
         this.render()
@@ -909,11 +933,38 @@ export class BlockScene {
       this.models.set(k, { fixed, tinted })
       modelLayers.push(fixed, ...(tinted ? [tinted] : []))
     }
+    // THE FLAG WAVES: a wave runs from the pole to the free end, growing along the cloth (the hoist stays
+    // fixed), a second, quicker ripple on top, a slight sag at the fly end, and the folds shaded light/dark.
+    // It moves on the same awake frames as the pond (`wakeWater`), never on its own loop.
+    const flagTex = dannebrogTexture()
+    this.textures.push(flagTex)
+    this.flagMat = new MeshStandardMaterial({ map: flagTex, side: DoubleSide, roughness: 0.85, metalness: 0 })
+    this.flagMat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTime = this.waterUniforms.uTime
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nuniform float uTime;\nvarying float vFold;')
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          float fx = clamp((transformed.x - ${FLAG.x0.toFixed(3)}) / ${FLAG.L.toFixed(3)}, 0.0, 1.0);
+          float ph = transformed.x * 3.4 - uTime * 3.1;
+          float wave = sin(ph) * 0.6 + sin(transformed.x * 6.3 - uTime * 4.7 + transformed.y * 1.8) * 0.22;
+          transformed.z += wave * 0.17 * fx;
+          transformed.x -= 0.06 * fx * (1.0 - cos(ph)) * 0.5;
+          transformed.y -= 0.06 * fx * fx;
+          vFold = cos(ph) * fx;`,
+        )
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vFold;')
+        .replace('#include <map_fragment>', '#include <map_fragment>\ndiffuseColor.rgb *= 0.9 + 0.12 * vFold;')
+    }
+    this.flagCloth = new Layer(inst(flagCloth(), this.flagMat, false), true)
+    this.flagCloth.mesh.castShadow = false
     const fence = fenceParts()
     this.fencePosts = new Layer(inst(fence.post, this.modelMat, false), true)
     this.fenceRails = new Layer(inst(fence.half, this.modelMat, false), true)
     this.fenceStraight = fence.straight
-    modelLayers.push(this.fencePosts, this.fenceRails)
+    modelLayers.push(this.fencePosts, this.fenceRails, this.flagCloth)
     const tiles = roofTexture()
     tiles.repeat.set(3, 1)
     this.textures.push(tiles)
@@ -1254,6 +1305,7 @@ export class BlockScene {
         const r = anim?.kind === 'pop' ? 0.3 + 0.75 * anim.t : 0.78
         this.ripples.add(cell, new Matrix4().makeScale(r, 1, r).setPosition(q.x, TILE_Y + 0.004, q.z))
       }
+      if (kind === 'flag') this.flagCloth.add(cell, m, undefined, parts)
       const model = this.models.get(kind)
       if (model) {
         model.fixed.add(cell, m, undefined, parts)
@@ -1402,6 +1454,7 @@ export class BlockScene {
         const model = this.models.get(it.kind)
         if (model) {
           group.push(new Mesh(model.fixed.mesh.geometry, this.modelMat))
+          if (it.kind === 'flag') group.push(new Mesh(this.flagCloth.mesh.geometry, this.flagMat))
           if (model.tinted) {
             const m = this.modelMat.clone()
             m.color.copy(tint)

@@ -18,6 +18,7 @@ import {
   CylinderGeometry,
   Euler,
   Float32BufferAttribute,
+  PlaneGeometry,
   Matrix4,
   Quaternion,
   Shape,
@@ -105,6 +106,10 @@ const C = {
   lampGlow: '#FFE7A0',
   sand: '#E9D49A',
   dannebrog: '#C8102E',
+  gold: '#E2B84A',
+  concrete: '#B8B4AA',
+  concreteDark: '#A29E94',
+  steel: '#9AA3AB',
   windowFrame: '#F2EEE6',
   woodDark: '#A97E53',
   stairRiser: '#B5A893',
@@ -405,17 +410,28 @@ const MODELS: Partial<Record<BlockKind, () => Model>> = {
       tube(0.37, 0.065, C.black, { y: -0.205 }),
     ]),
   }),
-  flag: () => ({
-    // Three cells tall: a white pole with Dannebrog.
-    fixed: merge([
-      tube(0.08, 0.06, C.grey, { y: FLOOR + 0.03 }),
-      tube(0.03, 2.3, C.white, { y: FLOOR + 1.15 }),
-      ball(0.05, C.yellow, { y: 1.83 }),
-      cuboid(0.55, 0.36, 0.02, C.dannebrog, { x: 0.3, y: 1.58 }),
-      cuboid(0.55, 0.06, 0.026, C.white, { x: 0.3, y: 1.58 }),
-      cuboid(0.06, 0.36, 0.026, C.white, { x: 0.22, y: 1.58 }),
-    ]),
-  }),
+  flag: () => {
+    // A Danish GARDEN flagpole (owner 2026-11-28: "as high as those in Danish gardens … higher than one-story
+    // buildings"): real ones are 6–10 m, most often ~8 m, against ~5–6 m to a one-storey house's ridge. A
+    // door is 3 cells (~2 m), so a cell is ~0.7 m: the pole is TEN cells, a tapered white mast with a gold
+    // knob. The flag is ~1/5 of the pole, in Dannebrog's own proportions — 28 high : 37 long, the white cross
+    // 4/28 wide, its upright set 12/37 from the pole.
+    // The cloth itself is `flagCloth()` — its own layer, so it can wave (BlockScene).
+    return {
+      // The FOOT, as Danish garden poles stand (owner 2026-11-28): a square concrete block in the lawn and a
+      // galvanised tilt bracket ("vippebeslag") on it — two upright steel plates, bolted, holding the pole's
+      // foot so it can be lowered. The pole a touch thicker, tapering to the top.
+      fixed: merge([
+        cuboid(0.42, 0.16, 0.42, C.concrete, { y: FLOOR + 0.08 }),
+        cuboid(0.36, 0.02, 0.36, C.concreteDark, { y: FLOOR + 0.17 }),
+        cuboid(0.03, 0.5, 0.2, C.steel, { x: -0.085, y: FLOOR + 0.43 }),
+        cuboid(0.03, 0.5, 0.2, C.steel, { x: 0.085, y: FLOOR + 0.43 }),
+        ...[0.3, 0.55].flatMap((y) => [-0.105, 0.105].map((x) => ball(0.02, C.steel, { x, y: FLOOR + y }))),
+        tube(0.068, 9.05, C.white, { y: FLOOR + 0.18 + 4.525 }, 0.036),
+        ball(0.085, C.gold, { y: 8.8 }),
+      ]),
+    }
+  },
   mailbox: () => ({
     fixed: merge([
       cuboid(0.06, 0.55, 0.06, C.grey, { y: FLOOR + 0.275 }),
@@ -473,6 +489,13 @@ export function windowParts(): { frame: BufferGeometry; glass: BufferGeometry } 
   ])
   const glass = merge([cuboid(W - 2 * t, H - 2 * t, 0.03, C.white, { x: cx, y: cy })])
   return { frame, glass }
+}
+
+/** The flag's cloth on its pole: Dannebrog's 28 : 37, about a fifth of the pole (see `flag`). */
+export const FLAG = { L: 1.6, H: (1.6 * 28) / 37, x0: 0.05, top: 8.62 } as const
+/** The cloth, finely divided along its length so the scene's shader can wave it. UVs 0..1 over the flag. */
+export function flagCloth(): BufferGeometry {
+  return new PlaneGeometry(FLAG.L, FLAG.H, 24, 6).translate(FLAG.x0 + FLAG.L / 2, FLAG.top - FLAG.H / 2, 0)
 }
 
 /**
