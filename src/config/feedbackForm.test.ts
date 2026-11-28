@@ -46,8 +46,9 @@ test('the cap is enforced on the TRIMMED message', () => {
 })
 
 test('the dialog enforces the rule rather than re-implementing it', () => {
-  const pane = codeOf('components/adult/panes/FeedbackPane.tsx')
-  assert.match(pane, /canSubmitFeedback/, 'FeedbackPane must gate Send on canSubmitFeedback()')
+  // The form lives in ONE place since Feedback Door PRD-01, shared by Indstillinger and the sheet.
+  const pane = codeOf('components/feedback/FeedbackForm.tsx')
+  assert.match(pane, /canSubmitFeedback/, 'FeedbackForm must gate Send on canSubmitFeedback()')
   assert.doesNotMatch(
     pane,
     /disabled=\{[^}]*note\.trim\(\)/,
@@ -64,7 +65,11 @@ test('the row, its aria-label and the dialog title all read from the one constan
 
   // The old narrow label is why this feature exists. If it comes back anywhere, the support page's
   // instructions and this module disagree again.
-  for (const file of ['components/adult/AdultSettings.tsx', 'components/adult/panes/FeedbackPane.tsx']) {
+  for (const file of [
+    'components/adult/AdultSettings.tsx',
+    'components/adult/panes/FeedbackPane.tsx',
+    'components/feedback/FeedbackForm.tsx',
+  ]) {
     assert.doesNotMatch(
       codeOf(file),
       /Rapportér et problem/,
