@@ -16,6 +16,7 @@ import {
   restoreWorld,
   serialiseWorld,
   targetCell,
+  tileAt,
   undo,
   type BlockWorld,
   type Held,
@@ -118,11 +119,13 @@ test('a door fills 2×3 cells to the right of its anchor, counts as one block, a
   const low = emptyWorld(8, 2)
   const r = resolvePlacement(low, { on: 'island', x: 2, z: 2 }, door, T)
   assert.ok('bounce' in r && r.bounce === 'no-room' && r.world === low)
+  // A block in the way or the plate's edge: the door shifts along its front to fit (PRD-04 §4.2), never over them.
   const blocked = put(emptyWorld(8, 8), { on: 'island', x: 3, z: 3 }, red)
-  const r2 = resolvePlacement(blocked, { on: 'island', x: 2, z: 3 }, door, T)
-  assert.ok('bounce' in r2 && r2.bounce === 'no-room' && r2.world === blocked)
-  const r3 = resolvePlacement(emptyWorld(8, 8), { on: 'island', x: 7, z: 0 }, door, T)
-  assert.ok('bounce' in r3 && r3.bounce === 'no-room')
+  const r2 = put(blocked, { on: 'island', x: 2, z: 3 }, door)
+  assert.equal(blockAt(r2, { x: 3, y: 0, z: 3 })?.kind, 'cube', 'the red block stays')
+  assert.equal(blockAt(r2, { x: 2, y: 0, z: 3 })?.kind, 'door')
+  const r3 = put(emptyWorld(8, 8), { on: 'island', x: 7, z: 0 }, door)
+  assert.equal(Object.keys(r3.cells).length, 6, 'at the edge it grows inwards')
 })
 
 // Owner, 2026-11-07 (QHYV8): "I just wanted it on top" — NOTHING replaces a block, ever.
@@ -133,7 +136,7 @@ test('a window or door tapped onto a wall hangs on it in the cell in front; the 
   const side = { on: 'block' as const, cell: { x: 4, y: 0, z: 4 }, normal: { x: -1, y: 0, z: 0 } }
   w = put(w, side, window_)
   assert.equal(blockAt(w, { x: 4, y: 0, z: 4 })?.kind, 'brick', 'the wall block is still there')
-  assert.deepEqual(blockAt(w, { x: 3, y: 0, z: 4 }), { ...window_, facing: 'nx' }, 'the window hangs on its west side, looking west')
+  assert.deepEqual(blockAt(w, { x: 3, y: 0, z: 4 }), { ...window_, facing: 'nx', hung: true }, 'the window hangs on its west side, looking west')
   assert.deepEqual(undo(w)!.cells, wall.cells)
   // On top: on top, never instead of.
   const top = put(wall, { on: 'block', cell: { x: 4, y: 0, z: 4 }, normal: up }, window_)
@@ -184,12 +187,15 @@ test('a stale, older or corrupt session degrades to what still fits, never a cra
   assert.equal(restoreWorld(fresh, null), fresh)
   assert.equal(restoreWorld(fresh, 'not json'), fresh)
   assert.equal(blockCount(restoreWorld(fresh, JSON.stringify([['p', 1, 0, 1, 'gul']]))), 0, 'a W1/W2-format session is ignored')
-  const raw = JSON.stringify([
-    { t: 'p', c: [[7, 0, 7, 0, ['cube', 'roed', 'pz']]] }, // off a 6-plate
-    { t: 'p', c: [[1, 0, 1, 0, ['wheel', 'roed', 'pz']]] }, // a kind that left the set
-    { t: 'p', c: [[1, 0, 1, 0, ['cube', 'gul', 'pz']]] },
+  assert.equal(blockCount(restoreWorld(fresh, JSON.stringify([{ t: 'p', c: [[1, 0, 1, 0, ['cube', 'gul', 'pz', '', '']]] }]))), 0, 'a bare action list without { v: 2 } (the v1 shape, 1×1 windows) is ignored')
+  const raw = JSON.stringify({ v: 2, a: [
+    { t: 'p', c: [[7, 0, 7, 0, ['cube', 'roed', 'pz', '', '']]] }, // off a 6-plate
+    { t: 'p', c: [[1, 0, 1, 0, ['wheel', 'roed', 'pz', '', '']]] }, // a kind that left the set
+    { t: 'p', c: [[2, 0, 2, 0, ['cow', 'roed', 'pz', '', 'r2x2']]] }, // a span on a non-roof
+    { t: 'p', c: [[3, 0, 3, 0, ['water', 'roed', 'pz', '', '']]] }, // a tile above the ground
+    { t: 'p', c: [[1, 0, 1, 0, ['cube', 'gul', 'pz', '', '']]] },
     'junk',
-  ])
+  ] })
   const w = restoreWorld(fresh, raw)
   assert.equal(blockCount(w), 1)
   assert.deepEqual(blockAt(w, { x: 1, y: 0, z: 1 }), { kind: 'cube', color: 'gul', facing: 'pz' })
@@ -234,6 +240,165 @@ test('moving a block lifts it whole and lands it like a new one; undo puts it ba
   assert.ok('bounce' in bad && bad.world === before)
   // A serialised session with a move round-trips.
   assert.deepEqual(restoreWorld(emptyWorld(8, 8), serialiseWorld(m)).cells, m.cells)
+})
+
+// ----- PRD-04 (HFXG8, owner 2026-11-28) ------------------------------------------------------------------
+
+const solid = (w: BlockWorld, cells: [number, number, number][], h: Held = red): BlockWorld => {
+  const next: Record<string, { kind: Held['kind']; color: Held['color']; facing: 'pz' }> = { ...(w.cells as Record<string, never>) }
+  for (const [x, y, z] of cells) next[`${x},${y},${z}`] = { kind: h.kind, color: h.color, facing: 'pz' }
+  return { ...w, cells: next }
+}
+const row = (y: number, z: number, x0: number, x1: number): [number, number, number][] => Array.from({ length: x1 - x0 + 1 }, (_, i) => [x0 + i, y, z])
+const kindsAt = (w: BlockWorld, cells: [number, number, number][]) => cells.map(([x, y, z]) => blockAt(w, { x, y, z })?.kind)
+
+// HFXG8: "the door snaps a bit weird to the surrounding blox" — in a 2-wide gap it faced the camera, across the gap.
+test('a door tapped into a 2-wide gap between two walls fills the gap, in the wall line', () => {
+  // Two walls along x at z = 0 and z = 3, 3 high; the gap between their ends at x = 3 is z = 1..2.
+  let w = emptyWorld(8, 8)
+  for (const y of [0, 1, 2]) w = solid(w, [...row(y, 0, 0, 3), ...row(y, 3, 0, 3)])
+  // The camera looks along z (the old rule faced the door ±z — ACROSS the gap): every camera, every gap cell.
+  for (const cam of [{ x: 0, z: 1 }, { x: 0, z: -1 }, { x: 1, z: 0 }])
+    for (const z of [1, 2]) {
+      const r = resolvePlacement(w, { on: 'island', x: 3, z }, door, cam)
+      assert.ok('placed' in r, `gap cell z=${z}`)
+      const d = r.placed
+      assert.deepEqual(kindsAt(d, [[3, 0, 1], [3, 0, 2], [3, 2, 1], [3, 2, 2]]), ['door', 'door', 'door', 'door'], `fills the gap (cam ${JSON.stringify(cam)}, z=${z})`)
+      const a = blockAt(d, r.cell)!
+      assert.ok(a.facing === 'px' || a.facing === 'nx', 'it faces out of the gap')
+      assert.equal(a.hung, undefined, 'centred in the wall line, not hung at the back of its cell')
+    }
+})
+
+test('a window on top of a wall lies along the wall, whichever way the camera looks', () => {
+  const w = solid(emptyWorld(8, 8), row(0, 2, 1, 4))
+  for (const cam of [{ x: 1, z: 0 }, { x: 0, z: 1 }, { x: -1, z: 0 }]) {
+    const r = resolvePlacement(w, { on: 'block', cell: { x: 2, y: 0, z: 2 }, normal: up }, window_, cam)
+    assert.ok('placed' in r)
+    const f = blockAt(r.placed, r.cell)!.facing
+    assert.ok(f === 'pz' || f === 'nz', `along the wall (x), facing out of it — got ${f} for cam ${JSON.stringify(cam)}`)
+    assert.ok(Object.keys(r.placed.cells).filter((k) => k.endsWith(',2') && k.split(',')[1] === '1').length >= 2, 'two cells along the wall top')
+  }
+})
+
+test('a window tapped on the ground in front of a wall hangs on it; a window on its own is 2×2 and centred', () => {
+  let w = emptyWorld(8, 8)
+  for (const y of [0, 1]) w = solid(w, row(y, 0, 0, 5))
+  const r = resolvePlacement(w, { on: 'island', x: 2, z: 1 }, window_, { x: 1, z: 0 })
+  assert.ok('placed' in r)
+  const b = blockAt(r.placed, r.cell)!
+  assert.equal(b.facing, 'pz', 'looking away from the wall')
+  assert.equal(b.hung, true, 'hung on the wall behind it')
+  const alone = put(emptyWorld(8, 8), { on: 'island', x: 1, z: 1 }, window_)
+  assert.equal(Object.keys(alone.cells).length, 4, 'a window is 2 wide × 2 tall')
+  assert.equal(blockCount(alone), 1)
+  assert.equal(blockAt(alone, { x: 1, y: 0, z: 1 })!.hung, undefined)
+})
+
+// Owner 2026-11-28: "all objects should have the tap for rotate".
+test('tapping a placed piece with the same piece turns it — one undoable action through the one resolver', () => {
+  const cow: Held = { kind: 'cow', color: 'roed' }
+  let w = put(emptyWorld(8, 8), { on: 'island', x: 2, z: 2 }, cow)
+  assert.equal(blockAt(w, { x: 2, y: 0, z: 2 })!.facing, 'pz')
+  const r = resolvePlacement(w, { on: 'block', cell: { x: 2, y: 0, z: 2 }, normal: up }, cow, T)
+  assert.ok('placed' in r && r.did === 'turn')
+  assert.equal(blockAt(r.placed, { x: 2, y: 0, z: 2 })!.facing, 'px', 'a quarter turn')
+  assert.equal(blockCount(r.placed), 1, 'turned, not a second cow')
+  assert.deepEqual(undo(r.placed)!.cells, w.cells, 'undo turns it back')
+  // A window turns into the other plane (a 2-wide panel turned in place).
+  w = put(emptyWorld(8, 8), { on: 'island', x: 3, z: 3 }, window_)
+  const tw = resolvePlacement(w, { on: 'block', cell: { x: 4, y: 1, z: 3 }, normal: { x: 0, y: 0, z: 1 } }, window_, T)
+  assert.ok('placed' in tw && tw.did === 'turn')
+  const f = blockAt(tw.placed, tw.cell)!.facing
+  assert.ok(f === 'px' || f === 'nx', `the other plane, got ${f}`)
+  assert.equal(blockCount(tw.placed), 1)
+  // Cubes and boxes never turn: the same cube stacks.
+  const c = put(put(emptyWorld(8, 8), { on: 'island', x: 1, z: 1 }, red), { on: 'block', cell: { x: 1, y: 0, z: 1 }, normal: up }, red)
+  assert.equal(blockCount(c), 2)
+  // A turn with no room bounces, unchanged.
+  let tight = put(emptyWorld(8, 8), { on: 'island', x: 3, z: 3 }, door)
+  tight = solid(tight, [[3, 0, 2], [3, 0, 4], [4, 0, 2], [4, 0, 4], [2, 0, 3], [5, 0, 3]])
+  const no = resolvePlacement(tight, { on: 'block', cell: { x: 3, y: 0, z: 3 }, normal: { x: 0, y: 0, z: 1 } }, door, T)
+  assert.ok('bounce' in no && no.world === tight)
+})
+
+test('nothing attaches to nature, animals, the fence or the roof; a colour cube repaints a roof or a flower', () => {
+  let w = put(emptyWorld(8, 8), { on: 'island', x: 1, z: 1 }, { kind: 'cow', color: 'roed' })
+  w = put(w, { on: 'island', x: 3, z: 3 }, { kind: 'flower', color: 'gul' })
+  w = put(w, { on: 'island', x: 5, z: 5 }, { kind: 'appleTree', color: 'roed' })
+  assert.deepEqual(kindsAt(w, [[5, 0, 5], [5, 1, 5], [5, 2, 5]]), ['appleTree', 'appleTree', 'appleTree'], 'a tree is 3 tall')
+  for (const t of [{ x: 1, y: 0, z: 1 }, { x: 5, y: 2, z: 5 }]) {
+    const r = resolvePlacement(w, { on: 'block', cell: t, normal: up }, { kind: 'brick', color: 'roed' }, T)
+    assert.ok('bounce' in r && r.bounce === 'no-attach' && r.world === w, JSON.stringify(t))
+  }
+  const p = resolvePlacement(w, { on: 'block', cell: { x: 3, y: 0, z: 3 }, normal: up }, blue, T)
+  assert.ok('placed' in p && p.did === 'paint')
+  assert.equal(blockAt(p.placed, { x: 3, y: 0, z: 3 })!.color, 'blaa', 'the flower is blue now')
+  assert.deepEqual(undo(p.placed)!.cells, w.cells)
+  const cubeOnCow = resolvePlacement(w, { on: 'block', cell: { x: 1, y: 0, z: 1 }, normal: up }, blue, T)
+  assert.ok('bounce' in cubeOnCow, 'a fixed-look animal is not repainted')
+  // A wall's side holds no tree or animal (they stand on something).
+  const wall = solid(emptyWorld(8, 8), [[4, 1, 4], [4, 0, 4]])
+  const side = resolvePlacement(wall, { on: 'block', cell: { x: 4, y: 1, z: 4 }, normal: { x: 1, y: 0, z: 0 } }, { kind: 'dog', color: 'roed' }, T)
+  assert.ok('bounce' in side && side.bounce === 'no-attach')
+  // On top of a wall, yes.
+  assert.equal(blockAt(put(wall, { on: 'block', cell: { x: 4, y: 1, z: 4 }, normal: up }, { kind: 'dog', color: 'roed' }), { x: 4, y: 2, z: 4 })?.kind, 'dog')
+})
+
+test('a roof tapped on a ring of walls covers the whole ring in one piece; it erases whole and turns its ridge', () => {
+  // The HFXG8 build: a 4×4 ring of cubes, 2 high, air inside.
+  let w = emptyWorld(10, 10)
+  for (const y of [0, 1]) w = solid(w, [...row(y, 0, 0, 3), ...row(y, 3, 0, 3), [0, y, 1], [0, y, 2], [3, y, 1], [3, y, 2]])
+  const roof: Held = { kind: 'roof', color: 'roed' }
+  // Tapped on the SIDE of the bottom layer: it climbs to the top.
+  const r = resolvePlacement(w, { on: 'block', cell: { x: 0, y: 0, z: 1 }, normal: { x: -1, y: 0, z: 0 } }, roof, T)
+  assert.ok('placed' in r && r.did === 'place')
+  const a = blockAt(r.placed, r.cell)!
+  assert.deepEqual(r.cell, { x: 0, y: 2, z: 0 }, 'anchored at the min corner above the walls')
+  assert.deepEqual(a.span, [4, 4])
+  assert.equal(blockCount(r.placed), blockCount(w) + 1, 'ONE piece')
+  for (const x of [0, 1, 2, 3]) for (const z of [0, 1, 2, 3]) assert.equal(blockAt(r.placed, { x, y: 2, z })?.kind, 'roof', `covers ${x},${z}`)
+  assert.equal(blockAt(r.placed, { x: 1, y: 3, z: 1 })?.kind, 'roof', 'the ridge rises a second cell in the middle')
+  assert.equal(blockAt(r.placed, { x: 1, y: 3, z: 0 }), undefined, 'the eave row is one cell')
+  assert.deepEqual(removeBlock(r.placed, { x: 2, y: 3, z: 2 })!.cells, w.cells, 'erased whole from any part')
+  const t = resolvePlacement(r.placed, { on: 'block', cell: { x: 1, y: 2, z: 1 }, normal: up }, roof, T)
+  assert.ok('placed' in t && t.did === 'turn')
+  assert.notEqual(blockAt(t.placed, t.cell)!.facing, a.facing, 'the ridge turned')
+  // A roof needs a building: on the plate it bounces.
+  const g = resolvePlacement(w, { on: 'island', x: 7, z: 7 }, roof, T)
+  assert.ok('bounce' in g && g.bounce === 'no-attach')
+})
+
+test('water and path tiles lie under what stands on them; the eraser finds them on the ground', () => {
+  const water: Held = { kind: 'water', color: 'roed' }
+  let w = put(emptyWorld(8, 8), { on: 'island', x: 2, z: 2 }, water)
+  assert.equal(blockAt(w, { x: 2, y: -1, z: 2 })?.kind, 'water', 'at y = −1')
+  w = put(w, { on: 'island', x: 2, z: 2 }, { kind: 'duck', color: 'roed' })
+  assert.equal(blockAt(w, { x: 2, y: 0, z: 2 })?.kind, 'duck', 'the duck stands on the pond')
+  const again = resolvePlacement(w, { on: 'island', x: 2, z: 2 }, water, T)
+  assert.ok('bounce' in again && again.bounce === 'occupied')
+  const onBlock = resolvePlacement(solid(w, [[5, 0, 5]]), { on: 'block', cell: { x: 5, y: 0, z: 5 }, normal: up }, water, T)
+  assert.ok('bounce' in onBlock && onBlock.bounce === 'no-attach', 'tiles go on the ground only')
+  const t = tileAt(w, 2, 2)!
+  assert.equal(blockAt(removeBlock(w, t)!, { x: 2, y: -1, z: 2 }), undefined)
+  assert.equal(tileAt(w, 3, 3), null)
+})
+
+test('a v2 session round-trips hung panels, roofs, tiles, turns and repaints exactly', () => {
+  let w = emptyWorld(10, 10)
+  w = put(w, { on: 'island', x: 1, z: 1 }, { kind: 'path', color: 'roed' })
+  w = put(w, { on: 'island', x: 4, z: 4 }, red)
+  w = put(w, { on: 'block', cell: { x: 4, y: 0, z: 4 }, normal: { x: 1, y: 0, z: 0 } }, window_)
+  w = put(w, { on: 'block', cell: { x: 4, y: 0, z: 4 }, normal: up }, { kind: 'roof', color: 'gul' })
+  w = put(w, { on: 'block', cell: { x: 4, y: 1, z: 4 }, normal: up }, blue)
+  w = put(w, { on: 'island', x: 7, z: 7 }, { kind: 'horse', color: 'roed' })
+  w = put(w, { on: 'block', cell: { x: 7, y: 1, z: 7 }, normal: up }, { kind: 'horse', color: 'roed' })
+  const raw = serialiseWorld(w)
+  assert.match(raw, /^\{"v":2,/)
+  const back = restoreWorld(emptyWorld(10, 10), raw)
+  assert.deepEqual(back.cells, w.cells)
+  assert.deepEqual(back.actions, w.actions)
+  assert.deepEqual(undo(back)!.cells, undo(w)!.cells)
 })
 
 test('"Ny byggeplade" is one undoable action — Fortryd brings every block back', () => {

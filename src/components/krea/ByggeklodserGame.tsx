@@ -263,7 +263,7 @@ const ByggeklodserGame: React.FC = () => {
   }
 
   // ----- the preview: where the block will land while the finger is down (owner, JYJ5F) -----------------
-  const lookOf = (h: Held): string => (h.kind === 'cube' ? CRAYON_HEX[h.color] : isMaterial(h.kind) ? MATERIAL_BASE[h.kind] : GHOST_LOOK[h.kind])
+  const lookOf = (h: Held): string => (h.kind === 'cube' ? CRAYON_HEX[h.color] : isMaterial(h.kind) ? MATERIAL_BASE[h.kind] : ((GHOST_LOOK as Record<string, string>)[h.kind] ?? GHOST_LOOK.erase))
   const showPreview = (target: Target | null, item: Held | null, erasing: boolean) => {
     const s = stage.current
     if (!s) return
@@ -301,7 +301,8 @@ const ByggeklodserGame: React.FC = () => {
     setHeld((h) => ({ kind: k, color: h.color }))
     setTool('block')
     sfx.play('krea-pick')
-    say(isMaterial(k) ? BLOCK_MATERIAL_NAME[k] : BLOCK_SPECIAL_NAME[k])
+    const name = isMaterial(k) ? BLOCK_MATERIAL_NAME[k] : (BLOCK_SPECIAL_NAME as Record<string, string>)[k]
+    if (name) say(name)
   }
 
   const pickEraser = () => {

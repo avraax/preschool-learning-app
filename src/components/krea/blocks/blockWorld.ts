@@ -1,56 +1,54 @@
-// Byggeklodser's world (Krea PRD-03 §3) — PURE: no three.js, no React, no DOM. All truth lives here and
-// the GPU is only a picture of it (§4.1): a context loss rebuilds from this state, undo and resume replay
-// its action list.
+// Byggeklodser's world (Krea PRD-03 §3, PRD-04) — PURE: no three.js, no React, no DOM. All truth lives
+// here and the GPU is only a picture of it (§4.1): a context loss rebuilds from this state, undo and resume
+// replay its action list.
 //
-// THE ONE RESOLVER (§4.3): `resolvePlacement` is the only path that adds a block from a gesture. A tap on
-// a face and a drop of a dragged tray item both call it; `blocks.test.ts` fails the build if the game
-// grows a second path. A bounce returns the world UNCHANGED (the same object).
+// THE ONE RESOLVER (§4.3): `resolvePlacement` is the only path that changes the world from a tap or a drop
+// with a piece in hand — placing, TURNING (the same piece tapped again, PRD-04 §2.2) and REPAINTING (a
+// colour cube on a roof or flower, §2.9) are all branches of `plan()`. `blocks.test.ts` fails the build if
+// the game grows a second path. A bounce returns the world UNCHANGED (the same object).
 //
 // Every action is a CHANGE SET — each touched cell with what was there before and after — because a door
-// takes two cells and a window or door tapped into a wall REPLACES the wall block. Undo puts back exactly
-// the "before" of every cell, so a replaced wall block comes back too.
+// takes six cells and a roof many. Undo puts back exactly the "before" of every cell.
 //
-// Coordinates: x and z across the plate (0 … size-1), y up (0 = standing on the plate).
+// Coordinates: x and z across the plate (0 … size-1), y up (0 = standing on the plate). Ground tiles (vand,
+// sti) live at y = −1, under whatever stands on them (PRD-04 §4.5).
 
 import { PALETTE_13, type CrayonColor } from '../../../config/kreaPalette.ts'
+import { BLOCK_KINDS, isMultiCell, isSolid, pieceInfo, PIECES, type BlockKind } from './blockKinds.ts'
+
+export { BLOCK_KINDS, type BlockKind } from './blockKinds.ts'
 
 export type Cell = { x: number; y: number; z: number }
 
 /**
- * Cubes + two specials: vindue (window), dør (door), both thin panels with a FIXED look; only the cube
- * takes the picked colour. Owner, 2026-11-07: no roof (J8PYR); the door is 2 WIDE × 3 TALL (6BC2N); and
- * NOTHING EVER REPLACES a block (QHYV8: "I just wanted it on top") — a window or door tapped onto a wall
- * hangs on the wall in the cell in front of it, like any block.
- */
-export const BLOCK_KINDS = ['cube', 'wood', 'brick', 'stone', 'metal', 'glass', 'window', 'door'] as const
-export type BlockKind = (typeof BLOCK_KINDS)[number]
-export const SPECIAL_KINDS = ['window', 'door'] as const satisfies readonly BlockKind[]
-/**
  * MATERIAL boxes (owner 2026-11-07): a full cube like the clay one, with a FIXED look — træ, mursten, sten,
- * metal, glas. They build exactly like a cube (stack, attach, a window or door goes into them).
+ * metal, glas. They build exactly like a cube.
  */
 export const MATERIAL_KINDS = ['wood', 'brick', 'stone', 'metal', 'glass'] as const satisfies readonly BlockKind[]
 export type MaterialKind = (typeof MATERIAL_KINDS)[number]
 export const isMaterial = (k: BlockKind): k is MaterialKind => (MATERIAL_KINDS as readonly string[]).includes(k)
+/** The two panels with a fixed face render (their chips were drawn before the scene rendered chips). */
+export const SPECIAL_KINDS = ['window', 'door'] as const satisfies readonly BlockKind[]
 
-/**
- * Which horizontal way a block faces (§4.6). A window/door looks out this way. A cube has one too and ignores it. NEVER chosen by the child: there is no rotate step, ever.
- */
+/** Which horizontal way a piece faces: a window/door/animal looks out this way. A cube ignores it. */
 export const FACINGS = ['px', 'nx', 'pz', 'nz'] as const
 export type Facing = (typeof FACINGS)[number]
 export const facingVector = (f: Facing): { x: number; z: number } =>
   f === 'px' ? { x: 1, z: 0 } : f === 'nx' ? { x: -1, z: 0 } : f === 'pz' ? { x: 0, z: 1 } : { x: 0, z: -1 }
 export const facingOf = (v: { x: number; z: number }): Facing =>
   Math.abs(v.x) >= Math.abs(v.z) ? (v.x >= 0 ? 'px' : 'nx') : v.z >= 0 ? 'pz' : 'nz'
+/** A quarter turn, clockwise seen from above. */
+const turnRight = (f: Facing): Facing => (f === 'pz' ? 'px' : f === 'px' ? 'nz' : f === 'nz' ? 'nx' : 'pz')
 
 /**
- * A door fills 2×3 cells. Its ANCHOR is the bottom cell on the left as seen from the front; every other
- * cell of it carries `anchor` (that cell), so a hit or an erase on any part finds the whole door. The
- * door is drawn once, from its anchor.
+ * A piece. Multi-cell pieces (door 2×3, window 2×2, trees, the horse, people, the roof) are drawn once from
+ * their ANCHOR — the bottom cell on the left as seen from the front, or the roof's min corner — and every
+ * other cell carries `anchor`. `hung`: a panel hanging on a wall's face at the BACK of its cell (else it
+ * stands centred in its cell, in the wall line). `span`: a roof's size in cells along x and z.
  */
-export type Block = { kind: BlockKind; color: CrayonColor; facing: Facing; anchor?: Cell }
+export type Block = { kind: BlockKind; color: CrayonColor; facing: Facing; anchor?: Cell; hung?: true; span?: [number, number] }
 /** What is in the child's hand: a tray pick (sticky) or a dragged item (one-off). The colour is the one
- * currently picked; a fixed-look special carries it but ignores it. */
+ * currently picked; a fixed-look piece carries it but ignores it. */
 export type Held = { kind: BlockKind; color: CrayonColor }
 
 /** What a tap or a drop landed on, as the scene's raycast reports it (§4.5). */
@@ -76,12 +74,13 @@ export interface BlockWorld {
 export type BounceReason = 'outside' | 'too-high' | 'occupied' | 'no-attach' | 'no-room' | 'full'
 
 /**
- * The most blocks one world holds. On a plate it never binds (16×16×8 = 2048 cells); on the horizon
- * ground it is THE limit, instead of the area — every block is an instance the old iPad draws each
- * frame, and each shape's instance buffer is sized to this (BlockScene).
+ * The most pieces one world holds. On a plate it rarely binds; on the open world it is THE limit — every
+ * piece is an instance the old iPad draws each frame, and each shape's instance buffer is sized to this.
  */
 export const MAX_BLOCKS = 3000
-export type PlaceResult = { placed: BlockWorld; cell: Cell } | { bounce: BounceReason; world: BlockWorld }
+/** What a successful plan did: a new piece, a quarter turn of a placed one, or a repaint. */
+export type PlaceKind = 'place' | 'turn' | 'paint'
+export type PlaceResult = { placed: BlockWorld; cell: Cell; did: PlaceKind } | { bounce: BounceReason; world: BlockWorld }
 
 export const cellKey = (c: Cell): string => `${c.x},${c.y},${c.z}`
 export const parseKey = (k: string): Cell => {
@@ -89,41 +88,81 @@ export const parseKey = (k: string): Cell => {
   return { x, y, z }
 }
 /** The door's size in cells (owner 6BC2N): wide along the front, tall up. */
-export const DOOR_W = 2
-export const DOOR_H = 3
+export const DOOR_W = PIECES.door.w
+export const DOOR_H = PIECES.door.h
+/** A roof covers at most this many cells either way (PRD-04 §4.4). */
+export const ROOF_MAX = 12
 /**
- * The way a door grows sideways: to the RIGHT as seen by someone standing in front of it (looking back
+ * The way a piece grows sideways: to the RIGHT as seen by someone standing in front of it (looking back
  * along −facing). Matches the scene's local +x after its facing rotation (`facingAngle`).
  */
 export const doorWidthDir = (f: Facing): { x: number; z: number } => {
   const v = facingVector(f)
   return { x: v.z, z: -v.x }
 }
-/** Every cell a door anchored at `a`, facing `f`, fills — the anchor first. */
-export const doorCells = (a: Cell, f: Facing): Cell[] => {
-  const d = doorWidthDir(f)
+
+/** Is a roof's ridge along x? (`px`/`nx`) — else along z. */
+export const ridgeAlongX = (f: Facing): boolean => f === 'px' || f === 'nx'
+
+/**
+ * Every cell a roof anchored at `a` (its min corner) fills: a 45° gable, so the column `k` cells in from
+ * the eave holds every cell whose centre is under the slope.
+ */
+export const roofCells = (a: Cell, span: [number, number], f: Facing): Cell[] => {
+  const [sx, sz] = span
+  const s = ridgeAlongX(f) ? sz : sx
   const out: Cell[] = []
-  for (let j = 0; j < DOOR_H; j++) for (let i = 0; i < DOOR_W; i++) out.push({ x: a.x + d.x * i, y: a.y + j, z: a.z + d.z * i })
+  for (let j = 0; ; j++) {
+    let any = false
+    for (let i = 0; i < sx; i++)
+      for (let k = 0; k < sz; k++) {
+        const c = ridgeAlongX(f) ? k : i
+        if (j < Math.min(c + 0.5, s - c - 0.5)) {
+          out.push({ x: a.x + i, y: a.y + j, z: a.z + k })
+          any = true
+        }
+      }
+    if (!any) break
+  }
   return out
 }
+
+/** Every cell the piece `b` anchored at `a` fills — the anchor first. */
+export const blockCells = (a: Cell, b: Pick<Block, 'kind' | 'facing' | 'span'>): Cell[] => {
+  if (b.kind === 'roof') return roofCells(a, b.span ?? [1, 1], b.facing)
+  const { w, h } = pieceInfo(b.kind)
+  const d = doorWidthDir(b.facing)
+  const out: Cell[] = []
+  for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) out.push({ x: a.x + d.x * i, y: a.y + j, z: a.z + d.z * i })
+  return out
+}
+/** Every cell a door anchored at `a`, facing `f`, fills — the anchor first. */
+export const doorCells = (a: Cell, f: Facing): Cell[] => blockCells(a, { kind: 'door', facing: f })
 
 export const emptyWorld = (size: number, heightCap: number): BlockWorld => ({ size, heightCap, cells: {}, actions: [] })
 
 export const blockAt = (w: BlockWorld, c: Cell): Block | undefined => w.cells[cellKey(c)]
-/** Blocks as a child counts them: a door is ONE block, though it fills six cells. */
+/** Pieces as a child counts them: a door is ONE, though it fills six cells. */
 export const blockCount = (w: BlockWorld): number => Object.values(w.cells).filter((b) => !b.anchor).length
-/** The cells of the whole block at `c` (a door: all six; anything else: just `c`), or [] when empty. */
+/** The cells of the whole piece at `c` (a door: all six; a cube: just `c`), anchor first, or [] when empty. */
 export const wholeBlockCells = (w: BlockWorld, c: Cell): Cell[] => {
   const b = blockAt(w, c)
   if (!b) return []
-  if (b.kind !== 'door') return [c]
+  if (!isMultiCell(b.kind)) return [c]
   const a = b.anchor ?? c
   const ab = blockAt(w, a)
-  return doorCells(a, ab?.facing ?? b.facing).filter((x) => blockAt(w, x)?.kind === 'door')
+  if (!ab) return [c]
+  return blockCells(a, ab).filter((x) => blockAt(w, x)?.kind === ab.kind)
 }
 
-const inBounds = (w: BlockWorld, c: Cell): boolean =>
-  c.x >= 0 && c.z >= 0 && c.x < w.size && c.z < w.size && c.y >= 0 && c.y < w.heightCap
+const isTile = (k: BlockKind): boolean => pieceInfo(k).shape === 'tile'
+const inArea = (w: BlockWorld, c: { x: number; z: number }): boolean => c.x >= 0 && c.z >= 0 && c.x < w.size && c.z < w.size
+const inBounds = (w: BlockWorld, c: Cell): boolean => inArea(w, c) && c.y >= 0 && c.y < w.heightCap
+const solidAt = (w: BlockWorld, c: Cell): boolean => {
+  const b = blockAt(w, c)
+  return !!b && isSolid(b.kind)
+}
+const add = (c: Cell, d: { x: number; z: number }, n = 1, dy = 0): Cell => ({ x: c.x + d.x * n, y: c.y + dy, z: c.z + d.z * n })
 
 /** Round a hit normal to its dominant axis (§4.5: rounded edges skew normals; never trust one raw). */
 export const axisNormal = (n: Cell): Cell => {
@@ -148,42 +187,228 @@ const sideNormal = (t: Target): { x: number; z: number } | null => {
 }
 
 /**
- * The facing rule (§4.6). On a SIDE face the block faces outward, along the face's normal. On a top or
- * bottom face, or on the plate, it faces the camera's nearest horizontal axis — towards the child.
+ * The plain facing rule (§4.6): on a SIDE face outward along its normal; on a top face or the plate,
+ * towards the camera's nearest horizontal axis — towards the child. Panels and stairs refine it below.
  */
 export const facingFor = (t: Target, towardsCamera: { x: number; z: number }): Facing => facingOf(sideNormal(t) ?? towardsCamera)
 
-/** The cells a held item would change, and what goes in them — or why it can't. Pure planning. */
-const plan = (w: BlockWorld, t: Target, held: Held, towardsCamera: { x: number; z: number }): Change[] | BounceReason => {
-  let on: Block | undefined
-  if (t.on === 'block') {
-    on = blockAt(w, t.cell)
-    if (!on) return 'no-attach'
+const free = (w: BlockWorld, cells: Cell[]): boolean => cells.every((c) => inBounds(w, c) && !blockAt(w, c))
+const dot = (a: { x: number; z: number }, b: { x: number; z: number }) => a.x * b.x + a.z * b.z
+
+type Fit = { anchor: Cell; facing: Facing; hung: boolean }
+
+/**
+ * PANEL WALL-FIT (PRD-04 §4.2, HFXG8): a window, door or fence lines up with the wall beside it. On a side
+ * face it hangs on that wall, shifted so it fits. On the plate or a top face every facing × width offset is
+ * scored: a GAP between two solid cells (+8), continuing a row from one solid end (+1.5), BACKED by a wall
+ * behind its whole bottom row (+3, then it hangs on it — never a fence), standing on a wall that runs its
+ * way (+1 per supported bottom cell), facing the child (+0.5), the tapped cell its anchor (+0.25).
+ */
+const fitPanel = (w: BlockWorld, base: Cell, kind: BlockKind, side: { x: number; z: number } | null, cam: { x: number; z: number }): Fit | null => {
+  const { w: pw } = pieceInfo(kind)
+  const cellsOf = (a: Cell, f: Facing) => blockCells(a, { kind, facing: f })
+  const bottom = (a: Cell, f: Facing) => Array.from({ length: pw }, (_, i) => add(a, doorWidthDir(f), i))
+  const backed = (a: Cell, f: Facing) => bottom(a, f).every((c) => solidAt(w, add(c, facingVector(f), -1)))
+  if (side) {
+    const f = facingOf(side)
+    let best: { fit: Fit; n: number } | null = null
+    for (let o = 0; o < pw; o++) {
+      const a = add(base, doorWidthDir(f), -o)
+      if (!free(w, cellsOf(a, f))) continue
+      const n = bottom(a, f).filter((c) => solidAt(w, add(c, facingVector(f), -1))).length
+      if (!best || n > best.n) best = { fit: { anchor: a, facing: f, hung: kind !== 'fence' }, n }
+    }
+    return best?.fit ?? null
   }
-  const facing = facingFor(t, towardsCamera)
-  // NEVER a replace (owner QHYV8): the block goes in the empty cell across the tapped face, or nowhere.
+  let best: { fit: Fit; score: number } | null = null
+  for (const f of FACINGS) {
+    const d = doorWidthDir(f)
+    for (let o = 0; o < pw; o++) {
+      const a = add(base, d, -o)
+      if (!free(w, cellsOf(a, f))) continue
+      const ends = [solidAt(w, add(a, d, -1)), solidAt(w, add(a, d, pw))].filter(Boolean).length
+      const back = kind !== 'fence' && backed(a, f)
+      const support = a.y > 0 ? bottom(a, f).filter((c) => solidAt(w, { ...c, y: c.y - 1 })).length : 0
+      const score = (ends === 2 ? 8 : ends === 1 ? 1.5 : 0) + (back ? 3 : 0) + support + (dot(facingVector(f), cam) > 0 ? 0.5 : 0) + (o === 0 ? 0.25 : 0)
+      if (!best || score > best.score) best = { fit: { anchor: a, facing: f, hung: back }, score }
+    }
+  }
+  return best?.fit ?? null
+}
+
+/** Stairs on the plate or a top: climb onto a solid block right behind them, else face the child. */
+const stairsFacing = (w: BlockWorld, base: Cell, cam: { x: number; z: number }): Facing => {
+  let best: { f: Facing; s: number } | null = null
+  for (const f of FACINGS) {
+    const behind = add(base, facingVector(f), -1)
+    const s = (solidAt(w, behind) && !blockAt(w, { ...behind, y: behind.y + 1 }) ? 2 : 0) + (dot(facingVector(f), cam) > 0 ? 0.5 : 0)
+    if (!best || s > best.s) best = { f, s }
+  }
+  return best!.f
+}
+
+/** A placed piece's cells as changes: the anchor carries the block, the parts point at it. */
+const pieceChanges = (w: BlockWorld, a: Cell, block: Block): Change[] =>
+  blockCells(a, block).map((c, i) => change(c, blockAt(w, c), i === 0 ? block : { ...block, anchor: a }))
+
+/** Merge "lift the old cells" + "put the new ones", `before` from `w`; drop cells that end as they began. */
+const mergeChanges = (w: BlockWorld, oldCells: Cell[], next: Change[]): Change[] => {
+  const merged = new Map<string, Change>()
+  for (const c of oldCells) merged.set(cellKey(c), change(c, blockAt(w, c)))
+  for (const ch of next) merged.set(cellKey(ch.cell), change(ch.cell, blockAt(w, ch.cell), ch.after))
+  return [...merged.values()].filter((c) => JSON.stringify(c.before) !== JSON.stringify(c.after))
+}
+
+const without = (w: BlockWorld, cells: Cell[]): BlockWorld => ({ ...w, cells: apply(w, cells.map((c) => change(c, blockAt(w, c))), 'after') })
+
+/**
+ * THE ROOF (PRD-04 §4.4): from any face of a building, climb the tapped column to its top, flood that layer
+ * over solid blocks with air above, and cover the bounding rectangle with ONE gable roof, ridge along the
+ * longer side. A ring of walls has air inside — one roof over the whole ring.
+ */
+const planRoof = (w: BlockWorld, tapped: Cell, color: CrayonColor): Change[] | BounceReason => {
+  let top = tapped
+  while (solidAt(w, { ...top, y: top.y + 1 })) top = { ...top, y: top.y + 1 }
+  if (!solidAt(w, top)) return 'no-attach'
+  const y = top.y
+  const seen = new Set<string>([cellKey(top)])
+  const queue = [top]
+  let x0 = top.x, x1 = top.x, z0 = top.z, z1 = top.z
+  while (queue.length) {
+    const c = queue.pop()!
+    x0 = Math.min(x0, c.x); x1 = Math.max(x1, c.x); z0 = Math.min(z0, c.z); z1 = Math.max(z1, c.z)
+    if (x1 - x0 >= ROOF_MAX || z1 - z0 >= ROOF_MAX) return 'no-room'
+    for (const d of [{ x: 1, z: 0 }, { x: -1, z: 0 }, { x: 0, z: 1 }, { x: 0, z: -1 }]) {
+      const n = add(c, d)
+      if (seen.has(cellKey(n)) || !solidAt(w, n) || blockAt(w, { ...n, y: y + 1 })) continue
+      seen.add(cellKey(n))
+      queue.push(n)
+    }
+  }
+  const span: [number, number] = [x1 - x0 + 1, z1 - z0 + 1]
+  const facing: Facing = span[0] >= span[1] ? 'px' : 'pz'
+  const anchor = { x: x0, y: y + 1, z: z0 }
+  const block: Block = { kind: 'roof', color, facing, span }
+  const cells = blockCells(anchor, block)
+  if (cells.some((c) => c.y >= w.heightCap)) return 'too-high'
+  if (!free(w, cells)) return 'no-room'
+  return pieceChanges(w, anchor, block)
+}
+
+/** Turn the placed piece at `at` a quarter (PRD-04 §2.2): panels and the roof swap plane, the rest step round. */
+const planTurn = (w: BlockWorld, at: Cell, cam: { x: number; z: number }): Change[] | BounceReason => {
+  const cells = wholeBlockCells(w, at)
+  const a = cells[0]
+  const b = blockAt(w, a)!
+  const lifted = without(w, cells)
+  const shape = pieceInfo(b.kind).shape
+  let next: { anchor: Cell; block: Block } | null = null
+  if (shape === 'roof') {
+    const block: Block = { kind: b.kind, color: b.color, facing: ridgeAlongX(b.facing) ? 'pz' : 'px', span: b.span }
+    if (free(lifted, blockCells(a, block))) next = { anchor: a, block }
+  } else if (shape === 'panel') {
+    // The other plane, facing the child; shifted along it so it fits (a door turned in a corner).
+    const r = turnRight(b.facing), l = turnRight(turnRight(r))
+    const f = dot(facingVector(r), cam) >= dot(facingVector(l), cam) ? r : l
+    for (let o = 0; o < pieceInfo(b.kind).w && !next; o++) {
+      const an = add(a, doorWidthDir(f), -o)
+      const block: Block = { kind: b.kind, color: b.color, facing: f }
+      if (free(lifted, blockCells(an, block))) next = { anchor: an, block }
+    }
+  } else {
+    const block: Block = { kind: b.kind, color: b.color, facing: turnRight(b.facing) }
+    if (free(lifted, blockCells(a, block))) next = { anchor: a, block }
+  }
+  if (!next) return 'no-room'
+  return mergeChanges(w, cells, pieceChanges(lifted, next.anchor, next.block))
+}
+
+/** A colour cube on a tinted piece (roof, flower) repaints it, whole (PRD-04 §2.9). */
+const planPaint = (w: BlockWorld, at: Cell, color: CrayonColor): Change[] | BounceReason => {
+  const cells = wholeBlockCells(w, at)
+  if (blockAt(w, cells[0])?.color === color) return 'occupied'
+  return cells.map((c) => {
+    const b = blockAt(w, c)!
+    return change(c, b, { ...b, color })
+  })
+}
+
+type Plan = { changes: Change[]; did: PlaceKind }
+
+/** The cells a held piece would change, and what goes in them — or why it can't. Pure planning. */
+const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number }, moving = false): Plan | BounceReason => {
+  const info = pieceInfo(held.kind)
+  const wrap = (p: Change[] | BounceReason, did: PlaceKind = 'place'): Plan | BounceReason => (typeof p === 'string' ? p : { changes: p, did })
+  if (t.on === 'block') {
+    const on = blockAt(w, t.cell)
+    if (!on) return 'no-attach'
+    const onInfo = pieceInfo(on.kind)
+    if (!moving) {
+      if (held.kind === 'cube' && onInfo.tinted && on.kind !== 'cube') return wrap(planPaint(w, t.cell, held.color), 'paint')
+      if (held.kind === on.kind && onInfo.turns) return wrap(planTurn(w, t.cell, cam), 'turn')
+    }
+    if (held.kind === 'roof') {
+      if (!onInfo.attach) return 'no-attach'
+      if (blockCount(w) >= MAX_BLOCKS) return 'full'
+      return wrap(planRoof(w, t.cell, held.color))
+    }
+    if (!onInfo.attach) return 'no-attach'
+  }
+  if (held.kind === 'roof') return 'no-attach' // a roof needs a building under it
+  if (info.shape === 'tile') {
+    // Tiles go on the ground only, under whatever stands there (§4.5).
+    if (t.on !== 'island') return 'no-attach'
+    const c = { x: t.x, y: -1, z: t.z }
+    if (!inArea(w, c)) return 'outside'
+    if (blockAt(w, c)) return 'occupied'
+    if (blockCount(w) >= MAX_BLOCKS) return 'full'
+    return wrap([change(c, undefined, { kind: held.kind, color: held.color, facing: 'pz' })])
+  }
+  // NEVER a replace (owner QHYV8): the piece goes in the empty cell across the tapped face, or nowhere.
   const base = targetCell(t)
   if (!inBounds(w, base)) return base.y >= w.heightCap ? 'too-high' : 'outside'
   if (blockAt(w, base)) return 'occupied'
   if (blockCount(w) >= MAX_BLOCKS) return 'full'
-  const block: Block = { kind: held.kind, color: held.color, facing }
-  if (held.kind !== 'door') return [change(base, undefined, block)]
-  // A door needs all six cells free and inside the plate.
-  const cells = doorCells(base, facing)
-  for (const c of cells) if (!inBounds(w, c) || blockAt(w, c)) return 'no-room'
-  return cells.map((c, i) => change(c, undefined, i === 0 ? block : { ...block, anchor: base }))
+  const side = sideNormal(t)
+  // Trees, animals, people and the fence stand on something: a wall's side won't hold them (§4.6).
+  if (info.support && side) return 'no-attach'
+  let anchor = base
+  let facing = facingFor(t, cam)
+  let hung = false
+  if (info.shape === 'panel') {
+    const fit = fitPanel(w, base, held.kind, side, cam)
+    if (!fit) return 'no-room'
+    ;({ anchor, facing, hung } = fit)
+  } else if (info.shape === 'stairs' && !side) {
+    facing = stairsFacing(w, base, cam)
+  }
+  const block: Block = { kind: held.kind, color: held.color, facing, ...(hung ? { hung: true as const } : {}) }
+  const cells = blockCells(anchor, block)
+  for (const c of cells) if (!inBounds(w, c) || blockAt(w, c)) return c.y >= w.heightCap ? 'too-high' : 'no-room'
+  return wrap(pieceChanges(w, anchor, block))
 }
 
-/** Why a target can't take this block, or null when it can. */
+/** Why a target can't take this piece, or null when it can. */
 export const whyNot = (w: BlockWorld, t: Target, held: Held = { kind: 'cube', color: 'roed' }, towardsCamera = { x: 0, z: 1 }): BounceReason | null => {
   const p = plan(w, t, held, towardsCamera)
   return typeof p === 'string' ? p : null
 }
 
-/** The cells a placement would fill (the ghost shows them), or null when it would bounce. */
+/** The cells a placement would change (probe and test aid), or null when it would bounce. */
 export const previewCells = (w: BlockWorld, t: Target, held: Held, towardsCamera: { x: number; z: number }): Cell[] | null => {
   const p = plan(w, t, held, towardsCamera)
-  return typeof p === 'string' ? null : p.map((c) => c.cell)
+  return typeof p === 'string' ? null : p.changes.filter((c) => c.after).map((c) => c.cell)
+}
+
+/**
+ * What the GHOST shows (PRD-04 §2b): the piece as it would stand after this tap — its anchor and block —
+ * or null when the tap would bounce.
+ */
+export const previewPiece = (w: BlockWorld, t: Target, held: Held, towardsCamera: { x: number; z: number }): { anchor: Cell; block: Block; did: PlaceKind } | null => {
+  const p = plan(w, t, held, towardsCamera)
+  if (typeof p === 'string') return null
+  const a = p.changes.find((c) => c.after && !c.after.anchor)
+  return a?.after ? { anchor: a.cell, block: a.after, did: p.did } : null
 }
 
 const apply = (w: BlockWorld, changes: Change[], take: 'before' | 'after'): Record<string, Block> => {
@@ -196,39 +421,37 @@ const apply = (w: BlockWorld, changes: Change[], take: 'before' | 'after'): Reco
   return cells
 }
 
+/** The anchor cell a change set ends with (where the piece now stands), for the pop and the spin. */
+const anchorOf = (changes: Change[]): Cell => (changes.find((c) => c.after && !c.after.anchor) ?? changes[0]).cell
+
 /**
- * THE resolver — the only way a gesture adds a block (§4.3). `towardsCamera` decides the facing of a
- * special placed on a top face or the plate. A bounce returns the world unchanged.
+ * THE resolver — the only way a gesture with a piece in hand changes the world (§4.3): place, turn or
+ * repaint. `towardsCamera` decides the facing on a top face or the plate. A bounce returns the world unchanged.
  */
 export const resolvePlacement = (w: BlockWorld, t: Target, held: Held, towardsCamera: { x: number; z: number }): PlaceResult => {
   const p = plan(w, t, held, towardsCamera)
   if (typeof p === 'string') return { bounce: p, world: w }
-  return { placed: { ...w, cells: apply(w, p, 'after'), actions: [...w.actions, { t: 'place', changes: p }] }, cell: p[0].cell }
+  return { placed: { ...w, cells: apply(w, p.changes, 'after'), actions: [...w.actions, { t: 'place', changes: p.changes }] }, cell: anchorOf(p.changes), did: p.did }
 }
 
 /**
- * MOVE a placed block (owner T59B2: "tap, hold and move it — in all axes"): lift the whole block at `from`
- * and place it where `t` points, through the same planning as a new block (so it lands only where a new
- * one could; a door keeps its 2×3). ONE action: undo puts it back where it was. A bounce leaves the world
- * unchanged. Targets on the lifted block itself are the caller's to ignore (the scene's pick skips them).
+ * MOVE a placed piece (owner T59B2: "tap, hold and move it — in all axes"): lift the whole piece at `from`
+ * and place it where `t` points, through the same planning as a new one (never a turn or a repaint). ONE
+ * action: undo puts it back. A bounce leaves the world unchanged. Targets on the lifted piece itself are the
+ * caller's to ignore (the scene's pick skips them).
  */
 export const moveBlock = (w: BlockWorld, from: Cell, t: Target, towardsCamera: { x: number; z: number }): PlaceResult => {
   const cells = wholeBlockCells(w, from)
   const b = cells.length ? blockAt(w, cells[0]) : undefined
   if (!b) return { bounce: 'no-attach', world: w }
-  const lifted: BlockWorld = { ...w, cells: apply(w, cells.map((c) => change(c, blockAt(w, c))), 'after') }
-  const p = plan(lifted, t, { kind: b.kind, color: b.color }, towardsCamera)
+  const p = plan(without(w, cells), t, { kind: b.kind, color: b.color }, towardsCamera, true)
   if (typeof p === 'string') return { bounce: p, world: w }
-  // Merge lift + drop per cell, `before` from the world as it was; a cell that ends as it began is no change.
-  const merged = new Map<string, Change>()
-  for (const c of cells) merged.set(cellKey(c), change(c, blockAt(w, c)))
-  for (const ch of p) merged.set(cellKey(ch.cell), change(ch.cell, blockAt(w, ch.cell), ch.after))
-  const changes = [...merged.values()].filter((c) => JSON.stringify(c.before) !== JSON.stringify(c.after))
+  const changes = mergeChanges(w, cells, p.changes)
   if (!changes.length) return { bounce: 'occupied', world: w }
-  return { placed: { ...w, cells: apply(w, changes, 'after'), actions: [...w.actions, { t: 'place', changes }] }, cell: p[0].cell }
+  return { placed: { ...w, cells: apply(w, changes, 'after'), actions: [...w.actions, { t: 'place', changes }] }, cell: anchorOf(p.changes), did: 'place' }
 }
 
-/** The eraser: take the block at `cell` off — a door goes whole, from any part. Null when empty. */
+/** The eraser: take the piece at `cell` off — a door or a roof goes whole, from any part. Null when empty. */
 export const removeBlock = (w: BlockWorld, cell: Cell): BlockWorld | null => {
   const cells = wholeBlockCells(w, cell)
   if (!cells.length) return null
@@ -236,9 +459,12 @@ export const removeBlock = (w: BlockWorld, cell: Cell): BlockWorld | null => {
   return { ...w, cells: apply(w, changes, 'after'), actions: [...w.actions, { t: 'remove', changes }] }
 }
 
+/** The ground tile at (x, z), if any — the eraser's target when the ground there is tapped. */
+export const tileAt = (w: BlockWorld, x: number, z: number): Cell | null => (blockAt(w, { x, y: -1, z }) ? { x, y: -1, z } : null)
+
 /**
  * "Ny byggeplade" as ONE undoable action (owner 2026-11-07: a clear by accident must never be final) —
- * every block removed, Fortryd puts them all back. An empty world is returned unchanged.
+ * every piece removed, Fortryd puts them all back. An empty world is returned unchanged.
  */
 export const clearWorld = (w: BlockWorld): BlockWorld => {
   const changes = Object.entries(w.cells).map(([k, b]) => change(parseKey(k), b))
@@ -246,55 +472,68 @@ export const clearWorld = (w: BlockWorld): BlockWorld => {
   return { ...w, cells: {}, actions: [...w.actions, { t: 'remove', changes }] }
 }
 
-/** Undo the last place or removal (§2.2.11: unlimited). Restores every cell's "before". */
+/** Undo the last place, turn, repaint or removal (§2.2.11: unlimited). Restores every cell's "before". */
 export const undo = (w: BlockWorld): BlockWorld | null => {
   const last = w.actions[w.actions.length - 1]
   if (!last) return null
   return { ...w, cells: apply(w, last.changes, 'before'), actions: w.actions.slice(0, -1) }
 }
 
-// ----- session (§4.12): the ACTION LIST, colours by palette ID (never an index) ------------------------
+// ----- session (§4.12, PRD-04 §4.7): v2, the ACTION LIST, colours by palette ID (never an index) ---------
 
-/** `anchor` as "x,y,z" on a door's non-anchor cells. (A session from the 1×2 door era is dropped whole.) */
-type SavedBlock = [kind: string, color: string, facing: string, anchor?: string]
+/** `anchor` as "x,y,z" ('' for none); flags: `h` hung, `r<sx>x<sz>` a roof's span. */
+type SavedBlock = [kind: string, color: string, facing: string, anchor: string, flags: string]
 type SavedChange = [x: number, y: number, z: number, before: SavedBlock | 0, after: SavedBlock | 0]
 type SavedAction = { t: 'p' | 'r'; c: SavedChange[] }
+/** The session format. A v1 session (a bare array, 1×1 windows) is ignored whole. */
+export const SESSION_VERSION = 2
 
-const saveBlock = (b?: Block): SavedBlock | 0 => (b ? (b.anchor ? [b.kind, b.color, b.facing, cellKey(b.anchor)] : [b.kind, b.color, b.facing]) : 0)
+const saveBlock = (b?: Block): SavedBlock | 0 =>
+  b ? [b.kind, b.color, b.facing, b.anchor ? cellKey(b.anchor) : '', `${b.hung ? 'h' : ''}${b.span ? `r${b.span[0]}x${b.span[1]}` : ''}`] : 0
 const loadBlock = (s: unknown): Block | undefined | null => {
   if (s === 0) return undefined
-  if (!Array.isArray(s)) return null
-  const [kind, color, facing, anchor] = s as SavedBlock
+  if (!Array.isArray(s) || s.length !== 5) return null
+  const [kind, color, facing, anchor, flags] = s as SavedBlock
   if (!(BLOCK_KINDS as readonly string[]).includes(kind) || !(PALETTE_13 as readonly string[]).includes(color) || !(FACINGS as readonly string[]).includes(facing)) return null
+  if (typeof anchor !== 'string' || typeof flags !== 'string') return null
   let a: Cell | undefined
-  if (anchor !== undefined) {
-    if (typeof anchor !== 'string' || !/^-?\d+,-?\d+,-?\d+$/.test(anchor)) return null
+  if (anchor !== '') {
+    if (!/^-?\d+,-?\d+,-?\d+$/.test(anchor)) return null
     a = parseKey(anchor)
   }
-  return { kind: kind as BlockKind, color: color as CrayonColor, facing: facing as Facing, ...(a ? { anchor: a } : {}) }
+  const m = /^(h)?(?:r(\d+)x(\d+))?$/.exec(flags)
+  if (!m) return null
+  const span: [number, number] | undefined = m[2] ? [Number(m[2]), Number(m[3])] : undefined
+  if (span && (kind !== 'roof' || span[0] < 1 || span[1] < 1 || span[0] > ROOF_MAX || span[1] > ROOF_MAX)) return null
+  return { kind: kind as BlockKind, color: color as CrayonColor, facing: facing as Facing, ...(a ? { anchor: a } : {}), ...(m[1] ? { hung: true as const } : {}), ...(span ? { span } : {}) }
 }
 
 export const serialiseWorld = (w: BlockWorld): string =>
-  JSON.stringify(
-    w.actions.map((a): SavedAction => ({
+  JSON.stringify({
+    v: SESSION_VERSION,
+    a: w.actions.map((a): SavedAction => ({
       t: a.t === 'place' ? 'p' : 'r',
       c: a.changes.map((c) => [c.cell.x, c.cell.y, c.cell.z, saveBlock(c.before), saveBlock(c.after)]),
     })),
-  )
+  })
+
+/** A cell may hold this block: tiles only at y = −1, everything else inside the build volume. */
+const fits = (w: BlockWorld, c: Cell, b?: Block): boolean => !b || (isTile(b.kind) ? c.y === -1 && inArea(w, c) : inBounds(w, c))
 
 /**
- * Replay a saved action list onto a fresh world. An action that no longer fits (a level change shrank
- * the plate, an unknown kind, a cell that doesn't hold its "before") is dropped whole, and an older
- * session format is ignored — a stale session degrades, never crashes.
+ * Replay a saved action list onto a fresh world. An action that no longer fits (a level change shrank the
+ * plate, an unknown kind, a cell that doesn't hold its "before") is dropped whole, and an older session
+ * format is ignored — a stale session degrades, never crashes.
  */
 export const restoreWorld = (fresh: BlockWorld, raw: string | null): BlockWorld => {
   if (!raw) return fresh
-  let list: unknown
+  let saved: unknown
   try {
-    list = JSON.parse(raw)
+    saved = JSON.parse(raw)
   } catch {
     return fresh
   }
+  const list = (saved as { v?: unknown; a?: unknown } | null)?.v === SESSION_VERSION ? (saved as { a: unknown }).a : null
   if (!Array.isArray(list)) return fresh
   let w = fresh
   for (const item of list) {
@@ -307,7 +546,7 @@ export const restoreWorld = (fresh: BlockWorld, raw: string | null): BlockWorld 
       const [x, y, z, sb, sa] = sc
       const cell = { x, y, z }
       const before = loadBlock(sb), after = loadBlock(sa)
-      if (before === null || after === null || ![x, y, z].every(Number.isInteger) || !inBounds(w, cell)) { ok = false; break }
+      if (before === null || after === null || ![x, y, z].every(Number.isInteger) || !fits(w, cell, before) || !fits(w, cell, after) || (!before && !after)) { ok = false; break }
       const now = blockAt(w, cell)
       if (JSON.stringify(now) !== JSON.stringify(before)) { ok = false; break }
       changes.push(change(cell, before, after))
@@ -318,6 +557,6 @@ export const restoreWorld = (fresh: BlockWorld, raw: string | null): BlockWorld 
   return w
 }
 
-/** Every block as a list — what the scene draws (a door's non-anchor cells included; the scene skips them). */
+/** Every piece as a list — what the scene draws (a multi-cell piece's parts included; the scene skips them). */
 export const blockList = (w: BlockWorld): { cell: Cell; block: Block }[] =>
   Object.entries(w.cells).map(([k, block]) => ({ cell: parseKey(k), block }))
