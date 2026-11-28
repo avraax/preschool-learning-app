@@ -30,7 +30,9 @@ import {
   Stack,
   TextField,
   Typography,
+  useMediaQuery,
 } from '@mui/material'
+import { PHONE_LANDSCAPE } from '../../theme/phoneMedia'
 import {
   buildReportPayload,
   downloadReportAsFile,
@@ -76,6 +78,7 @@ const FeedbackForm: React.FC<FeedbackFormProps> = ({
   onSent,
   onDone,
 }) => {
+  const phoneLandscape = useMediaQuery(PHONE_LANDSCAPE)
   const [phase, setPhase] = useState<Phase>('compose')
   const [includeShot, setIncludeShot] = useState(true)
   const [result, setResult] = useState<SubmitResult | null>(null)
@@ -109,7 +112,7 @@ const FeedbackForm: React.FC<FeedbackFormProps> = ({
     if (gating) return
     if (beforeSend) {
       setGating(true)
-      let ok = false
+      let ok: boolean
       try {
         ok = await beforeSend()
       } catch {
@@ -231,7 +234,9 @@ const FeedbackForm: React.FC<FeedbackFormProps> = ({
       <TextField
         fullWidth
         multiline
-        minRows={4}
+        // A landscape phone is ~390px tall in total: four rows pushed Send below the fold (measured at
+        // 844×390), and the keyboard takes half of what is left.
+        minRows={phoneLandscape ? 2 : 4}
         label="Hvad vil du sige?"
         placeholder="Fx: 'Min søn elsker krokodillespillet' – eller 'Der kom ingen lyd, da jeg trykkede på bogstavet.'"
         value={note}
@@ -246,7 +251,7 @@ const FeedbackForm: React.FC<FeedbackFormProps> = ({
             component="img"
             src={screenshot}
             alt="Skærmbillede"
-            sx={{ height: 96, borderRadius: 1, border: '1px solid rgba(0,0,0,0.2)' }}
+            sx={{ height: phoneLandscape ? 56 : 96, borderRadius: 1, border: '1px solid rgba(0,0,0,0.2)' }}
           />
           <FormControlLabel
             control={<Checkbox checked={includeShot} onChange={(_, v) => setIncludeShot(v)} />}

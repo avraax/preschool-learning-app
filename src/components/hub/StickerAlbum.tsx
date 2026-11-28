@@ -5,6 +5,7 @@ import { PHONE_LANDSCAPE, PHONE_PORTRAIT } from '../../theme/phoneMedia'
 import { motion } from 'framer-motion'
 import BackButton from '../common/BackButton'
 import ProfileChip from '../common/ProfileChip'
+import FeedbackButton from '../common/FeedbackButton'
 import { REWARD_CHAPTERS, CHAPTER_COUNT, type Reward } from '../../config/stickers'
 import { CHAPTER_SIZE, chapterOfSlot } from '../../config/progression'
 import { collectedCountLine } from '../../config/danish-phrases'
@@ -163,6 +164,8 @@ const StickerAlbum: React.FC = () => {
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 3.5, minWidth: 0, [PHONE_LANDSCAPE]: { gap: 2.5 } }}>
             <StatPill label={`${totalCollected}`} icon={uiArt.book} accent={accent} />
             <ProfileChip />
+            {/* "Send feedback", outermost past the pill (Feedback Door PRD-01 §2.3). */}
+            <FeedbackButton />
           </Box>
         </Toolbar>
       </AppBar>

@@ -64,6 +64,7 @@ const DevScene = lazy(() => import('./components/dev/DevRoutes').then((m) => ({ 
 const AuditHarness = lazy(() => import('./components/audit/AuditHarness'))
 import UpdateBanner from './components/common/UpdateBanner'
 import AdultSurface from './components/adult/AdultSurface'
+import FeedbackSurface from './components/feedback/FeedbackSurface'
 import ReminderPrompt from './components/reminders/ReminderPrompt'
 import PersistentWorld from './components/common/scene/PersistentWorld'
 import RewardOverlay from './components/common/RewardOverlay'
@@ -245,6 +246,11 @@ function App() {
           updateAvailable={updateStatus.updateAvailable || DEV_SHOW_UPDATE_BANNER}
           onApplyUpdate={updateStatus.applyUpdate}
         />
+
+        {/* "Send feedback" from every screen (Feedback Door PRD-01): the header icon and the "Hvem
+            spiller?" row open ONLY the form, ungated; the parental gate runs on Send. Renders nothing
+            until asked; reached through `feedbackSurfaceBus`. */}
+        <FeedbackSurface />
 
         {/* "Må vi minde jer om Børnelæring?" — once, on home, before iOS's one-shot permission dialog
             (Re-engagement PRD-01). Renders nothing off the shell. */}

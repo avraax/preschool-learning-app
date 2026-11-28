@@ -18,6 +18,7 @@ import { newSeen } from '../../services/newSeen'
 import type { SceneSectionId } from '../../theme/tokens/types'
 import RewardRing from '../common/RewardRing'
 import ProfileChip from '../common/ProfileChip'
+import FeedbackButton from '../common/FeedbackButton'
 import { MASCOT_INK_INSET } from '../common/mascotCorner'
 import ThemeMascot from '../common/ThemeMascot'
 import LivingCard from '../common/LivingCard'
@@ -331,6 +332,8 @@ const HomePage: React.FC = () => {
                 this ONE entrance animation rather than owning motion of its own: the chip is static by
                 construction, and two staggered fades in one corner reads as a wobble. */}
             <ProfileChip />
+            {/* "Send feedback", outermost past the pill (Feedback Door PRD-01 §2.3). */}
+            <FeedbackButton size={phoneLandscape ? 22 : 26} />
             </Box>
           </motion.div>
         </Box>

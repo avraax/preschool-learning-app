@@ -8,6 +8,7 @@ import BackButton from './BackButton'
 import CelebrationEffect from './CelebrationEffect'
 import RewardRing from './RewardRing'
 import ProfileChip from './ProfileChip'
+import FeedbackButton from './FeedbackButton'
 import { getCategoryTheme } from '../../config/categoryThemes'
 import { menuRouteFor } from '../../config/doors'
 import type { SectionId } from '../../config/progressSchema'
@@ -231,6 +232,8 @@ const GameShell: React.FC<GameShellProps> = ({
               size={phoneLandscape ? 26 : 32}
               sx={phoneLandscape ? { minHeight: 40, maxWidth: 120, py: 0.25 } : undefined}
             />
+            {/* "Send feedback" rides outermost, past the pill (Feedback Door PRD-01 §2.3). */}
+            <FeedbackButton size={phoneLandscape ? 22 : 26} />
           </Box>
         </Toolbar>
       </AppBar>

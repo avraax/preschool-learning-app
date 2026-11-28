@@ -28,6 +28,7 @@ import GameTileIcon from './GameTileIcon'
 import BackButton from './BackButton'
 import RewardRing from './RewardRing'
 import ProfileChip from './ProfileChip'
+import FeedbackButton from './FeedbackButton'
 import SceneObjectField, { type SceneFieldItem } from './scene/SceneObjectField'
 import { softShadow } from '../../theme/depth'
 import { idleFloat } from '../../theme/idleMotion'
@@ -234,6 +235,8 @@ const GameSelectionLayout: React.FC<GameSelectionLayoutProps> = ({ categoryId })
             />
             {/* WHO IS PLAYING, OUTERMOST — past the ring, in the corner. */}
             <ProfileChip />
+            {/* "Send feedback", outermost past the pill (Feedback Door PRD-01 §2.3). */}
+            <FeedbackButton />
           </Box>
         </Toolbar>
       </AppBar>

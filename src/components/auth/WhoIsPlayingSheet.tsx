@@ -7,6 +7,8 @@ import { useAuthContext } from '../../contexts/AuthContext'
 import { avatarArt } from '../../assets/avatars'
 import { normalizeAvatarId } from '../../config/avatars'
 import { adultSurfaceBus } from '../../services/adultSurfaceBus'
+import { feedbackSurfaceBus } from '../../services/feedbackSurfaceBus'
+import { FEEDBACK_ENTRY_LABEL } from '../../config/feedbackForm'
 import { musicClient } from '../../services/musicClient'
 import { warmScreenshot } from '../../services/screenshotService'
 import { captureExcludeProps } from '../../services/captureExclude'
@@ -92,7 +94,9 @@ const WhoIsPlayingSheet: React.FC<WhoIsPlayingSheetProps> = ({ open, onClose }) 
    * React state and is still true in the tick the handler runs. Waiting for the flag to actually go
    * DOWN — rather than for a timer — is what makes the hand-off deterministic.
    */
-  const [handingOff, setHandingOff] = useState(false)
+  // The same hand-off serves the "Send feedback" row: `FeedbackSurface` keeps the identical
+  // `authUiOpen` check on its side of its bus (Feedback Door PRD-01), so it waits for the same flag.
+  const [handingOff, setHandingOff] = useState<'settings' | 'feedback' | null>(null)
 
   useEffect(() => {
     if (!blocking) return
@@ -107,15 +111,25 @@ const WhoIsPlayingSheet: React.FC<WhoIsPlayingSheetProps> = ({ open, onClose }) 
 
   useEffect(() => {
     if (!handingOff || blocking || auth?.authUiOpen) return
-    adultSurfaceBus.open()
-    setHandingOff(false)
+    if (handingOff === 'feedback') feedbackSurfaceBus.open('sheet')
+    else adultSurfaceBus.open()
+    setHandingOff(null)
   }, [handingOff, blocking, auth?.authUiOpen])
 
   /** Close first, hand off after — see `handingOff`. */
   const openSettings = useCallback(() => {
     // Second step of the adult-door funnel: they found the row and tapped it, so the gate is next.
     reportAdultStep('door')
-    setHandingOff(true)
+    setHandingOff('settings')
+    onClose()
+  }, [onClose])
+
+  /**
+   * "Send feedback" — NO GATE HERE (Feedback Door PRD-01 §2.1): the form opens ungated and the gate runs
+   * on its Send. Same close-then-hand-off as the settings row.
+   */
+  const openFeedback = useCallback(() => {
+    setHandingOff('feedback')
     onClose()
   }, [onClose])
 
@@ -257,6 +271,14 @@ const WhoIsPlayingSheet: React.FC<WhoIsPlayingSheetProps> = ({ open, onClose }) 
               hint="Lyd, sværhedsgrad, konto"
               onActivate={openSettings}
             />
+            {/* LAST, below the settings door (Feedback Door PRD-01 §2.2b). Probes select it by
+                `data-feedback-door="sheet"` — its accessible name is shared with the header icon. */}
+            <AdultRow
+              label={FEEDBACK_ENTRY_LABEL}
+              hint="Ros, idéer eller noget der ikke virker"
+              onActivate={openFeedback}
+              door="sheet"
+            />
           </Stack>
 
           {/* 4. Luk. One word for closing, app-wide. */}
@@ -312,10 +334,13 @@ const AdultRow: React.FC<{
   label: string
   hint: string
   onActivate: () => void
-}> = ({ label, hint, onActivate }) => {
+  /** `data-feedback-door` value, for the feedback row only. */
+  door?: 'sheet'
+}> = ({ label, hint, onActivate, door }) => {
   const theme = useTheme()
   return (
     <Box
+      data-feedback-door={door}
       role="button"
       tabIndex={0}
       // The accessible name of a control is its action, and here the visible label IS the action, so
