@@ -381,6 +381,13 @@ const ByggeklodserGame: React.FC = () => {
   }
   const onSceneReady = () => {
     drawThumbs(THUMB_KINDS, heldRef.current.color)
+    // The tab pictures in a FIXED colour (red), whatever is in hand: the Køretøjer tab looked for the red car
+    // while only the car in the held colour was drawn, and fell back to a placeholder (owner 2026-11-28).
+    // Every colour-taking piece also gets a RED picture up front: the tab pictures use it, and a chip shows it
+    // until its picture in a newly picked colour is drawn — never an empty chip (owner: "fix it for all").
+    const tinted = THUMB_KINDS.filter((k) => pieceInfo(k).tinted)
+    const got = stage.current?.thumbnails(tinted.map((k) => ({ kind: k, color: 'roed' })))
+    if (got && Object.keys(got).length) setThumbs((t) => ({ ...t, ...got }))
     // Back where the child left it — the same level only, and only for a build they worked on.
     const v = worldRef.current.actions.length ? parseView(kreaSession.load(GAME_ID, VIEW_ID), levelRef.current, tuning.island / 2) : null
     if (v) stage.current?.setPose(v.pose)
@@ -824,7 +831,7 @@ const PieceChip: React.FC<{ kind: BlockKind; color: CrayonColor; thumbs: Record<
   if (isMaterial(kind)) return <MaterialChip kind={kind} selected={selected} />
   if (kind === 'window' || kind === 'door') return <SpecialChip kind={kind} selected={selected} />
   if (kind === 'water' || kind === 'path') return <TileChip kind={kind} selected={selected} />
-  const src = thumbs[`${kind}:${thumbColor(kind, color)}`] ?? (pieceInfo(kind).tinted ? undefined : thumbs[`${kind}:roed`])
+  const src = thumbs[`${kind}:${thumbColor(kind, color)}`] ?? thumbs[`${kind}:roed`]
   const name = kind === 'cube' ? '' : BLOCK_PIECE_NAME[kind]
   return (
     <Box
@@ -890,6 +897,18 @@ const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; thumbs: Record<
             <g>
               <rect x="18" y="22" width="4" height="12" fill="#8A6548" />
               <circle cx="20" cy="16" r="11" fill="#69A84E" />
+            </g>
+          ) : tab === 'trafik' ? (
+            <g>
+              <rect x="6" y="18" width="28" height="10" rx="3" fill={CRAYON_HEX.roed} />
+              <rect x="12" y="12" width="15" height="8" rx="2" fill={CRAYON_HEX.roed} />
+              <circle cx="13" cy="29" r="3.5" fill="#2E2B28" />
+              <circle cx="27" cy="29" r="3.5" fill="#2E2B28" />
+            </g>
+          ) : tab === 'legeplads' ? (
+            <g>
+              <path d="M8 34 L13 8 L18 34 M22 34 L27 8 L32 34 M13 8 H27" stroke="#4F86C6" strokeWidth="2.5" fill="none" />
+              <rect x="16" y="24" width="8" height="2.5" fill={CRAYON_HEX.roed} />
             </g>
           ) : tab === 'folk' ? (
             <g>
