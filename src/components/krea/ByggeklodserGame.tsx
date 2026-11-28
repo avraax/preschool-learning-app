@@ -621,7 +621,7 @@ const ByggeklodserGame: React.FC = () => {
               p: '10px',
               maxWidth: '100%',
               maxHeight: '100%',
-              borderRadius: '24px',
+              borderRadius: '16px',
               // A soft card on the studio wall. No backdrop-filter (cost).
               background: 'rgba(255, 252, 247, 0.92)',
               boxShadow: '0 6px 18px rgba(60, 40, 20, 0.14)',
@@ -674,7 +674,7 @@ const ByggeklodserGame: React.FC = () => {
                   alignContent: 'start',
                   gap: '6px',
                   p: '8px',
-                  borderRadius: '16px',
+                  borderRadius: '8px',
                   background: '#FFFFFF',
                   // Landscape: three wide, the tabs in two rows above it — the pieces fill the panel's width
                   // and the panel stays narrow (owner 2026-11-28, both).
@@ -741,8 +741,8 @@ const chipSx = (selected: boolean) => ({
         '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
       }
     : {}),
-  // Near-square, like the blocks themselves (owner 2026-11-28: the chips should resemble the hard-edged blocks).
-  borderRadius: '10%',
+  // SHARP, like the blocks themselves (owner 2026-11-28, twice: "still very rounded … resemble the blocks").
+  borderRadius: '3px',
   boxShadow: selected
     ? // The ring stays inside the 6 px gap: it never covers a neighbouring chip (owner 2026-11-28).
       '0 0 0 2px #fff, 0 0 0 5px rgba(255,170,40,0.95)'
@@ -861,7 +861,7 @@ const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; thumbs: Record<
         touchAction: 'manipulation',
         // Picture tabs: ALL white (owner 2026-11-28: "white in both so it looks clean"); the open one is
         // marked by its orange underline alone, on the same white as the pictures and the chips.
-        borderRadius: '12px',
+        borderRadius: '6px',
         background: '#FFFFFF',
         boxShadow: active ? 'inset 0 -4px 0 rgba(255,170,40,0.95), 0 2px 4px rgba(60,40,20,0.10)' : '0 1px 3px rgba(60,40,20,0.12)',
         display: 'flex',
@@ -870,7 +870,7 @@ const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; thumbs: Record<
       }}
     >
       {src ? (
-        <Box component="img" src={src} alt="" draggable={false} sx={{ width: '36px', height: '36px', objectFit: 'contain', pointerEvents: 'none', borderRadius: '8px' }} />
+        <Box component="img" src={src} alt="" draggable={false} sx={{ width: '36px', height: '36px', objectFit: 'contain', pointerEvents: 'none', borderRadius: '2px' }} />
       ) : (
         <svg viewBox="0 0 40 40" width="34" height="34" aria-hidden>
           {tab === 'klodser' ? (

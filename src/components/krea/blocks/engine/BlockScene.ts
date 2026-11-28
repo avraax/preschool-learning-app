@@ -118,8 +118,13 @@ const PANEL_DEPTH = 0.16
  * replaces a block, so a window tapped onto a wall must sit ON the wall). Every other panel stands centred
  * in its cell — in the wall line (PRD-04 §4.2, HFXG8). The offset is in the instance matrix, not the shape. */
 const PANEL_OUT = -(0.5 - PANEL_DEPTH / 2 - 0.01)
-/** A roof's eaves reach this far past the walls, all round. */
-const EAVES = 0.24
+/**
+ * The roof's OVERHANG (owner 2026-11-28: "leap out a bit more over the wall, like roofs on houses"): the eaves
+ * drop ROOF_EAVE below the wall top and so reach ROOF_EAVE past the walls along the 45° slope — the slope
+ * still meets the wall's top edge, so nothing floats — and the gable ends stick out ROOF_GABLE.
+ */
+const ROOF_EAVE = 0.34
+const ROOF_GABLE = 0.3
 /** The placing pop and the turning spin (PRD-04 §2b): short, bounded frames. */
 const PIECE_ANIM_MS = 160
 /** Ground tiles lie this far above the ground (plus a depth offset): WebKit drew decals under the grass on the offset alone. */
@@ -1078,9 +1083,9 @@ export class BlockScene {
     if (block.kind === 'roof') {
       const [sx, sz] = block.span ?? [1, 1]
       const alongX = ridgeAlongX(block.facing)
-      const len = (alongX ? sx : sz) + EAVES, cross = (alongX ? sz : sx) + EAVES
+      const len = (alongX ? sx : sz) + 2 * ROOF_GABLE, cross = (alongX ? sz : sx) + 2 * ROOF_EAVE
       q.setFromEuler(new Euler(0, (alongX ? 0 : Math.PI / 2) + spin, 0))
-      return out.compose(new Vector3(cell.x - this.half + (sx - 1) / 2, cell.y + lift, cell.z - this.half + (sz - 1) / 2), q, new Vector3(len * s, cross * s, cross * s))
+      return out.compose(new Vector3(cell.x - this.half + (sx - 1) / 2, cell.y + lift - ROOF_EAVE * s, cell.z - this.half + (sz - 1) / 2), q, new Vector3(len * s, cross * s, cross * s))
     }
     const p = this.centre(cell)
     if (pieceInfo(block.kind).shape === 'tile') return out.makeTranslation(p.x, TILE_Y, p.z)
@@ -1380,8 +1385,8 @@ export class BlockScene {
           m.color.copy(tint)
           made.push(m)
           const roof = new Mesh(this.roofs.mesh.geometry, m)
-          roof.scale.set(1 + EAVES, 1 + EAVES, 1 + EAVES)
-          roof.position.y = 0.5
+          roof.scale.set(1 + 2 * ROOF_GABLE, 1 + 2 * ROOF_EAVE, 1 + 2 * ROOF_EAVE)
+          roof.position.y = 0.5 - ROOF_EAVE
           const wall = new MeshBasicMaterial({ color: '#FFFFFF', transparent: true, opacity: 0.32, depthWrite: false })
           made.push(wall)
           group.push(new Mesh(this.cubeGeo, wall), roof)

@@ -420,6 +420,9 @@ export function roofPrism(): BufferGeometry {
   // Gables.
   tri(at(L, S), at(L, N), at(L, T))
   tri(at(R, S), at(R, T), at(R, N))
+  // The UNDERSIDE (owner 2026-11-28: under the eaves one saw through the hollow roof to the sky — "a weird
+  // transparent gap between the roof and the top layer").
+  tri(at(L, S), at(R, S), at(R, N)); tri(at(L, S), at(R, N), at(L, N))
   const g = new BufferGeometry()
   g.setAttribute('position', new Float32BufferAttribute(p, 3))
   // u along the ridge, v from the eave (0) up to the ridge (1) on BOTH slopes — the roof-tile rows follow v.
