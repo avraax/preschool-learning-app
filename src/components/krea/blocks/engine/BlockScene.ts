@@ -862,7 +862,7 @@ export class BlockScene {
     this.windows = new Layer(inst(win.frame, clay({ vertexColors: true }), false), true)
     this.windowGlass = new Layer(inst(win.glass, new MeshStandardMaterial({ color: '#BFE6F5', roughness: 0.12, metalness: 0, transparent: true, opacity: 0.42, depthWrite: false }), false), true)
     this.windowGlass.mesh.castShadow = false
-    this.doors = new Layer(inst(new BoxGeometry(DOOR_W - 0.1, DOOR_H - 0.04, PANEL_DEPTH).translate((DOOR_W - 1) / 2, -0.5 + (DOOR_H - 0.04) / 2, 0), panel(DOOR_FRAME, dTex), false), true)
+    this.doors = new Layer(inst(new BoxGeometry(DOOR_W, DOOR_H, PANEL_DEPTH).translate((DOOR_W - 1) / 2, -0.5 + DOOR_H / 2, 0), panel(DOOR_FRAME, dTex), false), true)
     // The clay models: ONE vertex-coloured clay material for all of them (one shader program); a tinted
     // part is white and takes its instance colour.
     this.modelMat = clay({ vertexColors: true })
@@ -1087,6 +1087,9 @@ export class BlockScene {
     p.y += lift + 0.5 * (s - 1) - this.sinkAt(cell, block.kind)
     q.setFromEuler(new Euler(0, facingAngle(block.facing) + spin, 0))
     if (block.hung) p.add(new Vector3(0, 0, PANEL_OUT).applyQuaternion(q))
+    // A door or window IN the wall line stands flush with the wall's FRONT face (the side it faces): centred
+    // it sat back and the brick above showed its underside — a dark line over it (owner 2026-11-28).
+    else if (block.kind === 'door' || block.kind === 'window') p.add(new Vector3(0, 0, -PANEL_OUT).applyQuaternion(q))
     return out.compose(p, q, new Vector3(s, s, s))
   }
 

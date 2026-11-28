@@ -296,12 +296,14 @@ const MODELS: Partial<Record<BlockKind, () => Model>> = {
  * cross dividing four panes, a deeper sill; the GLASS is its own thin pane for a transparent material.
  */
 export function windowParts(): { frame: BufferGeometry; glass: BufferGeometry } {
-  const W = 1.9, H = 1.9, D = 0.16, t = 0.1
+  // EXACTLY 2 x 2 (owner 2026-11-28: a 1.9 window left a slit of dark under the brick above — "the gap over
+  // the window and door"); the frame is the edge, so it meets the bricks on every side.
+  const W = 2, H = 2, D = 0.16, t = 0.1
   const cx = 0.5, cy = FLOOR + H / 2
   const bar = (w: number, h: number, x: number, y: number, d = D) => cuboid(w, h, d, C.windowFrame, { x, y, z: 0 })
   const frame = merge([
     bar(W, t, cx, FLOOR + H - t / 2),
-    bar(W + 0.06, t * 1.2, cx, FLOOR + t * 0.6, D + 0.06),
+    bar(W, t * 1.2, cx, FLOOR + t * 0.6, D + 0.06),
     bar(t, H, cx - W / 2 + t / 2, cy),
     bar(t, H, cx + W / 2 - t / 2, cy),
     bar(t * 0.7, H - 2 * t, cx, cy, D * 0.7),

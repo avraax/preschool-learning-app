@@ -708,7 +708,8 @@ const chipSx = (selected: boolean) => ({
         '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
       }
     : {}),
-  borderRadius: '22%',
+  // Near-square, like the blocks themselves (owner 2026-11-28: the chips should resemble the hard-edged blocks).
+  borderRadius: '10%',
   boxShadow: selected
     ? // The ring stays inside the 6 px gap: it never covers a neighbouring chip (owner 2026-11-28).
       '0 0 0 2px #fff, 0 0 0 5px rgba(255,170,40,0.95)'
