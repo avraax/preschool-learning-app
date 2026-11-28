@@ -59,12 +59,16 @@ export const CAMERA = {
    * Svær's horizon ground starts LOWER, so a band of sky and the horizon show (owner 2026-11-07: "see the
    * horizon but not too low"), and a little closer, so the squares near you stay a finger's size.
    */
-  horizonHome: { azimuth: 45 * DEG, tilt: 11.5 * DEG, zoom: 0.85, tx: 0, tz: 0, wide: true } as Pose,
+  // Owner 2026-11-28: the start view faces the grid SQUARE ON (azimuth 0: rows run across the screen, not
+  // as diamonds) and comes in close (0.55, was 0.85), so the squares near you are finger-sized and the
+  // view reads "ready to build". The tilt is unchanged: the horizon, hills and sun keep their place.
+  horizonHome: { azimuth: 0, tilt: 11.5 * DEG, zoom: 0.55, tx: 0, tz: 0, wide: true } as Pose,
   /**
    * Let's plate, outdoors (owner 2026-11-07): low enough that the hills and the sky show over it, high
-   * enough that every square of the plate is easy to hit. The fit is judged from THIS angle.
+   * enough that every square of the plate is easy to hit. The fit is judged from THIS angle. Square on,
+   * like the open world (owner 2026-11-28).
    */
-  plateHome: { azimuth: 45 * DEG, tilt: 15 * DEG, zoom: 1 } as Pose,
+  plateHome: { azimuth: 0, tilt: 15 * DEG, zoom: 1 } as Pose,
 } as const
 
 /** Where a level starts and where the home button returns: the open world's pose, or Let's plate pose. */

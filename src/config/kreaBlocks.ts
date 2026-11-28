@@ -47,6 +47,40 @@ export const BLOCK_HILLS = [
  */
 export const BLOCK_SUN = { leftDeg: 8, discDeg: 6.3, lightDeg: 42, color: '#FFF4D6', glow: '#FFE9B0' } as const
 
+/**
+ * The clouds (owner 2026-11-28: "natural ... a bit blurred like the sun"): soft white puffs, no outline,
+ * shaded a hint of blue-grey underneath, STILL — drifting would need a frame every tick, and the scene
+ * renders only on demand. Each is placed by compass offset from the start view (`az`, degrees, + = left)
+ * and height above the horizon (`elev`, degrees, its centre); `w` is its width in degrees. The start
+ * view shows only ~6° of sky over the horizon, so the low ones sit just over the mountains (and slip
+ * behind them); the higher ones show when the child tilts down to the ground.
+ */
+export const BLOCK_CLOUDS = {
+  color: '#FFFFFF',
+  shade: '#DCE6F0',
+  opacity: 0.9,
+  list: [
+    { az: 26, elev: 4.7, w: 9, seed: 3 },
+    { az: -9, elev: 5.0, w: 6, seed: 8 },
+    { az: -31, elev: 4.5, w: 8, seed: 14 },
+    { az: 52, elev: 7.5, w: 10, seed: 21 },
+    { az: -58, elev: 6.5, w: 12, seed: 5 },
+    { az: 95, elev: 5.0, w: 11, seed: 30 },
+    { az: 150, elev: 6.5, w: 14, seed: 12 },
+    { az: -120, elev: 5.2, w: 10, seed: 17 },
+    { az: -170, elev: 8, w: 12, seed: 26 },
+    { az: 12, elev: 11, w: 10, seed: 40 },
+    { az: -40, elev: 13, w: 9, seed: 33 },
+  ],
+} as const
+
+/**
+ * Clumps of soft round trees on the grass in front of the near hills (owner 2026-11-28: "elements ... make
+ * it feel like an environment"). Flat and unlit like the hills — distance flattens them — in a green a
+ * shade deeper than the hills, so they read as nearer. Placed in seeded clumps, never a regular row.
+ */
+export const BLOCK_TREES = { radius: 400, clumps: 40, seed: 7, foot: '#7F9C69', top: '#9DB884', trunk: '#8C7B66', minDeg: 0.7, maxDeg: 1.5 } as const
+
 /** Outside the build area: the SAME grid, nearly as strong, its edges softened (N24MG: "the surface of the buildable area just with a hint of blur"). */
 export const BLOCK_OUTSIDE_GRID = 0.85
 export const BLOCK_EDGE = '#8DA571'

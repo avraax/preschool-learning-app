@@ -593,8 +593,9 @@ before play). Owner's decisions, commit `e6fae32`:
 ### After the sixth look (2026-11-07) — the current shape, read this first
 - **Levels:** Let = a 14² plate standing on plain grass; **Normal and Svær = the same 128² open world**
   (owner: "Normal and Svær see the same game"; `krea.blocks` is in difficulty `EXEMPT`). Every level is
-  outdoors: sky dome, two hill rings, a sun in view on entering (light + shadows from its direction).
-  Start poses: Let 15° (`plateHome`), open world 11.5° zoom 0.85 (`horizonHome`); tilt down to 1.5°.
+  outdoors: sky dome, two hill rings, a ring of tree clumps, still soft clouds, a sun in view on entering
+  (light + shadows from its direction). Start poses face the grid square on (azimuth 0, owner 2026-11-28):
+  Let 15° (`plateHome`), open world 11.5° zoom 0.55 (`horizonHome`); tilt down to 1.5°.
 - **Moves & safety:** hold a block 450 ms to lift it (it rises into the dragged look) and drag; "Ny …?"
   needs a 1.5 s HOLD in all five Krea games, and Fortryd undoes the clear (Perleplade got a Fortryd).
 - **Look fixes, each from an on-device report:** grid baked into the ground (a layer z-fought → flicker),

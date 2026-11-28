@@ -56,7 +56,7 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { DOOR_H, DOOR_W, MATERIAL_KINDS, MAX_BLOCKS, isMaterial, type Block, type BlockKind, type Cell, type MaterialKind, type Target } from '../blockWorld.ts'
-import { BLOCK_EDGE, BLOCK_HILLS, BLOCK_SUN, BLOCK_OUTSIDE_GRID, BLOCK_PLATE, BLOCK_SKY } from '../../../../config/kreaBlocks.ts'
+import { BLOCK_CLOUDS, BLOCK_EDGE, BLOCK_HILLS, BLOCK_SUN, BLOCK_OUTSIDE_GRID, BLOCK_PLATE, BLOCK_SKY, BLOCK_TREES } from '../../../../config/kreaBlocks.ts'
 import { facingAngle } from './geometry.ts'
 import { clayNormalMap, loadTexture, materialTexture } from './textures.ts'
 import { CAMERA, cameraPosition, clampTarget, fitBox, lerpPose, type Pose } from '../cameraRig.ts'
@@ -242,13 +242,123 @@ const SUN_DIST = 1300
  * start view looks (so it's in view on entering), one compass direction for the disc and the light alike.
  */
 function sunDir(elevDeg: number): { x: number; y: number; z: number } {
+  return skyDir(BLOCK_SUN.leftDeg, elevDeg)
+}
+
+/** The unit direction `leftDeg` left of where the start view looks and `elevDeg` above the horizon. */
+function skyDir(leftDeg: number, elevDeg: number): { x: number; y: number; z: number } {
   const a = CAMERA.horizonHome.azimuth
   const fwd = { x: -Math.sin(a), z: -Math.cos(a) }
   const left = { x: -Math.cos(a), z: Math.sin(a) }
-  const l = (BLOCK_SUN.leftDeg * Math.PI) / 180
+  const l = (leftDeg * Math.PI) / 180
   const h = { x: Math.cos(l) * fwd.x + Math.sin(l) * left.x, z: Math.cos(l) * fwd.z + Math.sin(l) * left.z }
   const e = (elevDeg * Math.PI) / 180
   return { x: h.x * Math.cos(e), y: Math.sin(e), z: h.z * Math.cos(e) }
+}
+
+/** A small seeded random (0…1), so the clouds and trees are the same every visit. */
+function seeded(seed: number): () => number {
+  let s = seed * 9301 + 49297
+  return () => ((s = (s * 9301 + 49297) % 233280) / 233280)
+}
+
+/** How far the clouds sit from the camera: in front of the sun (1300), behind the mountains (900). */
+const CLOUD_DIST = 1250
+
+/**
+ * One cloud: overlapping round puffs, each a radial gradient that fades to nothing, so the edge is soft
+ * like the sun's glow — no outline, no hard silhouette. Bigger puffs in the middle, a flattish base, and a
+ * hint of blue-grey on the underside. Gradients only: `ctx.filter` blur is Safari 18+.
+ */
+function cloudTexture(seed: number, w = 256, h = 128): Texture {
+  const rand = seeded(seed)
+  const c = document.createElement('canvas')
+  c.width = w
+  c.height = h
+  const g = c.getContext('2d')!
+  const n = 6 + Math.floor(rand() * 4)
+  const base = h * 0.66
+  for (let i = 0; i < n; i++) {
+    const t = (i + 0.5) / n
+    const r = h * (0.16 + 0.2 * Math.sin(Math.PI * t)) * (0.85 + 0.35 * rand())
+    const x = w * (0.17 + 0.66 * t) + (rand() - 0.5) * w * 0.05
+    const y = base - r * (0.35 + 0.3 * rand())
+    const grd = g.createRadialGradient(x, y, 0, x, y, r)
+    grd.addColorStop(0, 'rgba(255,255,255,0.95)')
+    grd.addColorStop(0.5, 'rgba(255,255,255,0.75)')
+    grd.addColorStop(1, 'rgba(255,255,255,0)')
+    g.fillStyle = grd
+    g.fillRect(x - r, y - r, r * 2, r * 2)
+  }
+  // The underside: a soft blue-grey, only where there is cloud.
+  g.globalCompositeOperation = 'source-atop'
+  const shade = g.createLinearGradient(0, h * 0.3, 0, h * 0.8)
+  shade.addColorStop(0, `${BLOCK_CLOUDS.color}00`)
+  shade.addColorStop(1, BLOCK_CLOUDS.shade)
+  g.fillStyle = shade
+  g.fillRect(0, 0, w, h)
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  return t
+}
+
+/**
+ * The trees: seeded clumps of round, soft-edged tree shapes standing on the grass in front of the near
+ * hills, each a flat card facing the middle of the world. ONE geometry, ONE draw, unlit (like the hills).
+ */
+function treeRing(): BufferGeometry {
+  const T = BLOCK_TREES
+  const rand = seeded(T.seed)
+  const foot = new Color(T.foot), top = new Color(T.top), trunk = new Color(T.trunk), c = new Color()
+  const pos: number[] = []
+  const col: number[] = []
+  const idx: number[] = []
+  const tan = (deg: number) => Math.tan((deg * Math.PI) / 180) * T.radius
+  const tree = (a: number, r: number, hgt: number) => {
+    const cx = Math.cos(a) * r, cz = Math.sin(a) * r
+    // The card's sideways axis: the tangent of the ring at this point.
+    const rx = -Math.sin(a), rz = Math.cos(a)
+    const at = (u: number, y: number) => [cx + rx * u, y, cz + rz * u]
+    // Trunk: a short, narrow quad.
+    const tw = hgt * 0.07, th = hgt * 0.32
+    let b = pos.length / 3
+    for (const [u, y] of [[-tw, -1], [tw, -1], [tw, th], [-tw, th]]) {
+      pos.push(...at(u, y))
+      col.push(trunk.r, trunk.g, trunk.b)
+    }
+    idx.push(b, b + 1, b + 2, b, b + 2, b + 3)
+    // Canopy: a slightly lumpy ellipse (triangle fan), shaded from its foot to its top.
+    const ry = hgt * 0.4, rxw = hgt * (0.26 + rand() * 0.08), cy = hgt - ry
+    const N = 18
+    const lumps = [2 + Math.floor(rand() * 3), rand() * Math.PI * 2]
+    b = pos.length / 3
+    pos.push(...at(0, cy))
+    c.copy(foot).lerp(top, 0.55)
+    col.push(c.r, c.g, c.b)
+    for (let i = 0; i <= N; i++) {
+      const t = (i / N) * Math.PI * 2
+      const k = 1 + 0.06 * Math.sin(lumps[0] * t + lumps[1])
+      const y = cy + Math.sin(t) * ry * k
+      pos.push(...at(Math.cos(t) * rxw * k, y))
+      c.copy(foot).lerp(top, Math.min(1, Math.max(0, (y - (cy - ry)) / (2 * ry))))
+      col.push(c.r, c.g, c.b)
+      if (i > 0) idx.push(b, b + i, b + i + 1)
+    }
+  }
+  for (let k = 0; k < T.clumps; k++) {
+    const a0 = rand() * Math.PI * 2
+    const n = 2 + Math.floor(rand() * 5)
+    for (let i = 0; i < n; i++) {
+      const a = a0 + (i - n / 2) * (0.006 + rand() * 0.006)
+      const r = T.radius + (rand() - 0.5) * 30
+      tree(a, r, tan(T.minDeg + (T.maxDeg - T.minDeg) * rand()))
+    }
+  }
+  const g = new BufferGeometry()
+  g.setAttribute('position', new Float32BufferAttribute(pos, 3))
+  g.setAttribute('color', new Float32BufferAttribute(col, 3))
+  g.setIndex(idx)
+  return g
 }
 
 /** The sun: a warm core with a soft glow fading to nothing — no rays, no glare (owner: "super simple"). */
@@ -330,6 +440,7 @@ export class BlockScene {
   /** Horizon mode: the sky dome (it follows the camera). */
   private readonly sky: Mesh | null = null
   private readonly sun: Mesh | null = null
+  private readonly clouds: { mesh: Mesh; dir: { x: number; y: number; z: number } }[] = []
 
   /** The key light's place relative to the look-at point: towards the sun, `lightDeg` up, `r` away. */
   private sunOffset(r: number): Vector3 {
@@ -405,6 +516,25 @@ export class BlockScene {
         const hills = new Mesh(hillRing(ring), new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, fog: false }))
         hills.name = 'hills'
         this.scene.add(hills)
+      }
+      const trees = new Mesh(treeRing(), new MeshBasicMaterial({ vertexColors: true, side: DoubleSide, fog: false }))
+      trees.name = 'trees'
+      this.scene.add(trees)
+      // The clouds: still billboards at "infinity" (they ride with the camera, like the sun), drawn
+      // after the sun so one can pass in front of it, and behind the opaque hills by depth. Three
+      // shapes, shared.
+      const shapes = [0, 1, 2].map((i) => cloudTexture(101 + i * 17))
+      this.textures.push(...shapes)
+      const cloudMats = shapes.map((map) => new MeshBasicMaterial({ map, transparent: true, opacity: BLOCK_CLOUDS.opacity, depthWrite: false, fog: false, side: DoubleSide }))
+      const quad = new PlaneGeometry(1, 1)
+      for (const cl of BLOCK_CLOUDS.list) {
+        const m = new Mesh(quad, cloudMats[cl.seed % shapes.length])
+        const wide = 2 * Math.tan((cl.w * Math.PI) / 360) * CLOUD_DIST
+        m.scale.set(cl.seed % 2 ? -wide : wide, wide * 0.5, 1)
+        m.renderOrder = -0.4
+        m.name = 'cloud'
+        this.scene.add(m)
+        this.clouds.push({ mesh: m, dir: skyDir(cl.az, cl.elev) })
       }
     }
 
@@ -738,6 +868,11 @@ export class BlockScene {
       const d = sunDir(BLOCK_SUN.discDeg)
       this.sun.position.set(this.camera.position.x + d.x * SUN_DIST, this.camera.position.y + d.y * SUN_DIST, this.camera.position.z + d.z * SUN_DIST)
       this.sun.lookAt(this.camera.position)
+    }
+    const cam = this.camera.position
+    for (const { mesh, dir } of this.clouds) {
+      mesh.position.set(cam.x + dir.x * CLOUD_DIST, cam.y + dir.y * CLOUD_DIST, cam.z + dir.z * CLOUD_DIST)
+      mesh.lookAt(cam)
     }
     // PANNING COST (the heaviest thing a pan did): the shadow covers ±SHADOW_REACH round where it was last
     // drawn, so a pan redraws it only once the view has travelled SHADOW_STEP — not on every frame. A
