@@ -13,6 +13,7 @@ import PinSetupDialog from './PinSetupDialog'
 import GuestAdultGate from './GuestAdultGate'
 import { registerGuestAdultPrompt, useAuthContext } from '../../contexts/AuthContext'
 import { authStore } from '../../services/authStore'
+import type { PinReason } from '../../config/pinReasons'
 
 const AuthDialogs: React.FC = () => {
   const auth = useAuthContext()
@@ -21,13 +22,15 @@ const AuthDialogs: React.FC = () => {
   // reason PinDialog is: `requirePin` can be called from anywhere, so the surface it resolves through
   // has to be mounted app-wide and above the auth gate.
   const [gateOpen, setGateOpen] = useState(false)
+  const [gateReason, setGateReason] = useState<PinReason>('adultMenu')
   const gateResolve = useRef<((ok: boolean) => void) | null>(null)
 
   useEffect(() => {
     registerGuestAdultPrompt(
-      () =>
+      (reason) =>
         new Promise<boolean>((resolve) => {
           gateResolve.current = resolve
+          setGateReason(reason)
           setGateOpen(true)
         }),
     )
@@ -69,7 +72,7 @@ const AuthDialogs: React.FC = () => {
     <>
       <PinDialog />
       <PinSetupDialog open={needsPin} onDone={() => void authStore.refreshStatus()} />
-      <GuestAdultGate open={gateOpen} onResolve={resolveGate} />
+      <GuestAdultGate open={gateOpen} reason={gateReason} onResolve={resolveGate} />
     </>
   )
 }

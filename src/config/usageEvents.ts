@@ -79,6 +79,29 @@ export const ADULT_EVENTS = {
 export type AdultStep = keyof typeof ADULT_EVENTS
 
 /**
+ * THE FEEDBACK-DOOR FUNNEL (Feedback Door PRD-01). The form opens UNGATED from the header icon on every
+ * screen and from the "Hvem spiller?" sheet; the parental gate runs only on Send. So the funnel is
+ * open → gate → sent, and `open_*` without `gate_ok` means the gate (or second thoughts) stopped them.
+ *
+ * Opens from INSIDE Indstillinger are already `settings:feedback` and are not re-counted here; a send
+ * from there still fires `sent`, which is the number that matters.
+ */
+export const FEEDBACK_EVENTS = {
+  /** The speech-bubble icon in a page header. */
+  openHeader: 'feedback:open_header',
+  /** The "Send feedback" row in the "Hvem spiller?" sheet. */
+  openSheet: 'feedback:open_sheet',
+  /** Send pressed and the gate passed. */
+  gateOk: 'feedback:gate_ok',
+  /** Send pressed and the gate refused or was cancelled. */
+  gateFail: 'feedback:gate_fail',
+  /** A message actually reached the server (any entrance). */
+  sent: 'feedback:sent',
+} as const
+
+export type FeedbackStep = keyof typeof FEEDBACK_EVENTS
+
+/**
  * WHICH PANE OF THE SETTINGS AREA A PARENT ACTUALLY OPENED.
  *
  * `adult:gate_ok` says someone got in and then the data went dark: we could not see whether anyone
@@ -424,6 +447,7 @@ export const USAGE_EVENTS: readonly string[] = [
   APP_OPEN_EVENT,
   REWARD_STICKER_EVENT,
   ...Object.values(ADULT_EVENTS),
+  ...Object.values(FEEDBACK_EVENTS),
   ...Object.values(SETTINGS_PANE_EVENTS),
   ...Object.values(NOTIFY_EVENTS),
   ...Object.values(SIGNIN_EVENTS),

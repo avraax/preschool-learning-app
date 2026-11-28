@@ -22,6 +22,7 @@ export type PinReason =
   | 'changePin'
   | 'manageCredentials'
   | 'revokeSessions'
+  | 'sendFeedback'
 
 export type PinVerifier = 'local' | 'server'
 
@@ -35,6 +36,10 @@ export function pinVerifierFor(reason: PinReason, online: boolean): PinVerifier 
     case 'adultMenu': // must work on a plane; blast radius is this device's UI
     case 'resetProgress': // progressStore is localStorage — local data, local authority
     case 'switchProfile': // ditto
+    // Feedback Door PRD-01: the gate on SEND for a form that opens ungated. Blast radius is one upload
+    // of a message the adult just typed — no credential, spend or account mutation — and it must work
+    // where `adultMenu` works.
+    case 'sendFeedback':
       return 'local'
     case 'unlockSession':
       return online ? 'server' : 'local'
@@ -59,4 +64,5 @@ export const PIN_REASONS: readonly PinReason[] = [
   'changePin',
   'manageCredentials',
   'revokeSessions',
+  'sendFeedback',
 ] as const

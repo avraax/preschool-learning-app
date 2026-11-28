@@ -18,6 +18,7 @@ import { useTheme } from '@mui/material/styles'
 import { motion } from 'framer-motion'
 import {
   ANSWER_DIGITS,
+  guestGateTitle,
   isGuestAnswerCorrect,
   makeGuestChallenge,
   type GuestChallenge,
@@ -29,11 +30,14 @@ import { captureExcludeProps } from '../../services/captureExclude'
 import Keypad from './Keypad'
 import { useGateDialogShell } from './gateDialog'
 import { AUTH_Z } from './authOverlayZ'
+import type { PinReason } from '../../config/pinReasons'
 
 const GuestAdultGate: React.FC<{
   open: boolean
+  reason?: PinReason
   onResolve: (ok: boolean) => void
-}> = ({ open, onResolve }) => {
+}> = ({ open, reason, onResolve }) => {
+  const title = guestGateTitle(reason)
   const theme = useTheme()
   const reduced = useReducedMotion()
   const accent = getCategoryTheme('math').accentColor
@@ -112,7 +116,7 @@ const GuestAdultGate: React.FC<{
       onClose={() => onResolve(false)}
       maxWidth="xs"
       fullWidth
-      aria-label="Indstillinger"
+      aria-label={title}
       // Same reason as PinDialog: this can be demanded over surfaces that are fixed boxes at ~10 000,
       // far above a MUI Dialog's default 1300.
       sx={{ zIndex: AUTH_Z.pin }}
@@ -144,7 +148,7 @@ const GuestAdultGate: React.FC<{
               question it names — it read as a stray caption on the pad. */}
           <Box sx={{ flex: '0 0 auto', [PHONE_LANDSCAPE]: { flex: '0 1 auto', maxWidth: 200 } }}>
             <Typography sx={{ textAlign: 'center', fontWeight: 700, fontSize: '1.05rem', mb: 0.5 }}>
-              Indstillinger
+              {title}
             </Typography>
             <Typography
               sx={{

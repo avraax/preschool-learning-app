@@ -40,6 +40,7 @@ import { apiUrl } from '../config/apiBase.ts'
 import {
   ADULT_EVENTS,
   APP_OPEN_EVENT,
+  FEEDBACK_EVENTS,
   KREA_BUILT_EVENT,
   KREA_EVENTS,
   MAX_EVENTS_PER_REQUEST,
@@ -54,6 +55,7 @@ import {
   platformEventFor,
   taskEventFor,
   type AdultStep,
+  type FeedbackStep,
   type KreaPiece,
   type NotifyStep,
   type SettingsPane,
@@ -487,6 +489,20 @@ export function reportAdultStep(step: AdultStep): void {
     post([event], false)
   } catch {
     /* a counter may never break the adult surface */
+  }
+}
+
+/**
+ * One step of the feedback-door funnel — see `FEEDBACK_EVENTS`. Unbatched like `reportAdultStep`: a
+ * parent who gives up at the gate is ending the sitting, which is when a batch is least likely to flush.
+ */
+export function reportFeedbackStep(step: FeedbackStep): void {
+  try {
+    const event = FEEDBACK_EVENTS[step]
+    if (!event) return
+    post([event], false)
+  } catch {
+    /* a counter may never break the feedback form */
   }
 }
 

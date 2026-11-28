@@ -81,7 +81,10 @@ export function registerPinPrompt(fn: PinPrompt | null): void {
  * equivalent is an arithmetic challenge, which is also what Apple's Kids Category means by a parental
  * gate ("adult-level tasks"). See `src/config/guestAdultGate.ts`.
  */
-type GuestPrompt = () => Promise<boolean>
+// Takes the REASON so the gate can title itself (Feedback Door PRD-01 §2.10: "Send feedback" on Send).
+// Every other reason keeps the "Indstillinger" title — which is also the gate's accessible name, and a
+// selector the screenshot harness relies on.
+type GuestPrompt = (reason: PinReason) => Promise<boolean>
 let guestPrompt: GuestPrompt | null = null
 
 export function registerGuestAdultPrompt(fn: GuestPrompt | null): void {
@@ -136,7 +139,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       if (snapshot.phase === 'guest') {
         if (unlocked) return true
         if (!guestPrompt) return false
-        const ok = await guestPrompt()
+        const ok = await guestPrompt(reason)
         if (ok) markAdultUnlocked()
         return ok
       }

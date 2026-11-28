@@ -45,6 +45,8 @@ const TITLES: Record<PinReason, string> = {
   changePin: 'Skift kode',
   manageCredentials: 'Login og sikkerhed',
   revokeSessions: 'Kun for voksne',
+  // Names the action, not the audience (owner, Feedback Door PRD-01 §2.10).
+  sendFeedback: 'Send feedback',
 }
 
 interface Pending {

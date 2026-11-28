@@ -24,6 +24,8 @@
 //
 // PURE + Node-importable: no React, no DOM, no `Math.random` at module scope.
 
+import { FEEDBACK_ENTRY_LABEL } from './feedbackForm.ts'
+
 export interface GuestChallenge {
   a: number
   b: number
@@ -57,4 +59,14 @@ export function makeGuestChallenge(rand: () => number = Math.random): GuestChall
 export function isGuestAnswerCorrect(typed: string, challenge: GuestChallenge): boolean {
   const n = Number.parseInt(typed.trim(), 10)
   return Number.isFinite(n) && n === challenge.answer
+}
+
+/**
+ * The gate's title, which is also its ACCESSIBLE NAME. "Indstillinger" for every reason but Send in the
+ * feedback form (Feedback Door PRD-01 §2.10: the gate names the action) — and "Indstillinger" MUST stay
+ * the default: `[aria-label="Indstillinger"]` is how the screenshot harness recognises this gate in front
+ * of the settings area. `guestAdultGate.test.ts` holds both halves.
+ */
+export function guestGateTitle(reason: string | undefined): string {
+  return reason === 'sendFeedback' ? FEEDBACK_ENTRY_LABEL : 'Indstillinger'
 }
