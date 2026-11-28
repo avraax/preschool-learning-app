@@ -117,8 +117,18 @@ test('one renderer, made in the effect on a fresh canvas, and fully disposed', (
   assert.ok(lut < dispose.indexOf('this.scene.traverse('), 'the DFG texture is released after the materials are gone')
   assert.match(scene, /this\.onLost = \(ev: Event\) => \{\s+ev\.preventDefault\(\)/, 'context loss is not prevented, so it can never be restored')
   // The feedback screenshot copies the canvas after the frame; a cleared buffer sent the owner an empty
-  // sky (F6FB9, 2026-11-06).
-  assert.match(scene, /new WebGLRenderer\(\{[^}]*preserveDrawingBuffer: true/, 'the feedback screenshot would capture an empty sky')
+  // sky (F6FB9, 2026-11-06). The buffer is NOT preserved (it made WebKit copy every frame, perf pass
+  // 2026-11-28), so the stage must swap in a still drawn in the same task as the read.
+  assert.match(scene, /new WebGLRenderer\(\{[^}]*preserveDrawingBuffer: false/, 'preserveDrawingBuffer is back on — a full-frame copy on every frame')
+  assert.match(scene, /snapshot\(\): string \| null \{\s+if \(this\.disposed \|\| this\.lost\) return null\s+try \{\s+this\.render\(\)\s+return this\.canvas\.toDataURL\(/, 'snapshot() must draw a frame and read it in the same task')
+  const stageSrc = readFileSync(new URL('./BlockStage.tsx', import.meta.url), 'utf8')
+  assert.match(stageSrc, /addEventListener\(BEFORE_CAPTURE_EVENT, beforeCapture\)/, 'the stage no longer stands a still in for the capture — an empty sky in every report')
+  assert.match(stageSrc, /scene\.snapshot\(\)/)
+  const shotSrc = readFileSync(new URL('../../../services/screenshotService.ts', import.meta.url), 'utf8')
+  const code = shotSrc.replace(/\/\/.*$/gm, '')
+  const before = code.indexOf('dispatchEvent(new Event(BEFORE_CAPTURE_EVENT))')
+  assert.ok(before > 0 && before < code.indexOf('snapdom.toCanvas('), 'the capture must announce itself BEFORE snapdom clones')
+  assert.ok(code.indexOf('dispatchEvent(new Event(AFTER_CAPTURE_EVENT))') > code.lastIndexOf('finally'), 'the still must be removed in the finally')
   assert.match(scene, /addEventListener\('webglcontextlost', this\.onLost/)
   assert.match(scene, /addEventListener\('webglcontextrestored', this\.onRestored/)
 })

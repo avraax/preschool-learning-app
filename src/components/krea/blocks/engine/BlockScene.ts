@@ -62,8 +62,18 @@ import { clayNormalMap, loadTexture, materialTexture } from './textures.ts'
 import { CAMERA, cameraPosition, clampTarget, fitBox, lerpPose, type Pose } from '../cameraRig.ts'
 import { CRAYON_HEX } from '../../canvas/brushes.ts'
 
-/** Device-pixel cap (§4.1). 2 is the iPad's own; the spike may lower it to 1.5 if the A10X runs hot. */
-export const DPR_CAP = 2
+/**
+ * Device-pixel cap (§4.1). 1.5, not the iPad's own 2 (perf pass 2026-11-28): at 2 the 12.9" iPad drew
+ * 2732×2048 = 5.6 Mpx a frame and the A10X lagged. 1.5 is 44% fewer pixels, and a soft clay scene shows
+ * no detail that needs the extra resolution. Measured (rung 1, software GL, relative): −35% per frame.
+ */
+export const DPR_CAP = 1.5
+/**
+ * Max anisotropic filtering on the ground tiles. The device maximum (16) was ~15–25% of a frame at the
+ * low camera tilt, where nearly the whole ground is seen at a grazing angle; 4 keeps the grid crisp in
+ * the build area and only softens the far distance slightly.
+ */
+const ANISO_CAP = 4
 /** Edge rounding as a share of a cell (§4.7: ≈ 0.08). */
 const RADIUS = 0.08
 /** The plate's clay slab, resting on the studio floor. */
@@ -350,10 +360,13 @@ export class BlockScene {
     const { canvas, islandSize, heightCap } = opts
     this.canvas = canvas
     this.half = (islandSize - 1) / 2
-    // preserveDrawingBuffer: the feedback screenshot (snapdom) copies this canvas LATER than the frame,
-    // and a cleared buffer came out as empty sky (owner's report F6FB9). Rendering only on demand, the
-    // extra copy it costs happens only when a frame is drawn at all.
-    this.renderer = new WebGLRenderer({ canvas, antialias: true, alpha: false, preserveDrawingBuffer: true, powerPreference: 'default' })
+    // NO preserveDrawingBuffer (perf pass 2026-11-28): it makes WebKit copy the whole buffer every frame
+    // instead of swapping it. The feedback screenshot (snapdom) copies this canvas LATER than the frame,
+    // which with a cleared buffer came out as empty sky (F6FB9) — so `snapshot()` draws a fresh frame and
+    // reads it in the same task, and BlockStage shows that picture in the canvas's place for the capture.
+    // NO antialias either: MSAA at this size was ~20% of a frame plus a large multisample buffer, and at
+    // DPR 1.5 the clay's soft, rounded edges hide the difference.
+    this.renderer = new WebGLRenderer({ canvas, antialias: false, alpha: false, preserveDrawingBuffer: false, powerPreference: 'default' })
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, DPR_CAP))
     this.renderer.outputColorSpace = SRGBColorSpace
     this.renderer.shadowMap.enabled = true
@@ -443,7 +456,7 @@ export class BlockScene {
       const b = islandSize / 2
       const inTile = groundTile(BLOCK_PLATE.top, mix(BLOCK_PLATE.top, BLOCK_PLATE.checker, BLOCK_PLATE.checkerAlpha), false)
       const outTile = groundTile(BLOCK_PLATE.top, mix(BLOCK_PLATE.top, BLOCK_PLATE.checker, BLOCK_PLATE.checkerAlpha * BLOCK_OUTSIDE_GRID), true)
-      const aniso = this.renderer.capabilities.getMaxAnisotropy()
+      const aniso = Math.min(ANISO_CAP, this.renderer.capabilities.getMaxAnisotropy())
       inTile.anisotropy = outTile.anisotropy = aniso
       inTile.repeat.set(islandSize / 2, islandSize / 2)
       outTile.repeat.set(GROUND / 2, GROUND / 2)
@@ -501,7 +514,7 @@ export class BlockScene {
     // not just height, keeps it in front of the slab's top.
     if (!this.horizon) {
       const chk = checkerTile()
-      chk.anisotropy = this.renderer.capabilities.getMaxAnisotropy()
+      chk.anisotropy = Math.min(ANISO_CAP, this.renderer.capabilities.getMaxAnisotropy())
       chk.repeat.set(islandSize / 2, islandSize / 2)
       this.textures.push(chk)
       const chkMat = new MeshBasicMaterial({ map: chk, color: BLOCK_PLATE.checker, opacity: BLOCK_PLATE.checkerAlpha, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
@@ -909,6 +922,20 @@ export class BlockScene {
       this.pending = 0
       this.render()
     })
+  }
+
+  /**
+   * The current view as a JPEG data URL, for the feedback screenshot: without preserveDrawingBuffer the
+   * buffer is only readable in the task that drew it, so draw a frame and read it right away.
+   */
+  snapshot(): string | null {
+    if (this.disposed || this.lost) return null
+    try {
+      this.render()
+      return this.canvas.toDataURL('image/jpeg', 0.9)
+    } catch {
+      return null
+    }
   }
 
   private render(): void {

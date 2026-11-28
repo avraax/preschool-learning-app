@@ -84,6 +84,8 @@ gated again) — with the four front-page doors, where Krea's games stand in **F
 - iPad GPU traps, each seen on device: a grid LAYER over the ground z-fights far out (bake it into the
   ground); giant triangles crossing the near plane garble textures (subdivide); one-texel-per-cell grids
   crawl (mipmapped tile); WebKit draws a decal under the ground on polygonOffset alone (lift it 1 cm).
+- Fill rate is the A10X's limit (2026-11-28): `DPR_CAP` 1.5, no MSAA, ground anisotropy ≤ 4, no
+  `preserveDrawingBuffer` — the feedback shot gets a same-task `snapshot()` still via `BEFORE_CAPTURE_EVENT`.
 - Probe: `.claude/skills/ui-screenshot/blocks-probe.js` (Let + Normal, `FAILED: []`).
 
 ## Persistence & controls

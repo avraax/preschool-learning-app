@@ -4,6 +4,7 @@ import { TAP_SLOP_DISTANCE } from '../../common/dnd/dragActivation'
 import { BlockScene, type FaceArt } from './engine/BlockScene'
 import { CAMERA, clampPose, dragTurn, homePose, pinchZoom, type Pose } from './cameraRig'
 import type { Block, Cell, Target } from './blockWorld'
+import { AFTER_CAPTURE_EVENT, BEFORE_CAPTURE_EVENT } from '../../../services/captureExclude'
 
 // The 3D stage (Krea PRD-03 §4.4): one canvas, one BlockScene, and the gesture split on it.
 //
@@ -136,7 +137,31 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
       if (box) scene.resize(box.width, box.height)
     })
     ro.observe(host)
+    // The feedback screenshot: the renderer keeps no drawing buffer (perf), so the clone would read an
+    // empty canvas (F6FB9). For the capture, a still of the current view stands in the canvas's place.
+    let still: HTMLImageElement | null = null
+    const beforeCapture = () => {
+      const src = scene.snapshot()
+      if (!src) return
+      still?.remove()
+      still = document.createElement('img')
+      still.src = src
+      still.alt = ''
+      Object.assign(still.style, { position: 'absolute', inset: '0', width: '100%', height: '100%', display: 'block', pointerEvents: 'none' })
+      host.appendChild(still)
+      canvas.style.visibility = 'hidden'
+    }
+    const afterCapture = () => {
+      still?.remove()
+      still = null
+      canvas.style.visibility = ''
+    }
+    window.addEventListener(BEFORE_CAPTURE_EVENT, beforeCapture)
+    window.addEventListener(AFTER_CAPTURE_EVENT, afterCapture)
     return () => {
+      window.removeEventListener(BEFORE_CAPTURE_EVENT, beforeCapture)
+      window.removeEventListener(AFTER_CAPTURE_EVENT, afterCapture)
+      afterCapture()
       ro.disconnect()
       scene.dispose()
       canvas.remove()

@@ -12,7 +12,7 @@
 // values on the live DOM (briefly, then restores) so the clone can reproduce them.
 
 import { needsMarginPin, isFalseEllipsis } from './screenshotFidelity'
-import { CAPTURE_EXCLUDE_SELECTOR, CAPTURE_EXCLUDE_SELECTORS } from './captureExclude'
+import { AFTER_CAPTURE_EVENT, BEFORE_CAPTURE_EVENT, CAPTURE_EXCLUDE_SELECTOR, CAPTURE_EXCLUDE_SELECTORS } from './captureExclude'
 
 /**
  * Pull the chunk down without capturing anything. Called on the gear's `pointerdown`, so the ~200KB
@@ -158,6 +158,8 @@ export async function captureScreenshot(opts?: {
       const { snapdom } = await import('@zumer/snapdom')
       const largestSide = Math.max(window.innerWidth, window.innerHeight, 1)
       restore = stabilizeForCapture(document.body)
+      // A WebGL stage swaps in a still of itself (its buffer is gone by the time the clone reads it).
+      window.dispatchEvent(new Event(BEFORE_CAPTURE_EVENT))
       const canvas = await snapdom.toCanvas(document.body, {
         // dpr defaults to devicePixelRatio (2-3x on iPad) — pin to 1, layout is what matters.
         dpr: 1,
@@ -199,5 +201,6 @@ export async function captureScreenshot(opts?: {
     // Also runs when the timeout wins the race — the capture may still be in flight, but leaving
     // the child's screen with pinned margins and no frost is not an option.
     ;(restore as (() => void) | null)?.()
+    window.dispatchEvent(new Event(AFTER_CAPTURE_EVENT))
   }
 }

@@ -32,3 +32,11 @@ export const CAPTURE_EXCLUDE_SELECTORS: readonly string[] = [
 ]
 
 export const CAPTURE_EXCLUDE_SELECTOR = CAPTURE_EXCLUDE_SELECTORS.join(', ')
+
+/**
+ * Window events around a capture, for surfaces snapdom cannot read later than they drew: a WebGL canvas
+ * without `preserveDrawingBuffer` (Byggeklodser) is blank by the time the clone reads it, so on BEFORE
+ * it puts a still picture of itself in its place, and on AFTER takes it away. Fired synchronously.
+ */
+export const BEFORE_CAPTURE_EVENT = 'bl:before-capture'
+export const AFTER_CAPTURE_EVENT = 'bl:after-capture'
