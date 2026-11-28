@@ -1,6 +1,9 @@
 # Feedback Door PRD-01 — "Send feedback" from every screen, gated at Send
 
-**Authored 2026-11-28 · NOT implemented.**
+**Authored 2026-11-28 · IMPLEMENTED 2026-11-28 (W0–W5, same session).** Deviations: the guest-gate title
+helper lives in `config/guestAdultGate.ts` (pure, testable); the form drops to 2 rows + a 56px thumbnail at
+`PHONE_LANDSCAPE` so Send fits at 844×390/667×375; `docs/ui-reference/` re-shots NOT done. Rung 3 owed:
+the iPad keyboard over the sheet, and whether the child leaves the bubble alone.
 
 **Supersedes, by name:**
 - `.claude/rules/adult-surface.md` § *"The door is 'Send feedback', and it is ONE door"*: the form is

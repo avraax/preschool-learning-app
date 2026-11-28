@@ -172,9 +172,19 @@ Signing in is offered only here, behind the parental gate — nothing adult-dire
   was deleted with it. Adding a child is therefore a gated act by construction; do not re-add one to
   any un-gated surface. `profilePicker.test.ts` holds both halves.
 
-## The door is "Send feedback", and it is ONE door
+## The door is "Send feedback": ONE form, THREE entrances, gated at Send
 
 Renamed from **"Rapportér et problem"** on 2026-09-15 (owner). **Do not re-litigate any of this.**
+
+**Since Feedback Door PRD-01 (2026-11-28)** `feedback/FeedbackForm` is shared by the rail footer (no
+extra gate — already behind one), a lucide speech bubble outermost past the name pill in EVERY header,
+and a row in "Hvem spiller?". Those two open `FeedbackSheet` (the form alone) UNGATED via
+`feedbackSurfaceBus`; **the gate runs on Send** — `requirePin('sendFeedback', { force: true })`, the
+guest gate titled "Send feedback" (`guestGateTitle`, default stays "Indstillinger"). Draft kept in
+memory until sent; the capture is taken a beat after the sheet opens. Probes select
+`[data-feedback-door=header|sheet]` — `aria-label="Send feedback"` matches up to three things.
+No "Bedøm appen" in the sheet. Guards: `feedback/feedbackDoor.test.ts`; plan:
+`plans/feedback-door/tmp-prd-feedback-door-01-everywhere.md`.
 
 - **A narrow label gets you only what it names.** Praise and ideas had no home at all, so the only route
   for them was the personal Gmail printed on `/support` — which is what comparable apps do (Sago

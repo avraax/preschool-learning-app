@@ -144,9 +144,9 @@ export const PRIVACY_DA: { title: string; intro: string[]; sections: LegalSectio
         'Appen er lavet så næsten ingenting behøver sendes nogen steder. Al tale er indtalt på forhånd og ligger færdig i appen, så spillene kan læses højt uden internet.',
       ],
       bullets: [
-        'Uden konto: intet om barnet. Appen sender ét anonymt tælleslag, når den åbnes (sammen med enhedstypen: iPad, iPhone, Android eller computer, og om det er appen eller browseren), når et spil åbnes, når barnet har spillet et spil i et halvt minut, når en opgave er løst (og om den blev løst i første forsøg), når barnet gør en tegning eller en perleplade færdig, når en voksen får vist eller trykker på "Log ind", og når en voksen åbner en side i "Indstillinger". Vi gemmer kun et tal pr. dag — aldrig noget om hvem, hvilken enhed, hvilken model eller hvornår på dagen. Alt andet spilles helt lokalt.',
+        'Uden konto: intet om barnet. Appen sender ét anonymt tælleslag, når den åbnes (sammen med enhedstypen: iPad, iPhone, Android eller computer, og om det er appen eller browseren), når et spil åbnes, når barnet har spillet et spil i et halvt minut, når en opgave er løst (og om den blev løst i første forsøg), når barnet gør en tegning eller en perleplade færdig, når en voksen får vist eller trykker på "Log ind", når en voksen åbner en side i "Indstillinger", og når beskedformularen "' + FEEDBACK_ENTRY_LABEL + '" åbnes eller en besked sendes. Vi gemmer kun et tal pr. dag — aldrig noget om hvem, hvilken enhed, hvilken model eller hvornår på dagen. Alt andet spilles helt lokalt.',
         'Med konto: din e-mailadresse og dit navn fra Google-login, børneprofilernes navne og figurer, og barnets fremgang. Det gemmes for at kunne synkronisere mellem enheder.',
-        'Hvis du selv skriver til os fra "Indstillinger" → "' + FEEDBACK_ENTRY_LABEL + '": din besked, teknisk information om appen og enheden, og — hvis du lader fluebenet stå — et skærmbillede. Det sker kun, når du trykker på Send. Der følger hverken navn eller e-mailadresse med.',
+        'Hvis du selv skriver til os fra "' + FEEDBACK_ENTRY_LABEL + '" (taleboblen øverst på hver skærm, eller i "Indstillinger"): din besked, teknisk information om appen og enheden, og — hvis du lader fluebenet stå — et skærmbillede. Det sker kun, når du trykker på Send. Der følger hverken navn eller e-mailadresse med.',
         'Hvis appen går ned: en teknisk fejlbeskrivelse uden skærmbillede, så fejlen kan rettes.',
         'Hvis et login mislykkes: en teknisk rapport med et skærmbillede af login-skærmen, så fejlen kan findes. Den sendes automatisk, uden at du trykker på noget. Selve koden og adgangsnøgler fjernes fra billedet, før det sendes, og rapporten indeholder aldrig din e-mail eller din kode.',
       ],
@@ -240,7 +240,7 @@ export const PRIVACY_EN: { title: string; intro: string[]; sections: LegalSectio
     {
       heading: 'What leaves the device, and when',
       bullets: [
-        'Without an account: nothing about the child. The app sends one anonymous tick when it opens (together with the kind of device: iPad, iPhone, Android or computer, and whether it is the app or the browser), when a game opens, when a child has played a game for half a minute, when a task is solved (and whether it was solved on the first try), when a child finishes a drawing or a bead plate, when an adult sees or taps "Log ind", and when an adult opens a page in "Indstillinger". All we keep is a number per day — never anything about who, which device, which model, or what time of day. Everything else plays entirely locally.',
+        'Without an account: nothing about the child. The app sends one anonymous tick when it opens (together with the kind of device: iPad, iPhone, Android or computer, and whether it is the app or the browser), when a game opens, when a child has played a game for half a minute, when a task is solved (and whether it was solved on the first try), when a child finishes a drawing or a bead plate, when an adult sees or taps "Log ind", when an adult opens a page in "Indstillinger", and when the "' + FEEDBACK_ENTRY_LABEL + '" form is opened or a message is sent. All we keep is a number per day — never anything about who, which device, which model, or what time of day. Everything else plays entirely locally.',
         "With an account: the adult's email address and name from Google sign-in, child profile names and chosen characters, and the child's progress.",
         'If you send a problem report yourself: a screenshot and technical device information. Only when you tap it.',
         'If the app crashes: a technical error description with no screenshot.',
@@ -315,9 +315,9 @@ export const SUPPORT_DA: { title: string; intro: string[]; sections: LegalSectio
     'Børnelæring er lavet af én person, og du får svar fra ham. Skriv til ' +
       CONTROLLER.email +
       ' — helst på dansk eller engelsk.',
-    'Du kan også skrive direkte fra appen: "Indstillinger" → "' +
+    'Du kan også skrive direkte fra appen: tryk på taleboblen øverst til højre på hver skærm — eller "Indstillinger" → "' +
       FEEDBACK_ENTRY_LABEL +
-      '". Ros, idéer og fejl må gerne komme samme vej — det hele bliver læst. Du får en kort kode, når beskeden er sendt.',
+      '". En voksen skal svare på et regnestykke eller taste koden, før beskeden sendes. Ros, idéer og fejl må gerne komme samme vej — det hele bliver læst. Du får en kort kode, når beskeden er sendt.',
     'Er noget gået i stykker, så send beskeden fra appen først og lad skærmbilledet følge med. Vil du have svar, så skriv koden i en mail til ' +
       CONTROLLER.email +
       ' — beskeden fra appen indeholder hverken navn eller e-mail, så der er ellers ingen vej tilbage til dig.',
