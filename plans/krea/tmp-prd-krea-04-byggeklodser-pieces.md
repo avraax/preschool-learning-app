@@ -88,6 +88,14 @@ the child's only correction is "tap it again".**
 - **No grooves between stacked blocks** ("the gap between the rows … fix it all over"): material boxes are
   near-sharp (radius 0.01), clay cubes softly rounded (0.035, was 0.08). Tabs and chips all WHITE.
 - **Stacking on a hung window/door** goes into the wall line behind it; a roof ignores hung panels.
+- **Round 2 pieces, NO catch-all tab** ("meaningful categories"): seven tabs — Klodser, Hus (building parts),
+  Have (hegn, bænk, lygtepæl, postkasse, flagstang, gynge, rutsjebane, sandkasse, trampolin, telt), Natur (+
+  solsikke, svamp), Dyr (+ fisk), Folk, Køretøjer (bil, traktor, cykel, båd). Båd and fisk on water only. No
+  chimney (it would need something on a roof). Tabs 3+2+2 in landscape, 4+3 on a phone.
+- **The pond keeps moving** 20 s after the last touch at 10 fps, then rests (0 frames on an untouched iPad).
+- **Coming back restores the view** (camera, tab, piece) once anything was done; session only, like the build.
+- **Roof**: overhangs 0.34 at the eaves / 0.3 at the gables, closed underneath. Door/window fill their
+  cells exactly and stand flush with the wall's front. Chips, tabs, panel: sharp corners, light shadow.
 - **Swimming ducks/frogs: skipped** (owner: "rather skip than unnatural") — it needs a frame every tick.
 
 ## 2b. The UX rules (owner asked for these to be thought through — they are part of the spec)
