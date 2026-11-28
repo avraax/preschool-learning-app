@@ -696,6 +696,18 @@ added locale arrives with none, which is what the check catches. Re-run `header:
 skin, a section, its icon or the mascot changes. An image changed between releases can also go through
 asset-library review on its own, without a build.
 
+**TODO 1.3.2 — the header reads ZOOMED IN on iPhone (owner, 2026-11-28).** One image serves every
+device and both placements; there are no per-device sizes (third-party guides, consistent with
+Apple's spec page). Each device crops it differently, and an iPhone shows roughly the reported header
+SAFE AREA only: a centred **1646×661 of the 3840×1646 header canvas** (x 1097, y 493 — third-party
+measurements of Apple's templates, NOT stated by Apple; confirm in ASC → Preview, which shows the
+per-device crops). Our composition spreads the door icons across the full width, so the iPhone sees
+mostly the mascot's face. Fix by COMPOSITION, not per-device files: put the story (mascot + the
+icons) inside that central box and let the outside be scenery that may be cut; consider a separate
+21:9 header (3840×1646) and 3:2 search asset instead of one universal, since their crops differ.
+Check every device in ASC Preview before submitting. `header:build --crops` should gain a
+safe-area preview (the box was drawn by hand on 2026-11-28).
+
 Two API facts that cost time: never send `specId` on create (Apple derives the slot from the pixel size),
 and wait for post-processing before placing (`STATE_ERROR.ASSET_IN_POST_PROCESSING`) — the script polls.
 
