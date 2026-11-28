@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28T20:36:54.178Z",
+  "updatedAt": "2026-11-28T21:25:29.017Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -33256,6 +33256,134 @@
       "text": "mennesker",
       "group": "krea",
       "updatedAt": 1795898214177
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|solsikke": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "solsikke",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|svamp": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "svamp",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|båd": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "båd",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|traktor": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "traktor",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|cykel": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "cykel",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|bænk": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "bænk",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|lygtepæl": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "lygtepæl",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|gynge": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "gynge",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|rutsjebane": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "rutsjebane",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|sandkasse": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "sandkasse",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|trampolin": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "trampolin",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|flagstang": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "flagstang",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|postkasse": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "postkasse",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|telt": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "telt",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|have": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "have",
+      "group": "krea",
+      "updatedAt": 1795901129017
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|køretøjer": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "køretøjer",
+      "group": "krea",
+      "updatedAt": 1795901129017
     }
   }
 }

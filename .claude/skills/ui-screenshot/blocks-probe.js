@@ -35,7 +35,7 @@
   await waitFor(() => window.__blocks && window.__blocks.size === 14 && host()?.querySelector('canvas[data-blocks-frames]'))
   await sleep(500)
   check('let: three tools, no zoom or home buttons', !!document.querySelector('[data-krea-control=undo]') && !document.querySelector('[data-krea-control=home],[data-krea-control=zoom-in],[data-krea-control=zoom-out]'))
-  check('let: five folder tabs, no theme picker', document.querySelectorAll('[data-blocks-tab-button]').length === 5 && !document.querySelector('[data-blocks-theme-pick]'))
+  check('let: seven picture tabs, no theme picker', document.querySelectorAll('[data-blocks-tab-button]').length === 7 && !document.querySelector('[data-blocks-theme-pick]'))
   const tabTo = async (t) => { press(`[data-blocks-tab-button=${t}]`); await sleep(120) }
   const c = 7
   await tabTo('hus')
@@ -77,10 +77,10 @@
   press('[data-krea-control=new-build]'); await sleep(300); await holdFresh()
   const panel = () => { const r = document.querySelector('[data-blocks-panel]').getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}` }
   const sizes = new Set()
-  for (const t of ['klodser', 'hus', 'natur', 'dyr', 'folk']) { await tabTo(t); sizes.add(panel()) }
+  for (const t of ['klodser', 'hus', 'have', 'natur', 'dyr', 'folk', 'trafik']) { await tabTo(t); sizes.add(panel()) }
   check('pieces: a tab switch never resizes the panel (the build never jumps)', sizes.size === 1, [...sizes].join(' '))
   await tabTo('dyr'); await sleep(300)
-  check('pieces: the animal chips are renders of the models', document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length === 10, document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length)
+  check('pieces: the animal chips are renders of the models', document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length === 11, document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length)
   await tabTo('folk'); await sleep(200)
   check('pieces: the people chips are renders of the models', document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length === 7, document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length)
   // The HFXG8 ring: a far wall (z=1) and two side walls (x=1, x=4) two high; the near side is a 2-wide gap

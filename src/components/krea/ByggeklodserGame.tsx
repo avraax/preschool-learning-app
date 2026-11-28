@@ -642,9 +642,10 @@ const ByggeklodserGame: React.FC = () => {
                   gridTemplateColumns: `repeat(${PIECE_TABS.length}, minmax(0, 1fr))`,
                   gap: '3px',
                   // Landscape iPad: the panel stays THREE chips wide (owner 2026-11-28: the panel "takes up
-                  // quite a bit of space"), so the five tabs stand in two rows — three over two — each ≥ 44 px.
+                  // quite a bit of space"), so the seven tabs stand in rows of 3 + 2 + 2, each ≥ 44 px; a phone
+                  // in landscape has a 5-wide tray, so 4 + 3.
                   '@media (orientation: landscape)': { gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', '& > :nth-of-type(-n+3)': { gridColumn: 'span 2' }, '& > :nth-of-type(n+4)': { gridColumn: 'span 3' } },
-                  [PHONE_LANDSCAPE]: { gridTemplateColumns: `repeat(${PIECE_TABS.length}, minmax(0, 1fr))`, '& > *': { gridColumn: 'auto' } },
+                  [PHONE_LANDSCAPE]: { gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', '& > :nth-of-type(-n+4)': { gridColumn: 'span 3' }, '& > :nth-of-type(n+5)': { gridColumn: 'span 4' } },
                   mb: '4px',
                 }}
               >
@@ -838,7 +839,7 @@ const PieceChip: React.FC<{ kind: BlockKind; color: CrayonColor; thumbs: Record<
 
 /** The little picture on each folder tab: the scene's render of a typical piece, or a drawn stand-in. */
 // Hus is a drawn house (a roof render there was the roof chip's twin, owner 2026-11-28).
-const TAB_PICTURE: Record<PieceTab, BlockKind | null> = { klodser: null, hus: null, natur: 'appleTree', dyr: 'cow', folk: 'man' }
+const TAB_PICTURE: Record<PieceTab, BlockKind | null> = { klodser: null, hus: null, have: 'swing', natur: 'appleTree', dyr: 'cow', folk: 'man', trafik: 'car' }
 const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; thumbs: Record<string, string>; onPick: () => void }> = ({ tab, active, thumbs, onPick }) => {
   const kind = TAB_PICTURE[tab]
   const src = kind ? thumbs[`${kind}:roed`] : undefined

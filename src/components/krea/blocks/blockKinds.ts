@@ -21,7 +21,7 @@ export type PieceShape =
   | 'tile'
 
 /** The panel's folder tabs (owner 2026-11-28: four, then people got their own — "a man, a woman, a girl, a boy and a baby"). */
-export const PIECE_TABS = ['klodser', 'hus', 'natur', 'dyr', 'folk'] as const
+export const PIECE_TABS = ['klodser', 'hus', 'have', 'natur', 'dyr', 'folk', 'trafik'] as const
 export type PieceTab = (typeof PIECE_TABS)[number]
 
 export interface PieceInfo {
@@ -38,6 +38,8 @@ export interface PieceInfo {
   tinted: boolean
   /** Needs ground or a block under it — a wall's side won't hold it. */
   support: boolean
+  /** Only on a pond tile (the boat, the fish). */
+  onWater?: boolean
 }
 
 const box = (tab: PieceTab, tinted = false): PieceInfo => ({ shape: 'box', tab, w: 1, h: 1, attach: true, turns: false, tinted, support: false })
@@ -55,12 +57,14 @@ export const PIECES = {
   window: { shape: 'panel', tab: 'hus', w: 2, h: 2, attach: true, turns: true, tinted: false, support: false },
   door: { shape: 'panel', tab: 'hus', w: 2, h: 3, attach: true, turns: true, tinted: false, support: false },
   roof: { shape: 'roof', tab: 'hus', w: 1, h: 1, attach: false, turns: true, tinted: true, support: false },
-  fence: { shape: 'panel', tab: 'hus', w: 1, h: 1, attach: false, turns: true, tinted: false, support: true },
+  fence: { shape: 'panel', tab: 'have', w: 1, h: 1, attach: false, turns: true, tinted: false, support: true },
   stairs: { shape: 'stairs', tab: 'hus', w: 1, h: 1, attach: true, turns: true, tinted: false, support: false },
   appleTree: obj('natur', 3),
   pine: obj('natur', 3),
   bush: obj('natur'),
   flower: obj('natur', 1, true),
+  sunflower: obj('natur', 2, true),
+  mushroom: obj('natur'),
   rock: obj('natur'),
   water: tile(),
   path: tile(),
@@ -74,6 +78,7 @@ export const PIECES = {
   rabbit: obj('dyr'),
   duck: obj('dyr'),
   frog: obj('dyr'),
+  fish: { ...obj('dyr'), onWater: true },
   man: obj('folk', 2),
   woman: obj('folk', 2),
   boy: obj('folk', 2),
@@ -81,6 +86,20 @@ export const PIECES = {
   baby: obj('folk'),
   grandma: obj('folk', 2),
   grandpa: obj('folk', 2),
+  // Round 2 (owner 2026-11-28): no catch-all tab — the garden (Have) and the vehicles (Køretøjer).
+  bench: obj('have'),
+  lamp: obj('have', 2),
+  mailbox: obj('have'),
+  flag: obj('have', 3),
+  swing: { ...obj('have', 2), w: 2 },
+  slide: { ...obj('have', 2), w: 2 },
+  sandbox: obj('have'),
+  trampoline: obj('have'),
+  tent: obj('have', 1, true),
+  car: obj('trafik', 1, true),
+  tractor: obj('trafik'),
+  bike: obj('trafik'),
+  boat: { ...obj('trafik', 1, true), onWater: true },
 } as const satisfies Record<string, PieceInfo>
 
 export type BlockKind = keyof typeof PIECES

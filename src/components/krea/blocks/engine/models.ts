@@ -100,6 +100,11 @@ const C = {
   trousers: '#3E5B8C',
   trousers2: '#5B5B66',
   wood: '#C49A6C',
+  glassBlue: '#9FD3EE',
+  tractor: '#4C9A4A',
+  lampGlow: '#FFE7A0',
+  sand: '#E9D49A',
+  dannebrog: '#C8102E',
   windowFrame: '#F2EEE6',
   woodDark: '#A97E53',
   stairRiser: '#B5A893',
@@ -266,6 +271,163 @@ const MODELS: Partial<Record<BlockKind, () => Model>> = {
       ball(0.08, C.frog, { x: -0.2, y: -0.45, z: -0.05, sz: 1.6 }),
       ball(0.08, C.frog, { x: 0.2, y: -0.45, z: -0.05, sz: 1.6 }),
     ]),
+  }),
+  // ----- Owner 2026-11-28, round 2: Ting (things), the fish, the mushroom and the sunflower ----------------
+  fish: () => ({
+    // Half out of the water: the pond's surface is the floor, so the ground hides the lower half.
+    fixed: merge([
+      ball(0.13, C.orange, { y: -0.5, sx: 0.7, sz: 1.6 }),
+      cone(0.09, 0.16, C.orange, { y: -0.5, z: -0.26, rx: -Math.PI / 2, sx: 0.4 }),
+      cone(0.05, 0.1, C.ginger, { y: -0.39, z: -0.02, sx: 0.3 }),
+      ...eyes(-0.46, 0.17, 0.06, 0.02),
+    ]),
+  }),
+  mushroom: () => ({
+    fixed: merge([
+      tube(0.07, 0.24, C.cream, { y: FLOOR + 0.12 }, 0.06),
+      ball(0.19, C.apple, { y: -0.27, sy: 0.6 }),
+      ...[[0.08, -0.17, 0.08], [-0.09, -0.18, 0.05], [0.02, -0.16, -0.1], [-0.04, -0.15, 0.13]].map(([x, y, z]) => ball(0.03, C.white, { x, y, z })),
+    ]),
+  }),
+  sunflower: () => ({
+    // Two cells tall; the petals wear the picked colour (yellow is the classic, any colour works).
+    fixed: merge([
+      tube(0.035, 1.25, C.stem, { y: FLOOR + 0.625 }),
+      ball(0.12, C.stem, { x: 0.1, y: -0.05, sx: 1.4, sy: 0.35, rz: 0.4 }),
+      ball(0.12, C.stem, { x: -0.1, y: 0.3, sx: 1.4, sy: 0.35, rz: -0.4 }),
+      tube(0.12, 0.05, C.brownDark, { y: 0.8, z: 0.04, rx: Math.PI / 2 }),
+    ]),
+    tinted: merge(Array.from({ length: 11 }, (_, i) => {
+      const a = (i / 11) * Math.PI * 2
+      return ball(0.07, C.white, { x: Math.cos(a) * 0.18, y: 0.8 + Math.sin(a) * 0.18, z: 0.02, sz: 0.35, sx: 0.8 })
+    })),
+  }),
+  boat: () => ({
+    // On the water only; the hull wears the picked colour, a white rim, a mast and a sail.
+    fixed: merge([
+      cuboid(0.5, 0.04, 0.8, C.white, { y: -0.36 }),
+      tube(0.02, 0.62, C.brownDark, { y: -0.05 }),
+      cone(0.22, 0.5, C.white, { x: 0.1, y: 0.02, sz: 0.06 }),
+    ]),
+    tinted: merge([ball(0.3, C.white, { y: -0.45, sx: 0.85, sy: 0.38, sz: 1.45 })]),
+  }),
+  car: () => ({
+    // Front towards +z; the body wears the picked colour.
+    fixed: merge([
+      ...[[-0.29, 0.26], [0.29, 0.26], [-0.29, -0.26], [0.29, -0.26]].map(([x, z]) => tube(0.12, 0.1, C.black, { x, y: -0.38, z, rz: Math.PI / 2 })),
+      cuboid(0.58, 0.12, 0.46, C.glassBlue, { y: -0.08, z: -0.05 }),
+      ball(0.035, C.yellow, { x: -0.2, y: -0.25, z: 0.43 }),
+      ball(0.035, C.yellow, { x: 0.2, y: -0.25, z: 0.43 }),
+    ]),
+    tinted: merge([cuboid(0.62, 0.22, 0.86, C.white, { y: -0.26 }), cuboid(0.56, 0.06, 0.48, C.white, { y: 0.01, z: -0.05 })]),
+  }),
+  tractor: () => ({
+    // A classic green tractor: big wheels behind, small in front, a cab with windows, a pipe on the hood.
+    fixed: merge([
+      tube(0.22, 0.1, C.black, { x: -0.25, y: -0.28, z: -0.15, rz: Math.PI / 2 }),
+      tube(0.22, 0.1, C.black, { x: 0.25, y: -0.28, z: -0.15, rz: Math.PI / 2 }),
+      tube(0.12, 0.08, C.black, { x: -0.2, y: -0.38, z: 0.26, rz: Math.PI / 2 }),
+      tube(0.12, 0.08, C.black, { x: 0.2, y: -0.38, z: 0.26, rz: Math.PI / 2 }),
+      cuboid(0.3, 0.2, 0.42, C.tractor, { y: -0.24, z: 0.14 }),
+      cuboid(0.4, 0.34, 0.3, C.tractor, { y: -0.1, z: -0.15 }),
+      cuboid(0.42, 0.12, 0.32, C.glassBlue, { y: 0.0, z: -0.15 }),
+      cuboid(0.44, 0.04, 0.34, C.white, { y: 0.1, z: -0.15 }),
+      tube(0.025, 0.2, C.black, { x: 0.08, y: -0.05, z: 0.22 }),
+    ]),
+  }),
+  bike: () => ({
+    fixed: merge([
+      tube(0.17, 0.03, C.black, { y: -0.33, z: 0.25, rz: Math.PI / 2 }),
+      tube(0.17, 0.03, C.black, { y: -0.33, z: -0.25, rz: Math.PI / 2 }),
+      tube(0.05, 0.04, C.grey, { y: -0.33, z: 0.25, rz: Math.PI / 2 }),
+      tube(0.05, 0.04, C.grey, { y: -0.33, z: -0.25, rz: Math.PI / 2 }),
+      tube(0.018, 0.48, C.shirt2, { y: -0.2, rx: Math.PI / 2 }),
+      tube(0.018, 0.3, C.shirt2, { y: -0.25, z: -0.1, rx: 0.5 }),
+      tube(0.018, 0.25, C.shirt2, { y: -0.2, z: 0.2, rx: -0.3 }),
+      cuboid(0.08, 0.03, 0.14, C.black, { y: -0.05, z: -0.15 }),
+      tube(0.015, 0.3, C.black, { y: -0.06, z: 0.23, rz: Math.PI / 2 }),
+    ]),
+  }),
+  bench: () => ({
+    fixed: merge([
+      cuboid(0.86, 0.05, 0.26, C.wood, { y: -0.27 }),
+      cuboid(0.86, 0.18, 0.04, C.wood, { y: -0.1, z: -0.12 }),
+      ...[[-0.36, 0.09], [0.36, 0.09], [-0.36, -0.1], [0.36, -0.1]].map(([x, z]) => cuboid(0.04, 0.22, 0.04, C.black, { x, y: FLOOR + 0.11, z })),
+    ]),
+  }),
+  lamp: () => ({
+    // Two cells tall: a dark post and a warm lantern.
+    fixed: merge([
+      tube(0.08, 0.08, C.black, { y: FLOOR + 0.04 }),
+      tube(0.035, 1.55, C.black, { y: FLOOR + 0.775 }),
+      cuboid(0.16, 0.2, 0.16, C.black, { y: 1.13 }),
+      ball(0.075, C.lampGlow, { y: 1.12 }),
+      cone(0.13, 0.1, C.black, { y: 1.28 }),
+    ]),
+  }),
+  swing: () => ({
+    // TWO cells wide (local +x), two tall: an A-frame at each end, a top beam, two seats on ropes.
+    fixed: merge([
+      ...[-0.42, 1.42].flatMap((x) => [tube(0.035, 1.5, C.shirt2, { x, y: 0.2, z: 0.18, rx: -0.25 }), tube(0.035, 1.5, C.shirt2, { x, y: 0.2, z: -0.18, rx: 0.25 })]),
+      tube(0.04, 1.9, C.shirt2, { x: 0.5, y: 0.92, rz: Math.PI / 2 }),
+      ...[0.1, 0.3, 0.7, 0.9].map((x) => tube(0.01, 1.0, C.grey, { x, y: 0.42 })),
+      cuboid(0.28, 0.04, 0.16, C.apple, { x: 0.2, y: -0.09 }),
+      cuboid(0.28, 0.04, 0.16, C.yellow, { x: 0.8, y: -0.09 }),
+    ]),
+  }),
+  slide: () => ({
+    // TWO cells wide: a ladder and a platform at one end, the chute down to the other.
+    fixed: merge([
+      tube(0.03, 1.2, C.shirt2, { x: -0.32, y: 0.1, z: 0.16 }),
+      tube(0.03, 1.2, C.shirt2, { x: -0.32, y: 0.1, z: -0.16 }),
+      ...[-0.25, 0, 0.25, 0.5].map((y) => cuboid(0.03, 0.03, 0.32, C.shirt2, { x: -0.32, y })),
+      cuboid(0.36, 0.05, 0.4, C.shirt2, { x: -0.15, y: 0.7 }),
+      cuboid(1.85, 0.04, 0.36, C.yellow, { x: 0.72, y: 0.12, rz: -0.67 }),
+      cuboid(1.85, 0.1, 0.03, C.yellow, { x: 0.72, y: 0.16, z: 0.18, rz: -0.67 }),
+      cuboid(1.85, 0.1, 0.03, C.yellow, { x: 0.72, y: 0.16, z: -0.18, rz: -0.67 }),
+    ]),
+  }),
+  sandbox: () => ({
+    fixed: merge([
+      cuboid(0.92, 0.12, 0.08, C.wood, { y: -0.44, z: 0.42 }),
+      cuboid(0.92, 0.12, 0.08, C.wood, { y: -0.44, z: -0.42 }),
+      cuboid(0.08, 0.12, 0.92, C.wood, { x: 0.42, y: -0.44 }),
+      cuboid(0.08, 0.12, 0.92, C.wood, { x: -0.42, y: -0.44 }),
+      cuboid(0.78, 0.07, 0.78, C.sand, { y: -0.46 }),
+      tube(0.06, 0.1, C.apple, { x: 0.15, y: -0.37, z: 0.1 }, 0.075),
+      ball(0.08, C.sand, { x: -0.15, y: -0.42, z: -0.1, sy: 0.5 }),
+    ]),
+  }),
+  trampoline: () => ({
+    fixed: merge([
+      ...[0, 1, 2, 3].map((i) => tube(0.025, 0.26, C.grey, { x: Math.cos(i * Math.PI / 2 + 0.78) * 0.34, y: FLOOR + 0.13, z: Math.sin(i * Math.PI / 2 + 0.78) * 0.34 })),
+      tube(0.43, 0.06, C.shirt2, { y: -0.21 }),
+      tube(0.37, 0.065, C.black, { y: -0.205 }),
+    ]),
+  }),
+  flag: () => ({
+    // Three cells tall: a white pole with Dannebrog.
+    fixed: merge([
+      tube(0.08, 0.06, C.grey, { y: FLOOR + 0.03 }),
+      tube(0.03, 2.3, C.white, { y: FLOOR + 1.15 }),
+      ball(0.05, C.yellow, { y: 1.83 }),
+      cuboid(0.55, 0.36, 0.02, C.dannebrog, { x: 0.3, y: 1.58 }),
+      cuboid(0.55, 0.06, 0.026, C.white, { x: 0.3, y: 1.58 }),
+      cuboid(0.06, 0.36, 0.026, C.white, { x: 0.22, y: 1.58 }),
+    ]),
+  }),
+  mailbox: () => ({
+    fixed: merge([
+      cuboid(0.06, 0.55, 0.06, C.grey, { y: FLOOR + 0.275 }),
+      cuboid(0.22, 0.24, 0.32, C.dannebrog, { y: 0.14 }),
+      tube(0.11, 0.32, C.dannebrog, { y: 0.26, rx: Math.PI / 2 }),
+      cuboid(0.12, 0.02, 0.01, C.black, { y: 0.18, z: 0.165 }),
+    ]),
+  }),
+  tent: () => ({
+    // A pyramid tent in the picked colour, a dark door flap at the front.
+    fixed: merge([cuboid(0.2, 0.36, 0.02, C.brownDark, { y: -0.32, z: 0.24, rx: -0.5 })]),
+    tinted: merge([part(new ConeGeometry(0.5, 0.8, 4), C.white, { y: -0.1, ry: Math.PI / 4 })]),
   }),
   man: () => person({ tall: 1.85, top: C.shirt2, legs: C.trousers2, skin: C.skin, hair: C.hair, style: 'short' }),
   woman: () => person({ tall: 1.75, top: C.blouse, legs: C.skin2, skin: C.skin2, hair: C.hairDark, style: 'long', dress: C.dress }),

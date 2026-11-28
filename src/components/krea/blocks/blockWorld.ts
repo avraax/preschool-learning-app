@@ -427,6 +427,8 @@ const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number 
   // Trees, animals, people and the fence stand on something: a wall's side won't hold them (§4.6) — and
   // only the ground, a tile or a BOX's top will: on a door's thin edge or a stair's front step they'd float.
   if (info.support && (side || (base.y > 0 && !wallAt(w, { ...base, y: base.y - 1 }, true)))) return 'no-attach'
+  // The boat and the fish live in the pond: on a water tile only.
+  if (info.onWater && !(base.y === 0 && blockAt(w, { x: base.x, y: -1, z: base.z })?.kind === 'water')) return 'no-attach'
   let anchor = base
   let facing = facingFor(t, cam)
   let hung = false

@@ -18,9 +18,12 @@ test('the Krea lines say exactly this', () => {
     roof: 'tag', fence: 'hegn', stairs: 'trappe',
     appleTree: 'æbletræ', pine: 'grantræ', bush: 'busk', flower: 'blomst', rock: 'klippe', water: 'vand', path: 'sti',
     cow: 'ko', pig: 'gris', sheep: 'får', horse: 'hest', hen: 'høne', dog: 'hund', cat: 'kat', rabbit: 'kanin', duck: 'and', frog: 'frø',
+    sunflower: 'solsikke', mushroom: 'svamp', fish: 'fisk',
+    boat: 'båd', car: 'bil', tractor: 'traktor', bike: 'cykel', bench: 'bænk', lamp: 'lygtepæl', swing: 'gynge', slide: 'rutsjebane',
+    sandbox: 'sandkasse', trampoline: 'trampolin', flag: 'flagstang', mailbox: 'postkasse', tent: 'telt',
     man: 'mand', woman: 'kvinde', boy: 'dreng', girl: 'pige', baby: 'baby', grandma: 'bedstemor', grandpa: 'bedstefar',
   })
-  assert.deepEqual(BLOCK_TAB_NAME, { klodser: 'klodser', hus: 'hus', natur: 'natur', dyr: 'dyr', folk: 'mennesker' })
+  assert.deepEqual(BLOCK_TAB_NAME, { klodser: 'klodser', hus: 'hus', natur: 'natur', have: 'have', dyr: 'dyr', folk: 'mennesker', trafik: 'køretøjer' })
   for (const l of [NEW_BUILD_LINE, ...Object.values(BLOCK_PIECE_NAME), ...Object.values(BLOCK_TAB_NAME), 'Byggeklodser']) assert.ok(allKreaLines().includes(l), l)
   assert.deepEqual(PALETTE_13.map((c) => KREA_COLOR_NAME[c]), [
     'rød', 'orange', 'gul', 'lysegrøn', 'grøn', 'lyseblå', 'blå', 'lilla', 'lyserød', 'beige', 'brun', 'sort', 'hvid',

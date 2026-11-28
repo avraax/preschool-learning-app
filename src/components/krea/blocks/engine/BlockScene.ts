@@ -140,7 +140,7 @@ const TILE_LOOK: Record<'water' | 'path', { color: string; roughness: number }> 
  * faint ripple ring round it - so a duck swims and a frog sits in the pond instead of standing on a sheet.
  */
 const POND_BANK = { color: '#8E8F5C', scale: 1.16 } as const
-const POND_SINK: Partial<Record<BlockKind, number>> = { duck: 0.17, frog: 0.13, hen: 0.08 }
+const POND_SINK: Partial<Record<BlockKind, number>> = { duck: 0.17, frog: 0.13, hen: 0.08, boat: 0.04, fish: 0.01 }
 const POND_SINK_DEFAULT = 0.1
 /**
  * GROUNDING (owner 2026-11-28: "all new elements seem to be hovering"): every model gets the soft contact
@@ -151,6 +151,8 @@ const POND_SINK_DEFAULT = 0.1
 const CONTACT_SCALE: Partial<Record<BlockKind, number>> = {
   appleTree: 0.55, pine: 0.6, bush: 0.75, flower: 0.22, rock: 0.75, stairs: 1,
   cow: 0.6, pig: 0.55, sheep: 0.55, horse: 0.6, hen: 0.34, dog: 0.45, cat: 0.38, rabbit: 0.38, duck: 0.38, frog: 0.42,
+  sunflower: 0.26, mushroom: 0.3, car: 0.55, tractor: 0.58, bike: 0.4, bench: 0.62, lamp: 0.22, swing: 1.1, slide: 1.1,
+  sandbox: 0.7, trampoline: 0.62, flag: 0.2, mailbox: 0.24, tent: 0.75,
   man: 0.42, woman: 0.42, boy: 0.36, girl: 0.36, baby: 0.34, grandma: 0.42, grandpa: 0.42, fence: 0.5,
 }
 /**
