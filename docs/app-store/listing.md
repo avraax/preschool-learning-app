@@ -375,6 +375,50 @@ Nyt i Krea: Byggeklodser — og mange små forbedringer.
 en-GB: the same bullets in English (ASC is the copy of record; "Draw with Me", "Colour In", "Bead
 Board", "Fill the Boat").
 
+### 1.4g "Nyheder" / "What's New" — 1.3.2 (DRAFT 2026-11-28, not yet in ASC)
+
+Version bumped in 7bdb43d. Collected from the four open sessions on 2026-11-28. Each change is pushed.
+- feedback from every screen: 9cdb383, efc00c6, 4a73ae7, 9f92fc7, 144bac4
+- Byggeklodser starts square-on and close, with still clouds and tree clumps: ee241d0
+- Byggeklodser draws about 3× cheaper on the A10X: 5fc64da
+- usage counters and the privacy-policy wording: cfbd809
+
+Plus the header recomposition in §2.4, which is still TODO.
+
+**App Privacy answers are unchanged:**
+- no new data types
+- no new permissions
+- `PrivacyInfo.xcprivacy` untouched
+
+The live privacy/support text (`legalContent.ts`, PRIVACY_UPDATED 28 Nov 2026) is already deployed with the web build, so ASC needs no action for it.
+
+**Still open before submitting:**
+- **Shot 4 (Byggeklodser):** retake it from the new square-on start view.
+- **Other shots:** they show the old header without the speech bubble. Retaking them is optional and cosmetic.
+- **iPad check by the owner:**
+  - whether the keyboard covers the feedback sheet
+  - whether narration stops when the sheet opens
+  - how Byggeklodser feels now
+- **Header image:** recompose it.
+
+```
+Send feedback fra alle skærme — og Byggeklodser er blevet bedre.
+
+• Send feedback fra enhver skærm: tryk på taleboblen øverst til højre. En voksen bekræfter med kode eller et regnestykke, før beskeden sendes.
+• Byggeklodser starter tættere på, med pladen lige foran dig, og landskabet har fået skyer og træer.
+• Byggeklodser kører mere glat på ældre iPads.
+• Privatlivspolitikken beskriver nu præcist, hvad appen tæller anonymt.
+```
+
+```
+Send feedback from any screen — and Byggeklodser got better.
+
+• Send feedback from any screen: tap the speech bubble in the top-right corner. An adult confirms with the passcode or a quick sum before anything is sent.
+• Byggeklodser now opens closer in, square on to the board, and the landscape has clouds and trees.
+• Byggeklodser runs more smoothly on older iPads.
+• The privacy policy now says exactly what the app counts anonymously.
+```
+
 ### 1.4f The download drop after 1.3 — measured 2026-11-05, PARKED for a later look (owner)
 
 From the ONGOING Analytics Reports feed (`analyticsReportRequests` 594bc37a…, reports r3 "App
