@@ -46,6 +46,7 @@ import {
   tileAt,
   undo,
   redo,
+  relocate,
   wholeBlockCells,
   eraseCells,
   type BlockKind,
@@ -130,6 +131,8 @@ const ByggeklodserGame: React.FC = () => {
   const worldRef = useRef(world)
   // REDO (owner 2026-11-29): what Fortryd took, newest last; any new change clears it.
   const [redoStack, setRedoStack] = useState<BlockWorld['actions']>([])
+  const redoRef = useRef(redoStack)
+  redoRef.current = redoStack
   const setWorld = (w: BlockWorld, keepRedo = false) => {
     worldRef.current = w
     setWorldState(w)
@@ -144,6 +147,8 @@ const ByggeklodserGame: React.FC = () => {
   const toolRef = useRef(tool)
   toolRef.current = tool
   const [confirmOpen, setConfirmOpen] = useState(false)
+  const confirmRef = useRef(confirmOpen)
+  confirmRef.current = confirmOpen
   /** Bumped on every bounce: the selected chip re-mounts and wiggles once. */
   const [nudge, setNudge] = useState(0)
   const [drag, setDrag] = useState<Held | null>(null)
@@ -153,7 +158,7 @@ const ByggeklodserGame: React.FC = () => {
   useEffect(() => {
     if (!DEV) return
     const w = window as unknown as { __blocks?: unknown }
-    w.__blocks = { project: (x: number, y: number, z: number, fy = 0) => stage.current?.projectClient({ x, y, z }, fy) ?? null, drift: (x: number, y: number, z: number) => stage.current?.driftOf({ x, y, z }) ?? null, aim: (x: number, y: number, z: number) => stage.current?.aimClient({ x, y, z }) ?? null, size: tuning.island }
+    w.__blocks = { project: (x: number, y: number, z: number, fy = 0) => stage.current?.projectClient({ x, y, z }, fy) ?? null, drift: (x: number, y: number, z: number) => stage.current?.driftOf({ x, y, z }) ?? null, aim: (x: number, y: number, z: number) => stage.current?.aimClient({ x, y, z }) ?? null, roam: (on: boolean, soon = false) => stage.current?.setRoaming(on, soon), size: tuning.island }
     return () => {
       delete w.__blocks
     }
@@ -530,6 +535,19 @@ const ByggeklodserGame: React.FC = () => {
     setRedoStack((r) => [...r, taken])
     sfx.play('krea-undo')
   }
+  // ----- ROAMING floaters (owner 2026-11-29: "float in the entire floatable area"): a duck, boat or fish
+  // swims to the water cell next to it and its home moves with it (`relocate` - no undo step, the history
+  // rewritten to follow). Never while the child is busy: a hold-move, a paint stroke, the "Ny" question.
+  const onSwim = (from: Cell, to: Cell): boolean => {
+    if (moving.current || stroke.current || confirmRef.current) return false
+    const r = relocate(worldRef.current, from, to, redoRef.current)
+    if (!r) return false
+    setWorld(r.world, true)
+    redoRef.current = r.redo
+    setRedoStack(r.redo)
+    return true
+  }
+
   const doRedo = () => {
     touched()
     const a = redoStack[redoStack.length - 1]
@@ -714,6 +732,7 @@ const ByggeklodserGame: React.FC = () => {
               onTap={onStageTap}
               onPreview={onStagePreview}
               onHoldStart={onHoldStart}
+              onSwim={onSwim}
               onHoldMove={onHoldMove}
               onHoldEnd={onHoldEnd}
               paintMode={canPaint && !confirmOpen}

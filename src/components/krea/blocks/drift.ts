@@ -23,14 +23,16 @@ export interface Drift {
   roll: number
 }
 
-type Style = { reach: number; period: number; sway: number; bob: number; roll: number; circle?: boolean }
+/** `roams`: it swims from cell to cell across the pond, resting `rest` ms (min, max) between swims of `swimMs`. */
+type Style = { reach: number; period: number; sway: number; bob: number; roll: number; circle?: boolean; roams?: boolean; rest: [number, number]; swimMs: number }
 
 /** Who floats, and how. Everything else standing in the pond stands on its bottom. */
 export const DRIFTERS: Partial<Record<BlockKind, Style>> = {
-  duck: { reach: 0.2, period: 19, sway: 0.45, bob: 0.008, roll: 0 },
-  boat: { reach: 0.18, period: 26, sway: 0.25, bob: 0.012, roll: 0.05 },
-  fish: { reach: 0.2, period: 11, sway: 0, bob: 0.004, roll: 0, circle: true },
-  frog: { reach: 0, period: 7, sway: 0.08, bob: 0.006, roll: 0 },
+  duck: { reach: 0.2, period: 19, sway: 0.45, bob: 0.008, roll: 0, roams: true, rest: [6000, 14000], swimMs: 3600 },
+  boat: { reach: 0.18, period: 26, sway: 0.25, bob: 0.012, roll: 0.05, roams: true, rest: [9000, 18000], swimMs: 5200 },
+  fish: { reach: 0.2, period: 11, sway: 0, bob: 0.004, roll: 0, circle: true, roams: true, rest: [4000, 9000], swimMs: 2600 },
+  // The frog sits on its spot (a frog in a pond waits), only bobbing.
+  frog: { reach: 0, period: 7, sway: 0.08, bob: 0.006, roll: 0, rest: [0, 0], swimMs: 0 },
 }
 
 export const isDrifter = (k: BlockKind): boolean => k in DRIFTERS

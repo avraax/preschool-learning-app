@@ -721,6 +721,58 @@ export const undo = (w: BlockWorld): BlockWorld | null => {
   return { ...w, cells: apply(w, last.changes, 'before'), actions: w.actions.slice(0, -1) }
 }
 
+/**
+ * A FLOATER SWIMS (owner 2026-11-29: "float in the entire floatable area" - its home follows it): the piece
+ * at `from` moves to the free water cell `to` next to it, facing the way it swam. Not an undo step - the
+ * history is REWRITTEN so it stays true: from the action that brought the piece to `from` on, every change at
+ * `from` is that piece's own (nothing else can be there while it is), so it now says `to`. Undoing its
+ * placement then takes it from where it swam to; a move undone puts it back where it came from. The redo
+ * stack is rewritten the same way. Refused (null) when `to` appears anywhere in that rewritten span or the
+ * redo stack (an undo/redo there would then land on the swimmer), or isn't free open water.
+ */
+export const relocate = (w: BlockWorld, from: Cell, to: Cell, redoStack: readonly Action[] = []): { world: BlockWorld; redo: Action[] } | null => {
+  const b = blockAt(w, from)
+  if (!b || b.anchor || from.y !== 0 || to.y !== 0 || Math.abs(from.x - to.x) + Math.abs(from.z - to.z) !== 1) return null
+  if (pieceInfo(b.kind).shape !== 'object' || !inArea(w, to) || blockAt(w, to)) return null
+  if (blockAt(w, { x: to.x, y: -1, z: to.z })?.kind !== 'water') return null
+  const fk = cellKey(from), tk = cellKey(to)
+  // The action that brought it here: the last one that filled `from` from empty.
+  let k = -1
+  for (let i = w.actions.length - 1; i >= 0 && k < 0; i--) if (w.actions[i].changes.some((c) => cellKey(c.cell) === fk && !c.before && c.after)) k = i
+  if (k < 0) return null
+  const touches = (a: Action, key: string) => a.changes.some((c) => cellKey(c.cell) === key)
+  if (w.actions.slice(k).some((a) => touches(a, tk)) || redoStack.some((a) => touches(a, tk))) return null
+  const facing = facingOf({ x: to.x - from.x, z: to.z - from.z })
+  const rewrite = (a: Action): Action =>
+    touches(a, fk) ? { ...a, changes: a.changes.map((c) => (cellKey(c.cell) === fk ? { ...c, cell: { ...to } } : c)) } : a
+  const cells = { ...w.cells }
+  delete cells[fk]
+  cells[tk] = { ...b, facing }
+  const actions = [...w.actions.slice(0, k), ...w.actions.slice(k).map(rewrite)]
+  // It swam round to face the way it went: the latest change that left it here says so, and so does the
+  // first pending redo that finds it (an undo-all / redo-all then ends exactly where it is now).
+  const swum = { ...b, facing }
+  for (let i = actions.length - 1; i >= k; i--) {
+    const j = actions[i].changes.findIndex((c) => cellKey(c.cell) === tk && c.after)
+    if (j >= 0) {
+      actions[i] = { ...actions[i], changes: actions[i].changes.map((c, n) => (n === j ? { ...c, after: swum } : c)) }
+      break
+    }
+  }
+  const redo = redoStack.map(rewrite)
+  const r = redo.length ? redo.length - 1 : -1
+  // The redo stack is newest last: the next redo is the LAST entry.
+  for (let i = r; i >= 0; i--) {
+    const j = redo[i].changes.findIndex((c) => cellKey(c.cell) === tk && c.before)
+    if (j >= 0) {
+      redo[i] = { ...redo[i], changes: redo[i].changes.map((c, n) => (n === j ? { ...c, before: swum } : c)) }
+      break
+    }
+    if (redo[i].changes.some((c) => cellKey(c.cell) === tk)) break
+  }
+  return { world: { ...w, cells, actions }, redo }
+}
+
 /** REDO (owner 2026-11-29): put an undone action back, exactly as it was. */
 export const redo = (w: BlockWorld, a: BlockWorld['actions'][number]): BlockWorld => ({ ...w, cells: apply(w, a.changes, 'after'), actions: [...w.actions, a] })
 

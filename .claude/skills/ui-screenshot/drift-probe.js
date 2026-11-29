@@ -36,6 +36,8 @@
   const holdMove = async (a, to) => { ev('pointerdown', a.x, a.y); await sleep(650); const b = at(...to); for (let k = 1; k <= 12; k++) { ev('pointermove', a.x + (b.x - a.x) * k / 12, a.y + (b.y - a.y) * k / 12); await sleep(30) } ev('pointerup', b.x, b.y); await sleep(400) }
   const put = async (tab, kind, x, z) => { await tabTo(tab); press(`[data-blocks-special=${kind}]`); await sleep(70); await tap(at(x, 0, z)) }
   const NEAR = 0.05 + 1e-6
+  // Roaming off for the fixed-cell checks; its own section turns it on near the end.
+  window.__blocks.roam(false)
 
   // ---- the pond: x 2..12, z 2..6; a one-tile pond at (15,4); a bridge over (8,2) and (8,3)
   await tabTo('underlag'); press('[data-blocks-special=water]'); await sleep(80)
@@ -149,6 +151,63 @@
   const gone = !hasTile(15, 4)
   check('erase: the water under a duck can go - the duck then stands, no floater', gone && K(15, 4).includes(':duck:') && drift(15, 4) === null, `tile gone ${gone} ${K(15, 4)} ${JSON.stringify(drift(15, 4))}`)
   press('[data-krea-control=eraser]'); await sleep(80)
+
+  // ---- ROAMING (owner 2026-11-29: "float in the entire floatable area"): the ducks left in the pond swim
+  // from cell to cell - their homes follow - smoothly, only over free open water; then the WHOLE history
+  // undoes to an empty plate and redoes back exactly (the rewritten history stays true).
+  const ducks = () => kinds().split(' ').filter((k) => k.includes(':duck:')).map((k) => k.split(':')[0])
+  const water = new Set(kinds().split(' ').filter((k) => k.includes(':water:')).map((k) => k.split(':')[0].replace(',-1,', ',')))
+  const bridges = new Set(kinds().split(' ').filter((k) => k.includes(':bridge:')).map((k) => k.split(':')[0].replace(',-1,', ',')))
+  const onWater = () => ducks().filter((c) => c.split(',')[1] === '0')
+  const before0 = ducks()
+  const start = onWater().filter((c) => water.has(c.replace(',0,', ',')))
+  // Follow the first duck on screen while it swims: its drawn point must never jump.
+  const [fx, , fz] = start[0].split(',').map(Number)
+  let prev = window.__blocks.aim(fx, 0, fz), jump = 0
+  window.__blocks.roam(true, true)
+  for (let n = 0; n < 60; n++) {
+    await sleep(100)
+    const pts = ducks().map((c) => { const [x, y, z] = c.split(',').map(Number); return window.__blocks.aim(x, y, z) }).filter(Boolean)
+    if (!prev || !pts.length) continue
+    const near = pts.reduce((b, q) => (Math.hypot(q.x - prev.x, q.y - prev.y) < Math.hypot(b.x - prev.x, b.y - prev.y) ? q : b))
+    jump = Math.max(jump, Math.hypot(near.x - prev.x, near.y - prev.y))
+    prev = near
+  }
+  window.__blocks.roam(false)
+  await sleep(4000) // let swims under way land
+  const end = ducks()
+  const movedN = start.filter((c) => !end.includes(c)).length
+  // Reduced motion: nobody swims (and nobody drifts).
+  check(reduced ? 'roam: with reduced motion nobody swims' : 'roam: the ducks swim to other cells (their homes follow)', reduced ? movedN === 0 : movedN >= Math.min(2, start.length), `${start.join(' ')} -> ${end.join(' ')}`)
+  const arrived = end.filter((c) => !start.includes(c) && !before0.includes(c))
+  check('roam: only ever onto open water - never land or the bridge', arrived.every((c) => water.has(c.replace(',0,', ',')) && !bridges.has(c.replace(',0,', ','))), arrived.join(' '))
+  check('roam: never two in one cell', new Set(end).size === end.length, end.join(' '))
+  check('roam: smooth - the drawn duck never jumps (px per 0.1 s)', jump < 25, Math.round(jump))
+  // While the child HOLDS a piece (moving it), nobody swims: the world holds still under the finger.
+  if (!reduced) {
+    const held = ducks().filter((c) => c.split(',')[1] === '0' && water.has(c.replace(',0,', ',')))[0]
+    const [hx, hy, hz] = held.split(',').map(Number)
+    const hp = window.__blocks.aim(hx, hy, hz)
+    ev('pointerdown', hp.x, hp.y); await sleep(700) // the hold has taken: the duck is lifted
+    const snapshot = ducks().join(' ')
+    window.__blocks.roam(true, true)
+    await sleep(3000)
+    const during = ducks().join(' ')
+    ev('pointerup', hp.x, hp.y); await sleep(300)
+    window.__blocks.roam(false)
+    await sleep(4000)
+    check('roam: nobody swims while a piece is held', during === snapshot, `${snapshot} -> ${during}`)
+  }
+  // Undo everything: an empty plate. Redo everything: exactly back.
+  const before = kinds()
+  let guard = 0
+  while (!document.querySelector('[data-krea-control=undo]')?.disabled && guard++ < 400) { press('[data-krea-control=undo]'); await sleep(25) }
+  await sleep(300)
+  check('roam: the whole history undoes to an empty plate', kinds() === '' , kinds().slice(0, 200))
+  guard = 0
+  while (!document.querySelector('[data-krea-control=redo]')?.disabled && guard++ < 400) { press('[data-krea-control=redo]'); await sleep(25) }
+  await sleep(300)
+  check('roam: ...and redoes back exactly', kinds() === before, `${kinds().length} vs ${before.length}`)
 
   // ---- frames: the pond with floaters keeps drawing (software GL here is slow; 20 fps is only the cap)
   const cv = host().querySelector('canvas'); const f0 = +cv.dataset.blocksFrames; await sleep(1500)

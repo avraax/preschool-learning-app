@@ -20,6 +20,7 @@ import {
   tileAt,
   undo,
   redo,
+  relocate,
   mergeActions,
   type BlockWorld,
   type Held,
@@ -589,4 +590,60 @@ test('every piece on every ground: the rules hold and undo/redo are exact', () =
       }
     }
   }
+})
+
+// Owner 2026-11-29: floaters roam the whole pond - their home follows them, and the history stays true.
+test('a floater swims to a free water cell: undo, redo and the session all stay true', () => {
+  const water: Held = { kind: 'water', color: 'roed' }
+  let w = emptyWorld(8, 8)
+  for (const x of [1, 2, 3, 4]) w = put(w, { on: 'island', x, z: 2 }, water)
+  const base = w
+  w = put(w, { on: 'island', x: 1, z: 2 }, { kind: 'duck', color: 'roed' })
+  w = put(w, { on: 'block', cell: { x: 1, y: 0, z: 2 }, normal: up }, { kind: 'duck', color: 'roed' }) // a turn
+  w = put(w, { on: 'block', cell: { x: 1, y: 0, z: 2 }, normal: up }, { kind: 'duck', color: 'roed' }) // and another: it faces away from where it will swim
+  const c = (x: number) => ({ x, y: 0, z: 2 })
+  // Swim 1 -> 2 -> 3: one piece, now at 3, facing the way it swam; the history follows it.
+  let r = relocate(w, c(1), c(2))!
+  r = relocate(r.world, c(2), c(3), r.redo)!
+  assert.ok(!blockAt(r.world, c(1)) && !blockAt(r.world, c(2)) && blockAt(r.world, c(3))?.kind === 'duck')
+  assert.equal(blockAt(r.world, c(3))!.facing, 'px')
+  assert.equal(r.world.actions.length, w.actions.length, 'a swim is no undo step')
+  // Undo the turns, then the placement: the duck goes from where it swam to; the pond is as it was.
+  const u1 = undo(undo(r.world)!)!
+  assert.equal(blockAt(u1, c(3))?.kind, 'duck', 'undoing the turns turns it where it is')
+  assert.deepEqual(undo(u1)!.cells, base.cells)
+  // Redo of an undone erase follows it too.
+  let e = removeBlock(r.world, c(3))!
+  const erased = e.actions[e.actions.length - 1]
+  e = undo(e)!
+  const r2 = relocate(e, c(3), c(4), [erased])!
+  assert.ok(r2, 'it swims with a redo pending')
+  assert.deepEqual(redo(r2.world, r2.redo[0]).cells, base.cells, 'redo erases it where it is now')
+  // Undo all, redo all: exactly where (and how) it is now.
+  let all = r.world
+  const undone: typeof all.actions[number][] = []
+  while (all.actions.length) { undone.push(all.actions[all.actions.length - 1]); all = undo(all)! }
+  for (const a of undone.reverse()) all = redo(all, a)
+  assert.deepEqual(all.cells, r.world.cells, 'undo-all then redo-all is exact, facing too')
+  // The session round-trips the rewritten history.
+  assert.deepEqual(restoreWorld(emptyWorld(8, 8), serialiseWorld(r.world)).cells, r.world.cells)
+})
+
+test('a swim is refused where an undo or redo would land on it, onto land, into a full cell, or not next door', () => {
+  const water: Held = { kind: 'water', color: 'roed' }
+  let w = emptyWorld(8, 8)
+  for (const x of [1, 2, 3]) w = put(w, { on: 'island', x, z: 2 }, water)
+  w = put(w, { on: 'island', x: 1, z: 2 }, { kind: 'duck', color: 'roed' })
+  const c = (x: number, z = 2) => ({ x, y: 0, z })
+  assert.equal(relocate(w, c(1), c(1, 3)), null, 'onto land')
+  assert.equal(relocate(w, c(1), c(3)), null, 'not next door')
+  // A frog placed at 2 and erased after the duck came: undoing that erase would put the frog where the duck swam.
+  let f = put(w, { on: 'island', x: 2, z: 2 }, { kind: 'frog', color: 'roed' })
+  assert.equal(relocate(f, c(1), c(2)), null, 'a full cell')
+  f = removeBlock(f, c(2))!
+  assert.equal(relocate(f, c(1), c(2)), null, 'history after its arrival touches the cell')
+  const withFrog = put(w, { on: 'island', x: 2, z: 2 }, { kind: 'frog', color: 'roed' })
+  const pending = withFrog.actions[withFrog.actions.length - 1]
+  assert.equal(relocate(w, c(1), c(2), [pending]), null, 'a redo would land there')
+  assert.equal(relocate(w, c(2), c(3)), null, 'nothing to swim')
 })

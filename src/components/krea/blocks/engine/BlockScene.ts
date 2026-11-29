@@ -670,6 +670,11 @@ export interface BlockSceneOptions {
   onContextLost?: () => void
   /** The GPU came back: the caller re-applies the world (`setBlocks`) and the pose. */
   onContextRestored?: () => void
+  /**
+   * A floater wants to SWIM from its cell to the free water cell next to it (owner 2026-11-29: they roam the
+   * whole pond). The caller moves it in the world (`relocate`) and answers true, or false (busy, refused).
+   */
+  onSwim?: (from: Cell, to: Cell) => boolean
 }
 
 export class BlockScene {
@@ -719,6 +724,18 @@ export class BlockScene {
   private floatSince = new Map<string, number>()
   private floatFree = new Set<string>()
   private floatShadowAt = 0
+  /** Swims under way, by the cell swum TO: where it was drawn when it set off, when, how long, its heading. */
+  private swims = new Map<string, { x: number; z: number; t0: number; dur: number; heading: number }>()
+  /** When each floater next sets off (a rest of several seconds between swims). */
+  private nextSwim = new Map<string, number>()
+  /** Probe aid: roaming off (a driver that taps fixed cells), or every floater due now. */
+  private roaming = true
+  private swimSoon = false
+  setRoaming(on: boolean, soon = false): void {
+    this.roaming = on
+    this.swimSoon = soon
+    if (soon) for (const k of this.nextSwim.keys()) this.nextSwim.set(k, 0)
+  }
   private readonly reduceMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   /** The pond's bank rim, and the ripple rings round pieces standing in it. */
   private readonly bank: { square: Layer; round: Layer }
@@ -1346,6 +1363,23 @@ export class BlockScene {
    */
   private driftMatrix(cell: Cell, block: Block, m: Matrix4, now: number): void {
     const key = `${cell.x},${cell.y},${cell.z}`
+    const swim = this.swims.get(key)
+    if (swim && now < swim.t0 + swim.dur) {
+      // SWIMMING over from where it was drawn: eased all the way, heading round to the way it swims (its
+      // new facing) over the first half, a gentle bob.
+      const u = (now - swim.t0) / swim.dur
+      const e = u * u * (3 - 2 * u)
+      const p = new Vector3(), q = new Quaternion(), sc = new Vector3()
+      m.decompose(p, q, sc)
+      const to = new Euler().setFromQuaternion(q, 'YXZ').y
+      let dh = to - swim.heading
+      dh = Math.atan2(Math.sin(dh), Math.cos(dh))
+      const h = Math.min(1, u * 2)
+      q.setFromEuler(new Euler(0, swim.heading + dh * h * h * (3 - 2 * h), 0, 'YXZ'))
+      const bob = (DRIFTERS[block.kind]?.bob ?? 0) * Math.sin(now / 1000 * 2.1)
+      m.compose(new Vector3(swim.x + (p.x - swim.x) * e, p.y + bob, swim.z + (p.z - swim.z) * e), q, sc)
+      return
+    }
     const settle = this.reduceMotion ? 0 : settleAt(now - (this.floatSince.get(key) ?? now))
     if (!settle) return
     const free = (dx: number, dz: number) => this.floatFree.has(`${cell.x + dx},${cell.z + dz}`)
@@ -1378,6 +1412,7 @@ export class BlockScene {
       }
     }
     for (const mesh of touched) mesh.instanceMatrix.needsUpdate = true
+    this.decideSwims(now)
     // The shadows follow at 2 Hz - the drift is far too slow for that to show, and a pass a frame would not be.
     if (now - this.floatShadowAt > 500) {
       this.floatShadowAt = now
@@ -1386,6 +1421,63 @@ export class BlockScene {
     // An eraser/move ghost on a floater follows it.
     const g = this.ghostState
     if (g.piece && !g.halo && this.floatSince.has(`${g.piece.anchor.x},${g.piece.anchor.y},${g.piece.anchor.z}`)) this.setGhost(g.piece, g.tint, g.halo)
+  }
+
+  /**
+   * ROAMING (owner 2026-11-29): after a rest a floater sets off for a free water cell next to it - mostly
+   * ahead, sometimes aside, rarely back - and the caller moves its home there (`onSwim`). Never while the
+   * child is acting on it (its ghost is up), never with reduced motion, never two into one cell.
+   */
+  private decideSwims(now: number): void {
+    if (this.reduceMotion || !this.opts.onSwim || !this.roaming) return
+    for (const [k, s] of this.swims) if (now > s.t0 + s.dur + 2500) this.swims.delete(k)
+    const here = new Set(this.floaters.map((f) => `${f.cell.x},${f.cell.y},${f.cell.z}`))
+    for (const k of this.nextSwim.keys()) if (!here.has(k)) this.nextSwim.delete(k)
+    const g = this.ghostState.piece
+    const ghostKey = g ? `${g.anchor.x},${g.anchor.y},${g.anchor.z}` : ''
+    const taken = new Set([...this.swims.keys()])
+    for (const f of this.floaters) {
+      const st = DRIFTERS[f.block.kind]
+      if (!st?.roams) continue
+      const key = `${f.cell.x},${f.cell.y},${f.cell.z}`
+      if (this.swims.has(key) && now < this.swims.get(key)!.t0 + this.swims.get(key)!.dur) continue
+      const due = this.nextSwim.get(key)
+      if (due === undefined) {
+        this.nextSwim.set(key, this.swimSoon ? now : now + st.rest[0] + Math.random() * (st.rest[1] - st.rest[0]))
+        continue
+      }
+      if (now < due || key === ghostKey) continue
+      // Where to: free open water next door, weighted ahead 3 : aside 2 : back 1.
+      const a = facingAngle(f.block.facing)
+      const ahead = { x: Math.round(Math.sin(a)), z: Math.round(Math.cos(a)) }
+      const options: { to: Cell; w: number }[] = []
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const) {
+        const to = { x: f.cell.x + dx, y: 0, z: f.cell.z + dz }
+        const tk = `${to.x},0,${to.z}`
+        if (!this.floatFree.has(`${to.x},${to.z}`) || taken.has(tk)) continue
+        const dot = dx * ahead.x + dz * ahead.z
+        options.push({ to, w: dot > 0 ? 3 : dot < 0 ? 1 : 2 })
+      }
+      this.nextSwim.set(key, now + st.rest[0] + Math.random() * (st.rest[1] - st.rest[0]))
+      if (!options.length) continue
+      let r = Math.random() * options.reduce((n, o) => n + o.w, 0)
+      const pick = options.find((o) => (r -= o.w) < 0) ?? options[0]
+      // Set off from exactly where it is drawn now.
+      const m = this.pieceMatrix(f.cell, f.block)
+      this.driftMatrix(f.cell, f.block, m, now)
+      const p = new Vector3(), q = new Quaternion(), sc = new Vector3()
+      m.decompose(p, q, sc)
+      const tk = `${pick.to.x},0,${pick.to.z}`
+      const swim = { x: p.x, z: p.z, t0: now, dur: st.swimMs, heading: new Euler().setFromQuaternion(q, 'YXZ').y }
+      this.swims.set(tk, swim)
+      if (!this.opts.onSwim(f.cell, pick.to)) {
+        this.swims.delete(tk)
+        continue
+      }
+      taken.add(tk)
+      this.nextSwim.delete(key)
+      this.nextSwim.set(tk, now + st.swimMs + st.rest[0] + Math.random() * (st.rest[1] - st.rest[0]))
+    }
   }
 
   /** How far a piece standing in the pond sinks into it (0 off the water, and for anything but a model). */
@@ -1503,7 +1595,8 @@ export class BlockScene {
       this.pieceMatrix(cell, block, lift, anim, m)
       const floating = !lift && isDrifter(block.kind) && this.sinkAt(cell, block.kind) > 0
       if (floating) {
-        this.floatSince.set(key, wasFloating.get(key) ?? now)
+        const swim = this.swims.get(key)
+        this.floatSince.set(key, swim ? swim.t0 + swim.dur : (wasFloating.get(key) ?? now))
         this.driftMatrix(cell, block, m, now)
       }
       const info = pieceInfo(block.kind)

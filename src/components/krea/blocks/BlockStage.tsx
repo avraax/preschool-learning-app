@@ -40,6 +40,8 @@ export interface BlockStageHandle {
   driftOf: (cell: Cell) => { dx: number; dz: number; settled: boolean } | null
   /** Probe aid: the client point of a model piece's visible middle, as drawn now. */
   aimClient: (cell: Cell) => { x: number; y: number } | null
+  /** Probe aid: floaters roam (or not); `soon` makes every one due now. */
+  setRoaming: (on: boolean, soon?: boolean) => void
   /** Show a piece as a see-through ghost in `tint` (its own shape, PRD-04), or hide it (null). */
   setGhost: (piece: GhostPiece | null, tint: string | null, halo?: boolean) => void
   /** Pop a placed piece in, or spin a turned one (bounded frames). */
@@ -79,6 +81,8 @@ export interface BlockStageProps {
   onPaint?: (target: Target | null, phase: 'start' | 'move' | 'end') => void
   /** The scene is up (mount, or the GPU came back): the chip pictures can be drawn now. */
   onReady?: () => void
+  /** A floater swims to the water cell next to it: move it in the world, answer whether it did. */
+  onSwim?: (from: Cell, to: Cell) => boolean
   /** The camera moved by a gesture (for buttons that grey out at a clamp). */
   onPose?: (p: Pose) => void
   disabled?: boolean
@@ -93,7 +97,7 @@ export const HOLD_MS = 450
 export const TWIST_START = (10 * Math.PI) / 180
 
 const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function BlockStage(
-  { islandSize, heightCap, faces, horizon, insets, blocks, onTap, onPreview, onHoldStart, onHoldMove, onHoldEnd, onPose, onReady, paintMode, onPaint, disabled },
+  { islandSize, heightCap, faces, horizon, insets, blocks, onTap, onPreview, onHoldStart, onHoldMove, onHoldEnd, onPose, onReady, onSwim, paintMode, onPaint, disabled },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null)
@@ -108,6 +112,8 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
   onPoseRef.current = onPose
   const onReadyRef = useRef(onReady)
   onReadyRef.current = onReady
+  const onSwimRef = useRef(onSwim)
+  onSwimRef.current = onSwim
   const paintRef = useRef({ paintMode, onPaint })
   paintRef.current = { paintMode, onPaint }
   const disabledRef = useRef(disabled)
@@ -137,6 +143,7 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
         faces,
         horizon,
         onContextLost: () => setLost(true),
+        onSwim: (from, to) => onSwimRef.current?.(from, to) ?? false,
         // Rebuild from the pure world: the GPU held nothing that isn't also there.
         onContextRestored: () => {
           setLost(false)
@@ -218,6 +225,7 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
     },
     pickStage: (x, y, ignore) => sceneRef.current?.pick(x, y, ignore) ?? null,
     driftOf: (cell) => sceneRef.current?.driftOf(cell) ?? null,
+    setRoaming: (on, soon) => sceneRef.current?.setRoaming(on, soon),
     aimClient: (cell) => {
       const scene = sceneRef.current
       const host = hostRef.current

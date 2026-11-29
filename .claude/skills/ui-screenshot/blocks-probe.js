@@ -158,6 +158,7 @@
     check('paint: a lawn follows the finger round a corner', road(4, 9) && road(6, 11), cells())
     press('[data-krea-control=undo]'); await sleep(200)
   }
+  window.__blocks.roam?.(false) // fixed-cell taps below (drift-probe.js covers roaming)
   // Owner 2026-11-29: a duck DRIFTS on the pond - and is still tapped (turned) and erased where it is drawn.
   await tabTo('dyr'); press('[data-blocks-special=duck]'); await sleep(80)
   await tap(at(10, 0, 10))

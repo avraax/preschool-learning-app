@@ -93,7 +93,9 @@ gated again) — with the four front-page doors, where Krea's games stand in **F
   Models are code (`models.ts`, no art), chips are the scene's own renders, the ghost is the piece. A pond or
   flag IN VIEW animates always at 20 fps (owner 2026-11-28 accepted the battery cost); out of view or hidden,
   0 frames — the only exception to render-on-demand. Session format v2, the view (camera/tab/piece) beside it.
-- Probe: `.claude/skills/ui-screenshot/blocks-probe.js` (Let + Normal + pieces, `FAILED: []`).
+- FLOATERS (duck/boat/fish; frog bobs): the drift is drawn only (`drift.ts`, the pond's frames); ROAMING moves the home
+  via `relocate`, which REWRITES the history (+ redo) so undo-all/redo-all stay exact - never an undo step,
+  never while the child holds/paints. Probes: `blocks-probe.js` + `drift-probe.js` (`__blocks.roam/aim/drift`).
 
 ## Persistence & controls
 - **"Ny …?" clears only after a HOLD** (`HOLD_CONFIRM_MS`, a ring fills; a tap wiggles) and every game's
