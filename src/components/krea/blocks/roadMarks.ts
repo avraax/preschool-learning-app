@@ -26,6 +26,8 @@ export interface RoadMark {
   half?: 1 | -1
   /** A solid line ACROSS the run at this end (+1/-1) - the outer edge of a corner, carried round it. */
   end?: 1 | -1
+  /** A dash shifted along its own direction by this much (cells) - the halves of a centre line's bend. */
+  along?: number
 }
 
 /** Room for the edge line inside the cell's outer edge. */
@@ -34,12 +36,11 @@ const MAX_WIDTH = 4
 const LOOK = 8
 
 /** `road(x, z)`: null for no road there, else which way that cell runs. */
-export function roadMarks(road: (x: number, z: number) => 'x' | 'z' | null, x: number, z: number): RoadMark[] {
+/** One road cell's place across its road: its run, width, position, and which sides open onto another road. */
+function shapeAt(road: (x: number, z: number) => 'x' | 'z' | null, x: number, z: number) {
   const axis = road(x, z)
-  if (!axis) return []
+  if (!axis) return null
   const alongX = axis === 'x'
-  // The width counts road cells running the SAME way; a crossing road beyond a side is a junction mouth:
-  // no edge line across it and no centre dash there, but the far side keeps its edge line.
   const across = (s: number, n: number) => road(alongX ? x : x + s * n, alongX ? z + s * n : z)
   const run = (s: number) => {
     let n = 0
@@ -50,18 +51,51 @@ export function roadMarks(road: (x: number, z: number) => 'x' | 'z' | null, x: n
   const total = lo + hi + 1
   // Roads laid SIDE BY SIDE (a multiple of the 3-wide road) read as separate roads, each with its lines.
   const split = total > MAX_WIDTH && total % 3 === 0
-  if (total > MAX_WIDTH && !split) return []
   const width = split ? 3 : total
   const i = split ? lo % 3 : lo
   const inner = split ? Math.floor(lo / 3) : 0
   const openLo = (!split || inner === 0) && across(-1, lo + 1) !== null
   const openHi = (!split || inner === total / 3 - 1) && across(1, hi + 1) !== null
+  // A CORNER end: exactly one side opens onto a road running the other way.
+  const bend: 0 | 1 | -1 = openLo !== openHi && (openLo ? across(-1, lo + 1) : across(1, hi + 1)) !== axis ? (openLo ? -1 : 1) : 0
+  return { axis, alongX, lo, hi, total, split, width, i, openLo, openHi, bend, plaza: total > MAX_WIDTH && !split }
+}
+
+/** `road(x, z)`: null for no road there, else which way that cell runs. */
+export function roadMarks(road: (x: number, z: number) => 'x' | 'z' | null, x: number, z: number): RoadMark[] {
+  const sh = shapeAt(road, x, z)
+  if (!sh || sh.plaza) return []
+  const { axis, alongX, lo, hi, width, i, openLo, openHi } = sh
   const marks: RoadMark[] = []
   if (width > 1 && i === 0 && !openLo) marks.push({ alongX, across: -0.5 + ROAD_EDGE_INSET, solid: true })
   if (width > 1 && i === width - 1 && !openHi) marks.push({ alongX, across: 0.5 - ROAD_EDGE_INSET, solid: true })
-  // The centre dash only in a whole 3-wide road (a leftover strip after the eraser gets edges, no dash); it
-  // carries on past a T (one side open), not through the middle of a + (both open).
-  if (!(openLo && openHi) && width === 3 && i === 1) marks.push({ alongX, across: 0, solid: false })
+  // A BEND (owner 2026-11-29: "shouldn't the dotted lines follow the bend?"): where this road ends within
+  // two cells in a corner, its centre line turns in the corner's middle cell into the joining road -
+  // nothing in the last cell, half a dash each way in the middle one, a dash across on the joining side.
+  let bendS: 0 | 1 | -1 = 0, bendSide: 0 | 1 | -1 = 0, dist = 0
+  if (width === 3)
+    for (const s of [-1, 1] as const) {
+      let d = 0
+      while (d < 3 && road(alongX ? x + s * (d + 1) : x, alongX ? z : z + s * (d + 1)) === axis) d++
+      if (d > 2 || road(alongX ? x + s * (d + 1) : x, alongX ? z : z + s * (d + 1)) !== null) continue
+      const end = shapeAt(road, alongX ? x + s * d : x, alongX ? z : z + s * d)
+      if (end?.bend) {
+        bendS = s
+        bendSide = end.bend
+        dist = d
+      }
+    }
+  if (bendS && dist <= 1) {
+    if (dist === 1 && i === 1) {
+      marks.push({ alongX, across: 0, solid: false, along: -bendS * 0.25 })
+      marks.push({ alongX: !alongX, across: 0, solid: false, along: bendSide * 0.25 })
+    }
+    if (dist === 1 && i === (bendSide < 0 ? 0 : 2)) marks.push({ alongX: !alongX, across: 0, solid: false })
+  } else if (!(openLo && openHi) && width === 3 && i === 1) {
+    // The centre dash only in a whole 3-wide road (a leftover strip after the eraser gets edges, no dash);
+    // it carries on past a T (one side open), not through the middle of a + (both open).
+    marks.push({ alongX, across: 0, solid: false })
+  }
   // Give-way teeth: the next cell along the run is a road running the OTHER way, and that road goes on past
   // this road's whole width on both sides.
   for (const s of [-1, 1] as const) {
@@ -79,9 +113,9 @@ export function roadMarks(road: (x: number, z: number) => 'x' | 'z' | null, x: n
     if (from + 1 <= mid) marks.push({ alongX, across: 0, solid: false, teeth: s })
     else if (from < mid) marks.push({ alongX, across: 0, solid: false, teeth: s, half: lowIn ? -1 : 1 })
   }
-  // A CORNER's outer edge (owner 2026-11-29): the road ENDS here and a road running the other way joins on
-  // exactly one side - the line goes round the outside of the bend.
-  if (openLo !== openHi && (openLo ? across(-1, lo + 1) : across(1, hi + 1)) !== axis)
+  // A CORNER's outer edge: the road ENDS here and a road running the other way joins on exactly one side -
+  // the line goes round the outside of the bend.
+  if (sh.bend)
     for (const s of [-1, 1] as const) if (road(alongX ? x + s : x, alongX ? z : z + s) === null) marks.push({ alongX, across: 0, solid: true, end: s })
   return marks
 }

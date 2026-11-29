@@ -69,3 +69,15 @@ test('a corner carries the outer edge line round the bend; a dead end and a T do
   const t = grid(['.|||.', '.|||.', '-----', '-----', '-----'])
   assert.ok(!roadMarks(t, 4, 3).some((m) => m.end), 'a T is no corner')
 })
+
+test('the centre line follows a bend (owner 2026-11-29)', () => {
+  // x road rows 2-4 ends at x=4; z road leaves upwards over columns 2-4. The corner square is x 2-4.
+  const L = grid(['..|||', '..|||', '-----', '-----', '-----'])
+  const dashes = (x: number, z: number) => roadMarks(L, x, z).filter((m) => !m.solid && !m.teeth)
+  assert.deepEqual(dashes(4, 3), [], 'nothing in the last cell')
+  // The corner's middle cell: half a dash back along x, half a dash up (towards the joining road, -z).
+  assert.deepEqual(dashes(3, 3), [{ alongX: true, across: 0, solid: false, along: -0.25 }, { alongX: false, across: 0, solid: false, along: -0.25 }])
+  // The joining side's cell carries the line across into the z road.
+  assert.deepEqual(dashes(3, 2), [{ alongX: false, across: 0, solid: false }])
+  assert.deepEqual(dashes(1, 3), [{ alongX: true, across: 0, solid: false }], 'before the corner: a plain dash')
+})

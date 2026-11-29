@@ -1491,7 +1491,7 @@ export class BlockScene {
             }
             const trim = mk.solid && endAt ? ROAD_EDGE_INSET : 0
             const shape = new Matrix4().makeRotationY(mk.alongX ? Math.PI / 2 : 0).multiply(new Matrix4().makeScale(mk.solid ? 0.6 : 1, 1, mk.solid ? (1 - trim) / 0.42 : 1))
-            const back = -endAt * trim / 2
+            const back = -endAt * trim / 2 + (mk.along ?? 0)
             this.roadLines.add(cell, shape.setPosition(p.x + (mk.alongX ? back : mk.across), TILE_Y + 0.003, p.z + (mk.alongX ? mk.across : back)))
           }
         }
