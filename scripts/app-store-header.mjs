@@ -15,13 +15,19 @@ import sharp from 'sharp'
 const OUT = 'docs/app-store/header/header-universal.png'
 const W = 5244, H = 2950
 const WORLD = 'src/assets/themes/dino/'
-// 1.3: the four front-page doors in home order, with Krea's easel — the new section — at the top of the arc.
-const ICONS = ['letters', 'math', 'krea', 'english', 'colors'].map((n) => `src/assets/themes/icons/${n}.webp`)
+// 1.3.2: the four front-page doors in home order (letters, math | colours, english), flanking the mascot.
+const ICONS = ['letters', 'math', 'colors', 'english'].map((n) => `src/assets/themes/icons/${n}.webp`)
 
-// Icon centres on an arc above the mascot, all inside both crops (x 410..4834, y 352..2598).
-const ICON = 660
-const ARC = [[1020, 1600], [1560, 990], [2622, 770], [3684, 990], [4224, 1600]]
-const MASCOT_H = 1350, FEET_Y = 2490
+// 1.3.2 (owner 2026-11-28: "looked zoomed in on iPhone"): an iPhone shows only the centred SAFE AREA of the
+// header — reported as 1646x661 of a 3840x1646 header (third-party measurements; Apple publishes none),
+// i.e. 42.9% x 40.2% of the 21:9 crop. On this canvas that is x 1498..3746, y 1024..1926. The 1.3 design
+// spread the icons across the whole width, so an iPhone saw the dino's face only. Everything that matters
+// now sits inside SAFE; the rest is scenery, so the iPad's wider view only adds landscape.
+const SAFE = { left: 1498, top: 1024, width: 2248, height: 902 }
+const ICON = 400
+// Two per side: outer low, inner high — a small arc around the dino's head, all inside SAFE.
+const ARC = [[1735, 1690], [2055, 1245], [3189, 1245], [3509, 1690]]
+const MASCOT_H = 860, FEET_Y = 1916
 
 const fit = (f) => sharp(f).resize(W, H, { fit: 'cover', kernel: 'lanczos3' }).toBuffer()
 const svg = (s) => Buffer.from(s)
@@ -32,9 +38,9 @@ const halo = svg(`<svg width="${R * 2}" height="${R * 2}"><defs><radialGradient 
   <stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.6"/>
   <stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
   <circle cx="${R}" cy="${R}" r="${R}" fill="url(#g)"/></svg>`)
-const shadow = svg(`<svg width="900" height="200"><defs><radialGradient id="s">
+const shadow = svg(`<svg width="600" height="130"><defs><radialGradient id="s">
   <stop offset="0" stop-color="#1d2a10" stop-opacity="0.45"/><stop offset="1" stop-color="#1d2a10" stop-opacity="0"/>
-  </radialGradient></defs><ellipse cx="450" cy="100" rx="450" ry="100" fill="url(#s)"/></svg>`)
+  </radialGradient></defs><ellipse cx="300" cy="65" rx="300" ry="65" fill="url(#s)"/></svg>`)
 
 const layers = [{ input: await fit(WORLD + 'scene-near.webp'), left: 0, top: 0 }]
 for (let i = 0; i < ICONS.length; i++) {
@@ -44,7 +50,7 @@ for (let i = 0; i < ICONS.length; i++) {
 }
 const mascot = await sharp(WORLD + 'mascot-greet.webp').resize({ height: MASCOT_H, kernel: 'lanczos3' }).toBuffer()
 const { width: mw } = await sharp(mascot).metadata()
-layers.push({ input: shadow, left: W / 2 - 450, top: FEET_Y - 110 })
+layers.push({ input: shadow, left: W / 2 - 300, top: FEET_Y - 75 })
 layers.push({ input: mascot, left: Math.round(W / 2 - mw / 2), top: FEET_Y - MASCOT_H })
 
 await sharp(await fit(WORLD + 'scene-far.webp')).composite(layers).removeAlpha().png().toFile(OUT)
@@ -55,5 +61,7 @@ console.log(`${OUT}  ${m.width}x${m.height}, no alpha`)
 if (process.argv.includes('--crops')) {
   await sharp(OUT).extract({ left: 0, top: 352, width: W, height: 2247 }).resize(1600).png().toFile(OUT.replace('.png', '.crop-header-21x9.preview.png'))
   await sharp(OUT).extract({ left: 410, top: 0, width: 4425, height: H }).resize(900).png().toFile(OUT.replace('.png', '.crop-search-3x2.preview.png'))
+  // What an iPhone shows of the header (SAFE, above): the mascot and every icon must be whole in it.
+  await sharp(OUT).extract(SAFE).resize(1200).png().toFile(OUT.replace('.png', '.crop-iphone-safe.preview.png'))
   console.log('crop previews written next to it (*.preview.png — not committed)')
 }

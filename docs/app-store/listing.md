@@ -375,7 +375,7 @@ Nyt i Krea: Byggeklodser — og mange små forbedringer.
 en-GB: the same bullets in English (ASC is the copy of record; "Draw with Me", "Colour In", "Bead
 Board", "Fill the Boat").
 
-### 1.4g "Nyheder" / "What's New" — 1.3.2 (DRAFT 2026-11-29, not yet in ASC)
+### 1.4g "Nyheder" / "What's New" — 1.3.2 (record created + written to ASC 2026-11-29, read back MATCH)
 
 Version bumped in 7bdb43d. Collected from the open sessions in two rounds, 2026-11-28 and 2026-11-29. Each change is pushed.
 - feedback from every screen: 9cdb383, efc00c6, 4a73ae7, 9f92fc7, 144bac4
@@ -405,9 +405,11 @@ Plus the header recomposition in §2.4, which is still TODO.
 The live privacy/support text (`legalContent.ts`, PRIVACY_UPDATED 28 Nov 2026) is already deployed with the web build, so ASC needs no action for it.
 
 **Still open before submitting:**
-- **Shot 4 (Byggeklodser):** retake it, because roads, the pond and the new tabs now look different.
-  - Hooks: `/krea/klodser?nogate=1` and `window.__blocks` (`project` to aim, `roam(false)` to freeze the floaters). Scene building follows `blocks-probe.js`.
-  - The scratchpad `bk-lib.js`/`sc-scene.js` predate PRD-04 and need re-checking.
+- ~~Shot 4~~ **DONE 2026-11-29.** Re-shot in both slots on Normal:
+  - Scene: a brick house with door, window and one-tap roof; flagpole; road with the Golf and a red car; pond with duck and boat; pines, an apple tree, animals, kids, a mailbox and a swing.
+  - View: turned 3/4 and framed on the Dyr tab.
+  - Made with synthetic taps and hold-strokes aimed by `window.__blocks.project`, with `roam(false)`. Alpha was flattened, because WebKit PNGs carry alpha and ASC rejects it.
+  - Uploaded with `shots:upload`, and `shots:check` reports all 12 match.
 - **Other shots:** they show the old header without the speech bubble. Retaking them is optional and cosmetic.
 - **iPad check by the owner:**
   - Feedback sheet: whether the keyboard covers it, and whether narration stops when it opens.
@@ -417,7 +419,11 @@ The live privacy/support text (`legalContent.ts`, PRIVACY_UPDATED 28 Nov 2026) i
     - road drawing
     - the cost of the roaming floaters and the flag
     - snow and sand
-- **Header image:** recompose it.
+- ~~Header image~~ **DONE 2026-11-29.** Recomposed for the iPhone safe area (§2.4) and placed on 1.3.2.
+- **Still owed:**
+  - a build of 1.3.2 from Codemagic, attached to the record
+  - the owner's iPad checks above
+  - a look at ASC → Preview per device
 
 ```
 Byggeklodser er blevet meget større — og du kan sende feedback fra alle skærme.
@@ -775,8 +781,15 @@ per-device crops). Our composition spreads the door icons across the full width,
 mostly the mascot's face. Fix by COMPOSITION, not per-device files: put the story (mascot + the
 icons) inside that central box and let the outside be scenery that may be cut; consider a separate
 21:9 header (3840×1646) and 3:2 search asset instead of one universal, since their crops differ.
-Check every device in ASC Preview before submitting. `header:build --crops` should gain a
-safe-area preview (the box was drawn by hand on 2026-11-28).
+Check every device in ASC Preview before submitting.
+
+**DONE 2026-11-29 — recomposed and placed on the 1.3.2 record (da + en-GB, read back OK).**
+- Composition:
+  - The mascot (860 px) and the four door icons (letters, math | colours, english — Krea's easel dropped; there was no room for five) sit inside `SAFE` = x 1498..3746, y 1024..1926 of the 5244×2950 canvas.
+  - The rest is scenery.
+- `header:build --crops` now also writes `*.crop-iphone-safe.preview.png`, which is what an iPhone shows.
+- Still one universal image.
+- The owner confirms the per-device crops in ASC → Preview before submitting.
 
 Two API facts that cost time: never send `specId` on create (Apple derives the slot from the pixel size),
 and wait for post-processing before placing (`STATE_ERROR.ASSET_IN_POST_PROCESSING`) — the script polls.
