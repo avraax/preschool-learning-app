@@ -457,7 +457,8 @@ test('a piece tapped onto a hung window\'s top or side goes into the wall line; 
 // ----- PRD-05 (2F45Y, owner 2026-11-29): the ground ------------------------------------------------------
 test('plants grow in grass, soil and the plain ground — not on asphalt; vegetables only in soil', () => {
   let w = emptyWorld(10, 10)
-  for (const [x, k] of [[1, 'grass'], [2, 'soil'], [3, 'asphalt'], [4, 'paving'], [5, 'water']] as const) w = put(w, { on: 'island', x, z: 1 }, { kind: k, color: 'roed' })
+  // (Asphalt lays a 3-wide road: here running along x, so its cross-section stays in column 3.)
+  for (const [x, k] of [[1, 'grass'], [2, 'soil'], [3, 'asphalt'], [4, 'paving'], [5, 'water']] as const) w = placed(resolvePlacement(w, { on: 'island', x, z: 1 }, { kind: k, color: 'roed' }, k === 'asphalt' ? { x: 1, z: 0 } : T))
   const flower: Held = { kind: 'flower', color: 'gul' }
   const ok = (x: number, h: Held, ww = w) => 'placed' in resolvePlacement(ww, { on: 'island', x, z: 1 }, h, T)
   assert.deepEqual([1, 2, 3, 4, 5, 7].map((x) => ok(x, flower)), [true, true, false, false, false, true], 'grass, soil, asphalt, paving, water, plain')
@@ -475,10 +476,10 @@ test('plants grow in grass, soil and the plain ground — not on asphalt; vegeta
 test('another surface swaps the ground (one undo); the bridge turns; boats and fish keep to water', () => {
   let w = put(emptyWorld(8, 8), { on: 'island', x: 2, z: 2 }, { kind: 'grass', color: 'roed' })
   const g = w
-  w = put(w, { on: 'island', x: 2, z: 2 }, { kind: 'asphalt', color: 'roed' })
-  assert.equal(blockAt(w, { x: 2, y: -1, z: 2 })?.kind, 'asphalt', 'swapped')
+  w = put(w, { on: 'island', x: 2, z: 2 }, { kind: 'paving', color: 'roed' })
+  assert.equal(blockAt(w, { x: 2, y: -1, z: 2 })?.kind, 'paving', 'swapped')
   assert.deepEqual(undo(w)!.cells, g.cells, 'undo brings the grass back')
-  assert.ok('bounce' in resolvePlacement(w, { on: 'island', x: 2, z: 2 }, { kind: 'asphalt', color: 'roed' }, T), 'the same surface is a no-op')
+  assert.ok('bounce' in resolvePlacement(w, { on: 'island', x: 2, z: 2 }, { kind: 'paving', color: 'roed' }, T), 'the same surface is a no-op')
   let p = put(emptyWorld(8, 8), { on: 'island', x: 4, z: 4 }, { kind: 'water', color: 'roed' })
   p = put(p, { on: 'island', x: 4, z: 4 }, { kind: 'bridge', color: 'roed' })
   const f0 = blockAt(p, { x: 4, y: -1, z: 4 })!.facing
@@ -510,4 +511,30 @@ test('"Ny byggeplade" is one undoable action — Fortryd brings every block back
   assert.equal(blockCount(c), 0)
   assert.deepEqual(undo(c)!.cells, w.cells)
   assert.equal(clearWorld(emptyWorld(8, 8)).actions.length, 0, 'an empty plate adds no action')
+})
+
+// Owner 2026-11-29: "the road 3 blocks wide implicit, with one click".
+test('asphalt lays a 3-wide road in one tap: runs away from the viewer, continues a road, turns when lone', () => {
+  const road: Held = { kind: 'asphalt', color: 'roed' }
+  const roads = (w: BlockWorld) => w.cells && [...Array(12).keys()].flatMap((x) => [...Array(12).keys()].filter((z) => blockAt(w, { x, y: -1, z })?.kind === 'asphalt').map((z) => `${x},${z}`)).sort()
+  // Alone, the camera towards +z: the road runs along z, its three cells across x. One undo takes it.
+  const w0 = emptyWorld(12, 12)
+  let w = put(w0, { on: 'island', x: 5, z: 5 }, road)
+  assert.deepEqual(roads(w), ['4,5', '5,5', '6,5'])
+  assert.deepEqual(undo(w)!.cells, w0.cells, 'one undo takes the whole piece')
+  // At its end, a cell OFF its middle still continues it in line.
+  w = put(w, { on: 'island', x: 6, z: 6 }, road)
+  assert.deepEqual(roads(w), ['4,5', '4,6', '5,5', '5,6', '6,5', '6,6'])
+  // A longer road no longer turns: tapping it is a no-op.
+  assert.ok('bounce' in resolvePlacement(w, { on: 'island', x: 5, z: 5 }, road, T))
+  // A lone piece turns round its middle.
+  const lone = put(w0, { on: 'island', x: 5, z: 5 }, road)
+  const t = resolvePlacement(lone, { on: 'island', x: 4, z: 5 }, road, T)
+  assert.ok('placed' in t && t.did === 'turn')
+  assert.deepEqual(roads((t as { placed: BlockWorld }).placed), ['5,4', '5,5', '5,6'])
+  // A paint stroke's direction (along x) lays the road along x.
+  assert.deepEqual(roads(placed(resolvePlacement(w0, { on: 'island', x: 5, z: 5 }, road, { x: 1, z: 0 }))), ['5,4', '5,5', '5,6'])
+  // Over grass it swaps; at the plate's edge it keeps the cells inside.
+  const g = put(w0, { on: 'island', x: 1, z: 0 }, { kind: 'grass', color: 'roed' })
+  assert.deepEqual(roads(put(g, { on: 'island', x: 0, z: 0 }, road)), ['0,0', '1,0'])
 })

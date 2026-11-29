@@ -45,6 +45,7 @@ import {
   SPECIAL_KINDS,
   tileAt,
   undo,
+  redo,
   wholeBlockCells,
   type BlockKind,
   type BlockWorld,
@@ -126,9 +127,12 @@ const ByggeklodserGame: React.FC = () => {
   const [world, setWorldState] = useState<BlockWorld>(() => restoreWorld(fresh(), kreaSession.load(GAME_ID, ITEM_ID)))
   // The handlers judge against the world as it is NOW — two taps in one render must not both see the old one.
   const worldRef = useRef(world)
-  const setWorld = (w: BlockWorld) => {
+  // REDO (owner 2026-11-29): what Fortryd took, newest last; any new change clears it.
+  const [redoStack, setRedoStack] = useState<BlockWorld['actions']>([])
+  const setWorld = (w: BlockWorld, keepRedo = false) => {
     worldRef.current = w
     setWorldState(w)
+    if (!keepRedo) setRedoStack((r) => (r.length ? [] : r))
   }
   // Coming back to a build you worked on puts you back where you were (owner 2026-11-28): camera, tab, piece.
   const savedView = useRef(world.actions.length ? parseView(kreaSession.load(GAME_ID, VIEW_ID), level, tuning.island / 2) : null)
@@ -203,9 +207,9 @@ const ByggeklodserGame: React.FC = () => {
 
   // ----- THE resolver: every block a gesture adds comes through here ------------------------------------
   const placedCount = useRef(0)
-  const place = (target: Target | null, item: Held): boolean => {
+  const place = (target: Target | null, item: Held, towards = facingNow()): boolean => {
     if (!target) return false
-    const r = resolvePlacement(worldRef.current, target, item, facingNow())
+    const r = resolvePlacement(worldRef.current, target, item, towards)
     if ('placed' in r) {
       setWorld(r.placed)
       // Something visible on every tap (PRD-04 §2b): a new piece pops in, a turned one spins; a repaint
@@ -245,7 +249,9 @@ const ByggeklodserGame: React.FC = () => {
   // fingers still move the view. The whole stroke becomes ONE undo step, and its sound is a soft tick, not
   // a plop per tile.
   const quiet = useRef(false)
-  const stroke = useRef<{ seen: Set<string>; n: number; lastSound: number } | null>(null)
+  // A ROAD stroke (asphalt lays 3-wide pieces) waits for the finger's direction: the first piece is laid at
+  // once facing the camera and re-laid along the finger when it reaches the next cell.
+  const stroke = useRef<{ seen: Set<string>; n: number; lastSound: number; road?: { first: { x: number; z: number }; before: BlockWorld; dir?: { x: number; z: number } } } | null>(null)
   const canPaint = tool === 'eraser' || !!pieceInfo(held.kind).paint
   const onPaint = (target: Target | null, phase: 'start' | 'move' | 'end') => {
     if (confirmOpen) return
@@ -263,6 +269,41 @@ const ByggeklodserGame: React.FC = () => {
       return
     }
     if (!target) return
+    if (toolRef.current !== 'eraser' && heldRef.current.kind === 'asphalt') {
+      if (target.on !== 'island') return
+      const road = s.road
+      if (!road) {
+        s.road = { first: { x: target.x, z: target.z }, before: worldRef.current }
+        quiet.current = true
+        if (place(target, heldRef.current)) s.n += 1
+        quiet.current = false
+        sfx.play('block-place')
+        return
+      }
+      if (!road.dir) {
+        if (target.x === road.first.x && target.z === road.first.z) return
+        road.dir = { x: target.x - road.first.x, z: target.z - road.first.z }
+        // Re-lay the first piece along the finger (dropping the camera-facing one).
+        if (s.n) setWorld(road.before)
+        s.n = 0
+        quiet.current = true
+        if (place({ on: 'island', x: road.first.x, z: road.first.z }, heldRef.current, road.dir)) s.n += 1
+        quiet.current = false
+      }
+      // The finger over its own road lays nothing (and never turns a piece).
+      if (blockAt(worldRef.current, { x: target.x, y: -1, z: target.z })?.kind === 'asphalt') return
+      quiet.current = true
+      const ok = place(target, heldRef.current, road.dir)
+      quiet.current = false
+      if (!ok) return
+      s.n += 1
+      const now = performance.now()
+      if (now - s.lastSound > 90) {
+        s.lastSound = now
+        sfx.play('block-place')
+      }
+      return
+    }
     // Painting LAYS on the ground (a lawn, a fence line, a hedge row) — it never stacks onto what it crosses;
     // only the eraser takes whatever is under the finger.
     if (toolRef.current !== 'eraser' && target.on !== 'island') return
@@ -452,9 +493,20 @@ const ByggeklodserGame: React.FC = () => {
 
   const doUndo = () => {
     touched()
-    const next = undo(worldRef.current)
+    const w = worldRef.current
+    const next = undo(w)
     if (!next) return
-    setWorld(next)
+    const taken = w.actions[w.actions.length - 1]
+    setWorld(next, true)
+    setRedoStack((r) => [...r, taken])
+    sfx.play('krea-undo')
+  }
+  const doRedo = () => {
+    touched()
+    const a = redoStack[redoStack.length - 1]
+    if (!a) return
+    setWorld(redo(worldRef.current, a), true)
+    setRedoStack((r) => r.slice(0, -1))
     sfx.play('krea-undo')
   }
 
@@ -762,6 +814,12 @@ const ByggeklodserGame: React.FC = () => {
                 </StudioButton>
                 <StudioButton dataId="undo" label="Fortryd" size={SIDE_BTN} disabled={!canUndo} onPress={doUndo}>
                   <Img src={KREA_ART.undo} />
+                </StudioButton>
+                {/* Redo (owner 2026-11-29): the undo arrow, mirrored. */}
+                <StudioButton dataId="redo" label="Gentag" size={SIDE_BTN} disabled={!redoStack.length} onPress={doRedo}>
+                  <Box sx={{ width: '100%', height: '100%', transform: 'scaleX(-1)' }}>
+                    <Img src={KREA_ART.undo} />
+                  </Box>
                 </StudioButton>
               </Box>
               <Box sx={{ visibility: hasBlocks ? 'visible' : 'hidden' }}>

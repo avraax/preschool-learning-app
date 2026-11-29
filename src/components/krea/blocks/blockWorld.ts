@@ -409,6 +409,97 @@ const planPaint = (w: BlockWorld, at: Cell, color: CrayonColor): Change[] | Boun
 
 type Plan = { changes: Change[]; did: PlaceKind }
 
+/** The road's width in cells (owner 2026-11-29: "asfalt/road 3 blocks wide implicit, with one click"). */
+export const ROAD_WIDTH = 3
+const isRoad = (w: BlockWorld, x: number, z: number) => blockAt(w, { x, y: -1, z })?.kind === 'asphalt'
+/** A road cell's run: its facing's axis (pz/nz → along z). */
+const roadAlongX = (f: Facing) => f === 'px' || f === 'nx'
+/** The cells ACROSS a road at (x, z): `ROAD_WIDTH` of them centred there, perpendicular to the run. */
+const crossCells = (x: number, z: number, alongX: boolean): Cell[] =>
+  [-1, 0, 1].map((o) => (alongX ? { x, y: -1, z: z + o } : { x: x + o, y: -1, z }))
+/** The asphalt cells across the road through (x, z), contiguous, at most ROAD_WIDTH. */
+const crossOf = (w: BlockWorld, x: number, z: number, alongX: boolean): Cell[] => {
+  const out: Cell[] = [{ x, y: -1, z }]
+  for (const s of [-1, 1])
+    for (let i = 1; i < ROAD_WIDTH && out.length < ROAD_WIDTH; i++) {
+      const c = alongX ? { x, y: -1, z: z + s * i } : { x: x + s * i, y: -1, z }
+      if (!isRoad(w, c.x, c.z)) break
+      out.push(c)
+    }
+  return out
+}
+
+/**
+ * ASPHALT LAYS A ROAD, three cells wide, in one tap (owner 2026-11-29). Where it runs:
+ *   - next to the END of a road it CONTINUES it, lined up with that road's lanes (a finger a cell off still
+ *     builds a straight road); beside a road's SIDE it starts a branch running away from it;
+ *   - alone, it runs away from the viewer (`towardsCamera`'s axis) — and a paint stroke passes its own
+ *     direction there, so a drag lays the road along the finger.
+ * Tapped on a LONE road piece (just its three cells) it turns a quarter round its middle; on a longer road
+ * it is a no-op. Other surfaces under it swap (one undo step for the whole piece).
+ */
+const planRoad = (w: BlockWorld, t: { x: number; z: number }, held: Held, cam: { x: number; z: number }): Plan | BounceReason => {
+  const at = { x: t.x, y: -1, z: t.z }
+  if (!inArea(w, at)) return 'outside'
+  const was = blockAt(w, at)
+  const lay = (cells: Cell[], alongX: boolean, remove: Cell[] = [], did: PlaceKind = 'place'): Plan | BounceReason => {
+    const facing: Facing = alongX ? 'px' : 'pz'
+    const changes: Change[] = remove.map((c) => change(c, blockAt(w, c), undefined))
+    let added = 0
+    for (const c of cells) {
+      if (!inArea(w, c)) continue
+      const b = blockAt(w, c)
+      if (b?.kind === 'asphalt' && !remove.some((r) => r.x === c.x && r.z === c.z)) continue
+      const i = changes.findIndex((ch) => ch.cell.x === c.x && ch.cell.z === c.z)
+      const next: Block = { kind: 'asphalt', color: held.color, facing }
+      if (i >= 0) changes[i] = change(c, changes[i].before, next)
+      else {
+        changes.push(change(c, b, next))
+        if (!b) added++
+      }
+    }
+    const real = changes.filter((ch) => JSON.stringify(ch.before) !== JSON.stringify(ch.after))
+    if (!real.length) return 'occupied'
+    if (blockCount(w) + added > MAX_BLOCKS) return 'full'
+    return { changes: real, did }
+  }
+  if (was?.kind === 'asphalt') {
+    // A lone piece (exactly its three cells in a line) turns round its middle; anything longer stays.
+    const alongX = roadAlongX(was.facing)
+    const seen = new Set<string>([`${at.x},${at.z}`])
+    const queue = [at]
+    while (queue.length && seen.size <= ROAD_WIDTH) {
+      const c = queue.pop()!
+      for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const k = `${c.x + dx},${c.z + dz}`
+        if (!seen.has(k) && isRoad(w, c.x + dx, c.z + dz)) {
+          seen.add(k)
+          queue.push({ x: c.x + dx, y: -1, z: c.z + dz })
+        }
+      }
+    }
+    const piece = crossOf(w, at.x, at.z, alongX)
+    if (seen.size !== ROAD_WIDTH || piece.length !== ROAD_WIDTH) return 'occupied'
+    const mid = alongX ? { x: at.x, z: piece.reduce((s, c) => s + c.z, 0) / ROAD_WIDTH } : { x: piece.reduce((s, c) => s + c.x, 0) / ROAD_WIDTH, z: at.z }
+    return lay(crossCells(mid.x, mid.z, !alongX), !alongX, piece, 'turn')
+  }
+  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+    const n = blockAt(w, { x: at.x - dx, y: -1, z: at.z - dz })
+    if (n?.kind !== 'asphalt') continue
+    const alongX = roadAlongX(n.facing)
+    if (alongX === (dx !== 0)) {
+      // The road's END: carry its cross-section one cell on.
+      const cross = crossOf(w, at.x - dx, at.z - dz, alongX)
+      if (cross.length === ROAD_WIDTH) return lay(cross.map((c) => ({ x: c.x + dx, y: -1, z: c.z + dz })), alongX)
+      return lay(crossCells(at.x, at.z, alongX), alongX)
+    }
+    // Its SIDE: a branch running away from it.
+    return lay(crossCells(at.x, at.z, dx !== 0), dx !== 0)
+  }
+  const alongX = Math.abs(cam.x) >= Math.abs(cam.z)
+  return lay(crossCells(at.x, at.z, alongX), alongX)
+}
+
 /** The cells a held piece would change, and what goes in them — or why it can't. Pure planning. */
 const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number }, moving = false): Plan | BounceReason => {
   const info = pieceInfo(held.kind)
@@ -441,6 +532,7 @@ const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number 
   if (info.shape === 'tile') {
     // Tiles go on the ground only, under whatever stands there (§4.5).
     if (t.on !== 'island') return 'no-attach'
+    if (held.kind === 'asphalt') return planRoad(w, t, held, cam)
     const c = { x: t.x, y: -1, z: t.z }
     if (!inArea(w, c)) return 'outside'
     const was = blockAt(w, c)
@@ -574,6 +666,9 @@ export const undo = (w: BlockWorld): BlockWorld | null => {
   if (!last) return null
   return { ...w, cells: apply(w, last.changes, 'before'), actions: w.actions.slice(0, -1) }
 }
+
+/** REDO (owner 2026-11-29): put an undone action back, exactly as it was. */
+export const redo = (w: BlockWorld, a: BlockWorld['actions'][number]): BlockWorld => ({ ...w, cells: apply(w, a.changes, 'after'), actions: [...w.actions, a] })
 
 // ----- session (§4.12, PRD-04 §4.7): v2, the ACTION LIST, colours by palette ID (never an index) ---------
 

@@ -124,6 +124,15 @@
     check('paint: hold then drag paints a row of grass', count() - n0 >= 4, `${n0}→${count()}`)
     press('[data-krea-control=undo]'); await sleep(200)
     check('paint: one undo takes the whole stroke', count() === n0, `${n0}→${count()}`)
+    // Owner 2026-11-29: one tap of asfalt lays a 3-wide road; Gentag (redo) puts an undone piece back.
+    press('[data-blocks-special=asphalt]'); await sleep(80)
+    await tap(at(4, 0, 9))
+    check('road: one tap lays three asphalt cells', count() - n0 === 3, `${n0}→${count()}`)
+    press('[data-krea-control=undo]'); await sleep(200)
+    press('[data-krea-control=redo]'); await sleep(200)
+    check('redo: Gentag puts the undone road back', count() - n0 === 3, `${n0}→${count()}`)
+    press('[data-krea-control=undo]'); await sleep(200)
+    check('redo: undo again leaves it as before', count() === n0, `${n0}→${count()}`)
   }
   await tabTo('dyr'); press('[data-blocks-special=cow]'); await sleep(80)
   await tap(at(9, 0, 10))

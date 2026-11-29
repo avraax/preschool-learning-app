@@ -1406,6 +1406,9 @@ export class BlockScene {
     for (const { cell, block } of list) if (cell.y === -1) tileSet.set(`${cell.x},${cell.z}`, block.kind === 'bridge' ? 'water' : block.kind)
     this.bridgeCells = new Set(list.filter(({ cell, block }) => cell.y === -1 && block.kind === 'bridge').map(({ cell }) => `${cell.x},${cell.z}`))
     this.water = new Set([...tileSet].filter(([, k]) => k === 'water').map(([xz]) => xz))
+    // Which way each road cell runs (its facing), for the markings.
+    const roadAxis = new Map<string, 'x' | 'z'>()
+    for (const { cell, block } of list) if (cell.y === -1 && block.kind === 'asphalt') roadAxis.set(`${cell.x},${cell.z}`, block.facing === 'px' || block.facing === 'nx' ? 'x' : 'z')
     // What moves by itself, and where: each water tile, and each flag's cloth near its top.
     this.livelySpheres = []
     for (const xz of this.water) {
@@ -1457,7 +1460,7 @@ export class BlockScene {
         // Asphalt reads as a ROAD at any width (`roadMarks`, owner KZR8Y): a dashed centre line, and from two
         // cells wide a solid white edge line each side - a 3-wide road has a lane on each outer cell.
         if (kind === 'asphalt') {
-          for (const mk of roadMarks((x, z) => tileSet.get(`${x},${z}`) === 'asphalt', cell.x, cell.z)) {
+          for (const mk of roadMarks((x, z) => roadAxis.get(`${x},${z}`) ?? null, cell.x, cell.z)) {
             const shape = new Matrix4().makeRotationY(mk.alongX ? Math.PI / 2 : 0).multiply(new Matrix4().makeScale(mk.solid ? 0.6 : 1, 1, mk.solid ? 1 / 0.42 : 1))
             this.roadLines.add(cell, shape.setPosition(p.x + (mk.alongX ? 0 : mk.across), TILE_Y + 0.003, p.z + (mk.alongX ? mk.across : 0)))
           }

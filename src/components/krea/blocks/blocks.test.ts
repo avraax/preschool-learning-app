@@ -32,9 +32,10 @@ test('ONE resolver: resolvePlacement is called exactly once in the whole app, in
   const outside = calls.filter((r) => r !== 'components/krea/blocks/blockWorld.ts')
   assert.deepEqual(outside, [GAME], 'resolvePlacement is called from somewhere other than the game')
   const game = read(GAME)
-  const place = game.match(/const place = \(target: Target \| null, item: Held\): boolean => \{([\s\S]*?)\n {2}\}\n/)
+  // (`towards`: a road stroke passes the finger's direction instead of the camera's — still this one call.)
+  const place = game.match(/const place = \(target: Target \| null, item: Held, towards = facingNow\(\)\): boolean => \{([\s\S]*?)\n {2}\}\n/)
   assert.ok(place, 'the game has no place() resolver function')
-  assert.match(place[1], /resolvePlacement\(worldRef\.current, target, item, facingNow\(\)\)/)
+  assert.match(place[1], /resolvePlacement\(worldRef\.current, target, item, towards\)/)
   // Nobody writes a block into the world by hand: the world's internals stay inside blockWorld.ts.
   for (const s of SOURCES) {
     if (s.rel === 'components/krea/blocks/blockWorld.ts') continue
