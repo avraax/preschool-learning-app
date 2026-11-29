@@ -686,8 +686,16 @@ export const moveBlock = (w: BlockWorld, from: Cell, t: Target, towardsCamera: {
 }
 
 /** The eraser: take the piece at `cell` off — a door or a roof goes whole, from any part. Null when empty. */
+/** What the eraser takes at `cell`: a whole piece - for a ROAD its three cells across, in order. */
+export const eraseCells = (w: BlockWorld, cell: Cell): Cell[] => {
+  const b = blockAt(w, cell)
+  return b?.kind === 'asphalt' && cell.y === -1 ? crossOf(w, cell.x, cell.z, roadAlongX(b.facing)) : wholeBlockCells(w, cell)
+}
+
 export const removeBlock = (w: BlockWorld, cell: Cell): BlockWorld | null => {
-  const cells = wholeBlockCells(w, cell)
+  // A ROAD goes a whole piece at a time - its three cells across (owner 2026-11-29: the eraser took one
+  // cell and left a ragged strip).
+  const cells = eraseCells(w, cell)
   if (!cells.length) return null
   const changes: Change[] = cells.map((c) => change(c, blockAt(w, c)))
   return { ...w, cells: apply(w, changes, 'after'), actions: [...w.actions, { t: 'remove', changes }] }

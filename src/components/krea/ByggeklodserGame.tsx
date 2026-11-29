@@ -47,6 +47,7 @@ import {
   undo,
   redo,
   wholeBlockCells,
+  eraseCells,
   type BlockKind,
   type BlockWorld,
   type Cell,
@@ -440,6 +441,9 @@ const ByggeklodserGame: React.FC = () => {
     if (erasing) {
       // A door, a roof, a tree goes whole: show all of it — and a pond tile under a bare patch of ground.
       const at = eraseCell(target)
+      // A road piece shows all three of its cells (the eraser takes them together).
+      const road = at ? eraseCells(worldRef.current, at) : []
+      if (at && road.length === 3 && blockAt(worldRef.current, at)?.kind === 'asphalt') return s.setGhost({ anchor: road[1], block: blockAt(worldRef.current, road[1])!, wide: true }, WHITE)
       return s.setGhost(at ? pieceAt(worldRef.current, at) : null, WHITE)
     }
     const p = previewPiece(worldRef.current, target, item!, facingNow())

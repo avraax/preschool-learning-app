@@ -317,7 +317,8 @@ const CLAY_GRAIN = 0.18
 /** The door's painted face (the window is built in code, with see-through glass). */
 export type FaceArt = { door: string }
 /** A piece as the ghost shows it: its anchor and the block standing there. */
-export type GhostPiece = { anchor: Cell; block: Block }
+/** `wide`: a road piece - the ghost spans its three cells across, centred on `anchor`. */
+export type GhostPiece = { anchor: Cell; block: Block; wide?: boolean }
 
 /**
  * One instanced mesh and the cells its instances draw, so a raycast hit (mesh + instanceId) maps back to
@@ -1593,6 +1594,11 @@ export class BlockScene {
     const { anchor, block } = piece
     const lift = halo && this.lifted.has(`${anchor.x},${anchor.y},${anchor.z}`) ? this.liftY : 0
     const m = this.pieceMatrix(anchor, block, lift)
+    if (piece.wide) {
+      const c = this.centre(anchor)
+      const alongX = block.facing === 'px' || block.facing === 'nx'
+      m.premultiply(new Matrix4().makeTranslation(-c.x, 0, -c.z)).premultiply(new Matrix4().makeScale(alongX ? 1 : 3, 1, alongX ? 3 : 1)).premultiply(new Matrix4().makeTranslation(c.x, 0, c.z))
+    }
     if (halo) {
       // Grow about the piece's middle, not its anchor's floor.
       const cells = blockCells(anchor, block)

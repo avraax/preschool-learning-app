@@ -547,6 +547,10 @@ test('asphalt lays a 3-wide road in one tap: runs away from the viewer, continue
   // Vehicles on the road drive along it, keeping right; off the road they face the camera as before.
   const car = (x: number, z: number, ww = w) => blockAt(placed(resolvePlacement(ww, { on: 'island', x, z }, { kind: 'golf', color: 'roed' }, T)), { x, y: 0, z })!.facing
   assert.deepEqual([car(4, 5), car(6, 5), car(8, 8)], ['pz', 'nz', 'pz'], 'road along z: -x lane heads +z, +x lane heads -z')
+  // The eraser takes a whole road piece (its three cells across), one undo brings it back.
+  const er = removeBlock(w, { x: 4, y: -1, z: 6 })!
+  assert.deepEqual(roads(er), ['4,5', '5,5', '6,5'])
+  assert.deepEqual(undo(er)!.cells, w.cells)
   // A longer road no longer turns: tapping it is a no-op.
   assert.ok('bounce' in resolvePlacement(w, { on: 'island', x: 5, z: 5 }, road, T))
   // A lone piece turns round its middle.
