@@ -330,13 +330,16 @@ const MODELS: Partial<Record<BlockKind, () => Model>> = {
     })),
   }),
   boat: () => ({
-    // On the water only; the hull wears the picked colour, a white rim, a mast and a sail.
+    // A TOY sailboat (owner 2026-11-29: toy-sized is right, but it read as a flat white raft - the white deck
+    // slab hid the hull). Now the hull, in the picked colour, rides HIGH so its sides show above the water;
+    // a small white deck sits inset in its top, a mast, a mainsail and a little jib.
     fixed: merge([
-      cuboid(0.5, 0.04, 0.8, C.white, { y: -0.36 }),
-      tube(0.02, 0.62, C.brownDark, { y: -0.05 }),
-      cone(0.22, 0.5, C.white, { x: 0.1, y: 0.02, sz: 0.06 }),
+      ball(0.26, C.cream, { y: -0.285, sx: 0.64, sy: 0.1, sz: 1.52 }),
+      tube(0.02, 0.62, C.brownDark, { y: 0.02 }),
+      cone(0.2, 0.48, C.white, { x: 0.09, y: 0.08, sz: 0.05 }),
+      cone(0.1, 0.3, C.white, { x: -0.06, y: -0.02, z: 0.2, sz: 0.05 }),
     ]),
-    tinted: merge([ball(0.3, C.white, { y: -0.45, sx: 0.85, sy: 0.38, sz: 1.45 })]),
+    tinted: merge([ball(0.3, C.white, { y: -0.4, sx: 0.7, sy: 0.48, sz: 1.6 })]),
   }),
   car: () => ({
     // Front towards +z; the body wears the picked colour.
