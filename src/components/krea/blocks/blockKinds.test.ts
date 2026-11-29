@@ -49,7 +49,7 @@ test('the owner\'s piece decisions: window 2×2, door 2×3, what turns, what tak
   assert.deepEqual(piecesInTab('dyr'), ['cow', 'pig', 'sheep', 'horse', 'hen', 'dog', 'cat', 'rabbit', 'duck', 'frog', 'fish'])
   assert.deepEqual(piecesInTab('folk'), ['man', 'woman', 'boy', 'girl', 'baby', 'grandma', 'grandpa'])
   assert.deepEqual(piecesInTab('natur'), ['appleTree', 'pine', 'bush', 'hedge', 'flower', 'sunflower', 'mushroom', 'carrot', 'cabbage', 'rock'])
-  assert.deepEqual(piecesInTab('hus'), ['wood', 'brick', 'stone', 'metal', 'glass', 'window', 'door', 'roof', 'fence', 'stairs', 'mailbox', 'flag'])
+  assert.deepEqual(piecesInTab('hus'), ['wood', 'brick', 'stone', 'metal', 'glass', 'window', 'door', 'roof', 'fence', 'mailbox', 'flag'], 'stairs rested (owner 2026-11-29)')
 })
 
 // PRD-04 §4.8: ~30 piece layers, most empty — an empty one must cost no draw and upload nothing.
