@@ -1,4 +1,5 @@
 import { test } from 'node:test'
+import { BLOCK_KINDS, pieceInfo, type BlockKind } from './blockKinds.ts'
 import assert from 'node:assert/strict'
 import {
   axisNormal,
@@ -18,6 +19,7 @@ import {
   targetCell,
   tileAt,
   undo,
+  redo,
   mergeActions,
   type BlockWorld,
   type Held,
@@ -525,6 +527,26 @@ test('asphalt lays a 3-wide road in one tap: runs away from the viewer, continue
   // At its end, a cell OFF its middle still continues it in line.
   w = put(w, { on: 'island', x: 6, z: 6 }, road)
   assert.deepEqual(roads(w), ['4,5', '4,6', '5,5', '5,6', '6,5', '6,6'])
+  // A finger drifting a cell OFF the road's side still continues it in line - no jog (owner 2026-11-29).
+  const drift = put(w, { on: 'island', x: 7, z: 7 }, road)
+  assert.deepEqual(roads(drift).filter((k) => k.endsWith(',7')), ['4,7', '5,7', '6,7'])
+  // Right beside a road's side (not its end) a BRANCH starts there, joined to it.
+  const side = put(drift, { on: 'island', x: 3, z: 6 }, road)
+  assert.deepEqual(roads(side).filter((k) => k.startsWith('3,')), ['3,5', '3,6', '3,7'])
+  // A CORNER: a road started beside another road's END sits flush with it (no stub past the end).
+  let L = placed(resolvePlacement(w0, { on: 'island', x: 2, z: 5 }, road, { x: 1, z: 0 }))
+  for (const x of [3, 4, 5]) L = placed(resolvePlacement(L, { on: 'island', x, z: 5 }, road, { x: 1, z: 0 }))
+  // The x road ends at column 5 (rows 4-6); a road going +z from beside its end, tapped at column 5.
+  L = placed(resolvePlacement(L, { on: 'island', x: 5, z: 7 }, road, { x: 0, z: 1 }))
+  assert.deepEqual(roads(L).filter((k) => k.endsWith(',7')), ['3,7', '4,7', '5,7'], 'flush with the end, not 4-6')
+  // A road laid ALONGSIDE another (touching) keeps its own three rows as it is dragged on.
+  let P = w0
+  for (const x of [1, 2, 3, 4]) P = placed(resolvePlacement(P, { on: 'island', x, z: 3 }, road, { x: 1, z: 0 }))
+  for (const x of [1, 2, 3, 4]) P = placed(resolvePlacement(P, { on: 'island', x, z: 6 }, road, { x: 1, z: 0 }))
+  assert.deepEqual(roads(P).filter((k) => k.startsWith('4,')), ['4,2', '4,3', '4,4', '4,5', '4,6', '4,7'])
+  // Vehicles on the road drive along it, keeping right; off the road they face the camera as before.
+  const car = (x: number, z: number, ww = w) => blockAt(placed(resolvePlacement(ww, { on: 'island', x, z }, { kind: 'golf', color: 'roed' }, T)), { x, y: 0, z })!.facing
+  assert.deepEqual([car(4, 5), car(6, 5), car(8, 8)], ['pz', 'nz', 'pz'], 'road along z: -x lane heads +z, +x lane heads -z')
   // A longer road no longer turns: tapping it is a no-op.
   assert.ok('bounce' in resolvePlacement(w, { on: 'island', x: 5, z: 5 }, road, T))
   // A lone piece turns round its middle.
@@ -537,4 +559,30 @@ test('asphalt lays a 3-wide road in one tap: runs away from the viewer, continue
   // Over grass it swaps; at the plate's edge it keeps the cells inside.
   const g = put(w0, { on: 'island', x: 1, z: 0 }, { kind: 'grass', color: 'roed' })
   assert.deepEqual(roads(put(g, { on: 'island', x: 0, z: 0 }, road)), ['0,0', '1,0'])
+})
+
+// Owner 2026-11-29: "test all variations". EVERY piece on EVERY ground (and on a grass block's top): the
+// rules hold, nothing throws, and undo/redo restore the world exactly.
+test('every piece on every ground: the rules hold and undo/redo are exact', () => {
+  const grounds = ['plain', 'grass', 'soil', 'sand', 'snow', 'asphalt', 'paving', 'path', 'stones', 'water', 'bridge'] as const
+  const plantOk = new Set(['plain', 'grass', 'soil'])
+  for (const g of grounds) {
+    let base = emptyWorld(12, 12)
+    if (g === 'bridge') base = put(base, { on: 'island', x: 6, z: 6 }, { kind: 'water', color: 'roed' })
+    if (g !== 'plain') base = put(base, { on: 'island', x: 6, z: 6 }, { kind: g, color: 'roed' })
+    for (const k of BLOCK_KINDS) {
+      const info = pieceInfo(k)
+      if (info.shape === 'tile' || k === 'roof') continue
+      const r = resolvePlacement(base, { on: 'island', x: 6, z: 6 }, { kind: k as BlockKind, color: 'roed' }, T)
+      const want = info.onWater ? g === 'water' || g === 'bridge' ? null : false : info.plant ? (info.soilOnly ? g === 'soil' : plantOk.has(g)) : true
+      if (want !== null) assert.equal('placed' in r, want, `${k} on ${g}`)
+      if ('placed' in r) {
+        assert.deepEqual(undo(r.placed)!.cells, base.cells, `undo ${k} on ${g}`)
+        const back = redo(undo(r.placed)!, r.placed.actions[r.placed.actions.length - 1])
+        assert.deepEqual(back.cells, r.placed.cells, `redo ${k} on ${g}`)
+        // ...and it survives a session round trip.
+        assert.deepEqual(restoreWorld(emptyWorld(12, 12), serialiseWorld(r.placed)).cells, r.placed.cells, `session ${k} on ${g}`)
+      }
+    }
+  }
 })

@@ -3,10 +3,11 @@
 // neighbours, so a strip of asphalt reads as a ROAD at any width.
 //
 //   - Each road cell knows which way it RUNS (its facing, set when the 3-wide piece is laid); the
-//     contiguous road cells ACROSS that are its width. 1-4 wide is a road; wider (a crossing, a plaza) stays plain.
-//   - Width 1: a dashed centre line. Width >= 2: a solid edge line on each outer side; the dashed centre
-//     line sits in the middle cell (odd width - a 3-wide road: lanes on the two outer cells) or on the
-//     seam between the two middle cells (even width).
+//     contiguous road cells ACROSS running the same way are its width. 1-4 wide is a road; a multiple of
+//     3 is roads side by side, each with its own lines; any other wider patch (a plaza) stays plain. Where a crossing road meets a side (a junction), that side gets no edge line and the
+//     row no centre dash; the far side keeps its line (owner 2026-11-29: the line broke at a T).
+//   - A solid edge line on each outer side (width >= 2); the dashed centre line only in the middle cell of
+//     a whole 3-wide road (lanes on the two outer cells). A lone leftover cell stays plain.
 
 export interface RoadMark {
   /** The road runs along x (else along z). */
@@ -27,21 +28,28 @@ export function roadMarks(road: (x: number, z: number) => 'x' | 'z' | null, x: n
   const axis = road(x, z)
   if (!axis) return []
   const alongX = axis === 'x'
+  // The width counts road cells running the SAME way; a crossing road beyond a side is a junction mouth:
+  // no edge line across it and no centre dash there, but the far side keeps its edge line.
+  const across = (s: number, n: number) => road(alongX ? x : x + s * n, alongX ? z + s * n : z)
   const run = (s: number) => {
     let n = 0
-    while (n < LOOK && road(alongX ? x : x + s * (n + 1), alongX ? z + s * (n + 1) : z)) n++
+    while (n < LOOK && across(s, n + 1) === axis) n++
     return n
   }
   const lo = run(-1), hi = run(1)
-  const width = lo + hi + 1
-  if (width > MAX_WIDTH) return []
-  // The cell's place across the road: 0 at the low side (-z for a road along x, -x for one along z).
-  const i = lo
-  if (width === 1) return [{ alongX, across: 0, solid: false }]
+  const total = lo + hi + 1
+  // Roads laid SIDE BY SIDE (a multiple of the 3-wide road) read as separate roads, each with its lines.
+  const split = total > MAX_WIDTH && total % 3 === 0
+  if (total > MAX_WIDTH && !split) return []
+  const width = split ? 3 : total
+  const i = split ? lo % 3 : lo
+  const inner = split ? Math.floor(lo / 3) : 0
+  const openLo = (!split || inner === 0) && across(-1, lo + 1) !== null
+  const openHi = (!split || inner === total / 3 - 1) && across(1, hi + 1) !== null
   const marks: RoadMark[] = []
-  if (i === 0) marks.push({ alongX, across: -0.5 + ROAD_EDGE_INSET, solid: true })
-  if (i === width - 1) marks.push({ alongX, across: 0.5 - ROAD_EDGE_INSET, solid: true })
-  if (width % 2 === 1 && i === (width - 1) / 2) marks.push({ alongX, across: 0, solid: false })
-  if (width % 2 === 0 && i === width / 2 - 1) marks.push({ alongX, across: 0.5, solid: false })
+  if (width > 1 && i === 0 && !openLo) marks.push({ alongX, across: -0.5 + ROAD_EDGE_INSET, solid: true })
+  if (width > 1 && i === width - 1 && !openHi) marks.push({ alongX, across: 0.5 - ROAD_EDGE_INSET, solid: true })
+  // The centre dash only in a whole 3-wide road (a leftover strip after the eraser gets edges, no dash).
+  if (!openLo && !openHi && width === 3 && i === 1) marks.push({ alongX, across: 0, solid: false })
   return marks
 }

@@ -417,16 +417,39 @@ const roadAlongX = (f: Facing) => f === 'px' || f === 'nx'
 /** The cells ACROSS a road at (x, z): `ROAD_WIDTH` of them centred there, perpendicular to the run. */
 const crossCells = (x: number, z: number, alongX: boolean): Cell[] =>
   [-1, 0, 1].map((o) => (alongX ? { x, y: -1, z: z + o } : { x: x + o, y: -1, z }))
-/** The asphalt cells across the road through (x, z), contiguous, at most ROAD_WIDTH. */
+/**
+ * The road's cross-section through (x, z): road cells across it running the SAME way. Roads laid side by
+ * side (a multiple of ROAD_WIDTH) are told apart in threes from the low side, so a new road beside an old
+ * one never borrows the old one's cells; otherwise a window of ROAD_WIDTH around (x, z).
+ */
 const crossOf = (w: BlockWorld, x: number, z: number, alongX: boolean): Cell[] => {
-  const out: Cell[] = [{ x, y: -1, z }]
-  for (const s of [-1, 1])
-    for (let i = 1; i < ROAD_WIDTH && out.length < ROAD_WIDTH; i++) {
-      const c = alongX ? { x, y: -1, z: z + s * i } : { x: x + s * i, y: -1, z }
-      if (!isRoad(w, c.x, c.z)) break
-      out.push(c)
-    }
-  return out
+  const axisAt = (o: number) => {
+    const b = blockAt(w, alongX ? { x, y: -1, z: z + o } : { x: x + o, y: -1, z })
+    return b?.kind === 'asphalt' ? roadAlongX(b.facing) : null
+  }
+  let lo = 0, hi = 0
+  while (lo < 12 && axisAt(-(lo + 1)) === alongX) lo++
+  while (hi < 12 && axisAt(hi + 1) === alongX) hi++
+  const total = lo + hi + 1
+  const cell = (o: number): Cell => (alongX ? { x, y: -1, z: z + o } : { x: x + o, y: -1, z })
+  if (total < ROAD_WIDTH) return Array.from({ length: total }, (_, i) => cell(i - lo))
+  const start = total % ROAD_WIDTH === 0 ? -(lo % ROAD_WIDTH) : Math.max(-lo, Math.min(-1, hi - (ROAD_WIDTH - 1)))
+  return Array.from({ length: ROAD_WIDTH }, (_, i) => cell(start + i))
+}
+
+/**
+ * A vehicle set on a road drives ALONG it, keeping right as in Denmark (owner 2026-11-29: cars stood across
+ * the lanes): the lane on the right of the way it drives. The middle cell faces the +axis way. Null off a road.
+ */
+const roadFacing = (w: BlockWorld, c: Cell): Facing | null => {
+  const b = blockAt(w, { x: c.x, y: -1, z: c.z })
+  if (b?.kind !== 'asphalt') return null
+  const alongX = roadAlongX(b.facing)
+  const cross = crossOf(w, c.x, c.z, alongX)
+  const i = cross.findIndex((q) => q.x === c.x && q.z === c.z)
+  // Heading +x, the right hand is +z; heading +z, it is -x.
+  if (alongX) return i === 0 && cross.length > 1 ? 'nx' : 'px'
+  return i === cross.length - 1 && cross.length > 1 ? 'nz' : 'pz'
 }
 
 /**
@@ -483,18 +506,39 @@ const planRoad = (w: BlockWorld, t: { x: number; z: number }, held: Held, cam: {
     const mid = alongX ? { x: at.x, z: piece.reduce((s, c) => s + c.z, 0) / ROAD_WIDTH } : { x: piece.reduce((s, c) => s + c.x, 0) / ROAD_WIDTH, z: at.z }
     return lay(crossCells(mid.x, mid.z, !alongX), !alongX, piece, 'turn')
   }
-  for (const [dx, dz] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-    const n = blockAt(w, { x: at.x - dx, y: -1, z: at.z - dz })
-    if (n?.kind !== 'asphalt') continue
-    const alongX = roadAlongX(n.facing)
-    if (alongX === (dx !== 0)) {
-      // The road's END: carry its cross-section one cell on.
-      const cross = crossOf(w, at.x - dx, at.z - dz, alongX)
-      if (cross.length === ROAD_WIDTH) return lay(cross.map((c) => ({ x: c.x + dx, y: -1, z: c.z + dz })), alongX)
-      return lay(crossCells(at.x, at.z, alongX), alongX)
+  const DIRS = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const
+  // A road's END first - straight behind, or one cell off to either side (owner 2026-11-29: a drifting
+  // finger jogged the road a cell sideways): carry its cross-section one cell on, in line with its lanes.
+  for (const [dx, dz] of DIRS)
+    for (const off of [0, -1, 1]) {
+      const nx = at.x - dx + (dx === 0 ? off : 0), nz = at.z - dz + (dz === 0 ? off : 0)
+      const n = blockAt(w, { x: nx, y: -1, z: nz })
+      if (n?.kind !== 'asphalt' || roadAlongX(n.facing) !== (dx !== 0)) continue
+      // Only where that road really ENDS (beside its side is a branch, below).
+      if (isRoad(w, nx + dx, nz + dz)) continue
+      const alongX = dx !== 0
+      const cross = crossOf(w, nx, nz, alongX)
+      if (cross.length < ROAD_WIDTH) {
+        if (off === 0) return lay(crossCells(at.x, at.z, alongX), alongX)
+        continue
+      }
+      const next = cross.map((c) => ({ x: c.x + dx, y: -1, z: c.z + dz }))
+      if (next.some((c) => Math.abs(c.x - at.x) + Math.abs(c.z - at.z) <= 1)) return lay(next, alongX)
     }
-    // Its SIDE: a branch running away from it.
-    return lay(crossCells(at.x, at.z, dx !== 0), dx !== 0)
+  // Beside a road's SIDE: a branch running away from it. Near the road's END it shifts to sit flush with
+  // it - a CORNER, not a stub sticking out past it (owner 2026-11-29: "test all variations").
+  for (const [dx, dz] of DIRS) {
+    const nx = at.x - dx, nz = at.z - dz
+    if (!isRoad(w, nx, nz)) continue
+    const alongX = dx !== 0
+    // The touched road's extent along the branch's cross direction, in the row it touches.
+    const step = alongX ? { x: 0, z: 1 } : { x: 1, z: 0 }
+    let lo = 0, hi = 0
+    while (lo < 8 && isRoad(w, nx - step.x * (lo + 1), nz - step.z * (lo + 1))) lo++
+    while (hi < 8 && isRoad(w, nx + step.x * (hi + 1), nz + step.z * (hi + 1))) hi++
+    let shift = 0
+    if (lo + hi + 1 >= ROAD_WIDTH) shift = hi < 1 ? hi - 1 : lo < 1 ? 1 - lo : 0
+    return lay(crossCells(at.x + step.x * shift, at.z + step.z * shift, alongX), alongX)
   }
   const alongX = Math.abs(cam.x) >= Math.abs(cam.z)
   return lay(crossCells(at.x, at.z, alongX), alongX)
@@ -569,6 +613,8 @@ const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number 
     ;({ anchor, facing, hung } = fit)
   } else if (info.shape === 'stairs' && !side) {
     facing = stairsFacing(w, base, cam)
+  } else if (info.tab === 'trafik' && !info.onWater && base.y === 0) {
+    facing = roadFacing(w, base) ?? facing
   }
   const block: Block = { kind: held.kind, color: held.color, facing, ...(hung ? { hung: true as const } : {}) }
   const cells = blockCells(anchor, block)

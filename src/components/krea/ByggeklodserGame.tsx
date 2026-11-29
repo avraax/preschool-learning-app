@@ -282,7 +282,10 @@ const ByggeklodserGame: React.FC = () => {
       }
       if (!road.dir) {
         if (target.x === road.first.x && target.z === road.first.z) return
-        road.dir = { x: target.x - road.first.x, z: target.z - road.first.z }
+        // ONE straight road per drag (owner 2026-11-29: a drifting finger jogged it): the run's axis is the
+        // finger's main direction, and from here on the finger is read on the first piece's line.
+        const ddx = target.x - road.first.x, ddz = target.z - road.first.z
+        road.dir = Math.abs(ddx) >= Math.abs(ddz) ? { x: Math.sign(ddx), z: 0 } : { x: 0, z: Math.sign(ddz) }
         // Re-lay the first piece along the finger (dropping the camera-facing one).
         if (s.n) setWorld(road.before)
         s.n = 0
@@ -290,10 +293,12 @@ const ByggeklodserGame: React.FC = () => {
         if (place({ on: 'island', x: road.first.x, z: road.first.z }, heldRef.current, road.dir)) s.n += 1
         quiet.current = false
       }
+      const on = road.dir.x ? { x: target.x, z: road.first.z } : { x: road.first.x, z: target.z }
+      if (on.x === road.first.x && on.z === road.first.z) return
       // The finger over its own road lays nothing (and never turns a piece).
-      if (blockAt(worldRef.current, { x: target.x, y: -1, z: target.z })?.kind === 'asphalt') return
+      if (blockAt(worldRef.current, { x: on.x, y: -1, z: on.z })?.kind === 'asphalt') return
       quiet.current = true
-      const ok = place(target, heldRef.current, road.dir)
+      const ok = place({ on: 'island', x: on.x, z: on.z }, heldRef.current, road.dir)
       quiet.current = false
       if (!ok) return
       s.n += 1
