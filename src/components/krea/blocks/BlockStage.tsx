@@ -36,6 +36,10 @@ export interface BlockStageHandle {
   pickStage: (x: number, y: number, ignore?: Cell[]) => Target | null
   /** A cell point's CLIENT position (probe aid). */
   projectClient: (cell: Cell, fy?: number) => { x: number; y: number } | null
+  /** Probe aid: a floater's drift from its rest right now (cells), or null. */
+  driftOf: (cell: Cell) => { dx: number; dz: number; settled: boolean } | null
+  /** Probe aid: the client point of a model piece's visible middle, as drawn now. */
+  aimClient: (cell: Cell) => { x: number; y: number } | null
   /** Show a piece as a see-through ghost in `tint` (its own shape, PRD-04), or hide it (null). */
   setGhost: (piece: GhostPiece | null, tint: string | null, halo?: boolean) => void
   /** Pop a placed piece in, or spin a turned one (bounded frames). */
@@ -213,6 +217,15 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
       return scene.pick(cx - r.left, cy - r.top, ignore)
     },
     pickStage: (x, y, ignore) => sceneRef.current?.pick(x, y, ignore) ?? null,
+    driftOf: (cell) => sceneRef.current?.driftOf(cell) ?? null,
+    aimClient: (cell) => {
+      const scene = sceneRef.current
+      const host = hostRef.current
+      const p = scene?.aimAt(cell)
+      if (!p || !host) return null
+      const r = host.getBoundingClientRect()
+      return { x: r.left + p.x, y: r.top + p.y }
+    },
     projectClient: (cell, fy) => {
       const host = hostRef.current
       const scene = sceneRef.current

@@ -153,7 +153,7 @@ const ByggeklodserGame: React.FC = () => {
   useEffect(() => {
     if (!DEV) return
     const w = window as unknown as { __blocks?: unknown }
-    w.__blocks = { project: (x: number, y: number, z: number, fy = 0) => stage.current?.projectClient({ x, y, z }, fy) ?? null, size: tuning.island }
+    w.__blocks = { project: (x: number, y: number, z: number, fy = 0) => stage.current?.projectClient({ x, y, z }, fy) ?? null, drift: (x: number, y: number, z: number) => stage.current?.driftOf({ x, y, z }) ?? null, aim: (x: number, y: number, z: number) => stage.current?.aimClient({ x, y, z }) ?? null, size: tuning.island }
     return () => {
       delete w.__blocks
     }

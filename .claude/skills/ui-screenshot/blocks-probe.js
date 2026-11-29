@@ -158,7 +158,21 @@
     check('paint: a lawn follows the finger round a corner', road(4, 9) && road(6, 11), cells())
     press('[data-krea-control=undo]'); await sleep(200)
   }
-  await tabTo('dyr'); press('[data-blocks-special=cow]'); await sleep(80)
+  // Owner 2026-11-29: a duck DRIFTS on the pond - and is still tapped (turned) and erased where it is drawn.
+  await tabTo('dyr'); press('[data-blocks-special=duck]'); await sleep(80)
+  await tap(at(10, 0, 10))
+  const duckF = () => (kinds().split(' ').find((k) => k.startsWith('10,0,10:duck')) ?? '').split(':')[2]
+  const df = duckF()
+  const fDrift = +host().querySelector('canvas').dataset.blocksFrames
+  await sleep(3500)
+  check('drift: the pond keeps drawing while a duck floats', +host().querySelector('canvas').dataset.blocksFrames - fDrift >= 30, +host().querySelector('canvas').dataset.blocksFrames - fDrift)
+  await tap(at(10, 0, 10, 0.12))
+  check('drift: a drifting duck is tapped and turns', df && duckF() && duckF() !== df, df + '→' + duckF())
+  press('[data-krea-control=eraser]'); await sleep(80)
+  await tap(at(10, 0, 10, 0.12))
+  check('drift: the eraser takes the drifting duck', !kinds().includes(':duck:') && cells().includes('10,-1,10:'), kinds())
+  press('[data-krea-control=eraser]'); await sleep(80)
+  press('[data-blocks-special=cow]'); await sleep(80)
   await tap(at(9, 0, 10))
   check('pieces: a cow stands on the pond tile', kinds().includes('9,0,10:cow:'), kinds())
   const cowF = () => (kinds().split(' ').find((k) => k.startsWith('9,0,10:cow')) ?? '').split(':')[2]

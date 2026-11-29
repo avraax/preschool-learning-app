@@ -68,6 +68,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import { blockCells, DOOR_H, DOOR_W, MATERIAL_KINDS, MAX_BLOCKS, isMaterial, ridgeAlongX, type Block, type BlockKind, type Cell, type MaterialKind, type Target } from '../blockWorld.ts'
 import { pieceInfo } from '../blockKinds.ts'
 import { ROAD_EDGE_INSET, roadMarks } from '../roadMarks.ts'
+import { DRIFTERS, driftAt, isDrifter, settleAt } from '../drift.ts'
 import { bridgeDeck, buildModel, fenceParts, FLAG, flagCloth, MODEL_KINDS, roofPrism, steppingStones, tileQuarter, windowParts } from './models.ts'
 import { paintGrassTop, soilFill } from '../materialArt.ts'
 import { rng } from '../../canvas/brushes.ts'
@@ -342,13 +343,15 @@ class Layer {
     this.cells = []
     this.parts = []
   }
-  add(cell: Cell, m: Matrix4, color?: Color, parts: Cell[] | null = null): void {
+  /** Adds an instance; its index, or -1 when the buffer is full. */
+  add(cell: Cell, m: Matrix4, color?: Color, parts: Cell[] | null = null): number {
     const i = this.cells.length
-    if (i >= this.mesh.instanceMatrix.count) return // never past the buffer (MAX_BLOCKS bounds the world)
+    if (i >= this.mesh.instanceMatrix.count) return -1 // never past the buffer (MAX_BLOCKS bounds the world)
     this.mesh.setMatrixAt(i, m)
     if (color) this.mesh.setColorAt(i, color)
     this.cells.push(cell)
     this.parts.push(parts)
+    return i
   }
   commit(): void {
     const n = this.cells.length
@@ -708,6 +711,15 @@ export class BlockScene {
   private readonly roadTeeth: Layer
   /** "x,z" of every bridge — a piece there stands on its planks. */
   private bridgeCells = new Set<string>()
+  /**
+   * FLOATERS drifting on the pond (owner 2026-11-29, `drift.ts`): each one's instances, re-drawn on the
+   * pond's own frames - the world never changes. `floatSince`: when each started (it eases in).
+   */
+  private floaters: { cell: Cell; block: Block; entries: { layer: Layer; i: number }[]; ripple: number }[] = []
+  private floatSince = new Map<string, number>()
+  private floatFree = new Set<string>()
+  private floatShadowAt = 0
+  private readonly reduceMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
   /** The pond's bank rim, and the ripple rings round pieces standing in it. */
   private readonly bank: { square: Layer; round: Layer }
   private readonly ripples: Layer
@@ -782,6 +794,7 @@ export class BlockScene {
       const alive = !this.disposed && !this.lost && this.lively() && document.visibilityState !== 'hidden' && this.livelyInView()
       if (alive && now - last >= 1000 / WATER_FPS && !this.pending) {
         last = now
+        if (this.floaters.length) this.driftFloaters()
         this.render()
       }
       this.waterAnim = alive ? requestAnimationFrame(tick) : 0
@@ -1327,9 +1340,58 @@ export class BlockScene {
     return out.compose(p, q, new Vector3(s, s, s))
   }
 
+  /**
+   * A floater's drawn matrix, drifted (`drift.ts`): moved, bobbing, its heading swaying (a fish's along its
+   * circle), a boat rolling. `m` is the piece's resting matrix; it is changed in place.
+   */
+  private driftMatrix(cell: Cell, block: Block, m: Matrix4, now: number): void {
+    const key = `${cell.x},${cell.y},${cell.z}`
+    const settle = this.reduceMotion ? 0 : settleAt(now - (this.floatSince.get(key) ?? now))
+    if (!settle) return
+    const free = (dx: number, dz: number) => this.floatFree.has(`${cell.x + dx},${cell.z + dz}`)
+    const d = driftAt(block.kind, cell.x, cell.z, now / 1000, free, settle)
+    const p = new Vector3(), q = new Quaternion(), sc = new Vector3()
+    m.decompose(p, q, sc)
+    // The resting heading (its facing, plus a turn's spin while one plays).
+    const base = new Euler().setFromQuaternion(q, 'YXZ').y
+    // A circling fish heads along its circle (eased in from its facing); the others sway round their facing.
+    const heading = DRIFTERS[block.kind]?.circle ? base + (d.yaw / settle - base) * settle : base + d.yaw
+    q.setFromEuler(new Euler(0, heading, d.roll, 'YXZ'))
+    m.compose(p.add(new Vector3(d.dx, d.dy, d.dz)), q, sc)
+  }
+
+  /** One pond frame: every floater re-drawn where its drift has got to (its instances only). */
+  private driftFloaters(): void {
+    const now = performance.now()
+    const m = new Matrix4()
+    const touched = new Set<InstancedMesh>()
+    for (const f of this.floaters) {
+      this.pieceMatrix(f.cell, f.block, 0, null, m)
+      this.driftMatrix(f.cell, f.block, m, now)
+      for (const e of f.entries) {
+        e.layer.mesh.setMatrixAt(e.i, m)
+        touched.add(e.layer.mesh)
+      }
+      if (f.ripple >= 0) {
+        this.ripples.mesh.setMatrixAt(f.ripple, new Matrix4().makeScale(0.78, 1, 0.78).setPosition(m.elements[12], TILE_Y + 0.004, m.elements[14]))
+        touched.add(this.ripples.mesh)
+      }
+    }
+    for (const mesh of touched) mesh.instanceMatrix.needsUpdate = true
+    // The shadows follow at 2 Hz - the drift is far too slow for that to show, and a pass a frame would not be.
+    if (now - this.floatShadowAt > 500) {
+      this.floatShadowAt = now
+      this.renderer.shadowMap.needsUpdate = true
+    }
+    // An eraser/move ghost on a floater follows it.
+    const g = this.ghostState
+    if (g.piece && !g.halo && this.floatSince.has(`${g.piece.anchor.x},${g.piece.anchor.y},${g.piece.anchor.z}`)) this.setGhost(g.piece, g.tint, g.halo)
+  }
+
   /** How far a piece standing in the pond sinks into it (0 off the water, and for anything but a model). */
   private sinkAt(cell: Cell, kind: BlockKind): number {
-    if (cell.y !== 0 || pieceInfo(kind).shape !== 'object' || !this.water.has(`${cell.x},${cell.z}`)) return 0
+    // On the bridge a piece stands on the planks - it neither sinks nor floats (it sank 2 cm into them).
+    if (cell.y !== 0 || pieceInfo(kind).shape !== 'object' || !this.water.has(`${cell.x},${cell.z}`) || this.bridgeCells.has(`${cell.x},${cell.z}`)) return 0
     return POND_SINK[kind] ?? POND_SINK_DEFAULT
   }
 
@@ -1424,12 +1486,26 @@ export class BlockScene {
     }
     for (const { cell, block } of list) if (block.kind === 'flag' && !block.anchor) this.livelySpheres.push({ x: cell.x - this.half, y: cell.y + FLAG.top, z: cell.z - this.half, r: 1.3 })
     this.paintPond()
+    // Floaters: where each may reach - open water, not under a bridge, with nothing standing in it.
+    const now = performance.now()
+    const wasFloating = this.floatSince
+    this.floatSince = new Map()
+    this.floaters = []
+    this.floatFree = new Set([...this.water].filter((xz) => {
+      const [fx, fz] = xz.split(',')
+      return !this.bridgeCells.has(xz) && !occupied.has(`${fx},0,${fz}`)
+    }))
     for (const { cell, block } of list) {
       if (block.anchor) continue // a multi-cell piece is drawn once, from its anchor
       const key = `${cell.x},${cell.y},${cell.z}`
       const lift = this.lifted.has(key) ? this.liftY : 0
       const anim = this.anim && this.anim.key === key ? this.anim : null
       this.pieceMatrix(cell, block, lift, anim, m)
+      const floating = !lift && isDrifter(block.kind) && this.sinkAt(cell, block.kind) > 0
+      if (floating) {
+        this.floatSince.set(key, wasFloating.get(key) ?? now)
+        this.driftMatrix(cell, block, m, now)
+      }
       const info = pieceInfo(block.kind)
       const parts = block.kind === 'roof' || info.w * info.h > 1 ? blockCells(cell, block) : null
       // A box on the ground gets its contact shadow; a model gets one sized to its foot wherever it stands
@@ -1499,17 +1575,21 @@ export class BlockScene {
         continue
       }
       // In the pond: a pale ring at the waterline round it.
+      let ripple = -1
       if (this.sinkAt(cell, kind) > 0) {
         const q = this.centre(cell)
+        // A floater's ring travels with it.
+        if (floating) q.set(m.elements[12], q.y, m.elements[14])
         // A piece landing in the water sends its ring out as it pops in.
         const r = anim?.kind === 'pop' ? 0.3 + 0.75 * anim.t : 0.78
-        this.ripples.add(cell, new Matrix4().makeScale(r, 1, r).setPosition(q.x, TILE_Y + 0.004, q.z))
+        ripple = this.ripples.add(cell, new Matrix4().makeScale(r, 1, r).setPosition(q.x, TILE_Y + 0.004, q.z))
       }
       if (kind === 'flag') this.flagCloth.add(cell, m, undefined, parts)
       const model = this.models.get(kind)
       if (model) {
-        model.fixed.add(cell, m, undefined, parts)
-        model.tinted?.add(cell, m, col.set(CRAYON_HEX[block.color]), parts)
+        const entries = [{ layer: model.fixed, i: model.fixed.add(cell, m, undefined, parts) }]
+        if (model.tinted) entries.push({ layer: model.tinted, i: model.tinted.add(cell, m, col.set(CRAYON_HEX[block.color]), parts) })
+        if (floating) this.floaters.push({ cell, block, entries: entries.filter((e) => e.i >= 0), ripple })
         continue
       }
       switch (kind) {
@@ -1594,6 +1674,7 @@ export class BlockScene {
     const { anchor, block } = piece
     const lift = halo && this.lifted.has(`${anchor.x},${anchor.y},${anchor.z}`) ? this.liftY : 0
     const m = this.pieceMatrix(anchor, block, lift)
+    if (!halo && this.floatSince.has(`${anchor.x},${anchor.y},${anchor.z}`)) this.driftMatrix(anchor, block, m, performance.now())
     if (piece.wide) {
       const c = this.centre(anchor)
       const alongX = block.facing === 'px' || block.facing === 'nx'
@@ -1880,11 +1961,66 @@ export class BlockScene {
 
   /**
    * Where a point of a cell lands on the stage, in CSS px (probe aid: rung 1/2 drivers aim at real squares
-   * instead of guessing). `fy` 0 = the cell's floor, 1 = its top; x/z are the cell's centre.
+   * instead of guessing). `fy` 0 = the cell's floor, 1 = its top; x/z are the cell's centre. A FLOATER's
+   * cell is aimed where the piece is drawn right now (a child taps the duck, not where it rests).
    */
+  /**
+   * Probe aid: where the piece anchored at `c` is DRAWN, its visible middle (the model's bounds through its
+   * matrix right now, drift included), on the stage in CSS px - a driver taps the piece a child would see.
+   */
+  aimAt(c: Cell): { x: number; y: number } | null {
+    const k = `${c.x},${c.y},${c.z}`
+    const entry = this.lastList.find((e) => `${e.cell.x},${e.cell.y},${e.cell.z}` === k)
+    const model = entry && this.models.get(entry.block.kind)
+    if (!entry || !model) return null
+    const m = this.pieceMatrix(entry.cell, entry.block)
+    if (this.floatSince.has(k)) this.driftMatrix(entry.cell, entry.block, m, performance.now())
+    const g = model.fixed.mesh.geometry
+    if (!g.boundingBox) g.computeBoundingBox()
+    const b = g.boundingBox!.clone().applyMatrix4(m)
+    // The visible part: above the water line for a floater.
+    const lo = this.sinkAt(entry.cell, entry.block.kind) ? Math.max(b.min.y, TILE_Y) : b.min.y
+    // The box's corners on the stage; then the point nearest its middle that really HITS the piece (a
+    // turned duck's middle can be water between its back and its head - a child taps the feathers).
+    let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity
+    for (const cx of [b.min.x, b.max.x]) for (const cy of [lo, b.max.y]) for (const cz of [b.min.z, b.max.z]) {
+      const v = new Vector3(cx, cy, cz).project(this.camera)
+      const sx = ((v.x + 1) / 2) * this.width, sy = ((1 - v.y) / 2) * this.height
+      x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy)
+    }
+    const mx = (x0 + x1) / 2, my = (y0 + y1) / 2
+    const pts: { x: number; y: number }[] = []
+    for (let i = 0; i <= 8; i++) for (let j = 0; j <= 8; j++) pts.push({ x: x0 + ((x1 - x0) * i) / 8, y: y0 + ((y1 - y0) * j) / 8 })
+    pts.sort((a, c) => (a.x - mx) ** 2 + (a.y - my) ** 2 - ((c.x - mx) ** 2 + (c.y - my) ** 2))
+    for (const q of pts) {
+      const t = this.pick(q.x, q.y)
+      if (t?.on === 'block' && t.cell.x === c.x && t.cell.y === c.y && t.cell.z === c.z) return q
+    }
+    return null
+  }
+
+  /** Probe aid: how far a floater at `c` is drawn from its rest right now (cells), or null if it isn't one. */
+  driftOf(c: Cell): { dx: number; dz: number; settled: boolean } | null {
+    const f = this.floaters.find((q) => q.cell.x === c.x && q.cell.y === c.y && q.cell.z === c.z)
+    if (!f) return null
+    const rest = this.pieceMatrix(f.cell, f.block)
+    const now = this.pieceMatrix(f.cell, f.block)
+    const t = performance.now()
+    this.driftMatrix(f.cell, f.block, now, t)
+    return { dx: now.elements[12] - rest.elements[12], dz: now.elements[14] - rest.elements[14], settled: t - (this.floatSince.get(`${c.x},${c.y},${c.z}`) ?? t) > 2000 }
+  }
+
   project(c: Cell, fy = 0): { x: number; y: number } {
     const p = this.centre(c)
     p.y += fy - 0.5
+    const f = this.floaters.find((q) => q.cell.x === c.x && q.cell.y === c.y && q.cell.z === c.z)
+    if (f) {
+      const rest = this.pieceMatrix(f.cell, f.block)
+      const now = this.pieceMatrix(f.cell, f.block)
+      this.driftMatrix(f.cell, f.block, now, performance.now())
+      p.x += now.elements[12] - rest.elements[12]
+      p.z += now.elements[14] - rest.elements[14]
+    }
     p.project(this.camera)
     return { x: ((p.x + 1) / 2) * this.width, y: ((1 - p.y) / 2) * this.height }
   }
@@ -1898,6 +2034,8 @@ export class BlockScene {
     const ndc = new Vector2((x / this.width) * 2 - 1, -(y / this.height) * 2 + 1)
     this.raycaster.setFromCamera(ndc, this.camera)
     const pickable = this.layers.filter((l) => l.pickable)
+    // Floaters have moved since the bounds were cached (three caches them on the first raycast).
+    for (const f of this.floaters) for (const e of f.entries) e.layer.mesh.computeBoundingSphere()
     const grounds = this.outside ? [this.island, this.outside] : [this.island]
     const hits = this.raycaster.intersectObjects([...pickable.map((l) => l.mesh), ...grounds] as Object3D[], false)
     const m = new Matrix4()
