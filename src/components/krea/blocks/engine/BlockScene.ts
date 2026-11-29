@@ -33,6 +33,7 @@ import {
   MeshBasicMaterial,
   BoxGeometry,
   PlaneGeometry,
+  CircleGeometry,
   SphereGeometry,
   Float32BufferAttribute,
   BackSide,
@@ -703,6 +704,7 @@ export class BlockScene {
   private readonly bridges: Layer
   private readonly stones: Layer
   private readonly roadLines: Layer
+  private readonly roadTeeth: Layer
   /** "x,z" of every bridge — a piece there stands on its planks. */
   private bridgeCells = new Set<string>()
   /** The pond's bank rim, and the ripple rings round pieces standing in it. */
@@ -1153,6 +1155,10 @@ export class BlockScene {
     this.roadLines = new Layer(inst(new PlaneGeometry(0.09, 0.42).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: '#F4F1E8', polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), false), false)
     this.roadLines.mesh.castShadow = false
     this.roadLines.mesh.receiveShadow = false
+    // HAJTÆNDER: a flat white triangle, tip towards +z (a 3-segment circle).
+    this.roadTeeth = new Layer(inst(new CircleGeometry(0.12, 3).rotateX(-Math.PI / 2).rotateY(-Math.PI / 2), this.roadLines.mesh.material as MeshBasicMaterial, false), false)
+    this.roadTeeth.mesh.castShadow = false
+    this.roadTeeth.mesh.receiveShadow = false
     // The bank: drawn UNDER the water (a smaller depth offset), so only its rim past the water shows.
     const bankMat = new MeshStandardMaterial({ color: POND_BANK.color, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
     const bankLayer = (round: boolean) => {
@@ -1204,7 +1210,7 @@ export class BlockScene {
     this.contact = new Layer(inst(new PlaneGeometry(2, 2).rotateX(-Math.PI / 2), aoMat, false), false)
     this.contact.mesh.castShadow = false
     this.contact.mesh.receiveShadow = false
-    const tileLayers = [this.bank.square, this.bank.round, this.tiles.water.square, this.tiles.water.round, this.tiles.path.square, this.tiles.path.round, ...[...this.surfaces.values()].flatMap((s) => [s.square, s.round]), this.bridges, this.stones, this.roadLines, this.ripples]
+    const tileLayers = [this.bank.square, this.bank.round, this.tiles.water.square, this.tiles.water.round, this.tiles.path.square, this.tiles.path.round, ...[...this.surfaces.values()].flatMap((s) => [s.square, s.round]), this.bridges, this.stones, this.roadLines, this.roadTeeth, this.ripples]
     this.layers = [this.cubes, ...MATERIAL_KINDS.map((k) => mats[k]), this.windows, this.windowGlass, this.doors, ...modelLayers, this.roofs, ...tileLayers, this.contact]
     for (const l of this.layers) this.scene.add(l.mesh)
 
@@ -1461,6 +1467,17 @@ export class BlockScene {
         // cells wide a solid white edge line each side - a 3-wide road has a lane on each outer cell.
         if (kind === 'asphalt') {
           for (const mk of roadMarks((x, z) => roadAxis.get(`${x},${z}`) ?? null, cell.x, cell.z)) {
+            if (mk.teeth) {
+              // Two teeth across the cell, at its end towards the main road, tips pointing back at the
+              // driver who gives way.
+              const along = mk.teeth * 0.36
+              const tip = mk.alongX ? (mk.teeth > 0 ? -Math.PI / 2 : Math.PI / 2) : mk.teeth > 0 ? Math.PI : 0
+              for (const o of [-0.22, 0.22]) {
+                const tx = p.x + (mk.alongX ? along : o), tz = p.z + (mk.alongX ? o : along)
+                this.roadTeeth.add(cell, new Matrix4().makeRotationY(tip).setPosition(tx, TILE_Y + 0.003, tz))
+              }
+              continue
+            }
             const shape = new Matrix4().makeRotationY(mk.alongX ? Math.PI / 2 : 0).multiply(new Matrix4().makeScale(mk.solid ? 0.6 : 1, 1, mk.solid ? 1 / 0.42 : 1))
             this.roadLines.add(cell, shape.setPosition(p.x + (mk.alongX ? 0 : mk.across), TILE_Y + 0.003, p.z + (mk.alongX ? mk.across : 0)))
           }

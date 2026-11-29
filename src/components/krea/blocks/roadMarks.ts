@@ -4,8 +4,11 @@
 //
 //   - Each road cell knows which way it RUNS (its facing, set when the 3-wide piece is laid); the
 //     contiguous road cells ACROSS running the same way are its width. 1-4 wide is a road; a multiple of
-//     3 is roads side by side, each with its own lines; any other wider patch (a plaza) stays plain. Where a crossing road meets a side (a junction), that side gets no edge line and the
-//     row no centre dash; the far side keeps its line (owner 2026-11-29: the line broke at a T).
+//     3 is roads side by side, each with its own lines; any other wider patch (a plaza) stays plain.
+//   - JUNCTIONS as in Denmark (owner 2026-11-29: "why don't the stripes continue?"): the main road keeps
+//     its centre dash past a T, only its edge line breaks at the side road's mouth; a + crossing's middle
+//     stays plain. The SIDE road ends in HAJTÆNDER (give-way triangles) where it meets a road that runs on
+//     past it on both sides (a T or a +) - not at a plain corner.
 //   - A solid edge line on each outer side (width >= 2); the dashed centre line only in the middle cell of
 //     a whole 3-wide road (lanes on the two outer cells). A lone leftover cell stays plain.
 
@@ -16,6 +19,8 @@ export interface RoadMark {
   across: number
   /** A solid edge line (else a centre dash). */
   solid: boolean
+  /** HAJTÆNDER at the cell's end towards the main road, which lies this way (+1/-1) along the run. */
+  teeth?: 1 | -1
 }
 
 /** Room for the edge line inside the cell's outer edge. */
@@ -49,7 +54,17 @@ export function roadMarks(road: (x: number, z: number) => 'x' | 'z' | null, x: n
   const marks: RoadMark[] = []
   if (width > 1 && i === 0 && !openLo) marks.push({ alongX, across: -0.5 + ROAD_EDGE_INSET, solid: true })
   if (width > 1 && i === width - 1 && !openHi) marks.push({ alongX, across: 0.5 - ROAD_EDGE_INSET, solid: true })
-  // The centre dash only in a whole 3-wide road (a leftover strip after the eraser gets edges, no dash).
-  if (!openLo && !openHi && width === 3 && i === 1) marks.push({ alongX, across: 0, solid: false })
+  // The centre dash only in a whole 3-wide road (a leftover strip after the eraser gets edges, no dash); it
+  // carries on past a T (one side open), not through the middle of a + (both open).
+  if (!(openLo && openHi) && width === 3 && i === 1) marks.push({ alongX, across: 0, solid: false })
+  // Give-way teeth: the next cell along the run is a road running the OTHER way, and that road goes on past
+  // this road's whole width on both sides.
+  for (const s of [-1, 1] as const) {
+    const ax = alongX ? x + s : x, az = alongX ? z : z + s
+    const main = road(ax, az)
+    if (!main || main === axis) continue
+    const past = (o: number) => road(alongX ? ax : ax + o, alongX ? az + o : az) === main
+    if (past(-lo - 1) && past(hi + 1)) marks.push({ alongX, across: 0, solid: false, teeth: s })
+  }
   return marks
 }
