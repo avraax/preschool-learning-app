@@ -1555,7 +1555,8 @@ export class BlockScene {
   private applyPose(p: Pose): void {
     const moved = (p.tx ?? 0) !== (this.pose.tx ?? 0) || (p.tz ?? 0) !== (this.pose.tz ?? 0)
     this.pose = { ...p }
-    const target = this.horizon ? { x: p.tx ?? 0, y: TARGET.y, z: p.tz ?? 0 } : TARGET
+    // Every level slides now (owner 2026-11-29: two fingers slide the plate too, clamped to it).
+    const target = { x: p.tx ?? 0, y: TARGET.y, z: p.tz ?? 0 }
     const c = cameraPosition(p, target, this.fit)
     this.camera.position.set(c.x, c.y, c.z)
     this.camera.lookAt(target.x, target.y, target.z)
@@ -1605,11 +1606,10 @@ export class BlockScene {
   }
 
   /**
-   * Horizon mode: slide the ground so the point under `from` ends up under `to` (stage CSS px) — the
+   * Slide the ground (every level, clamped to the build area) so the point under `from` ends up under `to` (stage CSS px) — the
    * child GRABS the ground with two fingers. Clamped to the build area. Returns the new pose.
    */
   pan(from: { x: number; y: number }, to: { x: number; y: number }): Pose {
-    if (!this.horizon) return this.getPose()
     const a = this.groundAt(from)
     const b = this.groundAt(to)
     if (!a || !b) return this.getPose()

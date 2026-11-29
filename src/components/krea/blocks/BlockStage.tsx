@@ -15,10 +15,11 @@ import { AFTER_CAPTURE_EVENT, BEFORE_CAPTURE_EVENT } from '../../../services/cap
 //   - While the finger is down and still a tap, `onPreview` shows WHERE the block will land (owner,
 //     JYJ5F: "difficult to see where to put the blocks"); lifting places it, turning cancels it. A mouse
 //     previews on hover.
-//   - Two pointers → pinch zoom, and on the HORIZON ground (Svær) also a PAN: the two fingers grab the
-//     ground and slide it (owner 2026-11-07, research: 4–6-year-olds manage two-finger gestures; a corner
-//     joystick sits where small wrists rest). The pending tap is cancelled and nothing places until every
-//     finger lifts. A mouse pans with the right button (desktop testing).
+//   - Two pointers → pinch ZOOM, a PAN (the two fingers grab the ground and slide it) and a TWIST that turns
+//     the view — on EVERY level (owner 2026-11-29, after research: Apple's standard 3D camera is one finger
+//     orbit / two fingers pan / pinch zoom; a twist turns a map; one rule on every level). The twist starts
+//     only past TWIST_START, so a pinch or a slide never turns by accident. The pending tap is cancelled and
+//     nothing places until every finger lifts. A mouse pans with the right button (desktop testing).
 //   - Every level turns and zooms the same way (owner 2026-11-06); levels differ only by plate size.
 //
 // `touch-action: none` + non-passive touchmove/gesture* preventDefault (iOS page zoom), as in the Krea
@@ -76,6 +77,8 @@ type Pt = { x: number; y: number }
 /** How long a still finger on a block waits before it picks the block up (T59B2). Longer than a tap,
  * short enough not to feel stuck. */
 export const HOLD_MS = 450
+/** A two-finger twist turns the view only past this angle, then 1:1 (a pinch's wobble never turns it). */
+export const TWIST_START = (10 * Math.PI) / 180
 
 const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function BlockStage(
   { islandSize, heightCap, faces, horizon, insets, blocks, onTap, onPreview, onHoldStart, onHoldMove, onHoldEnd, onPose, onReady, disabled },
@@ -227,7 +230,7 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
 
   // ----- gestures ----------------------------------------------------------------------------------------
   const pointers = useRef(new Map<number, Pt>())
-  const gesture = useRef<{ start: Pt; pose: Pose; turning: boolean; multi: boolean; pinchD: number; pinchPose: Pose; mid: Pt; mousePan: boolean; holding: boolean; holdMoved: boolean } | null>(null)
+  const gesture = useRef<{ start: Pt; pose: Pose; turning: boolean; multi: boolean; pinchD: number; pinchPose: Pose; mid: Pt; mousePan: boolean; holding: boolean; holdMoved: boolean; angle0: number } | null>(null)
   const hoverRaf = useRef(0)
   /** The press-and-hold timer (a still finger on a block for HOLD_MS picks it up). */
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -277,7 +280,7 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
 
   const onPointerDown = (e: React.PointerEvent) => {
     if (disabled) return
-    const mousePan = e.pointerType === 'mouse' && e.button === 2 && !!sceneRef.current?.isHorizon
+    const mousePan = e.pointerType === 'mouse' && e.button === 2
     if (e.pointerType === 'mouse' && e.button !== 0 && !mousePan) return
     const scene = sceneRef.current
     if (!scene) return
@@ -289,7 +292,7 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
     const p = local(e)
     pointers.current.set(e.pointerId, p)
     if (pointers.current.size === 1) {
-      gesture.current = { start: p, pose: scene.getPose(), turning: false, multi: mousePan, pinchD: 0, pinchPose: scene.getPose(), mid: p, mousePan, holding: false, holdMoved: false }
+      gesture.current = { start: p, pose: scene.getPose(), turning: false, multi: mousePan, pinchD: 0, pinchPose: scene.getPose(), mid: p, mousePan, holding: false, holdMoved: false, angle0: 0 }
       if (!mousePan) {
         preview(p)
         clearHold()
@@ -318,6 +321,7 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
       gesture.current.pinchD = Math.max(1, dist(a, b))
       gesture.current.pinchPose = scene.getPose()
       gesture.current.mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
+      gesture.current.angle0 = Math.atan2(b.y - a.y, b.x - a.x)
       preview(null)
     }
   }
@@ -355,10 +359,14 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
       const [a, b] = [...pointers.current.values()]
       // Zoom from the pinch's start, but keep wherever the pan has got to.
       const zoom = pinchZoom(g.pinchPose, dist(a, b) / g.pinchD).zoom
-      scene.setPose({ ...scene.getPose(), zoom })
-      let next = scene.getPose()
+      // The TWIST: the view turns with the fingers (a clockwise twist turns the build clockwise), past a
+      // dead zone so a pinch never turns it by accident.
+      let d = Math.atan2(b.y - a.y, b.x - a.x) - g.angle0
+      d = Math.atan2(Math.sin(d), Math.cos(d))
+      const turn = Math.abs(d) > TWIST_START ? d - Math.sign(d) * TWIST_START : 0
+      scene.setPose({ ...scene.getPose(), zoom, azimuth: g.pinchPose.azimuth + turn })
       const mid = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }
-      if (scene.isHorizon) next = scene.pan(g.mid, mid)
+      const next = scene.pan(g.mid, mid)
       g.mid = mid
       onPoseRef.current?.(next)
       return

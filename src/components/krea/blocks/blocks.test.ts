@@ -177,7 +177,7 @@ test('the built entry chunk and its preloads do not contain three', (t) => {
 
 // The open world (owner G9BA8, then 2026-11-07: Normal and Svær are the same world, Let a plate): the
 // GPU buffers are bounded by MAX_BLOCKS (never the 128×128×8 area), and only the open world pans.
-test('the open world is Normal + Svær, Let a plate; buffers bounded by MAX_BLOCKS; only the world pans', () => {
+test('the open world is Normal + Svær, Let a plate; buffers bounded by MAX_BLOCKS; two fingers pan, pinch and twist on every level', () => {
   const diff = readFileSync(new URL('../../../config/difficulty.ts', import.meta.url), 'utf8')
   const table = diff.slice(diff.indexOf('export const KREA_BLOCKS'), diff.indexOf('}', diff.indexOf('svaer:', diff.indexOf('export const KREA_BLOCKS'))) + 1)
   assert.equal((table.match(/horizon: true/g) ?? []).length, 2)
@@ -186,7 +186,14 @@ test('the open world is Normal + Svær, Let a plate; buffers bounded by MAX_BLOC
   assert.doesNotMatch(table, /let: \{[^}]*horizon/)
   const scene = readFileSync(new URL('./engine/BlockScene.ts', import.meta.url), 'utf8')
   assert.match(scene, /const capacity = Math\.min\(islandSize \* islandSize \* heightCap, MAX_BLOCKS\)/)
-  assert.match(scene, /pan\(from: \{ x: number; y: number \}, to: \{ x: number; y: number \}\): Pose \{\s+if \(!this\.horizon\) return this\.getPose\(\)/)
+  // Owner 2026-11-29 (research: Apple's standard 3D camera): one rule on every level — the plate slides too,
+  // clamped to the build area, and a twist past TWIST_START turns the view.
+  const panBody = scene.slice(scene.indexOf('  pan(from'), scene.indexOf('  private groundAt('))
+  assert.ok(panBody.includes('const next = clampTarget(') && panBody.includes('this.opts.islandSize / 2)'), 'a slide is not clamped to the build area')
+  assert.doesNotMatch(scene.slice(scene.indexOf('  pan(from'), scene.indexOf('  private groundAt(')), /if \(!this\.horizon\)/, 'the plate no longer slides')
+  const stage = readFileSync(new URL('./BlockStage.tsx', import.meta.url), 'utf8')
+  assert.match(stage, /const turn = Math\.abs\(d\) > TWIST_START \? d - Math\.sign\(d\) \* TWIST_START : 0/)
+  assert.match(stage, /const next = scene\.pan\(g\.mid, mid\)/)
 })
 
 // Owner T59B2: press-and-hold moves a block. A hold that never moved must put it back (the release point,
