@@ -375,15 +375,27 @@ Nyt i Krea: Byggeklodser — og mange små forbedringer.
 en-GB: the same bullets in English (ASC is the copy of record; "Draw with Me", "Colour In", "Bead
 Board", "Fill the Boat").
 
-### 1.4g "Nyheder" / "What's New" — 1.3.2 (DRAFT 2026-11-28, not yet in ASC)
+### 1.4g "Nyheder" / "What's New" — 1.3.2 (DRAFT 2026-11-29, not yet in ASC)
 
-Version bumped in 7bdb43d. Collected from the four open sessions on 2026-11-28. Each change is pushed.
+Version bumped in 7bdb43d. Collected from the open sessions in two rounds, 2026-11-28 and 2026-11-29. Each change is pushed.
 - feedback from every screen: 9cdb383, efc00c6, 4a73ae7, 9f92fc7, 144bac4
 - Byggeklodser starts square-on and close, with still clouds and tree clumps: ee241d0
 - Byggeklodser draws about 3× cheaper on the A10X: 5fc64da
 - usage counters and the privacy-policy wording: cfbd809
+- **Byggeklodser PRD-04** (e6db829…f4da2bf):
+  - pieces: models, people, animals, five or more picture tabs, playground, garden, vehicles, flagpole
+  - roads with lanes and Danish junctions
+  - Underlag ground painting
+  - pond floaters
+  - Gentag (redo)
+  - saved view
+  - two-finger pan/pinch/twist
+  - new prebaked names (approve-all, unheard)
+- crawlers no longer counted, robots.txt: e7f6fe8, from session 9a. Internal, so it is not listed in What's New. From 1.3.2, `app_open` means a session with a real tap, so web opens may dip slightly; that dip is bot noise, not lost users.
 
 Plus the header recomposition in §2.4, which is still TODO.
+
+**The "smoother on older iPads" line is HELD.** Rung 3 is UNKNOWN. f8c324e redraws the pond and the flag at 20 fps while they are in view, which eats into the 5fc64da savings. Add the line only if the owner confirms it feels smooth on the iPad with a pond or a flag on screen.
 
 **App Privacy answers are unchanged:**
 - no new data types
@@ -393,29 +405,43 @@ Plus the header recomposition in §2.4, which is still TODO.
 The live privacy/support text (`legalContent.ts`, PRIVACY_UPDATED 28 Nov 2026) is already deployed with the web build, so ASC needs no action for it.
 
 **Still open before submitting:**
-- **Shot 4 (Byggeklodser):** retake it from the new square-on start view.
+- **Shot 4 (Byggeklodser):** retake it, because roads, the pond and the new tabs now look different.
+  - Hooks: `/krea/klodser?nogate=1` and `window.__blocks` (`project` to aim, `roam(false)` to freeze the floaters). Scene building follows `blocks-probe.js`.
+  - The scratchpad `bk-lib.js`/`sc-scene.js` predate PRD-04 and need re-checking.
 - **Other shots:** they show the old header without the speech bubble. Retaking them is optional and cosmetic.
 - **iPad check by the owner:**
-  - whether the keyboard covers the feedback sheet
-  - whether narration stops when the sheet opens
-  - how Byggeklodser feels now
+  - Feedback sheet: whether the keyboard covers it, and whether narration stops when it opens.
+  - Byggeklodser feel:
+    - hold-to-paint
+    - one-finger turn
+    - road drawing
+    - the cost of the roaming floaters and the flag
+    - snow and sand
 - **Header image:** recompose it.
 
 ```
-Send feedback fra alle skærme — og Byggeklodser er blevet bedre.
+Byggeklodser er blevet meget større — og du kan sende feedback fra alle skærme.
 
+• Byg veje med striber, vejkryds og hajtænder – bilerne holder i deres egen vognbane.
+• Nyt underlag: græs, jord, sand, sne og vand – hold fingeren og træk for at male.
+• Ænder, fisk og både svømmer rundt i dammen.
+• Flere klodser: dyr, mennesker, legeplads, have, køretøjer og en dansk flagstang.
+• Ny "Gentag"-knap ved siden af "Fortryd", og byggeriet åbner, hvor du slap.
+• Byggeklodser starter tættere på, med pladen lige foran dig, og himlen har fået skyer.
 • Send feedback fra enhver skærm: tryk på taleboblen øverst til højre. En voksen bekræfter med kode eller et regnestykke, før beskeden sendes.
-• Byggeklodser starter tættere på, med pladen lige foran dig, og landskabet har fået skyer og træer.
-• Byggeklodser kører mere glat på ældre iPads.
 • Privatlivspolitikken beskriver nu præcist, hvad appen tæller anonymt.
 ```
 
 ```
-Send feedback from any screen — and Byggeklodser got better.
+Byggeklodser has grown a lot — and you can send feedback from any screen.
 
+• Build roads with lane markings, junctions and give-way triangles – cars drive in their own lane.
+• New ground: grass, soil, sand, snow and water – hold your finger down and drag to paint.
+• Ducks, fish and boats swim around the pond.
+• More pieces: animals, people, a playground, a garden, vehicles and a Danish flagpole.
+• A new redo button next to undo, and your build reopens where you left it.
+• Byggeklodser now opens closer in, square on to the board, with clouds in the sky.
 • Send feedback from any screen: tap the speech bubble in the top-right corner. An adult confirms with the passcode or a quick sum before anything is sent.
-• Byggeklodser now opens closer in, square on to the board, and the landscape has clouds and trees.
-• Byggeklodser runs more smoothly on older iPads.
 • The privacy policy now says exactly what the app counts anonymously.
 ```
 
