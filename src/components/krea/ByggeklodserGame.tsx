@@ -966,11 +966,11 @@ const SpecialChip: React.FC<{ kind: (typeof SPECIAL_KINDS)[number]; selected: bo
 
 /** A pond or path tile as a chip: a rounded patch, drawn in code (a flat tile reads badly as a 3D render). */
 /** The surfaces' little pictures: a soft patch of each ground (drawn in code; a flat tile reads badly as a render). */
-const SURFACE_CHIP: Partial<Record<BlockKind, { fill: string; dots?: string; extra?: 'road' | 'grid' | 'stones' | 'bridge' | 'snow' }>> = {
+const SURFACE_CHIP: Partial<Record<BlockKind, { fill: string; dots?: string; extra?: 'road' | 'grid' | 'stones' | 'bridge' | 'snow' | 'sand' }>> = {
   grass: { fill: '#5FA33E', dots: '#478A2E' },
   soil: { fill: '#8A6143', dots: '#6B4A33' },
-  sand: { fill: '#E6D3A0', dots: '#CDB98A' },
-  snow: { fill: '#F4F8FC', extra: 'snow' },
+  sand: { fill: '#E9D39E', extra: 'sand' },
+  snow: { fill: '#EEF3FA', extra: 'snow' },
   asphalt: { fill: '#5E6266', extra: 'road' },
   paving: { fill: '#CFCAC0', extra: 'grid' },
   stones: { fill: '#9FCB7E', extra: 'stones' },
@@ -985,6 +985,23 @@ const TileChip: React.FC<{ kind: BlockKind; selected: boolean }> = ({ kind, sele
         <svg viewBox="0 0 48 48" width="84%" height="84%" aria-hidden>
           <path d={patch} fill={look.fill} stroke={look.extra === 'snow' ? '#BFD4E6' : 'none'} strokeWidth="1.5" />
           {look.dots ? [[15, 22], [24, 17], [31, 27], [20, 31], [34, 20]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.8" fill={look.dots} />) : null}
+          {look.extra === 'snow' ? (
+            <g>
+              {/* soft blue hollows, a bright mound, glints */}
+              <path d="M12 29c4-3 9-3 13 0s9 3 13 0" stroke="#C3D4EA" strokeWidth="3" fill="none" strokeLinecap="round" />
+              <path d="M14 20c3-2 7-2 10 0" stroke="#C3D4EA" strokeWidth="2.4" fill="none" strokeLinecap="round" />
+              <ellipse cx="29" cy="19" rx="6" ry="3" fill="#FFFFFF" />
+              <path d="M33 25v5M30.5 27.5h5M18 31v3M16.5 32.5h3" stroke="#9FBCE0" strokeWidth="1.2" strokeLinecap="round" />
+            </g>
+          ) : null}
+          {look.extra === 'sand' ? (
+            <g>
+              {/* grain in two tones, like the sand on the ground */}
+              {[[14, 21], [19, 28], [23, 18], [27, 25], [32, 31], [35, 21], [17, 33], [28, 15], [12, 27], [30, 19], [24, 32], [36, 27]].map(([x, y], i) => (
+                <circle key={`${x}-${y}`} cx={x} cy={y} r={i % 3 === 0 ? 1.4 : 1.1} fill={i % 2 ? '#C9A463' : '#FBF0D2'} />
+              ))}
+            </g>
+          ) : null}
           {look.extra === 'road' ? <path d="M11 25 H37" stroke="#F4F1E8" strokeWidth="2.2" strokeDasharray="5 4" /> : null}
           {look.extra === 'grid' ? <path d="M14 13 V37 M24 11 V39 M34 13 V37 M8 20 H40 M8 30 H40" stroke="#ADA79C" strokeWidth="1.4" /> : null}
           {look.extra === 'stones' ? [[16, 30, 5], [25, 22, 4.5], [33, 15, 4]].map(([x, y, r]) => <ellipse key={`${x}`} cx={x} cy={y} rx={r} ry={r * 0.75} fill="#9C9B94" />) : null}
@@ -1094,11 +1111,14 @@ const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; thumbs: Record<
               <circle cx="20" cy="16" r="11" fill="#69A84E" />
             </g>
           ) : tab === 'underlag' ? (
+            // FLAT ground (owner 2026-11-29: the cube picture lied - every piece here lies flat): a thin
+            // slab of lawn seen from above, a pond and a patch of sand in it.
             <g>
-              <path d="M20 8 L34 15 L20 22 L6 15 Z" fill="#7DB55A" />
-              <path d="M6 15 L20 22 V34 L6 27 Z" fill="#8A6143" />
-              <path d="M34 15 L20 22 V34 L34 27 Z" fill="#6B4A33" />
-              <path d="M6 15 L20 22 L34 15 L34 18 L20 25 L6 18 Z" fill="#6AA34A" />
+              <path d="M4 21 L20 29 V32 L4 24 Z" fill="#8A6143" />
+              <path d="M36 21 L20 29 V32 L36 24 Z" fill="#6B4A33" />
+              <path d="M20 13 L36 21 L20 29 L4 21 Z" fill="#7DB55A" />
+              <ellipse cx="15" cy="21" rx="5.5" ry="2.8" fill="#5FB6E4" />
+              <ellipse cx="25.5" cy="22.5" rx="5" ry="2.4" fill="#E9D39E" />
             </g>
           ) : tab === 'trafik' ? (
             <g>

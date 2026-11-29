@@ -152,6 +152,58 @@ const SURFACES: Surface[] = ['path', 'grass', 'soil', 'sand', 'snow', 'asphalt',
 const ROUNDED = new Set<BlockKind>(['water', 'path', 'grass', 'soil', 'sand', 'snow', 'bridge'])
 /** The bridge's deck stands this high: a piece on it stands on the planks. */
 const BRIDGE_DECK = 0.08
+/** Draws `f` at (x, y) and its eight wrapped copies, so a blob over an edge comes back on the other side (seamless). */
+const wrapped = (px: number, f: (x: number, y: number) => void) => (x: number, y: number) => {
+  for (const dx of [-px, 0, px]) for (const dy of [-px, 0, px]) f(x + dx, y + dy)
+}
+// Each tile QUARTER wears the picture turned its own way (`quarterAngle`), so these must read the same in any
+// rotation: small soft mottles + fine grain, nothing directional and nothing big (a big blob or a ripple
+// line turned four ways reads as a doily / cracked mud - seen 2026-11-29).
+/** A soft round mottle at (x, y), wrapped so the picture repeats without a seam. */
+const mottle = (g: CanvasRenderingContext2D, px: number, color: string, rad: number) =>
+  wrapped(px, (x, y) => {
+    const gr = g.createRadialGradient(x, y, 0, x, y, rad)
+    gr.addColorStop(0, color)
+    gr.addColorStop(1, color.replace(/[\d.]+\)$/, '0)'))
+    g.fillStyle = gr
+    g.fillRect(x - rad, y - rad, rad * 2, rad * 2)
+  })
+/**
+ * SNOW (owner 2026-11-29: "make it look more like snow"): cool blue-white (the warm sun turned a plain white
+ * cream), soft blue hollows and bright mounds, fine crystals and a few glints - not a flat white sheet.
+ */
+function paintSnow(g: CanvasRenderingContext2D, px: number, r: () => number): void {
+  g.fillStyle = '#E4ECF7'
+  g.fillRect(0, 0, px, px)
+  for (let i = 0; i < 40; i++) mottle(g, px, 'rgba(140,168,210,0.13)', px * (0.05 + r() * 0.07))(r() * px, r() * px)
+  for (let i = 0; i < 40; i++) mottle(g, px, 'rgba(255,255,255,0.45)', px * (0.04 + r() * 0.06))(r() * px, r() * px)
+  for (let i = 0; i < 320; i++) {
+    g.fillStyle = r() < 0.45 ? 'rgba(150,176,214,0.4)' : 'rgba(255,255,255,0.95)'
+    g.fillRect(r() * px, r() * px, 1, 1)
+  }
+  // Glints: a tiny bright cross here and there.
+  for (let i = 0; i < 4; i++) {
+    const x = Math.floor(r() * px), y = Math.floor(r() * px)
+    g.fillStyle = '#FFFFFF'
+    g.fillRect(x - 1, y, 3, 1)
+    g.fillRect(x, y - 1, 1, 3)
+  }
+}
+/**
+ * SAND (owner 2026-11-29: "more texture or just look more like sand"): warm golden, mottled lighter and
+ * darker, dense two-tone grain and the odd dark speck - the look of a beach seen from above.
+ */
+function paintSand(g: CanvasRenderingContext2D, px: number, r: () => number): void {
+  g.fillStyle = '#E6CB8E'
+  g.fillRect(0, 0, px, px)
+  for (let i = 0; i < 22; i++) mottle(g, px, 'rgba(196,152,86,0.3)', px * (0.06 + r() * 0.08))(r() * px, r() * px)
+  for (let i = 0; i < 22; i++) mottle(g, px, 'rgba(255,240,200,0.45)', px * (0.05 + r() * 0.08))(r() * px, r() * px)
+  for (let i = 0; i < 900; i++) {
+    const v = r()
+    g.fillStyle = v < 0.45 ? 'rgba(160,118,58,0.32)' : v < 0.93 ? 'rgba(255,248,226,0.55)' : 'rgba(110,86,60,0.5)'
+    g.fillRect(r() * px, r() * px, 1, 1)
+  }
+}
 function surfaceTexture(k: Surface, px = 64): Texture {
   const c = document.createElement('canvas')
   c.width = c.height = px
@@ -168,8 +220,8 @@ function surfaceTexture(k: Surface, px = 64): Texture {
   }
   if (k === 'grass') paintGrassTop(g, px)
   else if (k === 'soil') soilFill(g, r)
-  else if (k === 'sand') speck('#E6D3A0', 220, 0.3, 1.5)
-  else if (k === 'snow') speck('#F4F8FC', 160, 0.12, 2)
+  else if (k === 'sand') paintSand(g, px, r)
+  else if (k === 'snow') paintSnow(g, px, r)
   else if (k === 'asphalt') speck('#5E6266', 300, 0.25, 1.5)
   else if (k === 'path') speck('#D8C49A', 120, 0.22, 2.5)
   else {
