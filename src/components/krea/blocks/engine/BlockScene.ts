@@ -67,7 +67,7 @@ import {
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { blockCells, DOOR_H, DOOR_W, MATERIAL_KINDS, MAX_BLOCKS, isMaterial, ridgeAlongX, type Block, type BlockKind, type Cell, type MaterialKind, type Target } from '../blockWorld.ts'
 import { pieceInfo } from '../blockKinds.ts'
-import { roadMarks } from '../roadMarks.ts'
+import { ROAD_EDGE_INSET, roadMarks } from '../roadMarks.ts'
 import { bridgeDeck, buildModel, fenceParts, FLAG, flagCloth, MODEL_KINDS, roofPrism, steppingStones, tileQuarter, windowParts } from './models.ts'
 import { paintGrassTop, soilFill } from '../materialArt.ts'
 import { rng } from '../../canvas/brushes.ts'
@@ -1466,7 +1466,10 @@ export class BlockScene {
         // Asphalt reads as a ROAD at any width (`roadMarks`, owner KZR8Y): a dashed centre line, and from two
         // cells wide a solid white edge line each side - a 3-wide road has a lane on each outer cell.
         if (kind === 'asphalt') {
-          for (const mk of roadMarks((x, z) => roadAxis.get(`${x},${z}`) ?? null, cell.x, cell.z)) {
+          const marks = roadMarks((x, z) => roadAxis.get(`${x},${z}`) ?? null, cell.x, cell.z)
+          // At a corner's end the edge lines stop AT the end line (no nub past it).
+          const endAt = marks.find((m) => m.end)?.end ?? 0
+          for (const mk of marks) {
             if (mk.teeth) {
               // Two teeth across the cell, at its end towards the main road, tips pointing back at the
               // driver who gives way.
@@ -1479,8 +1482,17 @@ export class BlockScene {
               }
               continue
             }
-            const shape = new Matrix4().makeRotationY(mk.alongX ? Math.PI / 2 : 0).multiply(new Matrix4().makeScale(mk.solid ? 0.6 : 1, 1, mk.solid ? 1 / 0.42 : 1))
-            this.roadLines.add(cell, shape.setPosition(p.x + (mk.alongX ? 0 : mk.across), TILE_Y + 0.003, p.z + (mk.alongX ? mk.across : 0)))
+            if (mk.end) {
+              // The corner's outer line, across the run at its end.
+              const e = mk.end * (0.5 - ROAD_EDGE_INSET)
+              const shape = new Matrix4().makeRotationY(mk.alongX ? 0 : Math.PI / 2).multiply(new Matrix4().makeScale(0.6, 1, 1 / 0.42))
+              this.roadLines.add(cell, shape.setPosition(p.x + (mk.alongX ? e : 0), TILE_Y + 0.003, p.z + (mk.alongX ? 0 : e)))
+              continue
+            }
+            const trim = mk.solid && endAt ? ROAD_EDGE_INSET : 0
+            const shape = new Matrix4().makeRotationY(mk.alongX ? Math.PI / 2 : 0).multiply(new Matrix4().makeScale(mk.solid ? 0.6 : 1, 1, mk.solid ? (1 - trim) / 0.42 : 1))
+            const back = -endAt * trim / 2
+            this.roadLines.add(cell, shape.setPosition(p.x + (mk.alongX ? back : mk.across), TILE_Y + 0.003, p.z + (mk.alongX ? mk.across : back)))
           }
         }
         continue

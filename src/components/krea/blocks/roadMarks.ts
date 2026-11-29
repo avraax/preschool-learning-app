@@ -24,6 +24,8 @@ export interface RoadMark {
   teeth?: 1 | -1
   /** Teeth on only this half of the cell (−1 the low side across, +1 the high side); absent = the whole cell. */
   half?: 1 | -1
+  /** A solid line ACROSS the run at this end (+1/-1) - the outer edge of a corner, carried round it. */
+  end?: 1 | -1
 }
 
 /** Room for the edge line inside the cell's outer edge. */
@@ -77,5 +79,9 @@ export function roadMarks(road: (x: number, z: number) => 'x' | 'z' | null, x: n
     if (from + 1 <= mid) marks.push({ alongX, across: 0, solid: false, teeth: s })
     else if (from < mid) marks.push({ alongX, across: 0, solid: false, teeth: s, half: lowIn ? -1 : 1 })
   }
+  // A CORNER's outer edge (owner 2026-11-29): the road ENDS here and a road running the other way joins on
+  // exactly one side - the line goes round the outside of the bend.
+  if (openLo !== openHi && (openLo ? across(-1, lo + 1) : across(1, hi + 1)) !== axis)
+    for (const s of [-1, 1] as const) if (road(alongX ? x + s : x, alongX ? z : z + s) === null) marks.push({ alongX, across: 0, solid: true, end: s })
   return marks
 }

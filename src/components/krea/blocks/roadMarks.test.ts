@@ -59,3 +59,13 @@ test('hajtænder: the side road gives way at a T and a +, not at a plain corner'
   assert.ok(!roadMarks(plus, 3, 0).some((m) => m.teeth) && !roadMarks(plus, 1, 4).some((m) => m.teeth))
   assert.deepEqual(roadMarks(plus, 2, 2), [])
 })
+
+test('a corner carries the outer edge line round the bend; a dead end and a T do not', () => {
+  // A road along x ends at x=4 (rows 2-4); a road along z leaves its end upwards (x 2-4).
+  const L = grid(['..|||', '..|||', '-----', '-----', '-----'])
+  for (const z of [2, 3, 4]) assert.ok(roadMarks(L, 4, z).some((m) => m.end === 1), `end line at 4,${z}`)
+  assert.ok(!roadMarks(L, 3, 3).some((m) => m.end), 'only the last column')
+  assert.ok(!roadMarks(grid(['-----', '-----', '-----']), 4, 1).some((m) => m.end), 'a dead end stays open')
+  const t = grid(['.|||.', '.|||.', '-----', '-----', '-----'])
+  assert.ok(!roadMarks(t, 4, 3).some((m) => m.end), 'a T is no corner')
+})

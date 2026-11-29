@@ -251,7 +251,7 @@ const ByggeklodserGame: React.FC = () => {
   const quiet = useRef(false)
   // A ROAD stroke (asphalt lays 3-wide pieces) waits for the finger's direction: the first piece is laid at
   // once facing the camera and re-laid along the finger when it reaches the next cell.
-  const stroke = useRef<{ seen: Set<string>; n: number; lastSound: number; road?: { first: { x: number; z: number }; before: BlockWorld; dir?: { x: number; z: number } } } | null>(null)
+  const stroke = useRef<{ seen: Set<string>; n: number; lastSound: number; road?: { first: { x: number; z: number }; before: BlockWorld; dir?: { x: number; z: number }; line?: { x: number; z: number }; last?: { x: number; z: number } } } | null>(null)
   const canPaint = tool === 'eraser' || !!pieceInfo(held.kind).paint
   const onPaint = (target: Target | null, phase: 'start' | 'move' | 'end') => {
     if (confirmOpen) return
@@ -293,19 +293,39 @@ const ByggeklodserGame: React.FC = () => {
         if (place({ on: 'island', x: road.first.x, z: road.first.z }, heldRef.current, road.dir)) s.n += 1
         quiet.current = false
       }
-      const on = road.dir.x ? { x: target.x, z: road.first.z } : { x: road.first.x, z: target.z }
-      if (on.x === road.first.x && on.z === road.first.z) return
-      // The finger over its own road lays nothing (and never turns a piece).
-      if (blockAt(worldRef.current, { x: on.x, y: -1, z: on.z })?.kind === 'asphalt') return
-      quiet.current = true
-      const ok = place({ on: 'island', x: on.x, z: on.z }, heldRef.current, road.dir)
-      quiet.current = false
-      if (!ok) return
-      s.n += 1
-      const now = performance.now()
-      if (now - s.lastSound > 90) {
-        s.lastSound = now
-        sfx.play('block-place')
+      // TURNING mid-drag (owner 2026-11-29: "keep holding and change direction"): once the finger is two
+      // cells off the line, sideways, the road turns there - a new straight line from the last cell laid,
+      // which the corner rule joins flush.
+      const line = road.line ?? road.first
+      const last = road.last ?? road.first
+      const side = road.dir.x ? target.z - line.z : target.x - line.x
+      const ahead = road.dir.x ? (target.x - last.x) * road.dir.x : (target.z - last.z) * road.dir.z
+      if (Math.abs(side) >= 2 && Math.abs(side) > Math.abs(ahead)) {
+        road.dir = road.dir.x ? { x: 0, z: Math.sign(side) } : { x: Math.sign(side), z: 0 }
+        road.line = last
+      }
+      const ln = road.line ?? road.first
+      const on = road.dir.x ? { x: target.x, z: ln.z } : { x: ln.x, z: target.z }
+      // Every cell from the last one to here, in order (a fast finger skips none).
+      const from = road.last ?? road.first
+      const steps = road.dir.x ? Math.abs(on.x - from.x) : Math.abs(on.z - from.z)
+      const sx = Math.sign(on.x - from.x), sz = Math.sign(on.z - from.z)
+      const cells = from.x === on.x || from.z === on.z ? Array.from({ length: steps }, (_, k) => ({ x: from.x + sx * (k + 1), z: from.z + sz * (k + 1) })) : [on]
+      if (!cells.length) return
+      road.last = on
+      for (const c of cells) {
+        // The finger over its own road lays nothing (and never turns a piece).
+        if (blockAt(worldRef.current, { x: c.x, y: -1, z: c.z })?.kind === 'asphalt') continue
+        quiet.current = true
+        const ok = place({ on: 'island', x: c.x, z: c.z }, heldRef.current, road.dir)
+        quiet.current = false
+        if (!ok) continue
+        s.n += 1
+        const now = performance.now()
+        if (now - s.lastSound > 90) {
+          s.lastSound = now
+          sfx.play('block-place')
+        }
       }
       return
     }

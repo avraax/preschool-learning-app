@@ -133,6 +133,17 @@
     check('redo: Gentag puts the undone road back', count() - n0 === 3, `${n0}→${count()}`)
     press('[data-krea-control=undo]'); await sleep(200)
     check('redo: undo again leaves it as before', count() === n0, `${n0}→${count()}`)
+    // Owner 2026-11-29: hold, drag and TURN without lifting - the road (and a lawn) follow round the corner.
+    const lStroke = async (pts) => { const a0 = at(...pts[0]); ev('pointerdown', a0.x, a0.y); await sleep(600); for (let i = 1; i < pts.length; i++) { const p0 = at(...pts[i - 1]), p1 = at(...pts[i]); for (let k = 1; k <= 10; k++) { ev('pointermove', p0.x + (p1.x - p0.x) * k / 10, p0.y + (p1.y - p0.y) * k / 10); await sleep(25) } } const e = at(...pts[pts.length - 1]); ev('pointerup', e.x, e.y); await sleep(300) }
+    const road = (x, z) => cells().split(' ').some((k) => k.startsWith(`${x},-1,${z}:`))
+    await lStroke([[2, 0, 9], [7, 0, 9], [7, 0, 12]])
+    check('road: one drag turns a corner (both legs laid)', road(5, 9) && road(7, 12), cells())
+    press('[data-krea-control=undo]'); await sleep(200)
+    check('road: the turning stroke is ONE undo', count() === n0, `${n0}→${count()}`)
+    press('[data-blocks-special=grass]'); await sleep(80)
+    await lStroke([[2, 0, 9], [6, 0, 9], [6, 0, 12]])
+    check('paint: a lawn follows the finger round a corner', road(4, 9) && road(6, 11), cells())
+    press('[data-krea-control=undo]'); await sleep(200)
   }
   await tabTo('dyr'); press('[data-blocks-special=cow]'); await sleep(80)
   await tap(at(9, 0, 10))
