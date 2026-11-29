@@ -67,7 +67,7 @@ import {
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { blockCells, DOOR_H, DOOR_W, MATERIAL_KINDS, MAX_BLOCKS, isMaterial, ridgeAlongX, type Block, type BlockKind, type Cell, type MaterialKind, type Target } from '../blockWorld.ts'
 import { pieceInfo } from '../blockKinds.ts'
-import { ROAD_EDGE_INSET, roadMarks } from '../roadMarks.ts'
+import { laneOf, ROAD_EDGE_INSET, roadMarks } from '../roadMarks.ts'
 import { DRIFTERS, driftAt, isDrifter, settleAt } from '../drift.ts'
 import { bridgeDeck, buildModel, fenceParts, FLAG, flagCloth, MODEL_KINDS, roofPrism, steppingStones, tileQuarter, windowParts } from './models.ts'
 import { paintGrassTop, soilFill } from '../materialArt.ts'
@@ -716,6 +716,8 @@ export class BlockScene {
   private readonly roadTeeth: Layer
   /** "x,z" of every bridge — a piece there stands on its planks. */
   private bridgeCells = new Set<string>()
+  /** A vehicle in a road's outer cell is drawn in the middle of its LANE (a quarter cell in), by cell "x,z". */
+  private laneShift = new Map<string, { x: number; z: number }>()
   /**
    * FLOATERS drifting on the pond (owner 2026-11-29, `drift.ts`): each one's instances, re-drawn on the
    * pond's own frames - the world never changes. `floatSince`: when each started (it eases in).
@@ -1349,6 +1351,11 @@ export class BlockScene {
     const p = this.centre(cell)
     if (pieceInfo(block.kind).shape === 'tile') return out.makeTranslation(p.x, TILE_Y, p.z)
     p.y += lift + 0.5 * (s - 1) - this.sinkAt(cell, block.kind) + (cell.y === 0 && this.bridgeCells.has(`${cell.x},${cell.z}`) ? BRIDGE_DECK : 0)
+    // A vehicle drives in the middle of its lane.
+    if (cell.y === 0 && pieceInfo(block.kind).tab === 'trafik') {
+      const ls = this.laneShift.get(`${cell.x},${cell.z}`)
+      if (ls) p.add(new Vector3(ls.x, 0, ls.z))
+    }
     q.setFromEuler(new Euler(0, facingAngle(block.facing) + spin, 0))
     if (block.hung) p.add(new Vector3(0, 0, PANEL_OUT).applyQuaternion(q))
     // A door or window IN the wall line stands flush with the wall's FRONT face (the side it faces): centred
@@ -1570,6 +1577,13 @@ export class BlockScene {
     // Which way each road cell runs (its facing), for the markings.
     const roadAxis = new Map<string, 'x' | 'z'>()
     for (const { cell, block } of list) if (cell.y === -1 && block.kind === 'asphalt') roadAxis.set(`${cell.x},${cell.z}`, block.facing === 'px' || block.facing === 'nx' ? 'x' : 'z')
+    // Lanes: a 3-wide road's two outer cells, each lane's middle a quarter cell in from the cell's.
+    this.laneShift = new Map()
+    for (const [xz, axis] of roadAxis) {
+      const [x, z] = xz.split(',').map(Number)
+      const lane = laneOf((q, r) => roadAxis.get(`${q},${r}`) ?? null, x, z)
+      if (lane) this.laneShift.set(xz, axis === 'x' ? { x: 0, z: lane * 0.25 } : { x: lane * 0.25, z: 0 })
+    }
     // What moves by itself, and where: each water tile, and each flag's cloth near its top.
     this.livelySpheres = []
     for (const xz of this.water) {
@@ -2158,7 +2172,7 @@ export class BlockScene {
         if (h.point.y < -0.05) return null // a side of the slab, not its top
         const cx = Math.floor(h.point.x + this.half + 0.5)
         const cz = Math.floor(h.point.z + this.half + 0.5)
-        return { on: 'island', x: cx, z: cz }
+        return { on: 'island', x: cx, z: cz, fx: h.point.x + this.half + 0.5 - cx, fz: h.point.z + this.half + 0.5 - cz }
       }
     }
     return null

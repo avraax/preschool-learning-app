@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
-import { roadMarks, ROAD_EDGE_INSET } from './roadMarks.ts'
+import { laneOf, roadMarks, ROAD_EDGE_INSET } from './roadMarks.ts'
 
 // '-' a road cell running along x, '|' one running along z.
 const grid = (rows: string[]) => (x: number, z: number) => {
@@ -80,4 +80,13 @@ test('the centre line follows a bend (owner 2026-11-29)', () => {
   // The joining side's cell carries the line across into the z road.
   assert.deepEqual(dashes(3, 2), [{ alongX: false, across: 0, solid: false }])
   assert.deepEqual(dashes(1, 3), [{ alongX: true, across: 0, solid: false }], 'before the corner: a plain dash')
+})
+
+test('lanes: the two outer cells of a 3-wide road - on through a junction too; none in its middle', () => {
+  const r = grid(['......', '------', '------', '------'])
+  assert.deepEqual([1, 2, 3].map((z) => laneOf(r, 2, z)), [1, 0, -1])
+  const t = grid(['.|||.', '.|||.', '-----', '-----', '-----'])
+  assert.equal(laneOf(t, 2, 2), 1, 'the lane runs on past the mouth of a T')
+  assert.equal(laneOf(t, 2, 3), 0)
+  assert.equal(laneOf(t, 0, 2), 1)
 })

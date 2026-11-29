@@ -552,6 +552,17 @@ test('asphalt lays a 3-wide road in one tap: runs away from the viewer, continue
   const er = removeBlock(w, { x: 4, y: -1, z: 6 })!
   assert.deepEqual(roads(er), ['4,5', '5,5', '6,5'])
   assert.deepEqual(undo(er)!.cells, w.cells)
+  // A car tapped on the road's MIDDLE snaps to the lane on that side (keeping right), else the other lane.
+  const golf: Held = { kind: 'golf', color: 'roed' }
+  const tapAt = (ww: BlockWorld, fx: number) => resolvePlacement(ww, { on: 'island', x: 5, z: 5, fx, fz: 0.5 }, golf, T)
+  const lo = placed(tapAt(w, 0.2))
+  assert.equal(blockAt(lo, { x: 4, y: 0, z: 5 })?.facing, 'pz', 'tapped left of the line: the -x lane, heading +z')
+  assert.ok(!blockAt(lo, { x: 5, y: 0, z: 5 }), 'never on the centre line')
+  const hi = placed(tapAt(w, 0.8))
+  assert.equal(blockAt(hi, { x: 6, y: 0, z: 5 })?.facing, 'nz', 'right of the line: the +x lane, heading -z')
+  assert.equal(blockAt(placed(tapAt(lo, 0.2)), { x: 6, y: 0, z: 5 })?.kind, 'golf', 'its lane taken: the other lane')
+  const r3 = tapAt(placed(tapAt(lo, 0.8)), 0.5)
+  assert.ok('bounce' in r3 && r3.bounce === 'occupied', 'both lanes taken: no room')
   // A longer road no longer turns: tapping it is a no-op.
   assert.ok('bounce' in resolvePlacement(w, { on: 'island', x: 5, z: 5 }, road, T))
   // A lone piece turns round its middle.

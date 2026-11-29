@@ -61,6 +61,16 @@ function shapeAt(road: (x: number, z: number) => 'x' | 'z' | null, x: number, z:
   return { axis, alongX, lo, hi, total, split, width, i, openLo, openHi, bend, plaza: total > MAX_WIDTH && !split }
 }
 
+/**
+ * Which LANE a road cell is: +1 the low-side lane (its middle lies toward +across), -1 the high-side lane,
+ * 0 the middle or not a whole 3-wide road. Lanes run on through a junction's rows.
+ */
+export function laneOf(road: (x: number, z: number) => 'x' | 'z' | null, x: number, z: number): 0 | 1 | -1 {
+  const sh = shapeAt(road, x, z)
+  if (!sh || sh.plaza || sh.width !== 3) return 0
+  return sh.i === 0 ? 1 : sh.i === 2 ? -1 : 0
+}
+
 /** `road(x, z)`: null for no road there, else which way that cell runs. */
 export function roadMarks(road: (x: number, z: number) => 'x' | 'z' | null, x: number, z: number): RoadMark[] {
   const sh = shapeAt(road, x, z)

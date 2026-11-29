@@ -53,7 +53,8 @@ export type Held = { kind: BlockKind; color: CrayonColor }
 
 /** What a tap or a drop landed on, as the scene's raycast reports it (§4.5). */
 export type Target =
-  | { on: 'island'; x: number; z: number }
+  /** `fx`/`fz`: where in the cell the tap landed (0..1), when known - a car tapped on a road's middle takes the lane on that side. */
+  | { on: 'island'; x: number; z: number; fx?: number; fz?: number }
   | { on: 'block'; cell: Cell; normal: Cell }
 
 /** One cell's change. `before`/`after` undefined = empty. */
@@ -438,6 +439,23 @@ const crossOf = (w: BlockWorld, x: number, z: number, alongX: boolean): Cell[] =
 }
 
 /**
+ * Where a vehicle tapped at `c` goes: `c` itself off a road or in a lane; on a 3-wide road's MIDDLE cell, the
+ * free lane on the side the tap landed (`fx`/`fz`, 0..1 in the cell), else the other lane; null if both lanes
+ * there are taken.
+ */
+const laneFor = (w: BlockWorld, c: Cell, fx?: number, fz?: number): Cell | null => {
+  const b = blockAt(w, { x: c.x, y: -1, z: c.z })
+  if (c.y !== 0 || b?.kind !== 'asphalt') return c
+  const alongX = roadAlongX(b.facing)
+  const cross = crossOf(w, c.x, c.z, alongX)
+  if (cross.length !== ROAD_WIDTH || cross.findIndex((q) => q.x === c.x && q.z === c.z) !== 1) return c
+  const f = (alongX ? fz : fx) ?? 0.5
+  const order = f < 0.5 ? [cross[0], cross[2]] : [cross[2], cross[0]]
+  const free = order.map((q) => ({ x: q.x, y: 0, z: q.z })).find((q) => !blockAt(w, q))
+  return free ?? null
+}
+
+/**
  * A vehicle set on a road drives ALONG it, keeping right as in Denmark (owner 2026-11-29: cars stood across
  * the lanes): the lane on the right of the way it drives. The middle cell faces the +axis way. Null off a road.
  */
@@ -590,7 +608,14 @@ const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number 
     return wrap([change(c, undefined, { kind: held.kind, color: held.color, facing: facingFor(t, cam) })])
   }
   // NEVER a replace (owner QHYV8): the piece goes in the empty cell across the tapped face, or nowhere.
-  const base = targetCell(t)
+  let base = targetCell(t)
+  // A VEHICLE tapped on a road's MIDDLE (its centre line) snaps to a lane (owner 2026-11-29: "cars snap to
+  // a lane, right lane facing forward") - the lane on the side of the tap, else the other one.
+  if (t.on === 'island' && info.tab === 'trafik' && !info.onWater) {
+    const lane = laneFor(w, base, t.fx, t.fz)
+    if (lane === null) return 'occupied'
+    base = lane
+  }
   if (!inBounds(w, base)) return base.y >= w.heightCap ? 'too-high' : 'outside'
   if (blockAt(w, base)) return 'occupied'
   if (blockCount(w) >= MAX_BLOCKS) return 'full'
