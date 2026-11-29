@@ -44,13 +44,18 @@ test('a 2-wide strip: edges only; a junction keeps the far edge; a plaza stays p
 test('hajtænder: the side road gives way at a T and a +, not at a plain corner', () => {
   // Side road (|) meets the main road (-) from above: its last row gets teeth pointing at the main road (+z).
   const t = grid(['.|||.', '.|||.', '-----', '-----', '-----'])
-  for (const x of [1, 2, 3]) assert.ok(roadMarks(t, x, 1).some((m) => m.teeth === 1), `teeth at ${x},1`)
+  // Only the INCOMING half: heading +z (towards the main road) the driver keeps right = the -x side. So
+  // the low cell whole, the middle cell's low half, nothing on the high cell (owner 2026-11-29).
+  const tooth = (x: number) => roadMarks(t, x, 1).find((m) => m.teeth === 1)
+  assert.deepEqual([tooth(1)?.half ?? (tooth(1) ? 'whole' : 'none'), tooth(2)?.half, tooth(3) ? 'some' : 'none'], ['whole', -1, 'none'])
   assert.ok(!roadMarks(t, 2, 0).some((m) => m.teeth), 'only the mouth row')
   // A corner: the main road stops at the side road's edge - no teeth.
   const L = grid(['..|||', '..|||', '-----', '-----', '-----'])
   assert.ok(!roadMarks(L, 3, 1).some((m) => m.teeth), 'no teeth at a corner')
   // A +: the crossing road gives way on both sides; the middle stays plain.
   const plus = grid(['.|||.', '-----', '-----', '-----', '.|||.'])
-  assert.ok(roadMarks(plus, 2, 0).some((m) => m.teeth === 1) && roadMarks(plus, 2, 4).some((m) => m.teeth === -1))
+  // From above (heading +z, keep right = -x) the low cell; from below (heading -z, right = +x) the high cell.
+  assert.ok(roadMarks(plus, 1, 0).some((m) => m.teeth === 1 && !m.half) && roadMarks(plus, 3, 4).some((m) => m.teeth === -1 && !m.half))
+  assert.ok(!roadMarks(plus, 3, 0).some((m) => m.teeth) && !roadMarks(plus, 1, 4).some((m) => m.teeth))
   assert.deepEqual(roadMarks(plus, 2, 2), [])
 })

@@ -7,8 +7,9 @@
 //     3 is roads side by side, each with its own lines; any other wider patch (a plaza) stays plain.
 //   - JUNCTIONS as in Denmark (owner 2026-11-29: "why don't the stripes continue?"): the main road keeps
 //     its centre dash past a T, only its edge line breaks at the side road's mouth; a + crossing's middle
-//     stays plain. The SIDE road ends in HAJTÆNDER (give-way triangles) where it meets a road that runs on
-//     past it on both sides (a T or a +) - not at a plain corner.
+//     stays plain. The SIDE road ends in HAJTÆNDER (give-way triangles) across its incoming half (the lane
+//     driving in, keeping right) where it meets a road running on past it on both sides (a T or a +) -
+//     not at a plain corner.
 //   - A solid edge line on each outer side (width >= 2); the dashed centre line only in the middle cell of
 //     a whole 3-wide road (lanes on the two outer cells). A lone leftover cell stays plain.
 
@@ -21,6 +22,8 @@ export interface RoadMark {
   solid: boolean
   /** HAJTÆNDER at the cell's end towards the main road, which lies this way (+1/-1) along the run. */
   teeth?: 1 | -1
+  /** Teeth on only this half of the cell (−1 the low side across, +1 the high side); absent = the whole cell. */
+  half?: 1 | -1
 }
 
 /** Room for the edge line inside the cell's outer edge. */
@@ -64,7 +67,15 @@ export function roadMarks(road: (x: number, z: number) => 'x' | 'z' | null, x: n
     const main = road(ax, az)
     if (!main || main === axis) continue
     const past = (o: number) => road(alongX ? ax : ax + o, alongX ? az + o : az) === main
-    if (past(-lo - 1) && past(hi + 1)) marks.push({ alongX, across: 0, solid: false, teeth: s })
+    if (!(past(-lo - 1) && past(hi + 1))) continue
+    // Only across the INCOMING half - the lane driving towards the main road, on its right (Denmark,
+    // owner 2026-11-29: "only supposed to go half way over"). Heading +x the right is +z (high side);
+    // heading +z it is -x (low side).
+    const lowIn = alongX ? s < 0 : s > 0
+    const mid = width / 2
+    const from = lowIn ? i : width - 1 - i // this cell's distance into the road from the incoming side
+    if (from + 1 <= mid) marks.push({ alongX, across: 0, solid: false, teeth: s })
+    else if (from < mid) marks.push({ alongX, across: 0, solid: false, teeth: s, half: lowIn ? -1 : 1 })
   }
   return marks
 }

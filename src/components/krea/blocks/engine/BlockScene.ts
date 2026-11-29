@@ -1473,6 +1473,7 @@ export class BlockScene {
               const along = mk.teeth * 0.36
               const tip = mk.alongX ? (mk.teeth > 0 ? -Math.PI / 2 : Math.PI / 2) : mk.teeth > 0 ? Math.PI : 0
               for (const o of [-0.22, 0.22]) {
+                if (mk.half && Math.sign(o) !== mk.half) continue
                 const tx = p.x + (mk.alongX ? along : o), tz = p.z + (mk.alongX ? o : along)
                 this.roadTeeth.add(cell, new Matrix4().makeRotationY(tip).setPosition(tx, TILE_Y + 0.003, tz))
               }
