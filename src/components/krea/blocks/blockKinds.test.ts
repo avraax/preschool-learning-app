@@ -45,7 +45,7 @@ test('the owner\'s piece decisions: window 2×2, door 2×3, what turns, what tak
   assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).soilOnly), ['carrot', 'cabbage'])
   assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).paint).sort(), [...piecesInTab('underlag').filter((k) => pieceInfo(k).shape === 'tile'), 'fence', 'hedge'].sort())
   assert.deepEqual(piecesInTab('legeplads'), ['swing', 'slide', 'sandbox', 'trampoline', 'tent', 'bench', 'lamp'])
-  assert.deepEqual(piecesInTab('trafik'), ['car', 'tractor', 'bike', 'boat'])
+  assert.deepEqual(piecesInTab('trafik'), ['car', 'golf', 'tractor', 'bike', 'boat'])
   assert.deepEqual(piecesInTab('dyr'), ['cow', 'pig', 'sheep', 'horse', 'hen', 'dog', 'cat', 'rabbit', 'duck', 'frog', 'fish'])
   assert.deepEqual(piecesInTab('folk'), ['man', 'woman', 'boy', 'girl', 'baby', 'grandma', 'grandpa'])
   assert.deepEqual(piecesInTab('natur'), ['appleTree', 'pine', 'bush', 'hedge', 'flower', 'sunflower', 'mushroom', 'carrot', 'cabbage', 'rock'])

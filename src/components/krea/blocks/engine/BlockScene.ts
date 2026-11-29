@@ -66,6 +66,7 @@ import {
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { blockCells, DOOR_H, DOOR_W, MATERIAL_KINDS, MAX_BLOCKS, isMaterial, ridgeAlongX, type Block, type BlockKind, type Cell, type MaterialKind, type Target } from '../blockWorld.ts'
 import { pieceInfo } from '../blockKinds.ts'
+import { roadMarks } from '../roadMarks.ts'
 import { bridgeDeck, buildModel, fenceParts, FLAG, flagCloth, MODEL_KINDS, roofPrism, steppingStones, tileQuarter, windowParts } from './models.ts'
 import { paintGrassTop, soilFill } from '../materialArt.ts'
 import { rng } from '../../canvas/brushes.ts'
@@ -207,7 +208,7 @@ const CONTACT_SCALE: Partial<Record<BlockKind, number>> = {
   cow: 0.6, pig: 0.55, sheep: 0.55, horse: 0.6, hen: 0.34, dog: 0.45, cat: 0.38, rabbit: 0.38, duck: 0.38, frog: 0.42,
   sunflower: 0.26, mushroom: 0.3, car: 0.55, tractor: 0.58, bike: 0.4, bench: 0.62, lamp: 0.22, swing: 1.1, slide: 1.1,
   sandbox: 0.7, trampoline: 0.62, flag: 0.2, mailbox: 0.24, tent: 0.75,
-  man: 0.42, woman: 0.42, boy: 0.36, girl: 0.36, baby: 0.34, grandma: 0.42, grandpa: 0.42, fence: 0.5,
+  man: 0.3, woman: 0.3, boy: 0.25, girl: 0.25, baby: 0.24, grandma: 0.3, grandpa: 0.3, fence: 0.5, golf: 0.6,
 }
 /**
  * WATERY (owner 2026-11-28: "looks better but too stiff and not watery"): the pond's colour is painted per
@@ -1453,11 +1454,13 @@ export class BlockScene {
           // The bank: the same quarter a little larger, under the water - its rim is the shore.
           if (look === 'water') (round ? this.bank.round : this.bank.square).add(cell, q.clone().multiply(new Matrix4().makeScale(POND_BANK.scale, 1, POND_BANK.scale)).setPosition(p.x, TILE_Y - 0.002, p.z))
         }
-        // Asphalt that runs straight in one axis gets a dashed centre line (a road reads as a road).
+        // Asphalt reads as a ROAD at any width (`roadMarks`, owner KZR8Y): a dashed centre line, and from two
+        // cells wide a solid white edge line each side - a 3-wide road has a lane on each outer cell.
         if (kind === 'asphalt') {
-          const ew = tileSet.get(`${cell.x + 1},${cell.z}`) === 'asphalt' || tileSet.get(`${cell.x - 1},${cell.z}`) === 'asphalt'
-          const ns = tileSet.get(`${cell.x},${cell.z + 1}`) === 'asphalt' || tileSet.get(`${cell.x},${cell.z - 1}`) === 'asphalt'
-          if (ew !== ns) this.roadLines.add(cell, new Matrix4().makeRotationY(ew ? Math.PI / 2 : 0).setPosition(p.x, TILE_Y + 0.003, p.z))
+          for (const mk of roadMarks((x, z) => tileSet.get(`${x},${z}`) === 'asphalt', cell.x, cell.z)) {
+            const shape = new Matrix4().makeRotationY(mk.alongX ? Math.PI / 2 : 0).multiply(new Matrix4().makeScale(mk.solid ? 0.6 : 1, 1, mk.solid ? 1 / 0.42 : 1))
+            this.roadLines.add(cell, shape.setPosition(p.x + (mk.alongX ? 0 : mk.across), TILE_Y + 0.003, p.z + (mk.alongX ? mk.across : 0)))
+          }
         }
         continue
       }
@@ -1655,7 +1658,7 @@ export class BlockScene {
         // … the icons don't go outside the chip"); people keep the tallest's distance, so they stay to scale.
         const mid = lo.clone().add(hi).multiplyScalar(0.5)
         const folk = pieceInfo(it.kind).tab === 'folk'
-        const radius = folk ? new Vector3(0.9, 1.92, 0.9).length() / 2 : new Vector3().subVectors(hi, lo).length() / 2
+        const radius = folk ? new Vector3(0.6, 1.04, 0.6).length() / 2 : new Vector3().subVectors(hi, lo).length() / 2
         const dist = (radius / Math.sin((cam.fov * Math.PI) / 360)) * (folk ? 0.95 : 1.12)
         // Stairs from the SIDE, so the steps show in profile (owner: "stairs or roof?").
         const az = it.kind === 'stairs' ? 1.15 : 0.5, el = it.kind === 'stairs' ? 0.38 : 0.32

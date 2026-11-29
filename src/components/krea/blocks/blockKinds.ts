@@ -100,13 +100,14 @@ export const PIECES = {
   duck: obj('dyr'),
   frog: obj('dyr'),
   fish: { ...obj('dyr'), onWater: true },
-  man: obj('folk', 2),
-  woman: obj('folk', 2),
-  boy: obj('folk', 2),
-  girl: obj('folk', 2),
+  // ONE cell tall (owner KZR8Y 2026-11-29: "Menneskerne er for store" beside the cars and the road).
+  man: obj('folk'),
+  woman: obj('folk'),
+  boy: obj('folk'),
+  girl: obj('folk'),
   baby: obj('folk'),
-  grandma: obj('folk', 2),
-  grandpa: obj('folk', 2),
+  grandma: obj('folk'),
+  grandpa: obj('folk'),
   // Round 2 (owner 2026-11-28): no catch-all tab, every tab ONE theme a child sees in its picture — what
   // stands at a house (postkasse, flagstang) is Hus; the playground (with its bench and lamp) is Legeplads.
   mailbox: obj('hus'),
@@ -120,6 +121,8 @@ export const PIECES = {
   bench: obj('legeplads'),
   lamp: obj('legeplads', 2),
   car: obj('trafik', 1, true),
+  // The family's black VW Golf 7 GTE (owner KZR8Y): its own colours, so not tinted.
+  golf: obj('trafik'),
   tractor: obj('trafik'),
   bike: obj('trafik'),
   boat: { ...obj('trafik', 1, true), onWater: true },

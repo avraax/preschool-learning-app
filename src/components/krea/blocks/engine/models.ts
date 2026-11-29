@@ -117,6 +117,13 @@ const C = {
   stair: '#CFC4B4',
   flowerMid: '#F6C945',
   stem: '#5C9A47',
+  golfBlack: '#2B2F35',
+  golfGlass: '#6E8DA3',
+  gteBlue: '#2A84E0',
+  tyre: '#1E1E20',
+  rim: '#C3C8CE',
+  lightWhite: '#EEF4F8',
+  tailRed: '#C8282E',
 } as const
 
 /** Four legs under a body, `h` tall from the floor. */
@@ -341,6 +348,42 @@ const MODELS: Partial<Record<BlockKind, () => Model>> = {
     ]),
     tinted: merge([cuboid(0.62, 0.22, 0.86, C.white, { y: -0.26 }), cuboid(0.56, 0.06, 0.48, C.white, { y: 0.01, z: -0.05 })]),
   }),
+  golf: () => ({
+    // The family's own car (owner KZR8Y 2026-11-29: "en sort VW Golf 7 GTE fra 2015 … en bil som vi har"):
+    // a black five-door hatchback - long bonnet, cabin to the back, a short raked tailgate - with the GTE's
+    // blue: the stripe across the grille into the headlights, and the C-shaped LED lights in the bumper.
+    // Silver rims, wide red tail lights, no badge. Front towards +z.
+    fixed: merge([
+      ...[[-0.29, 0.29], [0.29, 0.29], [-0.29, -0.28], [0.29, -0.28]].flatMap(([x, z]) => [
+        tube(0.1, 0.08, C.tyre, { x, y: -0.4, z, rz: Math.PI / 2 }),
+        tube(0.06, 0.085, C.rim, { x, y: -0.4, z, rz: Math.PI / 2 }),
+      ]),
+      // Low body to the beltline, the bonnet sloping a little to the nose.
+      cuboid(0.62, 0.18, 0.92, C.golfBlack, { y: -0.34 }),
+      cuboid(0.6, 0.03, 0.34, C.golfBlack, { y: -0.245, z: 0.28, rx: 0.08 }),
+      // The cabin, set back: side glass, a raked windscreen, a thick C-pillar, a short raked tailgate, the roof.
+      cuboid(0.54, 0.13, 0.44, C.golfGlass, { y: -0.185, z: -0.19 }),
+      cuboid(0.54, 0.185, 0.02, C.golfGlass, { y: -0.185, z: 0.06, rx: -0.785 }),
+      cuboid(0.545, 0.13, 0.02, C.golfBlack, { y: -0.185, z: -0.13 }),
+      cuboid(0.548, 0.13, 0.1, C.golfBlack, { y: -0.185, z: -0.35 }),
+      cuboid(0.54, 0.145, 0.02, C.golfGlass, { y: -0.185, z: -0.43, rx: 0.43 }),
+      cuboid(0.56, 0.03, 0.42, C.golfBlack, { y: -0.11, z: -0.2 }),
+      cuboid(0.05, 0.03, 0.05, C.golfBlack, { x: -0.33, y: -0.23, z: 0.07 }),
+      cuboid(0.05, 0.03, 0.05, C.golfBlack, { x: 0.33, y: -0.23, z: 0.07 }),
+      // The front: headlights joined by the blue grille stripe, the C lights low in the bumper.
+      cuboid(0.13, 0.04, 0.012, C.lightWhite, { x: -0.21, y: -0.29, z: 0.462 }),
+      cuboid(0.13, 0.04, 0.012, C.lightWhite, { x: 0.21, y: -0.29, z: 0.462 }),
+      cuboid(0.3, 0.014, 0.012, C.gteBlue, { y: -0.285, z: 0.463 }),
+      ...[-1, 1].flatMap((s) => [
+        cuboid(0.07, 0.014, 0.012, C.lightWhite, { x: s * 0.22, y: -0.36, z: 0.462 }),
+        cuboid(0.014, 0.044, 0.012, C.lightWhite, { x: s * 0.25, y: -0.378, z: 0.462 }),
+        cuboid(0.07, 0.014, 0.012, C.lightWhite, { x: s * 0.22, y: -0.396, z: 0.462 }),
+      ]),
+      // The back: wide red tail lights.
+      cuboid(0.15, 0.04, 0.012, C.tailRed, { x: -0.21, y: -0.29, z: -0.462 }),
+      cuboid(0.15, 0.04, 0.012, C.tailRed, { x: 0.21, y: -0.29, z: -0.462 }),
+    ]),
+  }),
   tractor: () => ({
     // A classic green tractor: big wheels behind, small in front, a cab with windows, a pipe on the hood.
     fixed: merge([
@@ -460,13 +503,13 @@ const MODELS: Partial<Record<BlockKind, () => Model>> = {
     fixed: merge([cuboid(0.2, 0.36, 0.02, C.brownDark, { y: -0.32, z: 0.24, rx: -0.5 })]),
     tinted: merge([part(new ConeGeometry(0.5, 0.8, 4), C.white, { y: -0.1, ry: Math.PI / 4 })]),
   }),
-  man: () => person({ tall: 1.85, top: C.shirt2, legs: C.trousers2, skin: C.skin, hair: C.hair, style: 'short' }),
-  woman: () => person({ tall: 1.75, top: C.blouse, legs: C.skin2, skin: C.skin2, hair: C.hairDark, style: 'long', dress: C.dress }),
-  boy: () => person({ tall: 1.2, top: C.shirt3, legs: C.trousers, skin: C.skin4, hair: C.hairDark, style: 'short' }),
-  girl: () => person({ tall: 1.15, top: C.yellow, legs: C.skin, skin: C.skin, hair: C.hairBlond, style: 'pigtails', dress: C.pinkDeep }),
+  man: () => person({ tall: 0.98, top: C.shirt2, legs: C.trousers2, skin: C.skin, hair: C.hair, style: 'short' }),
+  woman: () => person({ tall: 0.93, top: C.blouse, legs: C.skin2, skin: C.skin2, hair: C.hairDark, style: 'long', dress: C.dress }),
+  boy: () => person({ tall: 0.68, top: C.shirt3, legs: C.trousers, skin: C.skin4, hair: C.hairDark, style: 'short' }),
+  girl: () => person({ tall: 0.65, top: C.yellow, legs: C.skin, skin: C.skin, hair: C.hairBlond, style: 'pigtails', dress: C.pinkDeep }),
   baby: () => baby(),
-  grandma: () => person({ tall: 1.65, top: C.cardigan, legs: C.skin, skin: C.skin, hair: C.grey, style: 'bun', dress: C.lilac }),
-  grandpa: () => person({ tall: 1.75, top: C.brown, legs: C.trousers2, skin: C.skin4, hair: C.grey, style: 'short', cane: true }),
+  grandma: () => person({ tall: 0.88, top: C.cardigan, legs: C.skin, skin: C.skin, hair: C.grey, style: 'bun', dress: C.lilac }),
+  grandpa: () => person({ tall: 0.93, top: C.brown, legs: C.trousers2, skin: C.skin4, hair: C.grey, style: 'short', cane: true }),
   stairs: () => ({
     // Facing +z: the low step at the front, climbing back towards −z (onto the block behind). Each step's
     // TREAD is a lighter shade than its riser, so the steps read as steps, not three stacked slabs
@@ -560,7 +603,8 @@ type Look = {
 }
 
 /**
- * A person, standing in a 2-cell column (owner 2026-11-28: "a man, a woman, a girl, a boy and a baby",
+ * A person, standing in ONE cell (owner KZR8Y 2026-11-29: people were two cells tall and dwarfed the cars;
+ * an adult is now about one cell, a child two thirds) (owner 2026-11-28: "a man, a woman, a girl, a boy and a baby",
  * their own tab). One body plan, told apart the way a child tells people apart: height, a dress or
  * trousers, the hair (short, long, pigtails, a grey bun), a cane. Skin tones vary across the set.
  */
@@ -603,8 +647,8 @@ function person(o: Look): Model {
 
 /** A baby, SITTING (one cell): a round body in a romper, a big head, stubby legs forward, a wisp of hair. */
 function baby(): Model {
-  return {
-    fixed: merge([
+  // Scaled about the floor to sit beside the one-cell grown-ups (KZR8Y).
+  const g = merge([
       ball(0.19, C.romper, { y: -0.32, sy: 0.9 }),
       ball(0.08, C.romper, { x: -0.09, y: -0.43, z: 0.15, sz: 1.5 }),
       ball(0.08, C.romper, { x: 0.09, y: -0.43, z: 0.15, sz: 1.5 }),
@@ -614,8 +658,10 @@ function baby(): Model {
       ball(0.06, C.hair, { y: 0.1, z: -0.02, sy: 0.6 }),
       ...eyes(-0.02, 0.15, 0.055, 0.018),
       ball(0.025, C.pinkDeep, { y: -0.08, z: 0.155, sx: 1.4, sy: 0.6 }),
-    ]),
-  }
+  ])
+  const s = 0.62
+  g.scale(s, s, s).translate(0, FLOOR * (1 - s), 0)
+  return { fixed: g }
 }
 
 /** The model for a kind, built once per scene (null for kinds the scene draws otherwise). */

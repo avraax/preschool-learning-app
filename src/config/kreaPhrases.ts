@@ -69,7 +69,7 @@ export const BLOCK_NEW_PIECE_NAME = {
   appleTree: 'æbletræ', pine: 'grantræ', bush: 'busk', flower: 'blomst', rock: 'klippe', water: 'vand', path: 'sti',
   cow: 'ko', pig: 'gris', sheep: 'får', horse: 'hest', hen: 'høne', dog: 'hund', cat: 'kat', rabbit: 'kanin', duck: 'and', frog: 'frø',
   sunflower: 'solsikke', mushroom: 'svamp', fish: 'fisk',
-  boat: 'båd', car: 'bil', tractor: 'traktor', bike: 'cykel', bench: 'bænk', lamp: 'lygtepæl', swing: 'gynge', slide: 'rutsjebane',
+  boat: 'båd', car: 'bil', golf: 'golf', tractor: 'traktor', bike: 'cykel', bench: 'bænk', lamp: 'lygtepæl', swing: 'gynge', slide: 'rutsjebane',
   sandbox: 'sandkasse', trampoline: 'trampolin', flag: 'flagstang', mailbox: 'postkasse', tent: 'telt',
   grass: 'græs', soil: 'jord', sand: 'sand', snow: 'sne', asphalt: 'asfalt', paving: 'fliser', stones: 'trædesten', bridge: 'bro',
   grassBlock: 'græsklods', soilBlock: 'jordklods', hedge: 'hæk', carrot: 'gulerod', cabbage: 'kål',

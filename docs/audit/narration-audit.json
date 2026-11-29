@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T08:17:31.985Z",
+  "updatedAt": "2026-11-29T09:13:08.298Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -33496,6 +33496,14 @@
       "text": "underlag",
       "group": "krea",
       "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|golf": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "golf",
+      "group": "krea",
+      "updatedAt": 1795943588298
     }
   }
 }

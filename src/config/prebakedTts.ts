@@ -2119,6 +2119,7 @@ export const PREBAKED_TTS: Record<string, string> = {
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|g": "0715306c7a0541af.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|ged": "241cce6ce3302842.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|glas": "7b84e764c1e542ce.mp3",
+  "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|golf": "5522673a99f15819.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|grantræ": "bce12778aa7d4650.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|gris": "e444df4afd19ee0f.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|grå": "118272e6a49c798c.mp3",
