@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
-import { BLOCK_KINDS, PIECE_TABS, pieceInfo, piecesInTab } from './blockKinds.ts'
+import { BLOCK_KINDS, isVehicle, PIECE_TABS, pieceInfo, piecesInTab } from './blockKinds.ts'
 import { BLOCK_PIECE_NAME, BLOCK_TAB_NAME, allKreaLines } from '../../../config/kreaPhrases.ts'
 
 // Byggeklodser PRD-04: every piece is complete — a tab, a spoken name, something that draws it — and the
@@ -40,16 +40,20 @@ test('the owner\'s piece decisions: window 2×2, door 2×3, what turns, what tak
   // No catch-all tab (owner 2026-11-28): every piece belongs somewhere meaningful.
   assert.deepEqual(PIECE_TABS, ['klodser', 'hus', 'underlag', 'natur', 'legeplads', 'dyr', 'folk', 'trafik'])
   // PRD-05: the ground, the plants and the kitchen garden.
-  assert.deepEqual(piecesInTab('underlag'), ['grass', 'soil', 'sand', 'snow', 'asphalt', 'paving', 'path', 'stones', 'water', 'bridge', 'grassBlock', 'soilBlock'])
-  assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).plant), ['appleTree', 'pine', 'bush', 'flower', 'sunflower', 'mushroom', 'carrot', 'cabbage'])
+  // Regrouped 2026-11-29 (owner): ground cubes in Klodser, flat natural ground in Underlag, roads in Trafik, hedge in Hus.
+  assert.deepEqual(piecesInTab('klodser'), ['cube', 'grassBlock', 'soilBlock'])
+  assert.deepEqual(piecesInTab('underlag'), ['grass', 'soil', 'sand', 'snow', 'stones', 'water'])
+  assert.ok(piecesInTab('underlag').every((k) => pieceInfo(k).shape === 'tile'), 'Underlag is flat only')
+  assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).plant), ['appleTree', 'pine', 'bush', 'mushroom', 'flower', 'sunflower', 'carrot', 'cabbage'])
   assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).soilOnly), ['carrot', 'cabbage'])
-  assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).paint).sort(), [...piecesInTab('underlag').filter((k) => pieceInfo(k).shape === 'tile'), 'fence', 'hedge'].sort())
+  assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).paint).sort(), BLOCK_KINDS.filter((k) => pieceInfo(k).shape === 'tile').concat(['fence', 'hedge']).sort())
   assert.deepEqual(piecesInTab('legeplads'), ['swing', 'slide', 'sandbox', 'trampoline', 'tent', 'bench', 'lamp'])
-  assert.deepEqual(piecesInTab('trafik'), ['car', 'golf', 'tractor', 'bike', 'boat'])
+  assert.deepEqual(piecesInTab('trafik'), ['asphalt', 'bridge', 'paving', 'path', 'car', 'golf', 'tractor', 'bike', 'boat'])
+  assert.deepEqual(BLOCK_KINDS.filter(isVehicle), ['car', 'golf', 'tractor', 'bike'], 'only the cars keep to a lane - never a road tile')
   assert.deepEqual(piecesInTab('dyr'), ['cow', 'pig', 'sheep', 'horse', 'hen', 'dog', 'cat', 'rabbit', 'duck', 'frog', 'fish'])
   assert.deepEqual(piecesInTab('folk'), ['man', 'woman', 'boy', 'girl', 'baby', 'grandma', 'grandpa'])
-  assert.deepEqual(piecesInTab('natur'), ['appleTree', 'pine', 'bush', 'hedge', 'flower', 'sunflower', 'mushroom', 'carrot', 'cabbage', 'rock'])
-  assert.deepEqual(piecesInTab('hus'), ['wood', 'brick', 'stone', 'metal', 'glass', 'window', 'door', 'roof', 'fence', 'mailbox', 'flag'], 'stairs rested (owner 2026-11-29)')
+  assert.deepEqual(piecesInTab('natur'), ['appleTree', 'pine', 'bush', 'rock', 'mushroom', 'flower', 'sunflower', 'carrot', 'cabbage'])
+  assert.deepEqual(piecesInTab('hus'), ['wood', 'brick', 'stone', 'metal', 'glass', 'window', 'door', 'roof', 'fence', 'hedge', 'mailbox', 'flag'], 'stairs rested (owner 2026-11-29)')
 })
 
 // PRD-04 §4.8: ~30 piece layers, most empty — an empty one must cost no draw and upload nothing.
@@ -64,12 +68,15 @@ test('an empty piece layer is hidden and skipped; uploads cover only the instanc
 test('the tray reserves its rows per orientation, so a tab switch never moves the build', () => {
   const tray = GAME.slice(GAME.indexOf('data-blocks-tray\n'), GAME.indexOf('{tab === \'klodser\''))
   const rows = (s: string) => Number(s)
-  const portrait = tray.match(/gridTemplateRows: `repeat\((\d+), \$\{CHIP\}\)`/)
+  const portrait = tray.match(/gridTemplateColumns: `repeat\((\d+), \$\{CHIP\}\)`,\s*gridTemplateRows: `repeat\((\d+), \$\{CHIP\}\)`/)
   const landscape = tray.match(/'@media \(orientation: landscape\)': \{[^\n]*gridTemplateRows: `repeat\((\d+),/)
   const phone = tray.match(/\[PHONE_LANDSCAPE\]: \{[^\n]*gridTemplateRows: `repeat\((\d+),/)
-  assert.ok(portrait && landscape && phone, 'a reserved row count is missing')
-  const need = (cols: number) => Math.max(...PIECE_TABS.map((t) => Math.ceil((t === 'klodser' ? 13 : piecesInTab(t).length) / cols)))
-  assert.ok(rows(portrait[1]) >= need(7), 'portrait reserves too few rows')
+  const phoneP = tray.match(/\[PHONE_PORTRAIT\]: \{ gridTemplateColumns: `repeat\((\d+), \$\{CHIP\}\)`, gridTemplateRows: `repeat\((\d+),/)
+  assert.ok(portrait && landscape && phone && phoneP, 'a reserved row count is missing')
+  // Klodser holds the 13 colour chips (one per colour, not one cube) + its other blocks.
+  const need = (cols: number) => Math.max(...PIECE_TABS.map((t) => Math.ceil((t === 'klodser' ? 12 + piecesInTab(t).length : piecesInTab(t).length) / cols)))
+  assert.ok(rows(portrait[2]) >= need(rows(portrait[1])), 'portrait reserves too few rows')
+  assert.ok(rows(phoneP[2]) >= need(rows(phoneP[1])), 'phone portrait reserves too few rows')
   assert.ok(rows(landscape[1]) >= need(3), 'landscape reserves too few rows')
   assert.ok(rows(phone[1]) >= need(5), 'phone landscape reserves too few rows')
 })

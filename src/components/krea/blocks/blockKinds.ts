@@ -52,12 +52,17 @@ export interface PieceInfo {
 
 const box = (tab: PieceTab, tinted = false): PieceInfo => ({ shape: 'box', tab, w: 1, h: 1, attach: true, turns: false, tinted, support: false })
 const obj = (tab: PieceTab, h = 1, tinted = false): PieceInfo => ({ shape: 'object', tab, w: 1, h, attach: false, turns: true, tinted, support: true })
-const tile = (turns = false): PieceInfo => ({ shape: 'tile', tab: 'underlag', w: 1, h: 1, attach: true, turns, tinted: false, support: false, paint: true })
+const tile = (tab: PieceTab = 'underlag', turns = false): PieceInfo => ({ shape: 'tile', tab, w: 1, h: 1, attach: true, turns, tinted: false, support: false, paint: true })
 const plant = (h = 1, tinted = false, soilOnly = false): PieceInfo => ({ ...obj('natur', h, tinted), plant: true, ...(soilOnly ? { soilOnly: true } : {}) })
 
 /** Every piece, in tray order inside its tab. The order is the tray's order. */
 export const PIECES = {
   cube: box('klodser', true),
+  // Tabs regrouped (owner 2026-11-29): the stackable ground cubes are BLOCKS (Klodser, after the 13 colours);
+  // Underlag is the flat natural ground only; the road surfaces sit in Trafik beside the cars; the hedge is a
+  // garden border beside the fence (Hus) - as a green cube among the trees it read as a stray grass block.
+  grassBlock: box('klodser'),
+  soilBlock: box('klodser'),
   wood: box('hus'),
   brick: box('hus'),
   stone: box('hus'),
@@ -67,31 +72,26 @@ export const PIECES = {
   door: { shape: 'panel', tab: 'hus', w: 2, h: 3, attach: true, turns: true, tinted: false, support: false },
   roof: { shape: 'roof', tab: 'hus', w: 1, h: 1, attach: false, turns: true, tinted: true, support: false },
   fence: { shape: 'panel', tab: 'hus', w: 1, h: 1, attach: false, turns: true, tinted: false, support: true, paint: true },
+  hedge: { ...box('hus'), paint: true },
   // Rested 2026-11-29 (owner: "I don't see where it can be connected naturally" - nothing to climb to yet).
   stairs: { shape: 'stairs', tab: 'hus', w: 1, h: 1, attach: true, turns: true, tinted: false, support: false, rested: true },
-  // Underlag (PRD-05): the ground — flat surfaces laid by tap or by dragging, and two stackable ground blocks.
+  // Underlag (PRD-05): the natural ground — flat surfaces laid by tap or by dragging.
   grass: tile(),
   soil: tile(),
   sand: tile(),
   snow: tile(),
-  asphalt: tile(),
-  paving: tile(),
-  path: tile(),
   stones: tile(),
   water: tile(),
-  bridge: tile(true),
-  grassBlock: box('underlag'),
-  soilBlock: box('underlag'),
+  // Natur: the wild first, then the flowers, then the kitchen garden (soil only).
   appleTree: plant(3),
   pine: plant(3),
   bush: plant(),
-  hedge: { ...box('natur'), paint: true },
+  rock: obj('natur'),
+  mushroom: plant(),
   flower: plant(1, true),
   sunflower: plant(2, true),
-  mushroom: plant(),
   carrot: plant(1, false, true),
   cabbage: plant(1, false, true),
-  rock: obj('natur'),
   cow: obj('dyr'),
   pig: obj('dyr'),
   sheep: obj('dyr'),
@@ -123,6 +123,11 @@ export const PIECES = {
   tent: obj('legeplads', 1, true),
   bench: obj('legeplads'),
   lamp: obj('legeplads', 2),
+  // Trafik: the ways first (the 3-wide road, the bridge, paving, a path), then what drives on them.
+  asphalt: tile('trafik'),
+  bridge: tile('trafik', true),
+  paving: tile('trafik'),
+  path: tile('trafik'),
   car: obj('trafik', 1, true),
   // The family's black VW Golf 7 GTE (owner KZR8Y): its own colours, so not tinted.
   golf: obj('trafik'),
@@ -136,6 +141,8 @@ export const BLOCK_KINDS = Object.keys(PIECES) as BlockKind[]
 export const pieceInfo = (k: BlockKind): PieceInfo => PIECES[k]
 export const piecesInTab = (t: PieceTab): BlockKind[] => BLOCK_KINDS.filter((k) => PIECES[k].tab === t && !(PIECES[k] as PieceInfo).rested)
 /** Pieces with more than one cell (door, window, trees, horse, people) or a roof: anchor + parts. */
+/** A VEHICLE (car, Golf, tractor, bike): keeps to a road's lane. Not the boat, not the road surfaces in its tab. */
+export const isVehicle = (k: BlockKind): boolean => PIECES[k].tab === 'trafik' && PIECES[k].shape === 'object' && !(PIECES[k] as PieceInfo).onWater
 export const isMultiCell = (k: BlockKind): boolean => PIECES[k].shape === 'roof' || PIECES[k].w * PIECES[k].h > 1
 /** Something a panel can line up with, a stair can climb onto, a flank of a gap. */
 export const isSolid = (k: BlockKind): boolean => {

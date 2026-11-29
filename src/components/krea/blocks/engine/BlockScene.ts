@@ -66,7 +66,7 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { blockCells, DOOR_H, DOOR_W, MATERIAL_KINDS, MAX_BLOCKS, isMaterial, ridgeAlongX, type Block, type BlockKind, type Cell, type MaterialKind, type Target } from '../blockWorld.ts'
-import { pieceInfo } from '../blockKinds.ts'
+import { isVehicle, pieceInfo } from '../blockKinds.ts'
 import { laneOf, ROAD_EDGE_INSET, roadMarks } from '../roadMarks.ts'
 import { DRIFTERS, driftAt, isDrifter, settleAt } from '../drift.ts'
 import { bridgeDeck, buildModel, fenceParts, FLAG, flagCloth, MODEL_KINDS, roofPrism, steppingStones, tileQuarter, windowParts } from './models.ts'
@@ -1352,7 +1352,7 @@ export class BlockScene {
     if (pieceInfo(block.kind).shape === 'tile') return out.makeTranslation(p.x, TILE_Y, p.z)
     p.y += lift + 0.5 * (s - 1) - this.sinkAt(cell, block.kind) + (cell.y === 0 && this.bridgeCells.has(`${cell.x},${cell.z}`) ? BRIDGE_DECK : 0)
     // A vehicle drives in the middle of its lane.
-    if (cell.y === 0 && pieceInfo(block.kind).tab === 'trafik') {
+    if (cell.y === 0 && isVehicle(block.kind)) {
       const ls = this.laneShift.get(`${cell.x},${cell.z}`)
       if (ls) p.add(new Vector3(ls.x, 0, ls.z))
     }

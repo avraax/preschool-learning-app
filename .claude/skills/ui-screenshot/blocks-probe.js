@@ -125,7 +125,7 @@
     press('[data-krea-control=undo]'); await sleep(200)
     check('paint: one undo takes the whole stroke', count() === n0, `${n0}→${count()}`)
     // Owner 2026-11-29: one tap of asfalt lays a 3-wide road; Gentag (redo) puts an undone piece back.
-    press('[data-blocks-special=asphalt]'); await sleep(80)
+    await tabTo('trafik'); press('[data-blocks-special=asphalt]'); await sleep(80)
     await tap(at(4, 0, 9))
     check('road: one tap lays three asphalt cells', count() - n0 === 3, `${n0}→${count()}`)
     press('[data-krea-control=undo]'); await sleep(200)
@@ -153,7 +153,7 @@
     press('[data-krea-control=undo]'); await sleep(200); press('[data-krea-control=undo]'); await sleep(200)
     press('[data-krea-control=eraser]'); await sleep(80)
     check('eraser: back to the start', count() === n0, `${n0}→${count()}`)
-    press('[data-blocks-special=grass]'); await sleep(80)
+    await tabTo('underlag'); press('[data-blocks-special=grass]'); await sleep(80)
     await lStroke([[2, 0, 9], [6, 0, 9], [6, 0, 12]])
     check('paint: a lawn follows the finger round a corner', road(4, 9) && road(6, 11), cells())
     press('[data-krea-control=undo]'); await sleep(200)

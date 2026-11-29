@@ -14,7 +14,7 @@
 // sti) live at y = −1, under whatever stands on them (PRD-04 §4.5).
 
 import { PALETTE_13, type CrayonColor } from '../../../config/kreaPalette.ts'
-import { BLOCK_KINDS, isMultiCell, isSolid, pieceInfo, PIECES, type BlockKind } from './blockKinds.ts'
+import { BLOCK_KINDS, isMultiCell, isSolid, isVehicle, pieceInfo, PIECES, type BlockKind } from './blockKinds.ts'
 
 export { BLOCK_KINDS, type BlockKind } from './blockKinds.ts'
 
@@ -611,7 +611,7 @@ const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number 
   let base = targetCell(t)
   // A VEHICLE tapped on a road's MIDDLE (its centre line) snaps to a lane (owner 2026-11-29: "cars snap to
   // a lane, right lane facing forward") - the lane on the side of the tap, else the other one.
-  if (t.on === 'island' && info.tab === 'trafik' && !info.onWater) {
+  if (t.on === 'island' && isVehicle(held.kind)) {
     const lane = laneFor(w, base, t.fx, t.fz)
     if (lane === null) return 'occupied'
     base = lane
@@ -638,7 +638,7 @@ const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number 
     ;({ anchor, facing, hung } = fit)
   } else if (info.shape === 'stairs' && !side) {
     facing = stairsFacing(w, base, cam)
-  } else if (info.tab === 'trafik' && !info.onWater && base.y === 0) {
+  } else if (isVehicle(held.kind) && base.y === 0) {
     facing = roadFacing(w, base) ?? facing
   }
   const block: Block = { kind: held.kind, color: held.color, facing, ...(hung ? { hung: true as const } : {}) }

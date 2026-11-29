@@ -43,7 +43,7 @@
   await tabTo('underlag'); press('[data-blocks-special=water]'); await sleep(80)
   for (let z = 2; z <= 6; z++) await stroke([[2, 0, z], [12, 0, z]])
   await tap(at(15, 0, 4))
-  press('[data-blocks-special=bridge]'); await sleep(80)
+  await tabTo('trafik'); press('[data-blocks-special=bridge]'); await sleep(80)
   await tap(at(8, 0, 2)); await tap(at(8, 0, 3))
   check('setup: the pond and the bridge', hasTile(2, 2) && hasTile(12, 6) && hasTile(15, 4) && kinds().includes(`${8 + O},-1,${2 + O}:bridge`), kinds().slice(0, 200))
 

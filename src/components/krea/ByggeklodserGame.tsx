@@ -22,7 +22,7 @@ import { CRAYON_HEX } from './canvas/brushes'
 import { PlusBadge, StudioButton } from './studio/StudioControls'
 import { reportBlocksBuilt } from '../../services/usagePing'
 import NewPaperConfirm from './studio/NewPaperConfirm'
-import { PHONE_LANDSCAPE } from '../../theme/phoneMedia'
+import { PHONE_LANDSCAPE, PHONE_PORTRAIT } from '../../theme/phoneMedia'
 import { DEV } from '../../utils/devHarness'
 import BlockStage, { type BlockStageHandle } from './blocks/BlockStage'
 import { MATERIAL_BASE, materialChipUrl } from './blocks/materialArt'
@@ -823,8 +823,11 @@ const ByggeklodserGame: React.FC = () => {
                   animation: 'blocks-tab-in 140ms ease-out',
                   '@media (prefers-reduced-motion: reduce)': { animation: 'none' },
                   display: 'grid',
-                  gridTemplateColumns: `repeat(7, ${CHIP})`,
+                  // Portrait: eight wide, so Klodser's 13 colours + 2 ground cubes still fit two rows (2026-11-29);
+                  // a phone in portrait has no room for eight, so it reserves a third row instead.
+                  gridTemplateColumns: `repeat(8, ${CHIP})`,
                   gridTemplateRows: `repeat(2, ${CHIP})`,
+                  [PHONE_PORTRAIT]: { gridTemplateColumns: `repeat(7, ${CHIP})`, gridTemplateRows: `repeat(3, ${CHIP})` },
                   gridAutoRows: CHIP,
                   alignContent: 'start',
                   gap: '6px',
@@ -837,13 +840,16 @@ const ByggeklodserGame: React.FC = () => {
                   [PHONE_LANDSCAPE]: { gridTemplateColumns: `repeat(5, ${CHIP})`, gridTemplateRows: `repeat(3, ${CHIP})`, gap: '6px', p: '6px' },
                 }}
               >
-                {tab === 'klodser'
-                  ? PALETTE_13.map((c) => (
-                      <DraggableItem key={c} id={`chip:${c}`} inline onActivate={() => pickColor(c)} lift={{ scale: 1.12, rotate: 0 }}>
-                        <ClayChip key={tool === 'block' && held.color === c && held.kind === 'cube' ? `n${nudge}` : 'n'} color={c} selected={tool === 'block' && held.color === c && held.kind === 'cube'} />
-                      </DraggableItem>
-                    ))
-                  : piecesInTab(tab).map((k) => (
+                {tab === 'klodser' &&
+                  PALETTE_13.map((c) => (
+                    <DraggableItem key={c} id={`chip:${c}`} inline onActivate={() => pickColor(c)} lift={{ scale: 1.12, rotate: 0 }}>
+                      <ClayChip key={tool === 'block' && held.color === c && held.kind === 'cube' ? `n${nudge}` : 'n'} color={c} selected={tool === 'block' && held.color === c && held.kind === 'cube'} />
+                    </DraggableItem>
+                  ))}
+                {/* Klodser: the colour cubes, then its other blocks (the grass and soil cubes). */}
+                {piecesInTab(tab)
+                  .filter((k) => k !== 'cube')
+                  .map((k) => (
                       <DraggableItem key={k} id={`piece:${k}`} inline onActivate={() => pickPiece(k as Exclude<BlockKind, 'cube'>)} lift={{ scale: 1.12, rotate: 0 }}>
                         <PieceChip key={tool === 'block' && held.kind === k ? `n${nudge}` : 'n'} kind={k} color={held.color} thumbs={thumbs} selected={tool === 'block' && held.kind === k} />
                       </DraggableItem>
