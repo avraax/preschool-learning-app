@@ -19,7 +19,7 @@ test('every piece has a tab, a spoken name (prebaked), and something that draws 
     const name = (BLOCK_PIECE_NAME as Record<string, string>)[k]
     assert.ok(name, `${k} has no spoken name`)
     assert.ok(allKreaLines().includes(name), `${k}'s name "${name}" is not enumerated for the prebake`)
-    const drawn = new RegExp(`\\b${k}: \\(\\) =>`).test(MODELS) || new RegExp(`case '${k}'`).test(SCENE) || ['wood', 'brick', 'stone', 'metal', 'glass', 'water', 'path'].includes(k)
+    const drawn = new RegExp(`\\b${k}: \\(\\) =>`).test(MODELS) || new RegExp(`case '${k}'`).test(SCENE) || pieceInfo(k).shape === 'box' || pieceInfo(k).shape === 'tile'
     assert.ok(drawn, `${k} has no model and no layer in the scene`)
   }
   for (const t of PIECE_TABS) assert.ok(allKreaLines().includes(BLOCK_TAB_NAME[t]), `tab ${t} is not spoken`)
@@ -31,18 +31,24 @@ test('the owner\'s piece decisions: window 2×2, door 2×3, what turns, what tak
   for (const k of BLOCK_KINDS) {
     const i = pieceInfo(k)
     // "all objects should have the tap for rotate" — all but the cube, the boxes and the flat tiles.
-    assert.equal(i.turns, !(i.shape === 'box' || i.shape === 'tile'), `${k}: turns`)
+    // (the bridge is the one surface that turns: its rails)
+    assert.equal(i.turns, k === 'bridge' || !(i.shape === 'box' || i.shape === 'tile'), `${k}: turns`)
     if (i.shape === 'object' || k === 'fence' || k === 'roof') assert.equal(i.attach, false, `${k}: nothing attaches to it`)
   }
   assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).tinted).sort(), ['boat', 'car', 'cube', 'flower', 'roof', 'sunflower', 'tent'])
   assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).onWater).sort(), ['boat', 'fish'])
   // No catch-all tab (owner 2026-11-28): every piece belongs somewhere meaningful.
-  assert.deepEqual(PIECE_TABS, ['klodser', 'hus', 'legeplads', 'natur', 'dyr', 'folk', 'trafik'])
+  assert.deepEqual(PIECE_TABS, ['klodser', 'hus', 'underlag', 'natur', 'legeplads', 'dyr', 'folk', 'trafik'])
+  // PRD-05: the ground, the plants and the kitchen garden.
+  assert.deepEqual(piecesInTab('underlag'), ['grass', 'soil', 'sand', 'snow', 'asphalt', 'paving', 'path', 'stones', 'water', 'bridge', 'grassBlock', 'soilBlock'])
+  assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).plant), ['appleTree', 'pine', 'bush', 'flower', 'sunflower', 'mushroom', 'carrot', 'cabbage'])
+  assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).soilOnly), ['carrot', 'cabbage'])
+  assert.deepEqual(BLOCK_KINDS.filter((k) => pieceInfo(k).paint).sort(), [...piecesInTab('underlag').filter((k) => pieceInfo(k).shape === 'tile'), 'fence', 'hedge'].sort())
   assert.deepEqual(piecesInTab('legeplads'), ['swing', 'slide', 'sandbox', 'trampoline', 'tent', 'bench', 'lamp'])
   assert.deepEqual(piecesInTab('trafik'), ['car', 'tractor', 'bike', 'boat'])
   assert.deepEqual(piecesInTab('dyr'), ['cow', 'pig', 'sheep', 'horse', 'hen', 'dog', 'cat', 'rabbit', 'duck', 'frog', 'fish'])
   assert.deepEqual(piecesInTab('folk'), ['man', 'woman', 'boy', 'girl', 'baby', 'grandma', 'grandpa'])
-  assert.deepEqual(piecesInTab('natur'), ['appleTree', 'pine', 'bush', 'flower', 'sunflower', 'mushroom', 'rock', 'water', 'path'])
+  assert.deepEqual(piecesInTab('natur'), ['appleTree', 'pine', 'bush', 'hedge', 'flower', 'sunflower', 'mushroom', 'carrot', 'cabbage', 'rock'])
   assert.deepEqual(piecesInTab('hus'), ['wood', 'brick', 'stone', 'metal', 'glass', 'window', 'door', 'roof', 'fence', 'stairs', 'mailbox', 'flag'])
 })
 

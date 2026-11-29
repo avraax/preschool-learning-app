@@ -24,7 +24,7 @@ export type Cell = { x: number; y: number; z: number }
  * MATERIAL boxes (owner 2026-11-07): a full cube like the clay one, with a FIXED look — træ, mursten, sten,
  * metal, glas. They build exactly like a cube.
  */
-export const MATERIAL_KINDS = ['wood', 'brick', 'stone', 'metal', 'glass'] as const satisfies readonly BlockKind[]
+export const MATERIAL_KINDS = ['wood', 'brick', 'stone', 'metal', 'glass', 'grassBlock', 'soilBlock', 'hedge'] as const satisfies readonly BlockKind[]
 export type MaterialKind = (typeof MATERIAL_KINDS)[number]
 export const isMaterial = (k: BlockKind): k is MaterialKind => (MATERIAL_KINDS as readonly string[]).includes(k)
 /** The two panels with a fixed face render (their chips were drawn before the scene rendered chips). */
@@ -257,6 +257,35 @@ const hungWall = (w: BlockWorld, c: Cell, b: Block): Cell | null => {
   return wallAt(w, behind) ? behind : null
 }
 
+/** Can a plant (soil-only: a vegetable) grow in `c`? The cell under it decides. */
+const plantable = (w: BlockWorld, c: Cell, soilOnly: boolean): boolean => {
+  if (c.y === 0) {
+    const ground = blockAt(w, { x: c.x, y: -1, z: c.z })?.kind
+    return soilOnly ? ground === 'soil' : ground === undefined || ground === 'grass' || ground === 'soil'
+  }
+  const under = blockAt(w, { ...c, y: c.y - 1 })?.kind
+  return soilOnly ? under === 'soilBlock' : under === 'grassBlock' || under === 'soilBlock'
+}
+
+/**
+ * A PAINT STROKE as ONE undo step (PRD-05 §2.2): the last `n` actions merged — per cell the first "before"
+ * and the last "after", a cell that ends as it began dropped. Fewer than two actions: unchanged.
+ */
+export const mergeActions = (w: BlockWorld, n: number): BlockWorld => {
+  if (n < 2 || w.actions.length < n) return w
+  const tail = w.actions.slice(-n)
+  const merged = new Map<string, Change>()
+  for (const a of tail)
+    for (const ch of a.changes) {
+      const k = cellKey(ch.cell)
+      const prev = merged.get(k)
+      merged.set(k, change(ch.cell, prev ? prev.before : ch.before, ch.after))
+    }
+  const changes = [...merged.values()].filter((c) => JSON.stringify(c.before) !== JSON.stringify(c.after))
+  const kept = w.actions.slice(0, -n)
+  return { ...w, actions: changes.length ? [...kept, { t: tail.every((a) => a.t === 'remove') ? 'remove' : 'place', changes }] : kept }
+}
+
 /** Stairs on the plate or a top: climb onto a solid block right behind them, else face the child. */
 const stairsFacing = (w: BlockWorld, base: Cell, cam: { x: number; z: number }): Facing => {
   let best: { f: Facing; s: number } | null = null
@@ -414,9 +443,15 @@ const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number 
     if (t.on !== 'island') return 'no-attach'
     const c = { x: t.x, y: -1, z: t.z }
     if (!inArea(w, c)) return 'outside'
-    if (blockAt(w, c)) return 'occupied'
+    const was = blockAt(w, c)
+    if (was) {
+      // The same surface again: a bridge turns (its rails), anything else is a no-op. ANOTHER surface swaps
+      // it, one undo step (PRD-05 §2.5) — the ground is paint, not a block.
+      if (was.kind === held.kind) return info.turns ? wrap([change(c, was, { ...was, facing: turnRight(was.facing) })], 'turn') : 'occupied'
+      return wrap([change(c, was, { kind: held.kind, color: held.color, facing: facingFor(t, cam) })])
+    }
     if (blockCount(w) >= MAX_BLOCKS) return 'full'
-    return wrap([change(c, undefined, { kind: held.kind, color: held.color, facing: 'pz' })])
+    return wrap([change(c, undefined, { kind: held.kind, color: held.color, facing: facingFor(t, cam) })])
   }
   // NEVER a replace (owner QHYV8): the piece goes in the empty cell across the tapped face, or nowhere.
   const base = targetCell(t)
@@ -429,6 +464,10 @@ const plan = (w: BlockWorld, t: Target, held: Held, cam: { x: number; z: number 
   if (info.support && (side || (base.y > 0 && !wallAt(w, { ...base, y: base.y - 1 }, true)))) return 'no-attach'
   // The boat and the fish live in the pond: on a water tile only.
   if (info.onWater && !(base.y === 0 && blockAt(w, { x: base.x, y: -1, z: base.z })?.kind === 'water')) return 'no-attach'
+  // PLANTS grow in the ground (PRD-05 §2.3, like Minecraft): grass or soil, as a tile or a block, or the
+  // plain ground; vegetables only in soil. A soft no on asphalt, paving, sand, snow, path, water, a bridge,
+  // stepping stones and on other boxes.
+  if (info.plant && !plantable(w, base, !!info.soilOnly)) return 'no-attach'
   let anchor = base
   let facing = facingFor(t, cam)
   let hung = false

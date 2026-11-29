@@ -35,6 +35,7 @@ import {
   clearWorld,
   emptyWorld,
   isMaterial,
+  mergeActions,
   moveBlock,
   previewPiece,
   removeBlock,
@@ -210,15 +211,16 @@ const ByggeklodserGame: React.FC = () => {
       // Something visible on every tap (PRD-04 §2b): a new piece pops in, a turned one spins; a repaint
       // is its own feedback. Only a NEW piece counts towards "really built".
       if (r.did === 'place') {
-        sfx.play('block-place')
+        if (!quiet.current) sfx.play('block-place')
         placedCount.current += 1
         if (placedCount.current === BUILT_AT) reportBlocksBuilt()
-      } else sfx.play('krea-pick')
-      if (r.did !== 'paint' && !reducedMotion()) stage.current?.animatePiece(r.cell, r.did === 'turn' ? 'spin' : 'pop')
+      } else if (!quiet.current) sfx.play('krea-pick')
+      if (r.did !== 'paint' && !quiet.current && !reducedMotion()) stage.current?.animatePiece(r.cell, r.did === 'turn' ? 'spin' : 'pop')
       return true
     }
     // A bounce: a soft sound, the world untouched — never a buzzer (§5) — and the chip in hand gives a
     // small "not there" wiggle (PRD-04 §2b: something visible answers every tap).
+    if (quiet.current) return false
     sfx.play('block-back')
     setNudge((n) => n + 1)
     return false
@@ -227,13 +229,55 @@ const ByggeklodserGame: React.FC = () => {
   /** What the eraser would take: the piece tapped, or the pond/path tile on the ground tapped (PRD-04 §4.5). */
   const eraseCell = (target: Target | null): Cell | null =>
     !target ? null : target.on === 'block' ? target.cell : tileAt(worldRef.current, target.x, target.z)
-  const erase = (target: Target | null) => {
+  const erase = (target: Target | null): boolean => {
     const at = eraseCell(target)
-    if (!at) return
+    if (!at) return false
     const next = removeBlock(worldRef.current, at)
-    if (!next) return
+    if (!next) return false
     setWorld(next)
-    sfx.play('block-remove')
+    if (!quiet.current) sfx.play('block-remove')
+    return true
+  }
+
+  // ----- DRAG TO PAINT (owner 2026-11-29, PRD-05 §2.2): with a ground surface, a fence or a hedge in hand, one
+  // finger paints where it drags (each cell once, through the one resolver); with the eraser it erases. Two
+  // fingers still move the view. The whole stroke becomes ONE undo step, and its sound is a soft tick, not
+  // a plop per tile.
+  const quiet = useRef(false)
+  const stroke = useRef<{ seen: Set<string>; n: number; lastSound: number } | null>(null)
+  const canPaint = tool === 'eraser' || !!pieceInfo(held.kind).paint
+  const onPaint = (target: Target | null, phase: 'start' | 'move' | 'end') => {
+    if (confirmOpen) return
+    if (phase === 'start') {
+      touched()
+      stroke.current = { seen: new Set(), n: 0, lastSound: 0 }
+      stage.current?.setGhost(null, null)
+      return
+    }
+    const s = stroke.current
+    if (!s) return
+    if (phase === 'end') {
+      stroke.current = null
+      if (s.n > 1) setWorld(mergeActions(worldRef.current, s.n))
+      return
+    }
+    if (!target) return
+    // Painting LAYS on the ground (a lawn, a fence line, a hedge row) — it never stacks onto what it crosses;
+    // only the eraser takes whatever is under the finger.
+    if (toolRef.current !== 'eraser' && target.on !== 'island') return
+    const key = target.on === 'island' ? `g${target.x},${target.z}` : `b${target.cell.x},${target.cell.y},${target.cell.z}`
+    if (s.seen.has(key)) return
+    s.seen.add(key)
+    quiet.current = true
+    const ok = toolRef.current === 'eraser' ? erase(target) : place(target, heldRef.current)
+    quiet.current = false
+    if (!ok) return
+    s.n += 1
+    const now = performance.now()
+    if (now - s.lastSound > 90) {
+      s.lastSound = now
+      sfx.play(toolRef.current === 'eraser' ? 'block-remove' : 'block-place')
+    }
   }
 
   const onStageTap = (target: Target | null) => {
@@ -590,6 +634,8 @@ const ByggeklodserGame: React.FC = () => {
               onHoldStart={onHoldStart}
               onHoldMove={onHoldMove}
               onHoldEnd={onHoldEnd}
+              paintMode={canPaint && !confirmOpen}
+              onPaint={onPaint}
               onReady={onSceneReady}
             />
           </DroppableZone>
@@ -649,10 +695,10 @@ const ByggeklodserGame: React.FC = () => {
                   gridTemplateColumns: `repeat(${PIECE_TABS.length}, minmax(0, 1fr))`,
                   gap: '3px',
                   // Landscape iPad: the panel stays THREE chips wide (owner 2026-11-28: the panel "takes up
-                  // quite a bit of space"), so the seven tabs stand in rows of 3 + 2 + 2, each ≥ 44 px; a phone
-                  // in landscape has a 5-wide tray, so 4 + 3.
-                  '@media (orientation: landscape)': { gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', '& > :nth-of-type(-n+3)': { gridColumn: 'span 2' }, '& > :nth-of-type(n+4)': { gridColumn: 'span 3' } },
-                  [PHONE_LANDSCAPE]: { gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', '& > :nth-of-type(-n+4)': { gridColumn: 'span 3' }, '& > :nth-of-type(n+5)': { gridColumn: 'span 4' } },
+                  // quite a bit of space"), so the eight tabs stand in rows of 3 + 3 + 2, each ≥ 44 px; a phone
+                  // in landscape has a 5-wide tray, so 4 + 4.
+                  '@media (orientation: landscape)': { gridTemplateColumns: 'repeat(6, minmax(0, 1fr))', '& > :nth-of-type(-n+6)': { gridColumn: 'span 2' }, '& > :nth-of-type(n+7)': { gridColumn: 'span 3' } },
+                  [PHONE_LANDSCAPE]: { gridTemplateColumns: 'repeat(12, minmax(0, 1fr))', '& > *': { gridColumn: 'span 3' } },
                   mb: '4px',
                 }}
               >
@@ -806,7 +852,43 @@ const SpecialChip: React.FC<{ kind: (typeof SPECIAL_KINDS)[number]; selected: bo
 )
 
 /** A pond or path tile as a chip: a rounded patch, drawn in code (a flat tile reads badly as a 3D render). */
-const TileChip: React.FC<{ kind: 'water' | 'path'; selected: boolean }> = ({ kind, selected }) => (
+/** The surfaces' little pictures: a soft patch of each ground (drawn in code; a flat tile reads badly as a render). */
+const SURFACE_CHIP: Partial<Record<BlockKind, { fill: string; dots?: string; extra?: 'road' | 'grid' | 'stones' | 'bridge' | 'snow' }>> = {
+  grass: { fill: '#5FA33E', dots: '#478A2E' },
+  soil: { fill: '#8A6143', dots: '#6B4A33' },
+  sand: { fill: '#E6D3A0', dots: '#CDB98A' },
+  snow: { fill: '#F4F8FC', extra: 'snow' },
+  asphalt: { fill: '#5E6266', extra: 'road' },
+  paving: { fill: '#CFCAC0', extra: 'grid' },
+  stones: { fill: '#9FCB7E', extra: 'stones' },
+  bridge: { fill: '#5FB6E4', extra: 'bridge' },
+}
+const TileChip: React.FC<{ kind: BlockKind; selected: boolean }> = ({ kind, selected }) => {
+  const look = SURFACE_CHIP[kind]
+  if (look) {
+    const patch = 'M7 25c0-9 8-15 17-15s17 5 17 13-7 15-17 15S7 34 7 25z'
+    return (
+      <Box aria-label={BLOCK_PIECE_NAME[kind as keyof typeof BLOCK_PIECE_NAME]} aria-pressed={selected} data-blocks-special={kind} sx={[chipSx(selected), { background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }]}>
+        <svg viewBox="0 0 48 48" width="84%" height="84%" aria-hidden>
+          <path d={patch} fill={look.fill} stroke={look.extra === 'snow' ? '#BFD4E6' : 'none'} strokeWidth="1.5" />
+          {look.dots ? [[15, 22], [24, 17], [31, 27], [20, 31], [34, 20]].map(([x, y]) => <circle key={`${x}${y}`} cx={x} cy={y} r="1.8" fill={look.dots} />) : null}
+          {look.extra === 'road' ? <path d="M11 25 H37" stroke="#F4F1E8" strokeWidth="2.2" strokeDasharray="5 4" /> : null}
+          {look.extra === 'grid' ? <path d="M14 13 V37 M24 11 V39 M34 13 V37 M8 20 H40 M8 30 H40" stroke="#ADA79C" strokeWidth="1.4" /> : null}
+          {look.extra === 'stones' ? [[16, 30, 5], [25, 22, 4.5], [33, 15, 4]].map(([x, y, r]) => <ellipse key={`${x}`} cx={x} cy={y} rx={r} ry={r * 0.75} fill="#9C9B94" />) : null}
+          {look.extra === 'bridge' ? (
+            <g>
+              <rect x="14" y="10" width="20" height="28" fill="#C49A6C" />
+              {[14, 19, 24, 29, 34].map((y) => <path key={y} d={`M14 ${y} H34`} stroke="#A97E53" strokeWidth="1.2" />)}
+              <path d="M13 10 V38 M35 10 V38" stroke="#7E5A3B" strokeWidth="2.4" />
+            </g>
+          ) : null}
+        </svg>
+      </Box>
+    )
+  }
+  return <WaterPathChip kind={kind as 'water' | 'path'} selected={selected} />
+}
+const WaterPathChip: React.FC<{ kind: 'water' | 'path'; selected: boolean }> = ({ kind, selected }) => (
   <Box aria-label={BLOCK_PIECE_NAME[kind]} aria-pressed={selected} data-blocks-special={kind} sx={[chipSx(selected), { background: '#FFFFFF', display: 'flex', alignItems: 'center', justifyContent: 'center' }]}>
     <svg viewBox="0 0 48 48" width="84%" height="84%" aria-hidden>
       {kind === 'water' ? (
@@ -830,7 +912,7 @@ const TileChip: React.FC<{ kind: 'water' | 'path'; selected: boolean }> = ({ kin
 const PieceChip: React.FC<{ kind: BlockKind; color: CrayonColor; thumbs: Record<string, string>; selected: boolean }> = ({ kind, color, thumbs, selected }) => {
   if (isMaterial(kind)) return <MaterialChip kind={kind} selected={selected} />
   if (kind === 'window' || kind === 'door') return <SpecialChip kind={kind} selected={selected} />
-  if (kind === 'water' || kind === 'path') return <TileChip kind={kind} selected={selected} />
+  if (pieceInfo(kind).shape === 'tile') return <TileChip kind={kind} selected={selected} />
   const src = thumbs[`${kind}:${thumbColor(kind, color)}`] ?? thumbs[`${kind}:roed`]
   const name = kind === 'cube' ? '' : BLOCK_PIECE_NAME[kind]
   return (
@@ -846,7 +928,7 @@ const PieceChip: React.FC<{ kind: BlockKind; color: CrayonColor; thumbs: Record<
 
 /** The little picture on each folder tab: the scene's render of a typical piece, or a drawn stand-in. */
 // Hus is a drawn house (a roof render there was the roof chip's twin, owner 2026-11-28).
-const TAB_PICTURE: Record<PieceTab, BlockKind | null> = { klodser: null, hus: null, legeplads: 'swing', natur: 'appleTree', dyr: 'cow', folk: 'man', trafik: 'car' }
+const TAB_PICTURE: Record<PieceTab, BlockKind | null> = { klodser: null, hus: null, underlag: null, legeplads: 'swing', natur: 'appleTree', dyr: 'cow', folk: 'man', trafik: 'car' }
 const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; thumbs: Record<string, string>; onPick: () => void }> = ({ tab, active, thumbs, onPick }) => {
   const kind = TAB_PICTURE[tab]
   const src = kind ? thumbs[`${kind}:roed`] : undefined
@@ -897,6 +979,13 @@ const PieceTabButton: React.FC<{ tab: PieceTab; active: boolean; thumbs: Record<
             <g>
               <rect x="18" y="22" width="4" height="12" fill="#8A6548" />
               <circle cx="20" cy="16" r="11" fill="#69A84E" />
+            </g>
+          ) : tab === 'underlag' ? (
+            <g>
+              <path d="M20 8 L34 15 L20 22 L6 15 Z" fill="#7DB55A" />
+              <path d="M6 15 L20 22 V34 L6 27 Z" fill="#8A6143" />
+              <path d="M34 15 L20 22 V34 L34 27 Z" fill="#6B4A33" />
+              <path d="M6 15 L20 22 L34 15 L34 18 L20 25 L6 18 Z" fill="#6AA34A" />
             </g>
           ) : tab === 'trafik' ? (
             <g>

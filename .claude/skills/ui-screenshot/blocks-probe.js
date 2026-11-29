@@ -35,7 +35,7 @@
   await waitFor(() => window.__blocks && window.__blocks.size === 14 && host()?.querySelector('canvas[data-blocks-frames]'))
   await sleep(500)
   check('let: three tools, no zoom or home buttons', !!document.querySelector('[data-krea-control=undo]') && !document.querySelector('[data-krea-control=home],[data-krea-control=zoom-in],[data-krea-control=zoom-out]'))
-  check('let: seven picture tabs, no theme picker', document.querySelectorAll('[data-blocks-tab-button]').length === 7 && !document.querySelector('[data-blocks-theme-pick]'))
+  check('let: eight picture tabs, no theme picker', document.querySelectorAll('[data-blocks-tab-button]').length === 8 && !document.querySelector('[data-blocks-theme-pick]'))
   const tabTo = async (t) => { press(`[data-blocks-tab-button=${t}]`); await sleep(120) }
   const c = 7
   await tabTo('hus')
@@ -77,7 +77,7 @@
   press('[data-krea-control=new-build]'); await sleep(300); await holdFresh()
   const panel = () => { const r = document.querySelector('[data-blocks-panel]').getBoundingClientRect(); return `${Math.round(r.width)}x${Math.round(r.height)}` }
   const sizes = new Set()
-  for (const t of ['klodser', 'hus', 'legeplads', 'natur', 'dyr', 'folk', 'trafik']) { await tabTo(t); sizes.add(panel()) }
+  for (const t of ['klodser', 'hus', 'underlag', 'natur', 'legeplads', 'dyr', 'folk', 'trafik']) { await tabTo(t); sizes.add(panel()) }
   check('pieces: a tab switch never resizes the panel (the build never jumps)', sizes.size === 1, [...sizes].join(' '))
   await tabTo('dyr'); await sleep(300)
   check('pieces: the animal chips are renders of the models', document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length === 11, document.querySelectorAll('[data-blocks-tray] [data-blocks-thumb=render]').length)
@@ -106,7 +106,7 @@
   await tabTo('klodser'); press('[data-blocks-chip=blaa]'); await sleep(80)
   await tap(at(2.5, 3, 2.5, 0.3))
   check('pieces: a colour cube repaints the roof', cells().split(' ').filter((k) => /^\d+,[23],\d+:blaa$/.test(k)).length >= 16, cells())
-  await tabTo('natur'); press('[data-blocks-special=water]'); await sleep(80)
+  await tabTo('underlag'); press('[data-blocks-special=water]'); await sleep(80)
   await tap(at(9, 0, 10)); await tap(at(10, 0, 10))
   check('pieces: two water tiles lie at y = −1', cells().includes('9,-1,10:') && cells().includes('10,-1,10:'), cells())
   await tabTo('dyr'); press('[data-blocks-special=cow]'); await sleep(80)

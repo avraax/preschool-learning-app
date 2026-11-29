@@ -21,7 +21,7 @@ export type PieceShape =
   | 'tile'
 
 /** The panel's folder tabs (owner 2026-11-28: four, then people got their own — "a man, a woman, a girl, a boy and a baby"). */
-export const PIECE_TABS = ['klodser', 'hus', 'legeplads', 'natur', 'dyr', 'folk', 'trafik'] as const
+export const PIECE_TABS = ['klodser', 'hus', 'underlag', 'natur', 'legeplads', 'dyr', 'folk', 'trafik'] as const
 export type PieceTab = (typeof PIECE_TABS)[number]
 
 export interface PieceInfo {
@@ -40,11 +40,18 @@ export interface PieceInfo {
   support: boolean
   /** Only on a pond tile (the boat, the fish). */
   onWater?: boolean
+  /** A PLANT (PRD-05): stands on grass or soil (tile or block) or the plain ground — never on asphalt etc. */
+  plant?: boolean
+  /** Grows only in soil (a jord tile or a jordklods): the kitchen garden. */
+  soilOnly?: boolean
+  /** Can be laid by DRAGGING a finger (ground surfaces, fence, hedge — PRD-05 §2.2). */
+  paint?: boolean
 }
 
 const box = (tab: PieceTab, tinted = false): PieceInfo => ({ shape: 'box', tab, w: 1, h: 1, attach: true, turns: false, tinted, support: false })
 const obj = (tab: PieceTab, h = 1, tinted = false): PieceInfo => ({ shape: 'object', tab, w: 1, h, attach: false, turns: true, tinted, support: true })
-const tile = (): PieceInfo => ({ shape: 'tile', tab: 'natur', w: 1, h: 1, attach: true, turns: false, tinted: false, support: false })
+const tile = (turns = false): PieceInfo => ({ shape: 'tile', tab: 'underlag', w: 1, h: 1, attach: true, turns, tinted: false, support: false, paint: true })
+const plant = (h = 1, tinted = false, soilOnly = false): PieceInfo => ({ ...obj('natur', h, tinted), plant: true, ...(soilOnly ? { soilOnly: true } : {}) })
 
 /** Every piece, in tray order inside its tab. The order is the tray's order. */
 export const PIECES = {
@@ -57,17 +64,31 @@ export const PIECES = {
   window: { shape: 'panel', tab: 'hus', w: 2, h: 2, attach: true, turns: true, tinted: false, support: false },
   door: { shape: 'panel', tab: 'hus', w: 2, h: 3, attach: true, turns: true, tinted: false, support: false },
   roof: { shape: 'roof', tab: 'hus', w: 1, h: 1, attach: false, turns: true, tinted: true, support: false },
-  fence: { shape: 'panel', tab: 'hus', w: 1, h: 1, attach: false, turns: true, tinted: false, support: true },
+  fence: { shape: 'panel', tab: 'hus', w: 1, h: 1, attach: false, turns: true, tinted: false, support: true, paint: true },
   stairs: { shape: 'stairs', tab: 'hus', w: 1, h: 1, attach: true, turns: true, tinted: false, support: false },
-  appleTree: obj('natur', 3),
-  pine: obj('natur', 3),
-  bush: obj('natur'),
-  flower: obj('natur', 1, true),
-  sunflower: obj('natur', 2, true),
-  mushroom: obj('natur'),
-  rock: obj('natur'),
-  water: tile(),
+  // Underlag (PRD-05): the ground — flat surfaces laid by tap or by dragging, and two stackable ground blocks.
+  grass: tile(),
+  soil: tile(),
+  sand: tile(),
+  snow: tile(),
+  asphalt: tile(),
+  paving: tile(),
   path: tile(),
+  stones: tile(),
+  water: tile(),
+  bridge: tile(true),
+  grassBlock: box('underlag'),
+  soilBlock: box('underlag'),
+  appleTree: plant(3),
+  pine: plant(3),
+  bush: plant(),
+  hedge: { ...box('natur'), paint: true },
+  flower: plant(1, true),
+  sunflower: plant(2, true),
+  mushroom: plant(),
+  carrot: plant(1, false, true),
+  cabbage: plant(1, false, true),
+  rock: obj('natur'),
   cow: obj('dyr'),
   pig: obj('dyr'),
   sheep: obj('dyr'),

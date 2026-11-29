@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-28T21:33:03.384Z",
+  "updatedAt": "2026-11-29T08:17:31.985Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -13758,7 +13758,7 @@
       "note": "Bulk-approved (PRD-11 owner listen pass)",
       "candidateIpa": "",
       "text": "sne",
-      "group": "english-da",
+      "group": "krea",
       "updatedAt": 1785654833982
     },
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|sky": {
@@ -33392,6 +33392,110 @@
       "text": "legeplads",
       "group": "krea",
       "updatedAt": 1795901583383
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|græs": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "græs",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|jord": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "jord",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|sand": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "sand",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|asfalt": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "asfalt",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|fliser": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "fliser",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|trædesten": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "trædesten",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|bro": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "bro",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|græsklods": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "græsklods",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|jordklods": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "jordklods",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|hæk": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "hæk",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|gulerod": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "gulerod",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|kål": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "kål",
+      "group": "krea",
+      "updatedAt": 1795940251984
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|underlag": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "underlag",
+      "group": "krea",
+      "updatedAt": 1795940251984
     }
   }
 }

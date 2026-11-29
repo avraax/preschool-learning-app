@@ -18,6 +18,7 @@ import {
   targetCell,
   tileAt,
   undo,
+  mergeActions,
   type BlockWorld,
   type Held,
   type PlaceResult,
@@ -451,6 +452,54 @@ test('a piece tapped onto a hung window\'s top or side goes into the wall line; 
   const r = resolvePlacement(w, { on: 'block', cell: { x: wx, y: wy, z: 1 }, normal: up }, { kind: 'roof', color: 'roed' }, T)
   assert.ok('placed' in r)
   assert.deepEqual(blockAt(r.placed, r.cell)!.span, [6, 1], 'the roof covers the wall, not the window in front')
+})
+
+// ----- PRD-05 (2F45Y, owner 2026-11-29): the ground ------------------------------------------------------
+test('plants grow in grass, soil and the plain ground — not on asphalt; vegetables only in soil', () => {
+  let w = emptyWorld(10, 10)
+  for (const [x, k] of [[1, 'grass'], [2, 'soil'], [3, 'asphalt'], [4, 'paving'], [5, 'water']] as const) w = put(w, { on: 'island', x, z: 1 }, { kind: k, color: 'roed' })
+  const flower: Held = { kind: 'flower', color: 'gul' }
+  const ok = (x: number, h: Held, ww = w) => 'placed' in resolvePlacement(ww, { on: 'island', x, z: 1 }, h, T)
+  assert.deepEqual([1, 2, 3, 4, 5, 7].map((x) => ok(x, flower)), [true, true, false, false, false, true], 'grass, soil, asphalt, paving, water, plain')
+  const carrot: Held = { kind: 'carrot', color: 'roed' }
+  assert.deepEqual([1, 2, 7].map((x) => ok(x, carrot)), [false, true, false], 'a carrot only in soil')
+  // On blocks: a grass/soil block yes, a brick box no.
+  let b = put(emptyWorld(10, 10), { on: 'island', x: 1, z: 1 }, { kind: 'grassBlock', color: 'roed' })
+  b = put(b, { on: 'island', x: 3, z: 1 }, { kind: 'brick', color: 'roed' })
+  assert.ok('placed' in resolvePlacement(b, { on: 'block', cell: { x: 1, y: 0, z: 1 }, normal: up }, { kind: 'appleTree', color: 'roed' }, T), 'a tree on a grass block')
+  assert.ok('bounce' in resolvePlacement(b, { on: 'block', cell: { x: 3, y: 0, z: 1 }, normal: up }, flower, T), 'no flower on a brick box')
+  // Not plants: a fence or a cow stand on asphalt as before.
+  assert.ok(ok(3, { kind: 'cow', color: 'roed' }) && ok(3, { kind: 'fence', color: 'roed' }))
+})
+
+test('another surface swaps the ground (one undo); the bridge turns; boats and fish keep to water', () => {
+  let w = put(emptyWorld(8, 8), { on: 'island', x: 2, z: 2 }, { kind: 'grass', color: 'roed' })
+  const g = w
+  w = put(w, { on: 'island', x: 2, z: 2 }, { kind: 'asphalt', color: 'roed' })
+  assert.equal(blockAt(w, { x: 2, y: -1, z: 2 })?.kind, 'asphalt', 'swapped')
+  assert.deepEqual(undo(w)!.cells, g.cells, 'undo brings the grass back')
+  assert.ok('bounce' in resolvePlacement(w, { on: 'island', x: 2, z: 2 }, { kind: 'asphalt', color: 'roed' }, T), 'the same surface is a no-op')
+  let p = put(emptyWorld(8, 8), { on: 'island', x: 4, z: 4 }, { kind: 'water', color: 'roed' })
+  p = put(p, { on: 'island', x: 4, z: 4 }, { kind: 'bridge', color: 'roed' })
+  const f0 = blockAt(p, { x: 4, y: -1, z: 4 })!.facing
+  const t = resolvePlacement(p, { on: 'island', x: 4, z: 4 }, { kind: 'bridge', color: 'roed' }, T)
+  assert.ok('placed' in t && t.did === 'turn' && blockAt(t.placed, { x: 4, y: -1, z: 4 })!.facing !== f0)
+  assert.ok('placed' in resolvePlacement(p, { on: 'island', x: 4, z: 4 }, { kind: 'girl', color: 'roed' }, T), 'a person stands on the bridge')
+  assert.ok('bounce' in resolvePlacement(p, { on: 'island', x: 4, z: 4 }, { kind: 'boat', color: 'roed' }, T), 'no boat on a bridge')
+})
+
+test('a paint stroke is ONE undo step: mergeActions folds the last n actions per cell', () => {
+  let w = emptyWorld(8, 8)
+  w = put(w, { on: 'island', x: 0, z: 0 }, red)
+  const before = w
+  for (let x = 1; x <= 5; x++) w = put(w, { on: 'island', x, z: 3 }, { kind: 'grass', color: 'roed' })
+  w = put(w, { on: 'island', x: 3, z: 3 }, { kind: 'soil', color: 'roed' }) // a swap within the stroke
+  const m = mergeActions(w, 6)
+  assert.equal(m.actions.length, before.actions.length + 1, 'one action')
+  assert.deepEqual(m.cells, w.cells)
+  assert.deepEqual(undo(m)!.cells, before.cells, 'one undo takes the whole stroke back')
+  assert.equal(mergeActions(w, 1), w, 'a single action stays as it is')
+  assert.deepEqual(restoreWorld(emptyWorld(8, 8), serialiseWorld(m)).cells, m.cells, 'a merged stroke round-trips')
 })
 
 test('"Ny byggeplade" is one undoable action — Fortryd brings every block back', () => {

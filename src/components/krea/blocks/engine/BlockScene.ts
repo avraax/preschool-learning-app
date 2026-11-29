@@ -56,6 +56,9 @@ import {
   Quaternion,
   Frustum,
   Sphere,
+  CustomBlending,
+  OneFactor,
+  OneMinusSrcAlphaFactor,
   type Material,
   type Texture,
   type Object3D,
@@ -63,7 +66,9 @@ import {
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { blockCells, DOOR_H, DOOR_W, MATERIAL_KINDS, MAX_BLOCKS, isMaterial, ridgeAlongX, type Block, type BlockKind, type Cell, type MaterialKind, type Target } from '../blockWorld.ts'
 import { pieceInfo } from '../blockKinds.ts'
-import { buildModel, fenceParts, FLAG, flagCloth, MODEL_KINDS, roofPrism, tileQuarter, windowParts } from './models.ts'
+import { bridgeDeck, buildModel, fenceParts, FLAG, flagCloth, MODEL_KINDS, roofPrism, steppingStones, tileQuarter, windowParts } from './models.ts'
+import { paintGrassTop, soilFill } from '../materialArt.ts'
+import { rng } from '../../canvas/brushes.ts'
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js'
 import { BLOCK_CLOUDS, BLOCK_EDGE, BLOCK_HILLS, BLOCK_SUN, BLOCK_OUTSIDE_GRID, BLOCK_PLATE, BLOCK_SKY, BLOCK_TREES } from '../../../../config/kreaBlocks.ts'
 import { facingAngle } from './geometry.ts'
@@ -134,6 +139,54 @@ const PIECE_ANIM_MS = 160
 /** Ground tiles lie this far above the ground (plus a depth offset): WebKit drew decals under the grass on the offset alone. */
 const TILE_Y = 0.012
 const TILE_LOOK: Record<'water' | 'path', { color: string; roughness: number }> = { water: { color: '#6FBFE6', roughness: 0.18 }, path: { color: '#D8C49A', roughness: 0.95 } }
+/**
+ * The GROUND SURFACES (PRD-05): each a painted texture (code, seeded). Natural ones round their outer corners
+ * where no neighbour of the same kind is (they melt into one lawn, one bed, one beach); built ones stay square.
+ * Water is its own shader; the bridge shows water under its deck; stepping stones are stones on the ground.
+ */
+type Surface = 'path' | 'grass' | 'soil' | 'sand' | 'snow' | 'asphalt' | 'paving'
+const SURFACES: Surface[] = ['path', 'grass', 'soil', 'sand', 'snow', 'asphalt', 'paving']
+const ROUNDED = new Set<BlockKind>(['water', 'path', 'grass', 'soil', 'sand', 'snow', 'bridge'])
+/** The bridge's deck stands this high: a piece on it stands on the planks. */
+const BRIDGE_DECK = 0.08
+function surfaceTexture(k: Surface, px = 64): Texture {
+  const c = document.createElement('canvas')
+  c.width = c.height = px
+  const g = c.getContext('2d')!
+  const r = rng(4400 + SURFACES.indexOf(k))
+  const speck = (base: string, n: number, spread: number, size = 2) => {
+    g.fillStyle = base
+    g.fillRect(0, 0, px, px)
+    for (let i = 0; i < n; i++) {
+      const v = (r() - 0.5) * spread
+      g.fillStyle = v > 0 ? `rgba(255,255,255,${v})` : `rgba(0,0,0,${-v})`
+      g.fillRect(r() * px, r() * px, size, size)
+    }
+  }
+  if (k === 'grass') paintGrassTop(g, px)
+  else if (k === 'soil') soilFill(g, r)
+  else if (k === 'sand') speck('#E6D3A0', 220, 0.3, 1.5)
+  else if (k === 'snow') speck('#F4F8FC', 160, 0.12, 2)
+  else if (k === 'asphalt') speck('#5E6266', 300, 0.25, 1.5)
+  else if (k === 'path') speck('#D8C49A', 120, 0.22, 2.5)
+  else {
+    // Paving: one light slab per quarter tile (four per tile), a darker joint at its edges.
+    g.fillStyle = '#B9B3A8'
+    g.fillRect(0, 0, px, px)
+    g.fillStyle = '#CFCAC0'
+    g.fillRect(2, 2, px - 4, px - 4)
+    for (let i = 0; i < 60; i++) {
+      g.fillStyle = `rgba(0,0,0,${r() * 0.06})`
+      g.fillRect(2 + r() * (px - 6), 2 + r() * (px - 6), 2, 2)
+    }
+  }
+  const t = new CanvasTexture(c)
+  t.colorSpace = SRGBColorSpace
+  t.wrapS = t.wrapT = RepeatWrapping
+  // A quarter's UVs run 0…0.5: twice over, one whole picture per quarter.
+  t.repeat.set(2, 2)
+  return t
+}
 /**
  * The POND (owner 2026-11-28: "the water looks a bit unnatural ... frogs and ducks seem to be hovering"): a
  * muddy BANK rim round the water (the same quarters, a little larger, under it), a soft ripple texture with
@@ -243,6 +296,8 @@ function rippleTexture(px = 64): Texture {
   g.fillStyle = r
   g.fillRect(0, 0, px, px)
   const t = new CanvasTexture(c)
+  // Uploaded PREMULTIPLIED (UVB6M): un-premultiplying a canvas's near-transparent pixels sprayed coloured speckles.
+  t.premultiplyAlpha = true
   t.colorSpace = SRGBColorSpace
   return t
 }
@@ -402,8 +457,26 @@ function contactTexture(px = 64): Texture {
   }
   g.putImageData(img, 0, 0)
   const t = new CanvasTexture(c)
+  // Uploaded PREMULTIPLIED (UVB6M): un-premultiplying a canvas's near-transparent pixels sprayed coloured speckles.
+  t.premultiplyAlpha = true
   t.colorSpace = SRGBColorSpace
   return t
+}
+
+/**
+ * Blend a PREMULTIPLIED texture as such (staging UVB6M, "the top of the sky looks pixelated"): a soft canvas
+ * picture (cloud, sun glow, ripple, contact shadow) is stored premultiplied; uploading it straight made the
+ * browser divide by near-zero alpha and spray coloured speckles over the fading edges. Upload premultiplied
+ * (`premultiplyAlpha` on the texture) and blend ONE / ONE−SRC_ALPHA — without three's own shader multiply,
+ * which would square the alpha. (A cloud's opacity rides in its colour so rgb and alpha agree.)
+ */
+function premultiplied<M extends MeshBasicMaterial>(m: M): M {
+  m.blending = CustomBlending
+  m.blendSrc = OneFactor
+  m.blendDst = OneMinusSrcAlphaFactor
+  m.blendSrcAlpha = OneFactor
+  m.blendDstAlpha = OneMinusSrcAlphaFactor
+  return m
 }
 
 /** How far the sun disc sits from the camera (inside the sky dome, beyond the mountains). */
@@ -470,6 +543,8 @@ function cloudTexture(seed: number, w = 256, h = 128): Texture {
   g.fillStyle = shade
   g.fillRect(0, 0, w, h)
   const t = new CanvasTexture(c)
+  // Uploaded PREMULTIPLIED (UVB6M): un-premultiplying a canvas's near-transparent pixels sprayed coloured speckles.
+  t.premultiplyAlpha = true
   t.colorSpace = SRGBColorSpace
   return t
 }
@@ -547,6 +622,8 @@ function sunTexture(px = 128): Texture {
   g.fillStyle = r
   g.fillRect(0, 0, px, px)
   const t = new CanvasTexture(c)
+  // Uploaded PREMULTIPLIED (UVB6M): un-premultiplying a canvas's near-transparent pixels sprayed coloured speckles.
+  t.premultiplyAlpha = true
   t.colorSpace = SRGBColorSpace
   return t
 }
@@ -620,6 +697,13 @@ export class BlockScene {
   private readonly roofs: Layer
   /** Ponds and paths: square and rounded quarters per tile kind (not pickable — a tap there is the ground). */
   private readonly tiles: Record<'water' | 'path', { square: Layer; round: Layer }>
+  /** The other ground surfaces, square and rounded quarters each; the bridge deck; stepping stones; asphalt lines. */
+  private readonly surfaces = new Map<Surface, { square: Layer; round: Layer }>()
+  private readonly bridges: Layer
+  private readonly stones: Layer
+  private readonly roadLines: Layer
+  /** "x,z" of every bridge — a piece there stands on its planks. */
+  private bridgeCells = new Set<string>()
   /** The pond's bank rim, and the ripple rings round pieces standing in it. */
   private readonly bank: { square: Layer; round: Layer }
   private readonly ripples: Layer
@@ -776,7 +860,7 @@ export class BlockScene {
       // shapes, shared.
       const shapes = [0, 1, 2].map((i) => cloudTexture(101 + i * 17))
       this.textures.push(...shapes)
-      const cloudMats = shapes.map((map) => new MeshBasicMaterial({ map, transparent: true, opacity: BLOCK_CLOUDS.opacity, depthWrite: false, fog: false, side: DoubleSide }))
+      const cloudMats = shapes.map((map) => premultiplied(new MeshBasicMaterial({ map, color: new Color(BLOCK_CLOUDS.opacity, BLOCK_CLOUDS.opacity, BLOCK_CLOUDS.opacity), transparent: true, opacity: BLOCK_CLOUDS.opacity, depthWrite: false, fog: false, side: DoubleSide })))
       const quad = new PlaneGeometry(1, 1)
       for (const cl of BLOCK_CLOUDS.list) {
         const m = new Mesh(quad, cloudMats[cl.seed % shapes.length])
@@ -804,7 +888,7 @@ export class BlockScene {
       // The disc: a soft glow on a billboard at "infinity" (it rides with the camera like the sky).
       const glow = sunTexture()
       this.textures.push(glow)
-      const sun = new Mesh(new PlaneGeometry(1, 1), new MeshBasicMaterial({ map: glow, transparent: true, depthWrite: false, fog: false }))
+      const sun = new Mesh(new PlaneGeometry(1, 1), premultiplied(new MeshBasicMaterial({ map: glow, transparent: true, depthWrite: false, fog: false })))
       // Sized so the whole glow fits in the start view's sky with the disc up high (owner: "a bit higher").
       const size = Math.tan((6.2 * Math.PI) / 180) * SUN_DIST
       sun.scale.set(size, size, 1)
@@ -1043,6 +1127,31 @@ export class BlockScene {
       return l
     }
     this.tiles = { water: { square: tileLayer('water', false), round: tileLayer('water', true) }, path: { square: tileLayer('path', false), round: tileLayer('path', true) } }
+    for (const k of SURFACES) {
+      if (k === 'path') continue
+      const map = surfaceTexture(k)
+      this.textures.push(map)
+      const mat = new MeshStandardMaterial({ map, roughness: k === 'snow' ? 0.7 : 0.95, metalness: 0, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 })
+      const mk = (round: boolean) => {
+        const l = new Layer(inst(tileQuarter(round), mat, false), false)
+        l.mesh.castShadow = false
+        return l
+      }
+      this.surfaces.set(k, { square: mk(false), round: mk(true) })
+    }
+    {
+      const pathMap = surfaceTexture('path')
+      this.textures.push(pathMap)
+      for (const l of [this.tiles.path.square, this.tiles.path.round]) (l.mesh.material as MeshStandardMaterial).map = pathMap
+      ;(this.tiles.path.square.mesh.material as MeshStandardMaterial).color.set('#FFFFFF')
+      ;(this.tiles.path.round.mesh.material as MeshStandardMaterial).color.set('#FFFFFF')
+    }
+    this.bridges = new Layer(inst(bridgeDeck(), this.modelMat ?? clay({ vertexColors: true }), false), true)
+    this.stones = new Layer(inst(steppingStones(), clay({ vertexColors: true }), false), false)
+    this.stones.mesh.castShadow = false
+    this.roadLines = new Layer(inst(new PlaneGeometry(0.09, 0.42).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: '#F4F1E8', polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), false), false)
+    this.roadLines.mesh.castShadow = false
+    this.roadLines.mesh.receiveShadow = false
     // The bank: drawn UNDER the water (a smaller depth offset), so only its rim past the water shows.
     const bankMat = new MeshStandardMaterial({ color: POND_BANK.color, roughness: 1, metalness: 0, polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1 })
     const bankLayer = (round: boolean) => {
@@ -1053,7 +1162,7 @@ export class BlockScene {
     this.bank = { square: bankLayer(false), round: bankLayer(true) }
     const ringTex = rippleTexture()
     this.textures.push(ringTex)
-    this.ripples = new Layer(inst(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ map: ringTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }), false), false)
+    this.ripples = new Layer(inst(new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), premultiplied(new MeshBasicMaterial({ map: ringTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })), false), false)
     this.ripples.mesh.castShadow = false
     this.ripples.mesh.receiveShadow = false
     const mats = {} as Record<MaterialKind, Layer>
@@ -1064,7 +1173,22 @@ export class BlockScene {
       const mat = glass
         ? new MeshStandardMaterial({ map, roughness: 0.15, metalness: 0, transparent: true, opacity: 0.6, depthWrite: false })
         : clay({ map, roughness: k === 'metal' ? 0.45 : 0.85, metalness: k === 'metal' ? 0.35 : 0 })
-      const layer = new Layer(inst(this.materialGeo, mat, false), true)
+      // The grass block: grass on top, soil underneath, the grass-fringed side all round (box groups are
+      // [+x, −x, +y, −y, +z, −z]).
+      let faces: Material | Material[] = mat
+      if (k === 'grassBlock') {
+        const top = document.createElement('canvas')
+        top.width = top.height = 128
+        paintGrassTop(top.getContext('2d')!, 128)
+        const topTex = new CanvasTexture(top)
+        topTex.colorSpace = SRGBColorSpace
+        const soilTex = materialTexture('soilBlock')
+        this.textures.push(topTex, soilTex)
+        const topMat = clay({ map: topTex, roughness: 0.95 })
+        const under = clay({ map: soilTex, roughness: 0.95 })
+        faces = [mat, mat, topMat, under, mat, mat]
+      }
+      const layer = new Layer(inst(this.materialGeo, faces, false), true)
       // Glass lets the light through: no hard shadow under a see-through box.
       if (glass) layer.mesh.castShadow = false
       mats[k] = layer
@@ -1075,11 +1199,11 @@ export class BlockScene {
     // instanced quad per box, no lights, no shadow pass; drawn ON the ground by a depth offset.
     const aoTex = contactTexture()
     this.textures.push(aoTex)
-    const aoMat = new MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 })
+    const aoMat = premultiplied(new MeshBasicMaterial({ map: aoTex, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -3, polygonOffsetUnits: -3 }))
     this.contact = new Layer(inst(new PlaneGeometry(2, 2).rotateX(-Math.PI / 2), aoMat, false), false)
     this.contact.mesh.castShadow = false
     this.contact.mesh.receiveShadow = false
-    const tileLayers = [this.bank.square, this.bank.round, this.tiles.water.square, this.tiles.water.round, this.tiles.path.square, this.tiles.path.round, this.ripples]
+    const tileLayers = [this.bank.square, this.bank.round, this.tiles.water.square, this.tiles.water.round, this.tiles.path.square, this.tiles.path.round, ...[...this.surfaces.values()].flatMap((s) => [s.square, s.round]), this.bridges, this.stones, this.roadLines, this.ripples]
     this.layers = [this.cubes, ...MATERIAL_KINDS.map((k) => mats[k]), this.windows, this.windowGlass, this.doors, ...modelLayers, this.roofs, ...tileLayers, this.contact]
     for (const l of this.layers) this.scene.add(l.mesh)
 
@@ -1186,7 +1310,7 @@ export class BlockScene {
     }
     const p = this.centre(cell)
     if (pieceInfo(block.kind).shape === 'tile') return out.makeTranslation(p.x, TILE_Y, p.z)
-    p.y += lift + 0.5 * (s - 1) - this.sinkAt(cell, block.kind)
+    p.y += lift + 0.5 * (s - 1) - this.sinkAt(cell, block.kind) + (cell.y === 0 && this.bridgeCells.has(`${cell.x},${cell.z}`) ? BRIDGE_DECK : 0)
     q.setFromEuler(new Euler(0, facingAngle(block.facing) + spin, 0))
     if (block.hung) p.add(new Vector3(0, 0, PANEL_OUT).applyQuaternion(q))
     // A door or window IN the wall line stands flush with the wall's FRONT face (the side it faces): centred
@@ -1277,7 +1401,9 @@ export class BlockScene {
     const occupied = new Map<string, BlockKind>()
     for (const { cell, block } of list) occupied.set(`${cell.x},${cell.y},${cell.z}`, block.kind)
     const tileSet = new Map<string, BlockKind>()
-    for (const { cell, block } of list) if (cell.y === -1) tileSet.set(`${cell.x},${cell.z}`, block.kind)
+    // A bridge stands IN the pond: for the water's shape it is water (water shows under its deck).
+    for (const { cell, block } of list) if (cell.y === -1) tileSet.set(`${cell.x},${cell.z}`, block.kind === 'bridge' ? 'water' : block.kind)
+    this.bridgeCells = new Set(list.filter(({ cell, block }) => cell.y === -1 && block.kind === 'bridge').map(({ cell }) => `${cell.x},${cell.z}`))
     this.water = new Set([...tileSet].filter(([, k]) => k === 'water').map(([xz]) => xz))
     // What moves by itself, and where: each water tile, and each flag's cloth near its top.
     this.livelySpheres = []
@@ -1307,17 +1433,31 @@ export class BlockScene {
         this.contact.add(cell, new Matrix4().makeScale(k, 1, k).setPosition(q.x, cell.y + 0.012, q.z))
       }
       const kind = block.kind
-      if (kind === 'water' || kind === 'path') {
-        // Four quarters: a quarter is ROUNDED where neither neighbour at its corner is the same tile —
-        // neighbouring tiles melt into one pond / one path (PRD-04 §4.5).
+      if (cell.y === -1) {
         const p = this.centre(cell)
+        if (kind === 'stones') {
+          // Stepping stones on the bare ground, each tile turned a little differently.
+          this.stones.add(cell, new Matrix4().makeRotationY(((cell.x * 7 + cell.z * 13) % 4) * (Math.PI / 2)).setPosition(p.x, 0, p.z))
+          continue
+        }
+        if (kind === 'bridge') this.bridges.add(cell, new Matrix4().makeRotationY(facingAngle(block.facing)).setPosition(p.x, 0, p.z))
+        // Four quarters: a quarter is ROUNDED where neither neighbour at its corner is the same surface —
+        // neighbouring tiles melt into one pond / lawn / path (PRD-04 §4.5); built surfaces stay square.
+        const look: BlockKind = kind === 'bridge' ? 'water' : kind
         for (const [sx, sz] of [[1, -1], [-1, -1], [-1, 1], [1, 1]]) {
-          const round = tileSet.get(`${cell.x + sx},${cell.z}`) !== kind && tileSet.get(`${cell.x},${cell.z + sz}`) !== kind
-          const layer = round ? this.tiles[kind].round : this.tiles[kind].square
+          const round = ROUNDED.has(look) && tileSet.get(`${cell.x + sx},${cell.z}`) !== look && tileSet.get(`${cell.x},${cell.z + sz}`) !== look
+          const pair = look === 'water' || look === 'path' ? this.tiles[look] : this.surfaces.get(look as Surface)
+          if (!pair) continue
           const q = new Matrix4().makeRotationY(quarterAngle(sx, sz)).setPosition(p.x, TILE_Y, p.z)
-          layer.add(cell, q)
+          ;(round ? pair.round : pair.square).add(cell, q)
           // The bank: the same quarter a little larger, under the water - its rim is the shore.
-          if (kind === 'water') (round ? this.bank.round : this.bank.square).add(cell, q.clone().multiply(new Matrix4().makeScale(POND_BANK.scale, 1, POND_BANK.scale)).setPosition(p.x, TILE_Y - 0.002, p.z))
+          if (look === 'water') (round ? this.bank.round : this.bank.square).add(cell, q.clone().multiply(new Matrix4().makeScale(POND_BANK.scale, 1, POND_BANK.scale)).setPosition(p.x, TILE_Y - 0.002, p.z))
+        }
+        // Asphalt that runs straight in one axis gets a dashed centre line (a road reads as a road).
+        if (kind === 'asphalt') {
+          const ew = tileSet.get(`${cell.x + 1},${cell.z}`) === 'asphalt' || tileSet.get(`${cell.x - 1},${cell.z}`) === 'asphalt'
+          const ns = tileSet.get(`${cell.x},${cell.z + 1}`) === 'asphalt' || tileSet.get(`${cell.x},${cell.z - 1}`) === 'asphalt'
+          if (ew !== ns) this.roadLines.add(cell, new Matrix4().makeRotationY(ew ? Math.PI / 2 : 0).setPosition(p.x, TILE_Y + 0.003, p.z))
         }
         continue
       }

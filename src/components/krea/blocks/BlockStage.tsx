@@ -65,6 +65,9 @@ export interface BlockStageProps {
   onHoldStart?: (target: Target) => boolean
   onHoldMove?: (p: { x: number; y: number }) => void
   onHoldEnd?: (p: { x: number; y: number } | null) => void
+  /** DRAG TO PAINT (PRD-05): when on, a one-finger drag paints (each target under the finger) instead of turning. */
+  paintMode?: boolean
+  onPaint?: (target: Target | null, phase: 'start' | 'move' | 'end') => void
   /** The scene is up (mount, or the GPU came back): the chip pictures can be drawn now. */
   onReady?: () => void
   /** The camera moved by a gesture (for buttons that grey out at a clamp). */
@@ -81,7 +84,7 @@ export const HOLD_MS = 450
 export const TWIST_START = (10 * Math.PI) / 180
 
 const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function BlockStage(
-  { islandSize, heightCap, faces, horizon, insets, blocks, onTap, onPreview, onHoldStart, onHoldMove, onHoldEnd, onPose, onReady, disabled },
+  { islandSize, heightCap, faces, horizon, insets, blocks, onTap, onPreview, onHoldStart, onHoldMove, onHoldEnd, onPose, onReady, paintMode, onPaint, disabled },
   ref,
 ) {
   const hostRef = useRef<HTMLDivElement>(null)
@@ -96,6 +99,8 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
   onPoseRef.current = onPose
   const onReadyRef = useRef(onReady)
   onReadyRef.current = onReady
+  const paintRef = useRef({ paintMode, onPaint })
+  paintRef.current = { paintMode, onPaint }
   const disabledRef = useRef(disabled)
   disabledRef.current = disabled
   const onPreviewRef = useRef(onPreview)
@@ -230,7 +235,7 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
 
   // ----- gestures ----------------------------------------------------------------------------------------
   const pointers = useRef(new Map<number, Pt>())
-  const gesture = useRef<{ start: Pt; pose: Pose; turning: boolean; multi: boolean; pinchD: number; pinchPose: Pose; mid: Pt; mousePan: boolean; holding: boolean; holdMoved: boolean; angle0: number } | null>(null)
+  const gesture = useRef<{ start: Pt; pose: Pose; turning: boolean; multi: boolean; pinchD: number; pinchPose: Pose; mid: Pt; mousePan: boolean; holding: boolean; holdMoved: boolean; angle0: number; painting: boolean; last: Pt } | null>(null)
   const hoverRaf = useRef(0)
   /** The press-and-hold timer (a still finger on a block for HOLD_MS picks it up). */
   const holdTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -292,7 +297,7 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
     const p = local(e)
     pointers.current.set(e.pointerId, p)
     if (pointers.current.size === 1) {
-      gesture.current = { start: p, pose: scene.getPose(), turning: false, multi: mousePan, pinchD: 0, pinchPose: scene.getPose(), mid: p, mousePan, holding: false, holdMoved: false, angle0: 0 }
+      gesture.current = { start: p, pose: scene.getPose(), turning: false, multi: mousePan, pinchD: 0, pinchPose: scene.getPose(), mid: p, mousePan, holding: false, holdMoved: false, angle0: 0, painting: false, last: p }
       if (!mousePan) {
         preview(p)
         clearHold()
@@ -310,8 +315,13 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
         }
       }
     } else if (gesture.current) {
-      // A second finger: this is a pinch, never a tap — and never a move (a held block goes back).
+      // A second finger: this is a pinch, never a tap — and never a move (a held block goes back), and a
+      // paint stroke ends where it got to.
       clearHold()
+      if (gesture.current.painting) {
+        gesture.current.painting = false
+        paintRef.current.onPaint?.(null, 'end')
+      }
       if (gesture.current.holding) {
         gesture.current.holding = false
         holdRef.current.onHoldEnd?.(null)
@@ -371,6 +381,29 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
       onPoseRef.current?.(next)
       return
     }
+    if (g.painting) {
+      // Every point the finger crossed since the last move, every ~10 px — a fast finger leaves no gap.
+      const steps = Math.max(1, Math.ceil(dist(p, g.last) / 10))
+      for (let i = 1; i <= steps; i++) {
+        const q = { x: g.last.x + ((p.x - g.last.x) * i) / steps, y: g.last.y + ((p.y - g.last.y) * i) / steps }
+        paintRef.current.onPaint?.(scene.pick(q.x, q.y), 'move')
+      }
+      g.last = p
+      return
+    }
+    if (!g.turning && !g.painting && dist(p, g.start) > TAP_SLOP_DISTANCE && paintRef.current.paintMode && paintRef.current.onPaint) {
+      // DRAG TO PAINT: from the press point on, so the first cell is the one the finger came down on.
+      clearHold()
+      g.painting = true
+      preview(null)
+      paintRef.current.onPaint(null, 'start')
+      paintRef.current.onPaint(scene.pick(g.start.x, g.start.y), 'move')
+      g.last = g.start
+      const steps = Math.max(1, Math.ceil(dist(p, g.start) / 10))
+      for (let i = 1; i <= steps; i++) paintRef.current.onPaint(scene.pick(g.start.x + ((p.x - g.start.x) * i) / steps, g.start.y + ((p.y - g.start.y) * i) / steps), 'move')
+      g.last = p
+      return
+    }
     if (!g.turning && dist(p, g.start) > TAP_SLOP_DISTANCE) {
       clearHold()
       g.turning = true
@@ -394,6 +427,10 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
     gesture.current = null
     clearHold()
     if (g.multi || g.mousePan) sceneRef.current?.settleShadow()
+    if (g.painting) {
+      paintRef.current.onPaint?.(null, 'end')
+      return
+    }
     if (g.holding) {
       // A hold that never moved puts the block back where it was (no 1-cell nudge from the release).
       holdRef.current.onHoldEnd?.(cancelled || !g.holdMoved ? null : local(e))

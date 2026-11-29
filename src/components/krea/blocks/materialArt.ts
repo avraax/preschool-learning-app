@@ -18,6 +18,10 @@ export const MATERIAL_BASE: Record<MaterialKind, string> = {
   stone: '#A3A29B',
   glass: '#BFE6F5',
   metal: '#AEB6BF',
+  // A lawn green clearly richer than the sage plate it lies on (2026-11-29: the first green vanished on it).
+  grassBlock: '#5FA33E',
+  soilBlock: '#8A6143',
+  hedge: '#4E8F3C',
 }
 
 const rr = (g: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) => {
@@ -114,6 +118,30 @@ const PAINTERS: Record<MaterialKind, (g: CanvasRenderingContext2D, r: () => numb
       g.fill()
     }
   },
+  // Ground blocks (PRD-05). The grass block's SIDE: soil with a grass fringe over the top quarter (its top is
+  // `paintGrassTop`); the soil block: brown with darker specks and a few small stones.
+  grassBlock: (g, r) => {
+    soilFill(g, r)
+    g.fillStyle = MATERIAL_BASE.grassBlock
+    g.beginPath()
+    g.moveTo(0, 0)
+    g.lineTo(SIZE, 0)
+    for (let x = SIZE; x >= 0; x -= 8) g.lineTo(x, 26 + (r() - 0.5) * 14)
+    g.closePath()
+    g.fill()
+  },
+  soilBlock: (g, r) => soilFill(g, r),
+  // A hedge: dense leaves, darker and lighter little blobs on deep green.
+  hedge: (g, r) => {
+    g.fillStyle = shade(MATERIAL_BASE.hedge, -0.2)
+    g.fillRect(0, 0, SIZE, SIZE)
+    for (let i = 0; i < 260; i++) {
+      g.fillStyle = shade(MATERIAL_BASE.hedge, (r() - 0.4) * 0.5)
+      g.beginPath()
+      g.ellipse(r() * SIZE, r() * SIZE, 3 + r() * 5, 2 + r() * 4, r() * Math.PI, 0, Math.PI * 2)
+      g.fill()
+    }
+  },
   // Pale blue with a light frame and one soft diagonal glint. Drawn on a see-through material.
   glass: (g) => {
     g.fillStyle = MATERIAL_BASE.glass
@@ -132,7 +160,39 @@ const PAINTERS: Record<MaterialKind, (g: CanvasRenderingContext2D, r: () => numb
   },
 }
 
-const SEED: Record<MaterialKind, number> = { wood: 1107, brick: 2207, stone: 3307, glass: 4407, metal: 5507 }
+/** Soil: brown, darker specks, a few small stones. */
+export function soilFill(g: CanvasRenderingContext2D, r: () => number): void {
+  g.fillStyle = MATERIAL_BASE.soilBlock
+  g.fillRect(0, 0, SIZE, SIZE)
+  for (let i = 0; i < 140; i++) {
+    g.fillStyle = shade(MATERIAL_BASE.soilBlock, (r() - 0.55) * 0.5)
+    g.fillRect(r() * SIZE, r() * SIZE, 2 + r() * 3, 2 + r() * 3)
+  }
+  for (let i = 0; i < 6; i++) {
+    g.fillStyle = shade('#9A958C', (r() - 0.5) * 0.3)
+    g.beginPath()
+    g.ellipse(r() * SIZE, r() * SIZE, 3 + r() * 3, 2 + r() * 2, 0, 0, Math.PI * 2)
+    g.fill()
+  }
+}
+
+/** Grass seen from above: green with fine lighter and darker blades (the grass block's top, the grass tile). */
+export function paintGrassTop(g: CanvasRenderingContext2D, size = SIZE, seed = 6611): void {
+  const r = rng(seed)
+  g.fillStyle = MATERIAL_BASE.grassBlock
+  g.fillRect(0, 0, size, size)
+  for (let i = 0; i < 420; i++) {
+    g.strokeStyle = shade(MATERIAL_BASE.grassBlock, (r() - 0.5) * 0.4)
+    g.lineWidth = 1.2
+    const x = r() * size, y = r() * size
+    g.beginPath()
+    g.moveTo(x, y)
+    g.lineTo(x + (r() - 0.5) * 3, y - 3 - r() * 4)
+    g.stroke()
+  }
+}
+
+const SEED: Record<MaterialKind, number> = { wood: 1107, brick: 2207, stone: 3307, glass: 4407, metal: 5507, grassBlock: 6607, soilBlock: 7707, hedge: 8807 }
 
 /** The material's surface on a fresh canvas — the same pixels every call. */
 export function paintMaterial(kind: MaterialKind): HTMLCanvasElement {

@@ -106,6 +106,7 @@ const C = {
   lampGlow: '#FFE7A0',
   sand: '#E9D49A',
   dannebrog: '#C8102E',
+  cabbage: '#A9CF7A',
   gold: '#E2B84A',
   concrete: '#B8B4AA',
   concreteDark: '#A29E94',
@@ -285,6 +286,20 @@ const MODELS: Partial<Record<BlockKind, () => Model>> = {
       cone(0.09, 0.16, C.orange, { y: -0.5, z: -0.26, rx: -Math.PI / 2, sx: 0.4 }),
       cone(0.05, 0.1, C.ginger, { y: -0.39, z: -0.02, sx: 0.3 }),
       ...eyes(-0.46, 0.17, 0.06, 0.02),
+    ]),
+  }),
+  // The KITCHEN GARDEN (PRD-05): only in soil. A carrot is its orange shoulder and a green top; a cabbage
+  // a round head of leaves.
+  carrot: () => ({
+    fixed: merge([
+      cone(0.08, 0.2, C.orange, { y: -0.52, rx: Math.PI }),
+      ...[-0.5, 0, 0.5].map((rz) => cone(0.035, 0.32, C.leaf, { y: -0.27, rz, x: Math.sin(rz) * -0.06 })),
+    ]),
+  }),
+  cabbage: () => ({
+    fixed: merge([
+      ball(0.17, C.cabbage, { y: -0.36, sy: 0.85 }),
+      ...[0, 1, 2, 3, 4].map((i) => ball(0.13, C.leaf, { x: Math.cos(i * 1.26) * 0.13, y: -0.4, z: Math.sin(i * 1.26) * 0.13, sy: 0.55 })),
     ]),
   }),
   mushroom: () => ({
@@ -496,6 +511,27 @@ export const FLAG = { L: 1.6, H: (1.6 * 28) / 37, x0: 0.05, top: 8.62 } as const
 /** The cloth, finely divided along its length so the scene's shader can wave it. UVs 0..1 over the flag. */
 export function flagCloth(): BufferGeometry {
   return new PlaneGeometry(FLAG.L, FLAG.H, 24, 6).translate(FLAG.x0 + FLAG.L / 2, FLAG.top - FLAG.H / 2, 0)
+}
+
+/**
+ * The BRIDGE's deck over the pond (PRD-05): planks across, a low rail on each side, its foot at the water line
+ * (y 0, the cell's floor). Facing +z: one walks along z, the rails stand at ±x.
+ */
+export function bridgeDeck(): BufferGeometry {
+  const planks = Array.from({ length: 6 }, (_, i) => cuboid(1.0, 0.06, 0.15, i % 2 ? C.wood : C.woodDark, { y: 0.05, z: -0.42 + i * 0.168 }))
+  const rails = [-0.46, 0.46].flatMap((x) => [
+    ...[-0.4, 0, 0.4].map((z) => cuboid(0.06, 0.34, 0.06, C.woodDark, { x, y: 0.22, z })),
+    cuboid(0.05, 0.05, 1.0, C.wood, { x, y: 0.38 }),
+  ])
+  return merge([...planks, ...rails])
+}
+/** Stepping stones: three flat round stones lying in a little curve on the ground. */
+export function steppingStones(): BufferGeometry {
+  return merge([
+    part(new CylinderGeometry(0.17, 0.19, 0.05, 10), C.rock, { x: -0.22, y: 0.025, z: 0.2 }),
+    part(new CylinderGeometry(0.15, 0.17, 0.05, 10), C.rockDark, { x: 0.05, y: 0.025, z: -0.05 }),
+    part(new CylinderGeometry(0.16, 0.18, 0.05, 10), C.rock, { x: 0.24, y: 0.025, z: -0.3 }),
+  ])
 }
 
 /**
