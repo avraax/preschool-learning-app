@@ -21,6 +21,10 @@ import { AFTER_CAPTURE_EVENT, BEFORE_CAPTURE_EVENT } from '../../../services/cap
 //     only past TWIST_START, so a pinch or a slide never turns by accident. The pending tap is cancelled and
 //     nothing places until every finger lifts. A mouse pans with the right button (desktop testing).
 //   - Every level turns and zooms the same way (owner 2026-11-06); levels differ only by plate size.
+//   - PRESS AND HOLD (HOLD_MS, finger still): on a block it MOVES the block (`onHoldStart`); elsewhere, with
+//     `paintMode` on, it starts a PAINT stroke - the finger then paints where it drags. A plain one-finger
+//     drag ALWAYS turns and tilts the view (owner 2026-11-29: "I really miss the one finger rotate" -
+//     drag-to-paint had taken it whenever a surface, fence, hedge or the eraser was in hand).
 //
 // `touch-action: none` + non-passive touchmove/gesture* preventDefault (iOS page zoom), as in the Krea
 // canvas. The scene is created in the EFFECT, never in render (StrictMode's double mount, §4.1).
@@ -65,7 +69,8 @@ export interface BlockStageProps {
   onHoldStart?: (target: Target) => boolean
   onHoldMove?: (p: { x: number; y: number }) => void
   onHoldEnd?: (p: { x: number; y: number } | null) => void
-  /** DRAG TO PAINT (PRD-05): when on, a one-finger drag paints (each target under the finger) instead of turning. */
+  /** HOLD TO PAINT (PRD-05, owner 2026-11-29): when on, a still finger held HOLD_MS (not on a movable block) starts a
+   * paint stroke and the finger paints where it then drags; a plain drag still turns the view. */
   paintMode?: boolean
   onPaint?: (target: Target | null, phase: 'start' | 'move' | 'end') => void
   /** The scene is up (mount, or the GPU came back): the chip pictures can be drawn now. */
@@ -301,16 +306,27 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
       if (!mousePan) {
         preview(p)
         clearHold()
-        if (holdRef.current.onHoldStart) {
+        if (holdRef.current.onHoldStart || paintRef.current.paintMode) {
           holdTimer.current = setTimeout(() => {
             holdTimer.current = null
             const g = gesture.current
             const sc = sceneRef.current
             if (!g || g.turning || g.multi || !sc || pointers.current.size !== 1) return
             const t = sc.pick(g.start.x, g.start.y)
-            if (t?.on !== 'block' || !holdRef.current.onHoldStart?.(t)) return
-            g.holding = true
+            // A block under the finger moves (when the game takes it); otherwise, with a paint piece or the
+            // eraser in hand, the hold starts a PAINT stroke from the press point.
+            if (t?.on === 'block' && holdRef.current.onHoldStart?.(t)) {
+              g.holding = true
+              preview(null)
+              return
+            }
+            const { paintMode: pm, onPaint: op } = paintRef.current
+            if (!pm || !op) return
             preview(null)
+            g.painting = true
+            g.last = g.start
+            op(null, 'start')
+            op(t, 'move')
           }, HOLD_MS)
         }
       }
@@ -388,19 +404,6 @@ const BlockStage = React.forwardRef<BlockStageHandle, BlockStageProps>(function 
         const q = { x: g.last.x + ((p.x - g.last.x) * i) / steps, y: g.last.y + ((p.y - g.last.y) * i) / steps }
         paintRef.current.onPaint?.(scene.pick(q.x, q.y), 'move')
       }
-      g.last = p
-      return
-    }
-    if (!g.turning && !g.painting && dist(p, g.start) > TAP_SLOP_DISTANCE && paintRef.current.paintMode && paintRef.current.onPaint) {
-      // DRAG TO PAINT: from the press point on, so the first cell is the one the finger came down on.
-      clearHold()
-      g.painting = true
-      preview(null)
-      paintRef.current.onPaint(null, 'start')
-      paintRef.current.onPaint(scene.pick(g.start.x, g.start.y), 'move')
-      g.last = g.start
-      const steps = Math.max(1, Math.ceil(dist(p, g.start) / 10))
-      for (let i = 1; i <= steps; i++) paintRef.current.onPaint(scene.pick(g.start.x + ((p.x - g.start.x) * i) / steps, g.start.y + ((p.y - g.start.y) * i) / steps), 'move')
       g.last = p
       return
     }

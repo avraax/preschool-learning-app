@@ -239,8 +239,9 @@ const ByggeklodserGame: React.FC = () => {
     return true
   }
 
-  // ----- DRAG TO PAINT (owner 2026-11-29, PRD-05 §2.2): with a ground surface, a fence or a hedge in hand, one
-  // finger paints where it drags (each cell once, through the one resolver); with the eraser it erases. Two
+  // ----- HOLD TO PAINT (owner 2026-11-29, PRD-05 §2.2): with a ground surface, a fence or a hedge in hand, a
+  // finger HELD still a moment (not on a block - that moves it) then paints where it drags (a plain drag turns
+  // the view) (each cell once, through the one resolver); with the eraser it erases. Two
   // fingers still move the view. The whole stroke becomes ONE undo step, and its sound is a soft tick, not
   // a plop per tile.
   const quiet = useRef(false)

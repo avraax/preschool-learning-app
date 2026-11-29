@@ -21,6 +21,9 @@ tiles and rounds their edges; LEGO DUPLO Playtime lets you PAINT the ground with
    boxes. **Vegetables** (gulerod, kål) only in soil (jord tile or jordklods). Everything else as before.
 4. **Extras:** hæk (a leafy hedge block, Natur), trædesten + bro (Underlag), køkkenhave (gulerod, kål —
    Natur), sne (Underlag). Owner: "test how natural it feels … okay to remove elements that don't fit".
+   **Reversed 2026-11-29 (owner: "I really miss the one finger rotate"):** painting starts with a HOLD
+   (`HOLD_MS`, finger still, not on a block — that moves it), then the finger paints where it drags. A plain
+   one-finger drag ALWAYS turns + tilts the view; two-finger pan/pinch/twist unchanged.
 5. **A different surface tapped/painted onto a surface swaps it** (one undo); the same surface is a no-op.
 
 ## 3. Rules the build must keep (traps)

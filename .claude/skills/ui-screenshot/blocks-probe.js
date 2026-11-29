@@ -109,6 +109,22 @@
   await tabTo('underlag'); press('[data-blocks-special=water]'); await sleep(80)
   await tap(at(9, 0, 10)); await tap(at(10, 0, 10))
   check('pieces: two water tiles lie at y = −1', cells().includes('9,-1,10:') && cells().includes('10,-1,10:'), cells())
+  // Owner 2026-11-29: with a paint piece in hand a plain DRAG still turns the view (no tiles); a HOLD then drag paints.
+  press('[data-blocks-special=grass]'); await sleep(80)
+  {
+    const n0 = count(), p0 = at(4, 0, 4), s = at(6, 0, 6)
+    ev('pointerdown', s.x, s.y); for (let k = 1; k <= 8; k++) { ev('pointermove', s.x + k * 12, s.y + k * 4); await sleep(16) }
+    ev('pointerup', s.x + 96, s.y + 32); await sleep(300)
+    const p1 = at(4, 0, 4)
+    check('paint: a plain drag with grass turns + tilts the view, paints nothing', count() === n0 && Math.abs(p1.x - p0.x) + Math.abs(p1.y - p0.y) > 10, `${n0}→${count()}`)
+    const a = at(2, 0, 7), b = at(6, 0, 7)
+    ev('pointerdown', a.x, a.y); await sleep(600)
+    for (let k = 1; k <= 12; k++) { ev('pointermove', a.x + (b.x - a.x) * k / 12, a.y + (b.y - a.y) * k / 12); await sleep(30) }
+    ev('pointerup', b.x, b.y); await sleep(300)
+    check('paint: hold then drag paints a row of grass', count() - n0 >= 4, `${n0}→${count()}`)
+    press('[data-krea-control=undo]'); await sleep(200)
+    check('paint: one undo takes the whole stroke', count() === n0, `${n0}→${count()}`)
+  }
   await tabTo('dyr'); press('[data-blocks-special=cow]'); await sleep(80)
   await tap(at(9, 0, 10))
   check('pieces: a cow stands on the pond tile', kinds().includes('9,0,10:cow:'), kinds())

@@ -196,6 +196,19 @@ test('the open world is Normal + Svær, Let a plate; buffers bounded by MAX_BLOC
   assert.match(stage, /const next = scene\.pan\(g\.mid, mid\)/)
 })
 
+// Owner 2026-11-29: "I really miss the one finger rotate". A plain one-finger drag ALWAYS turns + tilts; a
+// paint stroke starts only from the HOLD timer (a still finger), never from a move.
+test('one finger turns and tilts; painting starts only from a hold', () => {
+  const stage = readFileSync(new URL('./BlockStage.tsx', import.meta.url), 'utf8').replace(/\/\/.*$/gm, '')
+  const move = stage.slice(stage.indexOf('const onPointerMove'), stage.indexOf('const end = '))
+  assert.doesNotMatch(move, /painting = true/, 'a drag starts a paint stroke again')
+  assert.match(move, /dragTurn\(g\.pose, p\.x - g\.start\.x, p\.y - g\.start\.y\)/)
+  const down = stage.slice(stage.indexOf('const onPointerDown'), stage.indexOf('const onPointerMove'))
+  const timer = down.slice(down.indexOf('holdTimer.current = setTimeout'), down.indexOf('HOLD_MS)'))
+  assert.match(timer, /g\.painting = true/, 'a hold no longer starts painting')
+  assert.match(down, /if \(holdRef\.current\.onHoldStart \|\| paintRef\.current\.paintMode\)/)
+})
+
 // Owner T59B2: press-and-hold moves a block. A hold that never moved must put it back (the release point,
 // seen through the lifted block, is the cell BEHIND it — a 1-cell nudge, measured), and a second finger
 // cancels the move rather than dropping it mid-pinch.
