@@ -189,6 +189,25 @@ class KreaSession {
     this.remove(key)
   }
 
+  /** How many unfinished pieces one child has on this device — the guest-adoption offer asks about them. */
+  count(profileId: string): number {
+    if (!profileId) return 0
+    const mine = `${PREFIX}${profileId}:`
+    let n = 0
+    for (const k of this.pending.keys()) if (k.startsWith(mine)) n++
+    try {
+      const s = this.store()
+      if (!s) return n
+      for (let i = 0; i < s.length; i++) {
+        const k = s.key(i)
+        if (k && k.startsWith(mine) && !this.pending.has(k)) n++
+      }
+    } catch {
+      /* ignore */
+    }
+    return n
+  }
+
   /** Every Krea entry of one child (default: the attached one). */
   clear(profileId?: string | null): void {
     const target = profileId ?? this.profileId

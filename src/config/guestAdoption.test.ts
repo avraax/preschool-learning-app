@@ -8,7 +8,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { guestAdoptionOffer, type GuestAdoptionInput } from './guestAdoption.ts'
+import { guestAdoptionOffer, guestOfferHint, type GuestAdoptionInput } from './guestAdoption.ts'
 import { defaultPersisted, type PersistedProgress } from './progressSchema.ts'
 import { rewardNumber } from './progression.ts'
 
@@ -85,4 +85,36 @@ test('a refusal always reports zero stickers, so no caller can render a stale hi
     assert.equal(result.offer, false)
     assert.equal(result.stickers, 0)
   }
+})
+
+// Krea free play earns NO XP, so a guest who only drew or built had an "untouched" book, was never
+// asked, and their unfinished pieces were stranded under the guest key (found driving the real dialog,
+// 2026-12-12). Unfinished Krea pieces are something to ask about on their own.
+test('Krea pieces with an untouched book → offer, zero stickers', () => {
+  const untouched = defaultPersisted('local-guest', 'device-A', 1_700_000_000_000)
+  const result = guestAdoptionOffer({ ...eligible(), guestDoc: untouched, kreaPieces: 2 })
+  assert.deepEqual(result, { offer: true, stickers: 0, kreaPieces: 2 })
+})
+
+test('Krea pieces with NO guest document → offer', () => {
+  assert.equal(guestAdoptionOffer({ ...eligible(), guestDoc: null, kreaPieces: 1 }).offer, true)
+})
+
+test('Krea pieces never override a real refusal', () => {
+  for (const spoil of [
+    { claimed: true },
+    { rosterCount: 1 },
+    { rosterSettled: false },
+    { hasSessionToken: false },
+  ] as Array<Partial<GuestAdoptionInput>>) {
+    const result = guestAdoptionOffer({ ...eligible(), kreaPieces: 3, ...spoil })
+    assert.deepEqual(result, { offer: false, stickers: 0, kreaPieces: 0 })
+  }
+})
+
+test('the hint names what actually moves', () => {
+  assert.equal(guestOfferHint(1, 0), '1 klistermærke følger med.')
+  assert.equal(guestOfferHint(3, 0), '3 klistermærker følger med.')
+  assert.equal(guestOfferHint(0, 2), 'De påbegyndte tegninger og byggerier følger med.')
+  assert.equal(guestOfferHint(3, 1), '3 klistermærker følger med — og de påbegyndte tegninger og byggerier.')
 })

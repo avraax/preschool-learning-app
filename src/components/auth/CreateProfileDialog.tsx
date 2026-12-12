@@ -26,9 +26,10 @@ import { motion } from 'framer-motion'
 import { GUEST_PROFILE_ID, profileStore, type ChildProfile } from '../../services/profileStore'
 import { authStore } from '../../services/authStore'
 import { useProfiles } from '../../hooks/useProfiles'
-import { guestAdoptionOffer } from '../../config/guestAdoption'
+import { guestAdoptionOffer, guestOfferHint } from '../../config/guestAdoption'
 import { normalizePersisted, progressKeyFor } from '../../config/progressSchema'
 import { guestBookClaimed } from '../../utils/guestMode'
+import { kreaSession } from '../../services/kreaSession'
 import { PHONE_ANY } from '../../theme/phoneMedia'
 import { AVATAR_IDS, AVATAR_LABELS, DEFAULT_AVATAR_ID, type AvatarId } from '../../config/avatars'
 import { avatarArt } from '../../assets/avatars'
@@ -86,8 +87,9 @@ const CreateProfileDialog: React.FC<CreateProfileDialogProps> = ({
             rosterCount: account.profiles.length,
             rosterSettled: account.rosterSettled,
             hasSessionToken: !!authStore.sessionToken(),
+            kreaPieces: kreaSession.count(GUEST_PROFILE_ID),
           })
-        : { offer: false, stickers: 0 },
+        : { offer: false, stickers: 0, kreaPieces: 0 },
     [open, account.profiles.length, account.rosterSettled],
   )
 
@@ -215,9 +217,7 @@ const CreateProfileDialog: React.FC<CreateProfileDialogProps> = ({
             {/* Klistermærker only: `PerGameStats` and `totals.totalStars` were deleted by Endless Play
                 PRD-01, so "og alle rekorder" named a thing the app no longer has. */}
             <Typography variant="caption" sx={{ display: 'block', color: 'text.secondary', pl: 4 }}>
-              {offer.stickers === 1
-                ? '1 klistermærke følger med.'
-                : `${offer.stickers} klistermærker følger med.`}
+              {guestOfferHint(offer.stickers, offer.kreaPieces)}
             </Typography>
           </Box>
         )}

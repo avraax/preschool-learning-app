@@ -178,6 +178,18 @@ test('adopt moves the guest pieces onto the new child and never overwrites', () 
   assert.equal(kreaSession.load('krea.beads', 'hjerte'), null, 'moved, not copied')
 })
 
+test('count(id) sees stored and still-pending pieces of that child only (the adoption offer asks it)', () => {
+  kreaSession.attach('local-guest')
+  kreaSession.save('krea.beads', 'hjerte', 'G1')
+  kreaSession.saveSoon('krea.blocks', 'world', () => 'G3') // pending: a piece the child just started
+  kreaSession.saveSoon('krea.beads', 'hjerte', () => 'G1b') // pending AND stored: counted once
+  kreaSession.attach('kid-x')
+  kreaSession.save('krea.draw', 'paper', 'X')
+  assert.equal(kreaSession.count('local-guest'), 2)
+  assert.equal(kreaSession.count('kid-x'), 1)
+  assert.equal(kreaSession.count('nobody'), 0)
+})
+
 test('a quota failure or a throwing store degrades to "no resume", never a throw', () => {
   kreaSession.attach('kid-a')
   kreaSession.save('krea.draw', 'paper', 'old')

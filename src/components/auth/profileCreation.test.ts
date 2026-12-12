@@ -138,7 +138,14 @@ test('the guest-book offer is default ON and asked exactly once', () => {
     'the label no longer names the child — it reads as a permission prompt again',
   )
   // And the count is stated, so the adult knows what is at stake before ticking.
-  assert.match(raw, /klistermærker? følger med/, 'the sticker count is no longer shown')
+  // The words live in the pure `guestOfferHint` (its own test pins every combination, including the
+  // Krea-only case); the dialog must render THAT, fed by the offer.
+  assert.match(
+    raw,
+    /\{guestOfferHint\(offer\.stickers, offer\.kreaPieces\)\}/,
+    'the sticker count is no longer shown',
+  )
+  assert.match(raw, /kreaPieces: kreaSession\.count\(GUEST_PROFILE_ID\)/, 'the offer no longer sees the guest Krea pieces')
 })
 
 test('THE ORDER: adoptDocument runs BEFORE selectProfile', () => {

@@ -39,6 +39,12 @@ export interface GuestAdoptionInput {
   rosterSettled: boolean
   /** A real session exists. Without one there is no account to adopt INTO. */
   hasSessionToken: boolean
+  /**
+   * The guest's unfinished Krea pieces on this device (`kreaSession.count(GUEST_PROFILE_ID)`). Krea free
+   * play earns NO XP, so a guest who only built or drew had an "untouched" book and was never asked —
+   * and their pieces stayed behind under the guest key. They count as something to ask about.
+   */
+  kreaPieces?: number
 }
 
 export interface GuestAdoptionOffer {
@@ -48,20 +54,31 @@ export interface GuestAdoptionOffer {
    * `rewardNumber()` — never `collectedFromLevel` recomputed inline, and never `globalLevel()`.
    */
   stickers: number
+  /** Unfinished Krea pieces that move with it, for the hint copy. */
+  kreaPieces: number
 }
 
-const NO_OFFER: GuestAdoptionOffer = { offer: false, stickers: 0 }
+const NO_OFFER: GuestAdoptionOffer = { offer: false, stickers: 0, kreaPieces: 0 }
+
+/** The caption under the checkbox: what actually moves. Pure, so every combination is testable. */
+export function guestOfferHint(stickers: number, kreaPieces: number): string {
+  const book = stickers === 1 ? '1 klistermærke følger med' : `${stickers} klistermærker følger med`
+  if (kreaPieces <= 0) return `${book}.`
+  if (stickers <= 0) return 'De påbegyndte tegninger og byggerier følger med.'
+  return `${book} — og de påbegyndte tegninger og byggerier.`
+}
 
 export function guestAdoptionOffer(input: GuestAdoptionInput): GuestAdoptionOffer {
   const { claimed, guestDoc, rosterCount, rosterSettled, hasSessionToken } = input
+  const kreaPieces = Math.max(0, input.kreaPieces ?? 0)
 
   if (claimed) return NO_OFFER
   if (!hasSessionToken) return NO_OFFER
   if (!rosterSettled) return NO_OFFER
   if (rosterCount !== 0) return NO_OFFER
-  if (!guestDoc) return NO_OFFER
-  // An untouched guest book is worth nothing and asking about it is pure noise.
-  if (totalXp(guestDoc) <= 0) return NO_OFFER
+  const played = !!guestDoc && totalXp(guestDoc) > 0
+  // An untouched guest book with no unfinished Krea piece is worth nothing; asking is pure noise.
+  if (!played && kreaPieces === 0) return NO_OFFER
 
-  return { offer: true, stickers: rewardNumber(totalSlots(guestDoc)) }
+  return { offer: true, stickers: played && guestDoc ? rewardNumber(totalSlots(guestDoc)) : 0, kreaPieces }
 }
