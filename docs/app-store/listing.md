@@ -451,47 +451,63 @@ Byggeklodser has grown a lot — and you can send feedback from any screen.
 • The privacy policy now says exactly what the app counts anonymously.
 ```
 
-### 1.4h "Nyheder" / "What's New" — 1.3.3 (SKELETON 2026-12-12; record created, text not final)
+### 1.4h "Nyheder" / "What's New" — 1.3.3 (written to ASC 2026-12-12, read back MATCH; NOT submitted)
 
-1.3.2 (build 61) is READY_FOR_SALE, confirmed 2026-12-12. The 1.3.3 record was created on 2026-12-12 with release type AFTER_APPROVAL. Apple carried over the description, keywords and 12 shots (`shots:check` OK); the header was re-placed on both locales (`header:check` OK).
+**State in ASC, 2026-12-12:**
+- 1.3.2 (build 61) is READY_FOR_SALE.
+- The 1.3.3 record is PREPARE_FOR_SUBMISSION, release type AFTER_APPROVAL, with no build attached yet.
+- Carried over from 1.3.2: description, keywords and the 12 shots (`shots:check` OK). The header was re-placed on da and en-GB (`header:check` OK).
+- The App Review notes were corrected and read back as MATCH:
+  - The 1.3/1.3.1 paragraphs said Krea "nothing is saved"; they now say it is kept on the device only.
+  - Added NEW IN 1.3.2 (the feedback bubble, gated on Send).
+  - Added NEW IN 1.3.3 (Krea pieces kept on the device, never sent, not synced).
 
-**Its `whatsNew` still holds the 1.3.2 text. Replace it before submitting.**
-
-Version bumped to 1.3.3: package.json, package-lock and `MARKETING_VERSION`.
-
-Changes in flight, from other sessions via the orchestrator:
-- the Apple/Google sign-in allowlist fix (`lib/auth.ts` `AUTH_ALLOWED_EMAILS`), waiting on the owner's choice
-- Krea pieces kept across app restarts: **3780d26, committed and not pushed** (owner pending)
-  - The data stays on the device only: never sent, and not synced even with an account.
+**What ships in 1.3.3:**
+- a725284: version bump to 1.3.3 (package.json, package-lock, `MARKETING_VERSION`).
+- 3780d26: unfinished Krea pieces survive the app being closed, for guests and children.
+  - They are kept in `localStorage` per child, on the device only.
+  - They are cleared on "Ny …", on resetAll and when a profile is deleted.
   - `legalContent.ts` gained a bullet for it.
-  - App Privacy answers are unchanged, because Apple covers only data that leaves the device.
-- e3ec472: a failed title-font fetch is no longer uploaded as a crash. Internal, so it is not listed in What's New.
-
-Lines to fill once they are committed:
+  - App Privacy answers are unchanged: Apple covers only data that leaves the device.
+- e3ec472: a failed title-font fetch is no longer uploaded as a crash. Internal.
+- **Server-only**, live on the Vercel deploy and not in the binary, so not in What's New:
+  - f3eaf88: `AUTH_ALLOWED_EMAILS='*'` opens sign-up to everyone. It needs the env var set on production.
+  - 4a6e0ea: a per-account character budget on live Azure TTS.
 
 ```
-<titel-linje>
+Krea husker nu, hvad barnet var i gang med.
 
-• Log ind med Apple eller Google: <hvad der er rettet>.
 • Perleplader, tegninger og byggerier bliver nu gemt, så barnet kan fortsætte, hvor det slap — også når appen har været lukket.
 • Mindre rettelser.
 ```
 
 ```
-<title line>
+Krea now remembers what your child was making.
 
-• Sign in with Apple or Google: <what was fixed>.
 • Bead boards, drawings and buildings are now saved, so your child can carry on where they left off — even after the app has been closed.
 • Small fixes.
 ```
 
-**Release checklist:**
-1. Both feature sessions have committed and pushed. Re-ask every open session for its 1.3.3 changes.
-2. Fill §1.4h, write it to ASC (da + en-GB) and read it back.
-3. Privacy: if guest progress is now stored on the device beyond the session, check that the privacy text (`legalContent.ts`, "nothing is stored") and the App Privacy answers still hold. Device-only storage needs no App Privacy change, but the policy wording must match.
-4. Screenshots: retake only if a shot's screen changed visibly; run `shots:check`.
-5. The owner tests on the staging app on the iPad.
-6. Codemagic production build, then attach it and submit via the API, like 1.3.2.
+**Local gate on 2026-12-12, run at f755d3e:**
+- tsc OK; lint 0 errors (33 old warnings); `context:check` OK; `audit:check` clean (3388 clips); build OK.
+- `npm test`, 1261/1262 pass with 0 failing, on a clean LF worktree of HEAD.
+  - In the main tree, 2 Byggeklodser source-grep tests fail. The cause is that the working copy has CRLF while the index has LF (autocrlf); the regexes expect `\n`.
+  - This is local only, because Codemagic checks out LF. Seen with `git ls-files --eol`.
+- 4a6e0ea landed after the gate. It is server-only and its own session tested it.
+
+**Owner checklist, in order:**
+1. **Push master.**
+   - 7 commits are ahead: e3ec472, a725284, f3eaf88, 3780d26, f755d3e, 4a6e0ea, plus this doc commit.
+   - The push deploys the web and the server to production. That puts the new privacy bullet live before review, which it should be.
+2. **Sign-up:** decide, then set `AUTH_ALLOWED_EMAILS='*'` in Vercel production. This is independent of the build; skip it to keep sign-up closed.
+3. **Staging build on the iPad.** Push a `tf-*` tag (for example `git tag tf-1.3.3 && git push origin tf-1.3.3`), wait for TestFlight, then on the iPad:
+   - Start a drawing, a bead board and a block build.
+   - Swipe-kill the app and reopen it: each piece should be back where it was.
+   - "Ny …" plus a hold clears it, and Fortryd brings it back.
+   - Switch child: each child's pieces stay separate.
+   - Do the same as a guest (no account).
+4. **Production build.** In Codemagic, run "production → TestFlight" (`ios-release`) on master.
+5. **Submit.** Tell the session "submit 1.3.3 when the build is ready". It attaches the build and submits through the API, as for 1.3.2.
 
 ### 1.4f The download drop after 1.3 — measured 2026-11-05, PARKED for a later look (owner)
 
