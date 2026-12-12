@@ -470,6 +470,10 @@ Byggeklodser has grown a lot — and you can send feedback from any screen.
   - `legalContent.ts` gained a bullet for it.
   - App Privacy answers are unchanged: Apple covers only data that leaves the device.
 - e3ec472: a failed title-font fetch is no longer uploaded as a crash. Internal.
+- 2b93774: the Byggeklodser panel folds to one bar on phones; tablets are unchanged. It is in What's New.
+  - Shot 4 stays valid, because the panel opens unfolded on every visit.
+  - tsc/eslint were never run on it, because `node_modules` was truncated.
+- 7b0e507: a DEV-only `window.__krea` probe handle. Not in the deploy build.
 - **Server-only**, live on the Vercel deploy and not in the binary, so not in What's New:
   - f3eaf88: `AUTH_ALLOWED_EMAILS='*'` opens sign-up to everyone. It needs the env var set on production.
   - 4a6e0ea: a per-account character budget on live Azure TTS.
@@ -478,6 +482,7 @@ Byggeklodser has grown a lot — and you can send feedback from any screen.
 Krea husker nu, hvad barnet var i gang med.
 
 • Perleplader, tegninger og byggerier bliver nu gemt, så barnet kan fortsætte, hvor det slap — også når appen har været lukket.
+• Byggeklodser på iPhone: panelet kan foldes sammen til én bjælke, så der er mere plads til at bygge.
 • Mindre rettelser.
 ```
 
@@ -485,6 +490,7 @@ Krea husker nu, hvad barnet var i gang med.
 Krea now remembers what your child was making.
 
 • Bead boards, drawings and buildings are now saved, so your child can carry on where they left off — even after the app has been closed.
+• Byggeklodser on iPhone: the panel folds away to a single bar, leaving more room to build.
 • Small fixes.
 ```
 
@@ -496,8 +502,12 @@ Krea now remembers what your child was making.
 - 4a6e0ea landed after the gate. It is server-only and its own session tested it.
 
 **Owner checklist, in order:**
+0. **`npm install`** (owner OK needed; shared state).
+   - `node_modules` was cut off alphabetically before `@rolldown` on 2026-12-12. That was this session's `git worktree remove --force`, which followed the `node_modules` junction.
+   - Then re-run `npx tsc -b`, `npm run lint` and `npm test`, which 2b93774 has not had.
+   - **Never `git worktree remove` a worktree with a junction in it: `rmdir` the junction first.**
 1. **Push master.**
-   - 7 commits are ahead: e3ec472, a725284, f3eaf88, 3780d26, f755d3e, 4a6e0ea, plus this doc commit.
+   - Count the commits ahead with `git rev-list --count origin/master..HEAD`. On 2026-12-12 there were 10 (…2b93774 plus this doc commit).
    - The push deploys the web and the server to production. That puts the new privacy bullet live before review, which it should be.
 2. **Sign-up:** decide, then set `AUTH_ALLOWED_EMAILS='*'` in Vercel production. This is independent of the build; skip it to keep sign-up closed.
 3. **Staging build on the iPad.** Push a `tf-*` tag (for example `git tag tf-1.3.3 && git push origin tf-1.3.3`), wait for TestFlight, then on the iPad:
