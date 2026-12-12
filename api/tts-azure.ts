@@ -5,6 +5,10 @@ import { logServerError, applyCors, isAllowedOrigin, rateLimit } from '../lib/se
 import { requirePaidAccess } from '../lib/paid-guard.js'
 
 const VOICE_TYPES = new Set(['primary', 'backup', 'male', 'english'])
+// The longest narration line is far under this; VoiceLab/audit auditioning fits too.
+const TTS_MAX_TEXT = 1000
+// Per account per hour. Owner auditioning a whole clip set is a few thousand characters.
+const TTS_CHARS_PER_HOUR = 20_000
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
   applyCors(req, res)
@@ -27,7 +31,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
   // Billing guard, now keyed on the ACCOUNT rather than the IP. High ceiling: a fast-tapping game
   // session legitimately fires many short syntheses/minute (most are served from the client +
   // edge cache, not here).
-  if (!rateLimit(req, res, { scope: 'tts', limit: 200, windowMs: 60_000, subject: access.sub })) {
+  // 60/min, was 200: every line the app speaks is prebaked, so a game fires almost none of these.
+  if (!rateLimit(req, res, { scope: 'tts', limit: 60, windowMs: 60_000, subject: access.sub })) {
     return
   }
 
@@ -47,8 +52,23 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
     if (!text || typeof text !== 'string') {
       return res.status(400).json({ error: 'Text is required and must be a string' })
     }
-    if (text.length > 5000) {
-      return res.status(400).json({ error: 'Text too long (max 5000 characters)' })
+    if (text.length > TTS_MAX_TEXT) {
+      return res.status(400).json({ error: `Text too long (max ${TTS_MAX_TEXT} characters)` })
+    }
+    // THE BILLING BOUND since sign-up opened to everyone (2026-12-12): until then the closed allowlist
+    // WAS this endpoint's cost control. Azure bills per character, so the budget is in characters.
+    // In-memory per instance (resets on a cold start), so it bounds a runaway account rather than
+    // walling it — a durable per-day quota would need a table. Mirrored in dev-server.js.
+    if (
+      !rateLimit(req, res, {
+        scope: 'tts-chars',
+        limit: TTS_CHARS_PER_HOUR,
+        windowMs: 3_600_000,
+        subject: access.sub,
+        weight: text.length,
+      })
+    ) {
+      return
     }
     if (typeof voiceType !== 'string' || (!voiceName && !VOICE_TYPES.has(voiceType))) {
       return res.status(400).json({ error: 'Invalid voiceType' })

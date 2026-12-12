@@ -69,11 +69,14 @@ const rateBuckets = new Map<string, RateBucket>()
  * `subject` (accounts PRD §4.6): once a route requires a verified access JWT, key the bucket on the
  * token's `sub` instead of the IP. Two iPads behind one CGNAT then stop sharing a bucket, and the
  * limit finally means something per ACCOUNT rather than per network.
+ *
+ * `weight` (default 1) counts one request as that many units — tts-azure passes the text length, so
+ * a bucket can be a CHARACTER budget (Azure bills per character, not per request).
  */
 export function rateLimit(
   req: VercelRequest,
   res: VercelResponse,
-  opts: { scope: string; limit: number; windowMs: number; subject?: string }
+  opts: { scope: string; limit: number; windowMs: number; subject?: string; weight?: number }
 ): boolean {
   const now = Date.now()
   const key = `${opts.scope}:${opts.subject || clientIp(req)}`
@@ -90,7 +93,7 @@ export function rateLimit(
     bucket = { count: 0, resetAt: now + opts.windowMs }
     rateBuckets.set(key, bucket)
   }
-  bucket.count++
+  bucket.count += Math.max(1, opts.weight ?? 1)
 
   if (bucket.count > opts.limit) {
     const retryAfter = Math.max(1, Math.ceil((bucket.resetAt - now) / 1000))

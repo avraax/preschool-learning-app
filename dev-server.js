@@ -118,7 +118,7 @@ function clientIp(req) {
 // `subject` mirrors lib/server-utils.ts: once a route requires an access JWT, key on the token's
 // `sub` so the limit means something per account rather than per network.
 const rateBuckets = new Map();
-function rateLimit(req, res, { scope, limit, windowMs, subject }) {
+function rateLimit(req, res, { scope, limit, windowMs, subject, weight = 1 }) {
   const now = Date.now();
   const key = `${scope}:${subject || clientIp(req)}`;
   let bucket = rateBuckets.get(key);
@@ -126,7 +126,7 @@ function rateLimit(req, res, { scope, limit, windowMs, subject }) {
     bucket = { count: 0, resetAt: now + windowMs };
     rateBuckets.set(key, bucket);
   }
-  bucket.count++;
+  bucket.count += Math.max(1, weight);
   if (bucket.count > limit) {
     res.setHeader('Retry-After', String(Math.max(1, Math.ceil((bucket.resetAt - now) / 1000))));
     res.status(429).json({ error: 'Too many requests' });
@@ -153,16 +153,18 @@ app.post('/api/tts-azure', async (req, res) => {
   if (!isAllowedOrigin(req)) return res.status(403).json({ error: 'Forbidden origin' });
   const access = await requirePaidAccess(req, res);
   if (!access) return;
-  if (!rateLimit(req, res, { scope: 'tts', limit: 200, windowMs: 60_000, subject: access.sub })) return;
+  if (!rateLimit(req, res, { scope: 'tts', limit: 60, windowMs: 60_000, subject: access.sub })) return;
   try {
     const { text, voiceType = 'primary', voiceName, lang, speed, pitch, useLexicon = true, ipa } = req.body ?? {};
 
     if (!text || typeof text !== 'string') {
       return res.status(400).json({ error: 'Text is required and must be a string' });
     }
-    if (text.length > 5000) {
-      return res.status(400).json({ error: 'Text too long (max 5000 characters)' });
+    if (text.length > 1000) {
+      return res.status(400).json({ error: 'Text too long (max 1000 characters)' });
     }
+    // Per-account character budget — mirrors api/tts-azure.ts.
+    if (!rateLimit(req, res, { scope: 'tts-chars', limit: 20_000, windowMs: 3_600_000, subject: access.sub, weight: text.length })) return;
     if (typeof voiceType !== 'string' || (!voiceName && !VOICE_TYPES.has(voiceType))) {
       return res.status(400).json({ error: 'Invalid voiceType' });
     }
