@@ -84,10 +84,9 @@ import { KreaPicker } from './studio/KreaPicker'
 //   - FREE BOARD: five shaped boards, anything goes anywhere. Like Fri Tegning it EARNS NOTHING and HAS NO
 //     FINISH (owner, 2026-10-16): "Ny plade" + the spoken confirm is the way on.
 //
-// Session-only resume per item (`kreaSession`). Nothing is ever held across a resume.
+// Resume per item, kept on the device (`kreaSession`). Nothing is ever held across a resume.
 
 const GAME_ID = 'krea.beads'
-const SAVE_DEBOUNCE_MS = 500
 // How far the bead in the finger sits above the touch point is `heldBeadLiftPx` (beadBoard.ts): a
 // fixed fingertip clearance in CSS px, not a share of the pitch — the finger doesn't shrink with the
 // board, so 0.45 pitch hid the bead under it on a phone (owner, 2026-11-04). A full pitch had felt
@@ -187,23 +186,12 @@ const PerlepladeGame: React.FC = () => {
   const [beadPx, setBeadPx] = useState(48)
 
   const welcomeTriggered = useRef(false)
-  const timers = useRef<Record<string, ReturnType<typeof setTimeout> | null>>({})
-  const later = (name: string, ms: number, fn: () => void) => {
-    const t = timers.current[name]
-    if (t) clearTimeout(t)
-    timers.current[name] = setTimeout(() => {
-      timers.current[name] = null
-      fn()
-    }, ms)
-  }
   const mounted = useRef(true)
   useEffect(() => {
     mounted.current = true
-    const pending = timers.current
     return () => {
       mounted.current = false
       unlisten.current?.()
-      for (const t of Object.values(pending)) if (t) clearTimeout(t)
     }
   }, [])
 
@@ -230,13 +218,10 @@ const PerlepladeGame: React.FC = () => {
     void audio.playGameWelcome('kreabeads').catch(() => {})
   }, [audio, audio.isAudioReady])
 
-  // ----- session-only resume (§4.5) ----------------------------------------------------------------
+  // ----- resume (kept on the device; kreaSession flushes on hide and outlives an unmount) ----------
   useEffect(() => {
     if (!itemId || !board) return
-    later('save', SAVE_DEBOUNCE_MS, () => {
-      if (beadCount(board)) kreaSession.save(GAME_ID, itemId, serialiseBeads(board, PALETTE_13))
-      else kreaSession.clearItem(GAME_ID, itemId)
-    })
+    kreaSession.saveSoon(GAME_ID, itemId, () => (beadCount(board) ? serialiseBeads(board, PALETTE_13) : null))
   }, [board, itemId])
 
   // ----- Fortryd (owner 2026-11-07): every change the child makes to the board can be taken back, one

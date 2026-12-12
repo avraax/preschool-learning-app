@@ -39,11 +39,10 @@ import { PieceStudio, PieceWayOn, type PieceStage } from './studio/PieceStudio'
 // line, the piece earns task XP (one task per finished piece), the ceremony plays at the seam if a
 // slot was crossed, and the big "next" → returns to the grid.
 //
-// Session-only resume per subject (`kreaSession`): the grid card shows the partial work, so switching
+// Resume per subject, kept on the device (`kreaSession`): the grid card shows the partial work, so switching
 // subjects never needs a confirm.
 
 const GAME_ID = 'krea.guide'
-const SAVE_DEBOUNCE_MS = 500
 /** Stalled this long on a step → the guide pulses and the step line repeats once (§4.3). */
 const STALL_MS = 8000
 
@@ -68,8 +67,8 @@ function loadPiece(id: string): Piece | null {
   }
 }
 
-const savePiece = (id: string, p: Piece) =>
-  kreaSession.save(GAME_ID, id, JSON.stringify({ v: 1, d: serialise(p.drawing), step: p.step, start: p.start, starts: p.starts, done: p.done }))
+const pieceValue = (p: Piece): string =>
+  JSON.stringify({ v: 1, d: serialise(p.drawing), step: p.step, start: p.start, starts: p.starts, done: p.done })
 
 /** A subject's finished line drawing for its grid card: every step's guide, mirror halves included. */
 const SubjectCard: React.FC<{ subject: KreaSubject; drawing: Drawing | null }> = ({ subject, drawing }) => {
@@ -201,13 +200,10 @@ const TegnMedMigGame: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [stepKey, tuning.demo])
 
-  // ----- session-only resume (§4.6) ----------------------------------------------------------------
+  // ----- resume (kept on the device; kreaSession flushes on hide and outlives an unmount) ----------
   useEffect(() => {
     if (!subjectId) return
-    later('save', SAVE_DEBOUNCE_MS, () => {
-      if (piece.drawing.strokes.length || piece.done) savePiece(subjectId, piece)
-      else kreaSession.clearItem(GAME_ID, subjectId)
-    })
+    kreaSession.saveSoon(GAME_ID, subjectId, () => (piece.drawing.strokes.length || piece.done ? pieceValue(piece) : null))
   }, [piece, subjectId])
 
   // ----- the grid ----------------------------------------------------------------------------------

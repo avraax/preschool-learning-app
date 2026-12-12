@@ -170,7 +170,7 @@ const ByggeklodserGame: React.FC = () => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level])
 
-  // ----- session only (§4.12): the action list, debounced -----------------------------------------------
+  // ----- kept on the device (§4.12, owner 2026-12-12): the action list, debounced ------------------------
   const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   // The view goes with the build, and ONLY while the build has actions (a game opened and left untouched
   // opens on the default view next time). Camera moves never re-render the game, so the pose is read from
@@ -183,13 +183,13 @@ const ByggeklodserGame: React.FC = () => {
     if (!pose) return
     kreaSession.save(GAME_ID, VIEW_ID, serialiseView({ level: levelRef.current, pose, tab: tabRef.current, held: heldRef.current }))
   }
+  // The build goes through kreaSession's debounce, which flushes on hide and outlives an unmount (a
+  // swipe-kill freezes timers before a local debounce fires). The view is read from the live scene, so
+  // it is saved here: after the build settles, on hide, and on leaving.
   useEffect(() => {
+    kreaSession.saveSoon(GAME_ID, ITEM_ID, () => (world.actions.length ? serialiseWorld(world) : null))
     if (saveTimer.current) clearTimeout(saveTimer.current)
-    saveTimer.current = setTimeout(() => {
-      if (world.actions.length) kreaSession.save(GAME_ID, ITEM_ID, serialiseWorld(world))
-      else kreaSession.clearItem(GAME_ID, ITEM_ID)
-      saveView()
-    }, SAVE_DEBOUNCE_MS)
+    saveTimer.current = setTimeout(saveView, SAVE_DEBOUNCE_MS)
   }, [world])
   useEffect(() => {
     const hide = () => saveView()
@@ -201,8 +201,7 @@ const ByggeklodserGame: React.FC = () => {
       document.removeEventListener('visibilitychange', vis)
       if (saveTimer.current) clearTimeout(saveTimer.current)
       // Leaving mid-debounce must not lose the last block — nor where the child was looking.
-      const w = worldRef.current
-      if (w.actions.length) kreaSession.save(GAME_ID, ITEM_ID, serialiseWorld(w))
+      kreaSession.flush()
       saveView()
     }
   }, [])

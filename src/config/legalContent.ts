@@ -135,6 +135,7 @@ export const PRIVACY_DA: { title: string; intro: string[]; sections: LegalSectio
         'Indstillinger: lyd, musik, stemme, tempo, tema og sværhedsgrad.',
         'Hvilke opgaver barnet har svaret forkert på, så de kan komme igen kort efter. Dette forlader aldrig enheden.',
         'Om lyd har virket på enheden.',
+        'Barnets påbegyndte tegninger, perleplader og byggerier i Krea, så barnet kan fortsætte, hvor det slap. De bliver på enheden og sendes aldrig nogen steder — heller ikke med konto — og slettes, når barnet starter forfra.',
         'Hvis du er logget ind: en sessionsnøgle, så du ikke skal logge ind hver gang.',
       ],
     },

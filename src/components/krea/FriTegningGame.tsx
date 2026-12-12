@@ -44,11 +44,10 @@ import { swapPaper } from './studio/alive'
 // done; "Nyt papir" (upper right) is the one way on, through the spoken "Nyt papir?" confirm, and the
 // old sheet visibly slides away. Tegn med Mig and Farvelæg keep their finish — those pieces end.
 //
-// The piece survives for the session only (`kreaSession`): a reload or a trip to the menu resumes it.
+// The piece is kept on the device (`kreaSession`): a reload, a trip to the menu or a swipe-kill resumes it.
 
 const GAME_ID = 'krea.draw'
 const ITEM_ID = 'paper'
-const SAVE_DEBOUNCE_MS = 500
 /** The side column holds the sheet alone, so it is as wide as the sheet (`studioColumns`). */
 const COLS = studioColumns(SIDE_BTN)
 
@@ -73,23 +72,6 @@ const FriTegningGame: React.FC = () => {
 
   const paperRef = useRef<HTMLDivElement>(null)
   const welcomeTriggered = useRef(false)
-  const timers = useRef<Record<string, ReturnType<typeof setTimeout> | null>>({})
-  const later = (name: string, ms: number, fn: () => void) => {
-    const t = timers.current[name]
-    if (t) clearTimeout(t)
-    timers.current[name] = setTimeout(() => {
-      timers.current[name] = null
-      fn()
-    }, ms)
-  }
-
-  // Unmount hygiene: every timer, in its own empty-dep effect.
-  useEffect(
-    () => () => {
-      for (const t of Object.values(timers.current)) if (t) clearTimeout(t)
-    },
-    [],
-  )
 
   // A level change can take the chosen crayon off the table (12 → 8): fall back to the first one.
   useEffect(() => {
@@ -111,12 +93,9 @@ const FriTegningGame: React.FC = () => {
     if (audio.isAudioReady) playWelcome()
   }, [audio.isAudioReady, playWelcome])
 
-  // ----- session-only resume (§4.6) ----------------------------------------------------------------
+  // ----- resume (kept on the device; kreaSession flushes on hide and outlives an unmount) ----------
   useEffect(() => {
-    later('save', SAVE_DEBOUNCE_MS, () => {
-      if (drawing.strokes.length) kreaSession.save(GAME_ID, ITEM_ID, serialise(drawing))
-      else kreaSession.clearItem(GAME_ID, ITEM_ID)
-    })
+    kreaSession.saveSoon(GAME_ID, ITEM_ID, () => (drawing.strokes.length ? serialise(drawing) : null))
   }, [drawing])
 
   // ----- drawing -----------------------------------------------------------------------------------

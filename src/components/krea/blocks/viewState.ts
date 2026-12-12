@@ -1,8 +1,7 @@
 // Byggeklodser's VIEW, kept with the build (owner 2026-11-28: "when anything has been done in this game the
 // state should be the same when re-entering — not the default view, zoom, angle … only if something was
 // done"). PURE: what is saved and how a stale or tampered value is refused. The game saves it beside the
-// action list in `kreaSession` (session only, like the build — the privacy text says nothing is stored),
-// and only while the build has actions: an untouched game opens on the default view.
+// action list in `kreaSession` (kept on the device, like the build), and only while the build has actions: an untouched game opens on the default view.
 
 import { clampPose, clampTarget, type Pose } from './cameraRig.ts'
 import { BLOCK_KINDS, PIECE_TABS, type BlockKind, type PieceTab } from './blockKinds.ts'

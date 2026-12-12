@@ -28,6 +28,7 @@ import { profileGateBlocks, profileGateSurface } from '../../contexts/profileGat
 import { musicClient } from '../../services/musicClient'
 import { GUEST_PROFILE_ID, profileStore } from '../../services/profileStore'
 import { progressStore } from '../../services/progressStore'
+import { kreaSession } from '../../services/kreaSession'
 import { markGuestBookClaimed } from '../../utils/guestMode'
 import CreateProfileDialog from './CreateProfileDialog'
 import ProfilePicker from './ProfilePicker'
@@ -84,6 +85,8 @@ const ProfileGate: React.FC<{ children: React.ReactNode }> = ({ children }) => {
           if (adoptGuestBook) {
             if (progressStore.adoptDocument(GUEST_PROFILE_ID, profile.id)) markGuestBookClaimed()
             else if (import.meta.env?.DEV) console.warn('[profiles] guest book not adopted')
+            // …and the guest's unfinished Krea pieces go with the book (device-only, never synced).
+            kreaSession.adopt(GUEST_PROFILE_ID, profile.id)
           }
           profileStore.selectProfile(profile.id)
         }}

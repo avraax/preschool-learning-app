@@ -40,10 +40,9 @@ import { PieceStudio, PieceWayOn, type PieceStage } from './studio/PieceStudio'
 // the seam if a slot was crossed, and "next" → back to the grid. With ≤ 3 regions left and 6 s idle the
 // waiting regions pulse softly — the last-region problem (§4.4), not a judgement.
 //
-// The level touches only the palette (8 / 12) — `EXEMPT` in difficulty.ts. Session-only resume per page.
+// The level touches only the palette (8 / 12) — `EXEMPT` in difficulty.ts. Resume per page, kept on the device.
 
 const GAME_ID = 'krea.color'
-const SAVE_DEBOUNCE_MS = 500
 const PULSE_IDLE_MS = 6000
 const PULSE_MAX_LEFT = 3
 
@@ -67,7 +66,7 @@ function loadPiece(id: string): Piece | null {
   }
 }
 
-const savePiece = (id: string, p: Piece) => kreaSession.save(GAME_ID, id, JSON.stringify({ f: serialiseFills(p.actions), done: p.done }))
+const pieceValue = (p: Piece): string => JSON.stringify({ f: serialiseFills(p.actions), done: p.done })
 
 /**
  * A page's grid card: its line art, with the child's fills if the page is in progress — painted once
@@ -206,13 +205,10 @@ const FarvelaegGame: React.FC = () => {
     }
   }, [piece, info, count, optional])
 
-  // ----- session-only resume (§4.6) ----------------------------------------------------------------
+  // ----- resume (kept on the device; kreaSession flushes on hide and outlives an unmount) ----------
   useEffect(() => {
     if (!pageId) return
-    later('save', SAVE_DEBOUNCE_MS, () => {
-      if (piece.actions.length || piece.done) savePiece(pageId, piece)
-      else kreaSession.clearItem(GAME_ID, pageId)
-    })
+    kreaSession.saveSoon(GAME_ID, pageId, () => (piece.actions.length || piece.done ? pieceValue(piece) : null))
   }, [piece, pageId])
 
   // ----- the grid ----------------------------------------------------------------------------------

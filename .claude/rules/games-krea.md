@@ -100,8 +100,10 @@ gated again) — with the four front-page doors, where Krea's games stand in **F
 ## Persistence & controls
 - **"Ny …?" clears only after a HOLD** (`HOLD_CONFIRM_MS`, a ring fills; a tap wiggles) and every game's
   Fortryd brings a cleared piece back (owner 2026-11-07: kids cleared by accident).
-- **Session only** (`kreaSession`, sessionStorage per child × game × item; cleared on detach/reset). No
-  localStorage/IndexedDB "for safety" — the privacy text says nothing is stored.
+- **Kept on the device** (`kreaSession`, localStorage per child × game × item; owner 2026-12-12 reversed
+  "session only" after a swipe-kill lost a build). Never synced; privacy text lists it. Games save via
+  `saveSoon` (flushes on hide/detach, outlives unmount — iOS freezes timers on background); a 1M-char
+  budget evicts the oldest piece so Krea can't starve the book's quota. Guest pieces move with the book.
 - Studio controls act on the PRESS (`pressHandlers` — `click` dropped fast undo taps); a blocking
   overlay's buttons act on the CLICK, and so do the picker's cards: the picker SCROLLS (72/72/78
   pictures, grouped by family), and a press would open the card a scrolling finger lands on. Its cards
