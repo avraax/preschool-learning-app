@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Box } from '@mui/material'
+import { Box, useMediaQuery } from '@mui/material'
 import { DndContext, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import GameShell from '../common/GameShell'
 import { useOccludeWorld } from '../common/scene/worldOcclusion'
@@ -19,10 +19,10 @@ import { BLOCK_PLATE, BLOCK_SKY, BLOCK_STUDIO } from '../../config/kreaBlocks'
 import { KREA_ART } from '../../assets/games/krea'
 import { BLOCK_FACE_ART } from '../../assets/games/krea/blocks'
 import { CRAYON_HEX } from './canvas/brushes'
-import { PlusBadge, StudioButton } from './studio/StudioControls'
+import { PlusBadge, StudioButton, pressHandlers } from './studio/StudioControls'
 import { reportBlocksBuilt } from '../../services/usagePing'
 import NewPaperConfirm from './studio/NewPaperConfirm'
-import { PHONE_LANDSCAPE, PHONE_PORTRAIT } from '../../theme/phoneMedia'
+import { PHONE_ANY, PHONE_LANDSCAPE, PHONE_PORTRAIT } from '../../theme/phoneMedia'
 import { DEV } from '../../utils/devHarness'
 import BlockStage, { type BlockStageHandle } from './blocks/BlockStage'
 import { MATERIAL_BASE, materialChipUrl } from './blocks/materialArt'
@@ -581,6 +581,18 @@ const ByggeklodserGame: React.FC = () => {
   // The plate is fitted to the screen MINUS the header and the panel, measured, never a tuned percentage:
   // the orientation says which edge the panel covers (right in landscape, bottom in portrait), its rect how much.
   const panelRef = useRef<HTMLDivElement>(null)
+  // FOLD, phones only (2026-12-12: on an iPhone the open panel covers a third of the screen in portrait and
+  // most of it in landscape). 27 touch targets at 44 px cannot be packed smaller, so a phone can put the
+  // pieces away: the panel folds to one bar — the piece in hand (tap = open again) and the tools. A tablet
+  // has the room and never sees the control. Opens unfolded every time, so the pieces are never "lost".
+  const isPhone = useMediaQuery(PHONE_ANY)
+  const [foldWanted, setFoldWanted] = useState(false)
+  const folded = isPhone && foldWanted
+  const toggleFold = () => {
+    touched()
+    sfx.play('tap')
+    setFoldWanted((f) => !f)
+  }
   const [insets, setInsets] = useState({ top: 0, right: 0, bottom: 0, left: 0 })
   const [headerBottom, setHeaderBottom] = useState(0)
   useEffect(() => {
@@ -588,8 +600,11 @@ const ByggeklodserGame: React.FC = () => {
       const header = document.querySelector('[data-game-header]')
       const top = header ? Math.round(header.getBoundingClientRect().bottom) : 0
       setHeaderBottom(top)
-      const panel = panelRef.current?.getBoundingClientRect()
-      if (!panel) return
+      const box = panelRef.current?.getBoundingClientRect()
+      if (!box) return
+      // A phone's drawer handle sticks out of the panel toward the plate: the plate keeps clear of it too.
+      const pill = panelRef.current?.querySelector('[data-blocks-fold-pill]')?.getBoundingClientRect()
+      const panel = pill ? { left: Math.min(box.left, pill.left), top: Math.min(box.top, pill.top) } : box
       // The lane's side follows the ORIENTATION, like its CSS — never the panel's shape (on a phone in
       // landscape the panel is wider than tall, and reading that as "bottom" shrank the plate to a stamp).
       const sideways = window.innerWidth > window.innerHeight
@@ -609,7 +624,8 @@ const ByggeklodserGame: React.FC = () => {
       ro.disconnect()
       window.removeEventListener('resize', measure)
     }
-  }, [])
+    // The handle comes and goes with `isPhone` without resizing the panel: measure again when it does.
+  }, [isPhone])
 
   // ----- drag a chip onto the stage (§4.3): the cell comes from a raycast at the REAL pointer -----------
   const sensors = useDragOnlySensors()
@@ -763,6 +779,7 @@ const ByggeklodserGame: React.FC = () => {
           <Box
             ref={panelRef}
             data-blocks-panel
+            data-blocks-fold={isPhone ? (folded ? 'folded' : 'open') : undefined}
             sx={{
               pointerEvents: 'auto',
               display: 'flex',
@@ -776,7 +793,9 @@ const ByggeklodserGame: React.FC = () => {
               maxHeight: '100%',
               borderRadius: '16px',
               // A soft card on the studio wall. No backdrop-filter (cost).
-              background: 'rgba(255, 252, 247, 0.92)',
+              background: PANEL_BG,
+              // Phones only: the drawer handle is placed against the panel's edge.
+              [PHONE_ANY]: { position: 'relative' },
               boxShadow: '0 6px 18px rgba(60, 40, 20, 0.14)',
               '@media (orientation: landscape)': { flexDirection: 'column', flexWrap: 'nowrap' },
               // A phone in landscape is too short for tray-over-tools: the tools stand in a column beside the tray.
@@ -786,6 +805,8 @@ const ByggeklodserGame: React.FC = () => {
             {/* FOLDER TABS over the pieces (PRD-04 §2.7, §2b): Klodser · Hus · Natur · Dyr · Folk, a picture each,
                 spoken when picked. The grid below RESERVES the tallest tab's rows in every orientation, so a tab
                 switch never changes the panel's size — the build never jumps. Tap = the sticky pick; drag = one piece. */}
+            {isPhone && <FoldHandle folded={folded} onPress={toggleFold} />}
+            {!folded && (
             <Box data-blocks-trayblock sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
               <Box
                 data-blocks-tabs
@@ -855,12 +876,24 @@ const ByggeklodserGame: React.FC = () => {
                     ))}
               </Box>
             </Box>
+            )}
             {/* Three tools (owner 2026-11-07: no zoom or home buttons — a pinch zooms, the edge holds the view).
                 Viskelæder + Fortryd side by side (the editing pair); "Ny" apart from them with a wider gap, so the
                 button that clears everything never sits where a kid reaches for the ones used all the time.
                 Landscape column: the pair, then "Ny" under it. Portrait row: pair · gap · Ny. Phone landscape:
                 one column beside the tray. */}
             <Box data-blocks-tools sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '22px', '@media (orientation: landscape)': { flexDirection: 'column', gap: '16px' }, [PHONE_LANDSCAPE]: { gap: '12px' } }}>
+              {/* Folded (phones): the piece in hand leads the tools — the child sees what a tap builds, and
+                  tapping it brings the pieces back (as does the handle). */}
+              {folded && (
+                <HeldChipButton onPress={toggleFold}>
+                  {held.kind === 'cube' ? (
+                    <ClayChip color={held.color} selected={tool === 'block'} />
+                  ) : (
+                    <PieceChip kind={held.kind} color={held.color} thumbs={thumbs} selected={tool === 'block'} />
+                  )}
+                </HeldChipButton>
+              )}
               <Box sx={{ display: 'flex', gap: '8px', [PHONE_LANDSCAPE]: { flexDirection: 'column', gap: '6px' } }}>
                 <StudioButton dataId="eraser" label="Viskelæder" selected={tool === 'eraser'} size={SIDE_BTN} onPress={pickEraser}>
                   <Img src={KREA_ART.eraser} />
@@ -890,6 +923,108 @@ const ByggeklodserGame: React.FC = () => {
 }
 
 // ----- small pieces -------------------------------------------------------------------------------------
+
+/** A drawn arrow the way the panel will go: away = down (portrait) / right (landscape); `out` = back up / left. */
+const FoldArrow: React.FC<{ out: boolean; size: string }> = ({ out, size }) => (
+  <Box
+    component="svg"
+    viewBox="0 0 24 24"
+    aria-hidden
+    sx={{
+      width: size,
+      height: size,
+      display: 'block',
+      // Portrait: away = down, back out = up. Landscape: away = right, back out = left.
+      transform: out ? 'rotate(180deg)' : 'rotate(0deg)',
+      '@media (orientation: landscape)': { transform: out ? 'rotate(90deg)' : 'rotate(-90deg)' },
+    }}
+  >
+    <path d="M5 9 L12 16 L19 9" fill="none" stroke="#7A5A3A" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+  </Box>
+)
+
+/** Panel and handle share one card colour, so the handle reads as part of the drawer. */
+const PANEL_BG = 'rgba(255, 252, 247, 0.92)'
+
+/**
+ * The phone drawer handle (2026-12-12): a tab on the panel's edge that faces the plate — on top in portrait,
+ * on the left in landscape — with an arrow the way the panel will go. It sits OUTSIDE the panel's tab grid
+ * on purpose: an arrow tile beside the picture tabs read as "more tabs". The touch box is 44 px deep and
+ * reaches only into the panel's own padding, never over a tab. Acts on the PRESS like every studio control.
+ */
+const FoldHandle: React.FC<{ folded: boolean; onPress: () => void }> = ({ folded, onPress }) => (
+  <Box
+    component="button"
+    type="button"
+    aria-label={folded ? 'Vis klodserne' : 'Gem klodserne'}
+    aria-expanded={!folded}
+    data-krea-control="fold"
+    {...pressHandlers(onPress)}
+    sx={{
+      position: 'absolute',
+      zIndex: 1,
+      p: 0,
+      border: 'none',
+      background: 'transparent',
+      cursor: 'pointer',
+      touchAction: 'manipulation',
+      WebkitTapHighlightColor: 'transparent',
+      // Portrait: 72 wide, 44 tall, from 34 px above the panel to 10 px into its padding.
+      top: '-34px',
+      left: 'calc(50% - 36px)',
+      width: '72px',
+      height: '44px',
+      '@media (orientation: landscape)': { top: 'calc(50% - 36px)', left: '-34px', width: '44px', height: '72px' },
+    }}
+  >
+    <Box
+      data-blocks-fold-pill
+      sx={{
+        position: 'absolute',
+        top: '10px',
+        left: 0,
+        width: '72px',
+        height: '26px',
+        borderRadius: '14px 14px 0 0',
+        background: PANEL_BG,
+        boxShadow: '0 -3px 6px rgba(60,40,20,0.10)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        pointerEvents: 'none',
+        '@media (orientation: landscape)': { top: 0, left: '10px', width: '26px', height: '72px', borderRadius: '14px 0 0 14px', boxShadow: '-3px 0 6px rgba(60,40,20,0.10)' },
+      }}
+    >
+      <FoldArrow out={folded} size="22px" />
+    </Box>
+  </Box>
+)
+
+/** Folded: the piece in hand as a picture (not a draggable) — a tap brings all the pieces back. */
+const HeldChipButton: React.FC<{ onPress: () => void; children: React.ReactNode }> = ({ onPress, children }) => (
+  <Box
+    component="button"
+    type="button"
+    aria-label="Vis klodserne"
+    data-krea-control="fold-held"
+    {...pressHandlers(onPress)}
+    sx={{
+      width: CHIP,
+      height: CHIP,
+      flex: '0 0 auto',
+      p: 0,
+      border: 'none',
+      background: 'transparent',
+      cursor: 'pointer',
+      touchAction: 'manipulation',
+      WebkitTapHighlightColor: 'transparent',
+      transition: 'transform 140ms cubic-bezier(0.3,0.7,0.4,1)',
+      '&:active': { transform: 'translateY(1px) scale(0.95)' },
+    }}
+  >
+    <Box sx={{ pointerEvents: 'none' }}>{children}</Box>
+  </Box>
+)
 
 const Img: React.FC<{ src: string }> = ({ src }) => (
   <Box component="img" src={src} alt="" draggable={false} sx={{ width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none' }} />

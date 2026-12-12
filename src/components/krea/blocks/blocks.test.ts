@@ -229,3 +229,17 @@ test('a pan redraws the shadow only every SHADOW_STEP, and settles it at the end
   const stage = readFileSync(new URL('./BlockStage.tsx', import.meta.url), 'utf8')
   assert.match(stage, /if \(g\.multi \|\| g\.mousePan\) sceneRef\.current\?\.settleShadow\(\)/)
 })
+
+// 2026-12-12: on a phone the open panel covers a third of the screen (portrait) or most of it (landscape),
+// so a phone can fold it to one bar. A tablet has the room: the fold must never reach it, and the plate
+// must keep clear of the handle that sticks out of the panel.
+test('the panel folds on phones only, and the plate keeps clear of the drawer handle', () => {
+  const game = read(GAME)
+  assert.match(game, /const isPhone = useMediaQuery\(PHONE_ANY\)/, 'the fold is not keyed to the shared phone guard')
+  assert.match(game, /const folded = isPhone && foldWanted\b/, 'a fold could survive onto a tablet-sized screen')
+  assert.match(game, /\{isPhone && <FoldHandle folded=\{folded\} onPress=\{toggleFold\} \/>\}/, 'the handle is not phone-only')
+  assert.match(game, /\{!folded && \(\s*<Box data-blocks-trayblock/, 'folding does not put the tray away')
+  // The insets read the handle's pill too, and are measured again when the handle appears.
+  assert.match(game, /querySelector\('\[data-blocks-fold-pill\]'\)/, 'the plate is fitted without the handle')
+  assert.match(game, /\}, \[isPhone\]\)/, 'the insets are not re-measured when the handle comes or goes')
+})
