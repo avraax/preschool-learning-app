@@ -229,6 +229,17 @@ test('the allowlist is case- and whitespace-insensitive and comma-separated', ()
   assert.equal(isEmailAllowed('stranger@example.com'), false)
 })
 
+test('`*` opens sign-up to any address — explicitly, never by omission', () => {
+  process.env.AUTH_ALLOWED_EMAILS = '*'
+  assert.equal(isEmailAllowed('stranger@example.com'), true)
+  assert.equal(isEmailAllowed('abc123@privaterelay.appleid.com'), true)
+  assert.equal(isEmailAllowed(''), false)
+  assert.equal(isEmailAllowed(null), false)
+  assert.equal(isEmailAllowed('not-an-address'), false)
+  process.env.AUTH_ALLOWED_EMAILS = ' , '
+  assert.equal(isEmailAllowed('stranger@example.com'), false)
+})
+
 test('no WebAuthn config survives — Face ID was removed app-wide (2026-09-19)', () => {
   // `webauthn()` used to live here and decide the RP ID, the origins and whether the passkey plugin
   // was registered at all. The three tests it had are replaced by this one rather than deleted: an

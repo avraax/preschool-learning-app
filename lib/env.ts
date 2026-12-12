@@ -147,6 +147,11 @@ export function isEmailAllowed(email: string | null | undefined): boolean {
   const list = allowedEmails()
   // Empty list = misconfiguration. Fail CLOSED: better nobody can sign up than everybody can.
   if (!list.length) return false
+  // `*` = OPEN SIGN-UP (owner decision 2026-12-12). The list refused every outside family on the App
+  // Store build, and Apple's Hide My Email relay address even for the owner. Open must be said
+  // explicitly; an empty or unset value still means nobody. The paid path stays bounded because
+  // every line is prebaked and /api/tts-azure is rate-limited per IP.
+  if (list.includes('*')) return !!email && email.includes('@')
   return !!email && list.includes(email.trim().toLowerCase())
 }
 

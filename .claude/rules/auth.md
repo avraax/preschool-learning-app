@@ -59,6 +59,8 @@ production migrated only into staging, and sign-in was dead there for a day.
 - **`AUTH_ALLOWED_EMAILS` is mandatory and fails CLOSED.** A hard gate without a closed signup list
   stops nobody from completing Google sign-in on the public URL and then *legitimately* burning Azure
   and Google credit. Enforced in `databaseHooks.user.create.before` — one hook, every sign-in method.
+  **Since 2026-12-12 both tiers hold `*` = open sign-up** (owner decision: the list refused every
+  outside family). Open is explicit; empty/unset still means nobody.
 - **The paid endpoint requires the access JWT**, not a session. `/api/tts-azure` bills per character.
   `code: 'need_access_token'` on the 401 is what tells the client to
   mint-and-retry ONCE instead of signing the adult out. Prebaked narration under `/sounds/tts/` stays
@@ -278,8 +280,7 @@ cookie-free flow; only these differ:
   only means four env vars are non-empty; a malformed `.p8` passes it and dies at the exchange with
   the adult blaming their Apple ID. The provider config is also built in a try/catch at module init,
   because `createPrivateKey` throwing there would take down **every** auth route, not just Apple.
-- **Hide My Email** mints an `@privaterelay.appleid.com` address, which `AUTH_ALLOWED_EMAILS` refuses
-  (it fails closed). Correct, and worth knowing before you read it as a bug.
+- **Hide My Email** mints an `@privaterelay.appleid.com` address — refused by any list but `*`.
 
 **`/family/status` cannot answer "which sign-up buttons exist"** — it is session-gated, and the adult
 who needs that answer has no session. Gating the Apple button on `info.methods` hid it on the only two
