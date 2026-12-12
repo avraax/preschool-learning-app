@@ -24,8 +24,10 @@ const loaders: Record<string, () => Promise<unknown>> = {
 }
 
 // Fire-and-forget: kicks off loading the active theme's title font (no-op if none/already).
+// A failed fetch is swallowed: the font is cosmetic (Comic Neue is the fallback), and an
+// unhandled rejection here auto-uploaded as a "crash" (prod reports SDAXV/QKDPF/UBZWW).
 export const loadTitleFont = (id: string): void => {
-  loaders[id]?.()
+  loaders[id]?.().catch(() => {})
 }
 
 export default loadTitleFont
