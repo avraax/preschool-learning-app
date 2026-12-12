@@ -461,7 +461,11 @@ Version bumped to 1.3.3: package.json, package-lock and `MARKETING_VERSION`.
 
 Changes in flight, from other sessions via the orchestrator:
 - the Apple/Google sign-in allowlist fix (`lib/auth.ts` `AUTH_ALLOWED_EMAILS`), waiting on the owner's choice
-- guest progress kept in the Krea games (`kreaSession`), in progress
+- Krea pieces kept across app restarts: **3780d26, committed and not pushed** (owner pending)
+  - The data stays on the device only: never sent, and not synced even with an account.
+  - `legalContent.ts` gained a bullet for it.
+  - App Privacy answers are unchanged, because Apple covers only data that leaves the device.
+- e3ec472: a failed title-font fetch is no longer uploaded as a crash. Internal, so it is not listed in What's New.
 
 Lines to fill once they are committed:
 
@@ -469,7 +473,7 @@ Lines to fill once they are committed:
 <titel-linje>
 
 • Log ind med Apple eller Google: <hvad der er rettet>.
-• Krea: <hvad et barn uden konto nu beholder, og hvornår det glemmes>.
+• Perleplader, tegninger og byggerier bliver nu gemt, så barnet kan fortsætte, hvor det slap — også når appen har været lukket.
 • Mindre rettelser.
 ```
 
@@ -477,7 +481,7 @@ Lines to fill once they are committed:
 <title line>
 
 • Sign in with Apple or Google: <what was fixed>.
-• Krea: <what a child without an account now keeps, and when it is forgotten>.
+• Bead boards, drawings and buildings are now saved, so your child can carry on where they left off — even after the app has been closed.
 • Small fixes.
 ```
 
