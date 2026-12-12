@@ -47,8 +47,9 @@ deployed URL or read the built output, and guard it (`lib/serverImports.test.ts`
 An empty `git status` means the working tree **is** HEAD, so a green run already covers the commit; a
 throwaway checkout is only needed after a subset commit of a dirty tree. If you make one (`git worktree
 add` + a `mklink /J` junction to `node_modules`), **check the junction exists** — it fails silently and
-`tsc` then "passes" because it never ran. Remove it with `git worktree remove`, never `Remove-Item
--Recurse`, which follows the junction into the real `node_modules`.
+`tsc` then "passes" because it never ran. To remove it, **`cmd /c rmdir` the junction FIRST**, then
+`git worktree remove`: `--force` and `Remove-Item -Recurse` both follow it into the real `node_modules`
+(2026-12-12: cut off before `@rolldown`).
 
 ## Three smaller traps
 
