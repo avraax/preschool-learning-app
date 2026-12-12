@@ -307,4 +307,10 @@ class KreaSession {
 }
 
 export const kreaSession = new KreaSession()
+
+// DEV: expose for the headless verification harness (budget fill, adoption, flush timing).
+if (import.meta.env?.DEV && typeof window !== 'undefined') {
+  ;(window as unknown as { __krea?: KreaSession }).__krea = kreaSession
+}
+
 export default kreaSession
