@@ -502,14 +502,11 @@ Krea now remembers what your child was making.
 - 4a6e0ea landed after the gate. It is server-only and its own session tested it.
 
 **Owner checklist, in order:**
-0. **`npm install`** (owner OK needed; shared state).
-   - `node_modules` was cut off alphabetically before `@rolldown` on 2026-12-12. That was this session's `git worktree remove --force`, which followed the `node_modules` junction.
-   - Then re-run `npx tsc -b`, `npm run lint` and `npm test`, which 2b93774 has not had.
-   - **Never `git worktree remove` a worktree with a junction in it: `rmdir` the junction first.**
+0. DONE 2026-12-12: `npm install` restored `node_modules` (this session's worktree removal had truncated it). Full gate green at 7c9f2e9: tsc, lint 0 errors, `npm test` 1269/1269 after the contextBudget trim, build, `context:check`, `audit:check`.
 1. **Push master.**
-   - Count the commits ahead with `git rev-list --count origin/master..HEAD`. On 2026-12-12 there were 10 (…2b93774 plus this doc commit).
+   - Count the commits ahead with `git rev-list --count origin/master..HEAD`. On 2026-12-12 there were 14.
    - The push deploys the web and the server to production. That puts the new privacy bullet live before review, which it should be.
-2. **Sign-up:** decide, then set `AUTH_ALLOWED_EMAILS='*'` in Vercel production. This is independent of the build; skip it to keep sign-up closed.
+2. DONE: `AUTH_ALLOWED_EMAILS='*'` is already set in Vercel production (by the Apple ID-login session). It takes effect with the master push.
 3. **Staging build on the iPad.** Push a `tf-*` tag (for example `git tag tf-1.3.3 && git push origin tf-1.3.3`), wait for TestFlight, then on the iPad:
    - Start a drawing, a bead board and a block build.
    - Swipe-kill the app and reopen it: each piece should be back where it was.
