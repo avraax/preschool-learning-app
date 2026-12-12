@@ -451,6 +451,44 @@ Byggeklodser has grown a lot — and you can send feedback from any screen.
 • The privacy policy now says exactly what the app counts anonymously.
 ```
 
+### 1.4h "Nyheder" / "What's New" — 1.3.3 (SKELETON 2026-12-12; record created, text not final)
+
+1.3.2 (build 61) is READY_FOR_SALE, confirmed 2026-12-12. The 1.3.3 record was created on 2026-12-12 with release type AFTER_APPROVAL. Apple carried over the description, keywords and 12 shots (`shots:check` OK); the header was re-placed on both locales (`header:check` OK).
+
+**Its `whatsNew` still holds the 1.3.2 text. Replace it before submitting.**
+
+Version bumped to 1.3.3: package.json, package-lock and `MARKETING_VERSION`.
+
+Changes in flight, from other sessions via the orchestrator:
+- the Apple/Google sign-in allowlist fix (`lib/auth.ts` `AUTH_ALLOWED_EMAILS`), waiting on the owner's choice
+- guest progress kept in the Krea games (`kreaSession`), in progress
+
+Lines to fill once they are committed:
+
+```
+<titel-linje>
+
+• Log ind med Apple eller Google: <hvad der er rettet>.
+• Krea: <hvad et barn uden konto nu beholder, og hvornår det glemmes>.
+• Mindre rettelser.
+```
+
+```
+<title line>
+
+• Sign in with Apple or Google: <what was fixed>.
+• Krea: <what a child without an account now keeps, and when it is forgotten>.
+• Small fixes.
+```
+
+**Release checklist:**
+1. Both feature sessions have committed and pushed. Re-ask every open session for its 1.3.3 changes.
+2. Fill §1.4h, write it to ASC (da + en-GB) and read it back.
+3. Privacy: if guest progress is now stored on the device beyond the session, check that the privacy text (`legalContent.ts`, "nothing is stored") and the App Privacy answers still hold. Device-only storage needs no App Privacy change, but the policy wording must match.
+4. Screenshots: retake only if a shot's screen changed visibly; run `shots:check`.
+5. The owner tests on the staging app on the iPad.
+6. Codemagic production build, then attach it and submit via the API, like 1.3.2.
+
 ### 1.4f The download drop after 1.3 — measured 2026-11-05, PARKED for a later look (owner)
 
 From the ONGOING Analytics Reports feed (`analyticsReportRequests` 594bc37a…, reports r3 "App
