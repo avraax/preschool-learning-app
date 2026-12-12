@@ -464,6 +464,23 @@ function normalizeLedger(raw: unknown): Record<string, DeviceCounters> {
 }
 
 /**
+ * The sync ceiling, in JSON characters. A real child's document is a few KB (a ledger row per
+ * device, ≤ one `firstAt` per reward slot, the explored game ids), so this is ~10× headroom — but
+ * `normalizePersisted` caps no key count, and since sign-up opened to everyone (2026-12-12) nothing
+ * else stopped one account parking Vercel's 4.5 MB body limit per child in Neon. Checked by
+ * `api/progress.ts` and its `dev-server.js` mirror BEFORE normalising.
+ */
+export const PROGRESS_MAX_BLOB_CHARS = 128 * 1024
+
+export function progressBlobTooLarge(raw: unknown): boolean {
+  try {
+    return JSON.stringify(raw ?? null).length > PROGRESS_MAX_BLOB_CHARS
+  } catch {
+    return true // cyclic / unserialisable: not a document we will store
+  }
+}
+
+/**
  * Validate an ALREADY-v4 blob. Returns `null` when the input is not v4 at all — the caller then
  * decides (defaults for a profile key, "nothing to adopt" for the legacy key).
  */

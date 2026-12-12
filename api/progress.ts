@@ -17,6 +17,7 @@ import { applyCors, isAllowedOrigin, logServerError, rateLimit } from '../lib/se
 import { adapter, requireSession } from '../lib/session.js'
 import {
   normalizePersisted,
+  progressBlobTooLarge,
   progressInvariantViolations,
   type PersistedProgress,
 } from '../src/config/progressSchema.js'
@@ -106,6 +107,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
 
     if (req.method === 'PUT') {
       const body = (req.body ?? {}) as { baseRev?: unknown; blob?: unknown }
+      if (progressBlobTooLarge(body.blob)) return res.status(413).json({ error: 'blob too large' })
       const incoming = normalizePersisted(body.blob)
       if (!incoming) return res.status(400).json({ error: 'blob is not a valid v4 document' })
       const violations = progressInvariantViolations(incoming)

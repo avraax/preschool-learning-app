@@ -17,7 +17,7 @@ import { verifyAccessToken } from './lib/access-token.ts';
 import { devBypassEnabled } from './lib/env.ts';
 import { corsHeadersFor } from './lib/web-cors.ts';
 import { folderHasId, parseReportFolder, reportFolder } from './lib/report-paths.ts';
-import { normalizePersisted, progressInvariantViolations } from './src/config/progressSchema.ts';
+import { normalizePersisted, progressBlobTooLarge, progressInvariantViolations } from './src/config/progressSchema.ts';
 import { mergeProgress } from './src/config/progressMerge.ts';
 import {
   AVATAR_IDS,
@@ -664,6 +664,7 @@ app.all('/api/progress', async (req, res) => {
     }
 
     if (req.method === 'PUT') {
+      if (progressBlobTooLarge(req.body?.blob)) return res.status(413).json({ error: 'blob too large' });
       const incoming = normalizePersisted(req.body?.blob);
       if (!incoming) return res.status(400).json({ error: 'blob is not a valid v4 document' });
       const violations = progressInvariantViolations(incoming);
