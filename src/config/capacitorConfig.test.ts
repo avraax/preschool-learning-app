@@ -150,6 +150,16 @@ test('the app declares NO microphone or camera use anywhere in the native projec
   assert.equal(hits, '', `media capture is back in: ${hits}`)
 })
 
+// What the server really stores for a signed-in family must be declared: the adult's NAME from the OIDC
+// profile (better-auth user.name; ASC App Privacy got it 2026-12-13) and a child's Krea pieces synced
+// by accounts PRD-03 (`/api/profile-data`) as OTHER USER CONTENT. Comments stripped: the entries' own
+// comments name both types.
+test('the privacy manifest declares Name and Other User Content (account name, synced Krea pieces)', () => {
+  const manifest = read('ios', 'App', 'App', 'PrivacyInfo.xcprivacy').replace(/<!--[\s\S]*?-->/g, ' ')
+  for (const t of ['NSPrivacyCollectedDataTypeName', 'NSPrivacyCollectedDataTypeOtherUserContent']) {
+    assert.ok(manifest.includes(`<string>${t}</string>`), `${t} is missing from the privacy manifest`)
+  }
+})
 
 test('PrivacyInfo.xcprivacy is present, at the bundle root, and in the Resources phase', () => {
   assert.ok(

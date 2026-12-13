@@ -542,7 +542,39 @@ Krea now remembers what your child was making.
 4. **Production build.** In Codemagic, run "production → TestFlight" (`ios-release`) on master.
 5. DONE 2026-12-13: ios-release on master gave **build 65** (VALID, encryption false). The owner added Contact Info → Name to App Privacy, then said "submit 1.3.3". Build 65 was attached and submitted through the API. Read back: WAITING_FOR_REVIEW, AFTER_APPROVAL. **Submit.** Tell the session "submit 1.3.3 when the build is ready". It attaches the build and submits through the API, as for 1.3.2.
 
-### 1.4i Owed at the next binary (1.3.4): accounts PRD-03 device-data sync (hand-off 2026-12-13)
+### 1.4j Next release: 1.3.5 (owner's number; 1.3.4 is skipped, not yet confirmed). PREP, not submitted
+
+**Number.** Nothing was ever planned as 1.3.4; it appeared only in §1.4i below as "the next binary". Apple requires each version to be higher than the last, not consecutive, so 1.3.3 → 1.3.5 is accepted.
+
+**Version bump and ASC record are HELD.** The orchestrator asked to hold them until the number is confirmed.
+- Bump `package.json`, `package-lock.json` and both `MARKETING_VERSION` lines, as a725284 did for 1.3.3.
+- Create the ASC record only after 1.3.3 leaves review (WAITING_FOR_REVIEW on 2026-12-13).
+
+**Commits that go in** (running list; append as sessions report):
+- c04b3a8…cdd2607 (+ re-break tests): accounts PRD-03 W0–W4. A signed-in child's Krea pieces, practice ledger and newSeen sync through `/api/profile-data` to Neon eu-central-1. Guests are unchanged. Web production waits for the prod migration (the endpoint answers 503 until then).
+- f430b4f, 1b519e0: PRD-03 W5 docs and the owner-approved DA/EN policy text. The policy now says "navn fra login", so the Google-only wording is fixed.
+- PrivacyInfo.xcprivacy gains `Name` and `OtherUserContent` (linked, App Functionality, not tracking). `capacitorConfig.test.ts` pins both, and was re-broken to confirm it fails without them.
+
+**Owed in ASC before submit:**
+- **App Privacy** (owner, web UI, no build): add **Other User Content**, linked to the user, not tracking, App Functionality. Name is already there (added 2026-12-13). The ledger and newSeen fall under the already declared Gameplay Content.
+- **Review notes**: add a NEW IN 1.3.5 paragraph:
+
+  > NEW IN 1.3.5: for signed-in families, a child's unfinished creative pieces (drawings, bead boards, block builds) now follow the child to another device, stored in the EU (Frankfurt). Guest play is unchanged: nothing leaves the device. Sign-in remains optional and behind the parental gate.
+
+  Also reword the 1.3/1.3.1/1.3.3 "kept only on the device / not synced" sentences.
+- **What's New** (skeleton; add lines as features land):
+
+```
+• Logget ind: barnets påbegyndte tegninger, perleplader og byggerier følger nu med til en anden enhed. Uden konto bliver alt stadig på enheden.
+• Mindre rettelser.
+```
+
+```
+• Signed in: your child's unfinished drawings, bead boards and buildings now follow them to another device. Without an account, everything still stays on the device.
+• Small fixes.
+```
+
+### 1.4i (superseded by §1.4j) Owed at the next binary: accounts PRD-03 device-data sync (hand-off 2026-12-13)
 
 PRD-03 (c04b3a8…f430b4f, all after build 65's base) syncs a signed-in child's Krea pieces, practice ledger and newSeen to Neon in eu-central-1. Guests are unchanged.
 
