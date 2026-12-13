@@ -419,6 +419,11 @@ export const planPut = (existing: readonly StoredRow[], incoming: readonly unkno
       outcome = 'stored'
     } else if (row.kind === 'practice' || row.kind === 'newSeen') {
       next = prior.value == null ? row : mergeRow({ ...prior, value: prior.value } as ProfileItemRow, row)
+      // Devices decide whether to fetch a merged row by "did its savedAt move past the one I merged". So
+      // a join that CHANGED the stored copy must move it, even when both writes share a millisecond.
+      if (prior.value != null && next.value !== prior.value && next.savedAt <= prior.savedAt) {
+        next = { ...next, savedAt: prior.savedAt + 1 }
+      }
       outcome = next.value === row.value ? 'stored' : 'merged'
     } else {
       // A krea body isn't loaded server-side (only the manifest), so with an unknown prior value the

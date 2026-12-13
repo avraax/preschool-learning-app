@@ -285,3 +285,15 @@ test('planPut: malformed rows are refused, never thrown', () => {
   assert.equal(p.refused.length, 3)
   assert.ok(p.refused.every((r) => r.reason === 'invalid'))
 })
+
+test('planPut: a join that CHANGES the stored copy always advances savedAt (same-millisecond writes)', () => {
+  const server: ProfileItemRow = { kind: 'newSeen', key: 'seen', value: '["a"]', savedAt: 500 }
+  const mine: ProfileItemRow = { kind: 'newSeen', key: 'seen', value: '["b"]', savedAt: 500 }
+  const p = planPut([stored(server)], [mine], NOW)
+  assert.equal(p.upserts[0].value, '["a","b"]')
+  assert.ok(p.upserts[0].savedAt > 500, 'other devices decide to fetch by savedAt moving on')
+  assert.equal(p.acks[0].savedAt, p.upserts[0].savedAt)
+  // …and an UNCHANGED join does not churn it.
+  const same = planPut([stored(server)], [{ ...server }], NOW)
+  assert.equal(same.upserts[0]?.savedAt ?? 500, 500)
+})

@@ -31,6 +31,9 @@ import {
   type Refusal,
 } from '../config/profileItems.ts'
 import { KREA_BUDGET_CHARS, kreaSession } from './kreaSession.ts'
+import type { MergedSide } from './mergedItemSync.ts'
+import { practiceLedger, practiceSyncBook } from './practiceLedger.ts'
+import { newSeen, newSeenSyncBook } from './newSeen.ts'
 import { authStore } from './authStore.ts'
 import { progressStore } from './progressStore.ts'
 
@@ -61,6 +64,8 @@ export interface KreaSide {
 
 export interface DataSyncDeps {
   krea: KreaSide
+  /** The MERGED side rows (W3): the practice ledger and newSeen. */
+  merged?: MergedSide[]
   /** The bearer token, or null (signed out / guest). */
   token(): string | null
   /** The child that syncs right now, or null (guest, dev bypass, detached). */
@@ -196,18 +201,25 @@ export class ProfileDataSync {
     return this.deps.fetch(apiUrl(path), { headers: this.headers() })
   }
 
+  private sides(pid: string): MergedSide[] {
+    return (this.deps.merged ?? []).filter((m) => m.owner() === pid)
+  }
+
   private async pull(pid: string): Promise<boolean> {
     const res = await this.get(`/api/profile-data?profileId=${encodeURIComponent(pid)}&manifest=1`)
     if (!(await this.answer(res))) return false
     if (this.deps.profileId() !== pid) return false
     const body = (await res.json()) as ManifestBody
     const resetAt = Number(body.resetAt) || 0
-    const remote = (Array.isArray(body.rows) ? body.rows : []).filter((r) => r.kind === 'krea')
+    const all = Array.isArray(body.rows) ? body.rows : []
+    const remote = all.filter((r) => r.kind === 'krea')
     this.lastManifestFor = pid
     this.lastManifestAt = this.deps.now()
     const krea = this.deps.krea
 
     krea.applyReset(resetAt)
+    const sides = this.sides(pid)
+    for (const side of sides) side.applyReset(resetAt)
     krea.forgetAckedExcept(new Set(remote.map((r) => r.key)))
     const local = new Map<string, number>()
     for (const [rk, t] of krea.localManifest()) local.set(itemKey('krea', rk), t)
@@ -221,25 +233,38 @@ export class ProfileDataSync {
       wanted.filter((m) => !m.tombstone).map((m) => ({ ...m, value: undefined })),
       KREA_BUDGET_CHARS,
     )
-    await this.fetchBodies(pid, live.map((m) => m.key))
+    // The merged rows: fetched whenever the server's copy moved past the one last merged — a join, so
+    // "newer than local" is not the test (each device holds part of the truth).
+    const mergedWanted = sides
+      .map((side) => all.find((m) => m.kind === side.kind && m.key === side.key && !m.tombstone && m.savedAt >= resetAt && m.savedAt > side.remoteSeen()))
+      .filter((m): m is ManifestEntry => !!m)
+      .map((m) => itemKey(m.kind, m.key))
+    await this.fetchBodies(pid, [...mergedWanted, ...live.map((m) => itemKey('krea', m.key))])
     this.publish({ lastPullAt: this.deps.now() })
     return true
   }
 
-  private async fetchBodies(pid: string, kreaKeys: string[]): Promise<void> {
-    for (let i = 0; i < kreaKeys.length; i += MAX_KEYS_PER_GET) {
-      const keys = kreaKeys.slice(i, i + MAX_KEYS_PER_GET).map((k) => itemKey('krea', k))
-      const res = await this.get(`/api/profile-data?profileId=${encodeURIComponent(pid)}&keys=${encodeURIComponent(keys.join(','))}`)
+  /** Bodies by full `kind/key`, routed to their store. Krea newest first. */
+  private async fetchBodies(pid: string, keys: string[]): Promise<void> {
+    for (let i = 0; i < keys.length; i += MAX_KEYS_PER_GET) {
+      const chunk = keys.slice(i, i + MAX_KEYS_PER_GET)
+      const res = await this.get(`/api/profile-data?profileId=${encodeURIComponent(pid)}&keys=${encodeURIComponent(chunk.join(','))}`)
       if (!(await this.answer(res)) || this.deps.profileId() !== pid) return
       const { rows } = (await res.json()) as { rows?: ProfileItemRow[] }
-      const got = (rows ?? []).filter((r) => r.kind === 'krea').sort((a, b) => b.savedAt - a.savedAt)
-      this.deps.krea.applyRemote(got)
+      const got = rows ?? []
+      this.deps.krea.applyRemote(got.filter((r) => r.kind === 'krea').sort((a, b) => b.savedAt - a.savedAt))
+      for (const side of this.sides(pid)) {
+        const r = got.find((x) => x.kind === side.kind && x.key === side.key)
+        if (r) side.applyRemote(r)
+      }
     }
   }
 
   private pushable(pid: string): ProfileItemRow[] {
-    return this.deps.krea
-      .dirtyRows()
+    const merged = this.sides(pid)
+      .map((side) => side.dirtyRow())
+      .filter((r): r is ProfileItemRow => !!r)
+    return [...merged, ...this.deps.krea.dirtyRows()]
       .filter((r) => (r.value?.length ?? 0) <= ROW_MAX_CHARS)
       .filter((r) => this.refused.get(`${pid}|${itemKey(r.kind, r.key)}`) !== r.savedAt)
       .sort((a, b) => b.savedAt - a.savedAt)
@@ -248,6 +273,7 @@ export class ProfileDataSync {
   private async push(pid: string): Promise<boolean> {
     const rows = this.pushable(pid)
     const kept: string[] = []
+    let mergedErased = false
     for (const batch of batches(rows)) {
       this.publish({ requests: this.status.requests + 1 })
       const res = await this.deps.fetch(apiUrl('/api/profile-data'), {
@@ -260,7 +286,14 @@ export class ProfileDataSync {
       const body = (await res.json()) as PutBody
       const acked: { key: string; savedAt: number }[] = []
       for (const a of body.acks ?? []) {
-        if (a.kind !== 'krea') continue
+        if (a.kind !== 'krea') {
+          const side = this.sides(pid).find((m) => m.kind === a.kind && m.key === a.key)
+          const sent = batch.find((r) => r.kind === a.kind && r.key === a.key)
+          if (!side || !sent) continue
+          if (a.outcome === 'erased') mergedErased = true
+          else side.markAcked(sent.savedAt, a.savedAt, a.value)
+          continue
+        }
         if (a.outcome === 'stored' || a.outcome === 'merged') acked.push({ key: a.key, savedAt: a.savedAt })
         else if (a.outcome === 'kept') kept.push(a.key)
         else if (a.outcome === 'erased') this.deps.krea.dropStale(a.key, batch.find((r) => r.key === a.key)?.savedAt ?? a.savedAt)
@@ -273,7 +306,10 @@ export class ProfileDataSync {
       }
     }
     // The server holds a newer copy of these: take it.
-    if (kept.length) await this.fetchBodies(pid, kept)
+    if (kept.length) await this.fetchBodies(pid, kept.map((k) => itemKey('krea', k)))
+    // A merged row older than the child's reset: pull the reset in (it empties the stale local copy).
+    // Once — the pull resets `changedAt`, so the row is not sent again.
+    if (mergedErased) await this.pull(pid)
     if (rows.length) this.publish({ lastPushAt: this.deps.now() })
     return true
   }
@@ -338,6 +374,7 @@ const GUEST_ID = 'local-guest'
 
 export const profileDataSync = new ProfileDataSync({
   krea: kreaSession,
+  merged: [practiceLedger, newSeen],
   token: () => authStore.sessionToken(),
   profileId: () => {
     if (authStore.isDevBypass() || !progressStore.isAttached()) return null
@@ -349,6 +386,10 @@ export const profileDataSync = new ProfileDataSync({
   setTimeout: (cb, ms) => setTimeout(cb, ms),
   clearTimeout: (t) => clearTimeout(t as ReturnType<typeof setTimeout>),
 })
+
+// The merged stores record changes only for a child that syncs (D7: a guest's storage is unchanged).
+practiceSyncBook.setSyncPolicy(() => profileDataSync.canSync())
+newSeenSyncBook.setSyncPolicy(() => profileDataSync.canSync())
 
 if (import.meta.env?.DEV && typeof window !== 'undefined') {
   ;(window as unknown as { __profileData?: ProfileDataSync }).__profileData = profileDataSync

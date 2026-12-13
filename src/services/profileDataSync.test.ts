@@ -341,7 +341,8 @@ test('a 20-minute session costs a bounded number of requests', async () => {
     assert.ok((h['PUT put'] ?? 0) <= 20)
   }
 
-  // (2) Quizzes only: ten rounds' commit debounces, polls, no Krea. The side store adds only manifests.
+  // (2) Quizzes only, Krea-wise: no Krea rows → nothing but manifests. (The practice ledger's PUT per
+  // round rides the SAME commit debounce — counted in profileDataSyncMerged.test.ts.)
   {
     const server = makeServer()
     const clock = { t: 1_000 }
@@ -352,7 +353,7 @@ test('a 20-minute session costs a bounded number of requests', async () => {
       if (m % 2 === 0) await a.sync.cycle('commit-debounce')
       if (m % 5 === 0) await a.sync.cycle('poll')
     }
-    console.log('[profileDataSync] 20 min quizzes:', server.log.length, 'requests', JSON.stringify(histogram(server.log)))
+    console.log('[profileDataSync] 20 min quizzes (no ledger):', server.log.length, 'requests', JSON.stringify(histogram(server.log)))
     assert.equal(server.log.length, 5, 'attach + four polls, and no PUT with nothing dirty')
   }
 })
