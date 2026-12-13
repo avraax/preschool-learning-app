@@ -1,6 +1,6 @@
 # Accounts PRD-03 — sync the device-only data: Krea pieces, the practice ledger, newSeen
 
-**Authored 2026-12-13. W0–W4 IMPLEMENTED 2026-12-13 (pushed); W5's privacy text awaits the owner — see §10.**
+**Authored 2026-12-13. W0–W5 IMPLEMENTED and LIVE 2026-12-13: policy text 1b519e0, production migrated (owner, in session) — see §10.**
 
 **Supersedes:**
 - Practice Loop PRD-01 **D2** ("device-local, its own key, never in the synced document"). The ledger
@@ -282,3 +282,13 @@ ASC App Privacy, once prod is migrated: add data type **Other User Content** —
 used for tracking, purpose App Functionality — covering unfinished Krea pieces; the ledger/newSeen fall
 under the same "Other User Content"/App Functionality answer. Review notes: signed-in families' Krea
 pieces now sync; guests unchanged.
+
+### Done 2026-12-13 (evening)
+- Owner approved the Danish → applied DA+EN to `legalContent.ts`, `PRIVACY_UPDATED` → 13 December 2026
+  (`1b519e0`), confirmed live in the deployed build BEFORE the migration.
+- **Production migrated** on the owner's direct "yes run the production migration now" in this session:
+  prod env pulled to a scratch dir (`--cwd`, `.env.local` byte-identical, file deleted after), host proven
+  `ep-hidden-feather-…` with `BL_TIER=production` (staging is `ep-snowy-band-…`), dry run = exactly the two
+  statements, `--apply` → "Migration applied." `/api/schema-health` → `inSync: true`, `npm run
+  schema:check` → both tiers IN SYNC, `/api/profile-data` 401 without auth. No rows written, no account made.
+- 1.3.4 (iOS) carries the client; "ship-bornelaering-app-store" holds its submission on this migration.
