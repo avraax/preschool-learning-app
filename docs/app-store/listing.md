@@ -853,6 +853,15 @@ Check every device in ASC Preview before submitting.
 - Still one universal image.
 - The owner confirms the per-device crops in ASC → Preview before submitting.
 
+**REDONE 2026-12-13 for 1.3.3. The 1.3.2 box was still 1.6× too wide** (owner, iPhone 13 Pro, live 1.3.2 page: the mascot filled the band and the outer icons were clipped).
+- **Apple's own** safe area for the universal 5244×2950 asset is **1402×962 at x 1921, y 660**: centred horizontally, 334 px above centre (ASC Help → Creative assets specifications). 1.3.2 used a box of 2248×902 derived from third-party 21:9 numbers.
+- **One header for every device, by API fact.** `GET /v1/appAssetLibraryRefData` gives `PRODUCT_PAGE_HEADER_ASSET` and `APP_STORE_SEARCH_RESULTS_ASSET` exactly one placement group, `DEFAULT_PROFILE`, maxCount 1. Screenshots get per-device groups; the header does not. Neither the API nor Apple's docs carry a per-device crop.
+- New composition: mascot 500 px with four 200 px icons in an arc, all inside Apple's box with a margin. That box is all sky, so the cluster floats under a soft halo; the ground sits ~800 px lower and can't be zoomed that far without going soft. The iPad shows the whole world around it.
+- Placed on 1.3.3 (da + en-GB, `header:check` OK). The owner checks the live page on his iPhone after release; ASC → Preview before submitting.
+- **Screenshots checked the same day:** all 12 are landscape at native slot sizes (iPad 2732×2048, iPhone 2868×1320), no alpha, no letterbox.
+  - The iPhone set is native iPhone UI. A 6.1" iPhone 13 Pro (`IPHONE_FACE_ID_MEDIUM_PROFILE`, 2532×1170) has no set of its own, so Apple scales down the 6.9" set (aspect 2.173 vs 2.164, no crop to speak of).
+  - The "iPhone, iPad" label in the carousel is Apple's compatibility line, not a sign that iPad shots are shown.
+
 Two API facts that cost time: never send `specId` on create (Apple derives the slot from the pixel size),
 and wait for post-processing before placing (`STATE_ERROR.ASSET_IN_POST_PROCESSING`) — the script polls.
 

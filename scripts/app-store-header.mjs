@@ -18,16 +18,19 @@ const WORLD = 'src/assets/themes/dino/'
 // 1.3.2: the four front-page doors in home order (letters, math | colours, english), flanking the mascot.
 const ICONS = ['letters', 'math', 'colors', 'english'].map((n) => `src/assets/themes/icons/${n}.webp`)
 
-// 1.3.2 (owner 2026-11-28: "looked zoomed in on iPhone"): an iPhone shows only the centred SAFE AREA of the
-// header — reported as 1646x661 of a 3840x1646 header (third-party measurements; Apple publishes none),
-// i.e. 42.9% x 40.2% of the 21:9 crop. On this canvas that is x 1498..3746, y 1024..1926. The 1.3 design
-// spread the icons across the whole width, so an iPhone saw the dino's face only. Everything that matters
-// now sits inside SAFE; the rest is scenery, so the iPad's wider view only adds landscape.
-const SAFE = { left: 1498, top: 1024, width: 2248, height: 902 }
-const ICON = 400
+// SAFE is APPLE'S safe area for the universal 5244x2950 asset: 1402x962 at x 1921, y 660 — centred
+// horizontally, 334 px ABOVE centre (App Store Connect Help → Creative assets specifications, read
+// 2026-12-13). Only one header exists for every device (the API's only placementGroup for
+// PRODUCT_PAGE_HEADER_ASSET is DEFAULT_PROFILE, maxCount 1), and an iPhone shows roughly SAFE edge to edge.
+// History: 1.3 spread the icons over the full width; 1.3.2 squeezed them into a 2248x902 box derived from
+// third-party numbers for the 21:9 header — still 1.6x too wide, so on an iPhone 13 Pro the mascot filled
+// the band and the outer icons were clipped (owner, 2026-12-13). Everything that matters sits inside SAFE
+// with a margin; the rest is scenery, so the iPad's wider view only adds landscape.
+const SAFE = { left: 1921, top: 660, width: 1402, height: 962 }
+const ICON = 200
 // Two per side: outer low, inner high — a small arc around the dino's head, all inside SAFE.
-const ARC = [[1735, 1690], [2055, 1245], [3189, 1245], [3509, 1690]]
-const MASCOT_H = 860, FEET_Y = 1916
+const ARC = [[2062, 1330], [2292, 920], [2952, 920], [3182, 1330]]
+const MASCOT_H = 500, FEET_Y = 1560
 
 const fit = (f) => sharp(f).resize(W, H, { fit: 'cover', kernel: 'lanczos3' }).toBuffer()
 const svg = (s) => Buffer.from(s)
@@ -38,9 +41,6 @@ const halo = svg(`<svg width="${R * 2}" height="${R * 2}"><defs><radialGradient 
   <stop offset="0" stop-color="#fff" stop-opacity="0.95"/><stop offset="0.55" stop-color="#fff" stop-opacity="0.6"/>
   <stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs>
   <circle cx="${R}" cy="${R}" r="${R}" fill="url(#g)"/></svg>`)
-const shadow = svg(`<svg width="600" height="130"><defs><radialGradient id="s">
-  <stop offset="0" stop-color="#1d2a10" stop-opacity="0.45"/><stop offset="1" stop-color="#1d2a10" stop-opacity="0"/>
-  </radialGradient></defs><ellipse cx="300" cy="65" rx="300" ry="65" fill="url(#s)"/></svg>`)
 
 const layers = [{ input: await fit(WORLD + 'scene-near.webp'), left: 0, top: 0 }]
 for (let i = 0; i < ICONS.length; i++) {
@@ -50,7 +50,10 @@ for (let i = 0; i < ICONS.length; i++) {
 }
 const mascot = await sharp(WORLD + 'mascot-greet.webp').resize({ height: MASCOT_H, kernel: 'lanczos3' }).toBuffer()
 const { width: mw } = await sharp(mascot).metadata()
-layers.push({ input: shadow, left: W / 2 - 300, top: FEET_Y - 75 })
+// SAFE is all sky (the ground sits ~800 px below it and the art cannot be zoomed that far without going
+// soft), so the mascot floats with the icons as one haloed cluster instead of standing on a shadow.
+const MR = 420
+layers.push({ input: await sharp(halo).resize(MR * 2, MR * 2).toBuffer(), left: W / 2 - MR, top: FEET_Y - MASCOT_H / 2 - MR })
 layers.push({ input: mascot, left: Math.round(W / 2 - mw / 2), top: FEET_Y - MASCOT_H })
 
 await sharp(await fit(WORLD + 'scene-far.webp')).composite(layers).removeAlpha().png().toFile(OUT)
@@ -61,7 +64,7 @@ console.log(`${OUT}  ${m.width}x${m.height}, no alpha`)
 if (process.argv.includes('--crops')) {
   await sharp(OUT).extract({ left: 0, top: 352, width: W, height: 2247 }).resize(1600).png().toFile(OUT.replace('.png', '.crop-header-21x9.preview.png'))
   await sharp(OUT).extract({ left: 410, top: 0, width: 4425, height: H }).resize(900).png().toFile(OUT.replace('.png', '.crop-search-3x2.preview.png'))
-  // What an iPhone shows of the header (SAFE, above): the mascot and every icon must be whole in it.
+  // Apple's safe area (SAFE, above) — roughly what an iPhone shows: the mascot and every icon must be whole in it.
   await sharp(OUT).extract(SAFE).resize(1200).png().toFile(OUT.replace('.png', '.crop-iphone-safe.preview.png'))
   console.log('crop previews written next to it (*.preview.png — not committed)')
 }
