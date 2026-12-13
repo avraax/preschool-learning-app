@@ -69,6 +69,8 @@ let ensured = false
  * of the month once 100 CU-hours are spent, and every write here wakes a compute that would otherwise
  * sleep after 5 idle minutes — so at ~100 daily children the counter alone keeps it awake past the
  * allowance (docs/usage-analytics.md, "Load test 2026-09-26"), taking sign-in and sync down with it.
+ * Since 2026-12-13 the installation is on Neon Launch: no suspension, so this is now a cost, not an
+ * outage — the switches below stay as cost controls.
  * Two env switches, both OFF by default so behaviour is unchanged until someone sets them:
  *
  * - `USAGE_DATABASE_URL` — write the counter to its OWN Neon project (own allowance). If that one

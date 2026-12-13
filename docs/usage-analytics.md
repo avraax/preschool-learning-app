@@ -461,6 +461,11 @@ synthetic households replaying that shape.
   flush: the same hours), because the DB is awake whenever *anyone* played in the last 5 minutes. Only
   one send per session (~1,000 DAU), server-side aggregation (15-min flush ≈ 42 CU-h at any scale) or a
   separate database change the curve.
+- **SUPERSEDED 2026-12-13: the Neon installation is on Launch** (pay-as-you-go, $0.106/CU-h, no
+  suspension; billed via Vercel). The plan is **installation-level**, so staging and production moved
+  together; production compute is capped at 1 CU max. The ceiling above is now a bill, not an outage —
+  the same awake-hours arithmetic prices it (0.25 CU awake 24/7 ≈ $19/month per project). Save cadence
+  was re-evaluated and left as is: you pay per awake 5-minute window, not per write.
 - **Hence two env switches, both off by default** (`api/usage.ts`, mirrored in `dev-server.js`):
   `USAGE_DATABASE_URL` puts the counter in its own Neon project, so exhausting that project stops only
   counting; it was verified writing through its own tagged pool. `USAGE_COUNTER=off` accepts and drops

@@ -81,6 +81,9 @@ construction rather than by a setting somebody can flip. Org `team_GacOLmNdUS9It
   `NEON_PROJECT_ID` — all scoped Production+Preview+Development, all created together. Hand-editing
   `DATABASE_URL` leaves fifteen stale copies, and the integration may re-sync over it anyway. They move
   together or not at all.
+- **The Neon plan is INSTALLATION-level** (Vercel → Integrations → Neon → Settings → Change Plan):
+  staging and production cannot be on different plans. Both on **Launch** since 2026-12-13 (no
+  suspension, billed via Vercel; prod compute max 1 CU). The resource page only *shows* the plan.
 - **`--prefix NEON2_` is the escape hatch** if two resources ever have to share one project. Not needed
   here, because the tiers are separate projects.
 - **Rotating the password is NOT possible from here.** `vercel integration` only adds/connects/removes;
