@@ -27,7 +27,10 @@ import {
 } from './src/config/avatars.ts';
 import { MAX_EVENTS_PER_REQUEST, isAppVersion, isUsageEvent } from './src/config/usageEvents.ts';
 import { isBotUserAgent } from './src/config/botFilter.ts';
-import { createPool, query as dbQuery } from './lib/db.ts';
+import { createPool, getPool, query as dbQuery } from './lib/db.ts';
+import { randomUUID } from 'node:crypto';
+import { deleteProfileData, handleProfileData, pgStore } from './lib/profile-data.ts';
+import { PROFILE_DATA_RATE_PER_MIN } from './src/config/profileItems.ts';
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3001;
@@ -619,6 +622,9 @@ app.all('/api/profiles', async (req, res) => {
         where: [{ field: 'id', value: row.id }],
         update: { deletedAt: new Date() },
       });
+      // Mirrors api/profiles.ts: the child's side data goes with them, best-effort, never failing the delete.
+      const cleanup = await deleteProfileData(pgStore(getPool(), () => ''), row.id);
+      if (cleanup instanceof Error) logDevError('Profiles', cleanup);
       return res.json({ ok: true });
     }
 
@@ -626,6 +632,27 @@ app.all('/api/profiles', async (req, res) => {
   } catch (error) {
     logDevError('Profiles', error);
     res.status(500).json({ error: 'Profil-handlingen mislykkedes' });
+  }
+});
+
+// --- Device-data side store (dev mirror of api/profile-data.ts) -----------------------------------
+// The logic is lib/profile-data.ts in BOTH — this only re-wires the edge triple in the same order.
+app.all('/api/profile-data', async (req, res) => {
+  if (!isAllowedOrigin(req)) return res.status(403).json({ error: 'Forbidden origin' });
+  const session = await devSession(req, res);
+  if (!session) return;
+  if (!rateLimit(req, res, { scope: 'profile-data', limit: PROFILE_DATA_RATE_PER_MIN, windowMs: 60_000, subject: session.userId })) return;
+  try {
+    const out = await handleProfileData(
+      { method: req.method, query: req.query, body: req.body },
+      session.userId,
+      pgStore(getPool(), randomUUID),
+      Date.now(),
+    );
+    res.status(out.status).json(out.json);
+  } catch (error) {
+    logDevError('ProfileData', error);
+    res.status(500).json({ error: 'Synkronisering mislykkedes' });
   }
 });
 

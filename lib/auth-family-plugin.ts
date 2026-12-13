@@ -71,6 +71,36 @@ export const familySchema = {
       updatedAt: { type: 'date' as const, required: true },
     },
   },
+  profileItem: {
+    // The device-data side store (accounts PRD-03): one Krea piece / the practice ledger / newSeen /
+    // the reset marker per row, per child. NOT the v4 document — that stays in profileProgress.
+    // Read and written with raw SQL by lib/profile-data.ts (the manifest must not load Krea bodies, and
+    // the upsert is one statement), so the column names here are that file's contract.
+    fields: {
+      profileId: {
+        type: 'string' as const,
+        required: true,
+        index: true,
+        // Account deletion cascades user → childProfile → here. A child's SOFT delete removes its rows
+        // explicitly (api/profiles.ts → deleteProfileData), since a soft delete cascades nothing.
+        references: { model: 'childProfile', field: 'id', onDelete: 'cascade' as const },
+      },
+      /**
+       * `<profileId>|<kind>/<key>` — the per-child uniqueness, as ONE unique column because this
+       * adapter declares no composite unique. The upsert's ON CONFLICT target.
+       */
+      rowKey: { type: 'string' as const, required: true, unique: true },
+      kind: { type: 'string' as const, required: true },
+      key: { type: 'string' as const, required: true },
+      /** NULL = tombstone (D5). Postgres TOASTs (compresses) the large Krea values on its own. */
+      value: { type: 'string' as const, required: false },
+      /** The client's save time, ms, clamped to server now + 60 s. Ordering only (D3). */
+      savedAt: { type: 'number' as const, required: true, bigint: true },
+      /** key + value chars, for the 1M-per-child cap without reading values. */
+      size: { type: 'number' as const, required: true },
+      updatedAt: { type: 'date' as const, required: true },
+    },
+  },
   familyPin: {
     fields: {
       userId: {

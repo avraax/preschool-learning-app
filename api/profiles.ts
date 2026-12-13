@@ -16,6 +16,8 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { applyCors, isAllowedOrigin, logServerError, rateLimit } from '../lib/server-utils.js'
 import { adapter, requireSession } from '../lib/session.js'
+import { getPool } from '../lib/db.js'
+import { deleteProfileData, pgStore } from '../lib/profile-data.js'
 import {
   AVATAR_IDS,
   LEGACY_AVATAR_GLYPHS as LEGACY_GLYPHS,
@@ -166,6 +168,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         where: [{ field: 'id', value: row.id }],
         update: { deletedAt: new Date() },
       })
+      // The child's synced Krea pieces / ledger / newSeen go WITH them (accounts PRD-03 D5): a soft
+      // delete cascades nothing. Best-effort AFTER the delete: a tier not yet migrated for
+      // `profileItem` answers 'not_migrated', and no failure here may fail the delete itself.
+      const cleanup = await deleteProfileData(pgStore(getPool(), () => ''), row.id)
+      if (cleanup instanceof Error) await logServerError(req, 'Profiles', cleanup)
       return res.status(200).json({ ok: true })
     }
 

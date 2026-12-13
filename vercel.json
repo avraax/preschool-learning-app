@@ -19,6 +19,9 @@
     "api/profiles.ts": {
       "maxDuration": 15
     },
+    "api/profile-data.ts": {
+      "maxDuration": 15
+    },
     "api/schema-health.ts": {
       "maxDuration": 15
     }
