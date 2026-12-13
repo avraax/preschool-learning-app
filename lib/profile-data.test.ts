@@ -3,6 +3,7 @@
 
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { deleteProfileData, handleProfileData, type ProfileDataStore, type ProfileOwner } from './profile-data.ts'
 import { CHILD_MAX_CHARS, MAX_ROWS_PER_PUT, itemKey, rowSize, type ProfileItemRow, type StoredRow } from '../src/config/profileItems.ts'
 
@@ -124,4 +125,40 @@ test('child-delete cleanup never throws: rows gone, missing table tolerated, oth
   }
   const r = await deleteProfileData(s, 'mine')
   assert.ok(r instanceof Error && /connection reset/.test(r.message))
+})
+
+// ----- wiring that the handler tests can't see ------------------------------------------------------
+
+
+/** Source with comments stripped — a "why" comment naming the call must not satisfy the guard. */
+const code = (f: string): string =>
+  readFileSync(f, 'utf8')
+    .replace(/\r\n/g, '\n')
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:'"`])\/\/.*$/gm, '$1')
+
+test('both child-delete paths clean up side data AFTER the soft delete, never before', () => {
+  for (const f of ['api/profiles.ts', 'dev-server.js']) {
+    const src = code(f)
+    const soft = src.indexOf('update: { deletedAt: new Date() }')
+    const clean = src.indexOf('await deleteProfileData(')
+    assert.ok(soft > 0, `${f}: soft delete not found — re-point this guard`)
+    assert.ok(clean > soft, `${f}: deleteProfileData must run after the soft delete`)
+  }
+})
+
+test('the endpoint and its dev mirror run the edge triple in order and share handleProfileData', () => {
+  for (const [f, route] of [['api/profile-data.ts', 'export default async function handler'], ['dev-server.js', "app.all('/api/profile-data'"]] as const) {
+    const src = code(f)
+    const start = src.indexOf(route)
+    assert.ok(start >= 0, `${f}: route not found`)
+    const body = src.slice(start, start + 1500)
+    const order = ['isAllowedOrigin(req)', 'Session(req, res)', "scope: 'profile-data'", 'subject: session.userId', 'handleProfileData(']
+    let at = -1
+    for (const tok of order) {
+      const i = body.indexOf(tok, at + 1)
+      assert.ok(i > at, `${f}: ${tok} missing or out of order`)
+      at = i
+    }
+  }
 })
