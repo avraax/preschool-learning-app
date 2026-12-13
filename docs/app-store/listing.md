@@ -451,7 +451,7 @@ Byggeklodser has grown a lot — and you can send feedback from any screen.
 • The privacy policy now says exactly what the app counts anonymously.
 ```
 
-### 1.4h "Nyheder" / "What's New" — 1.3.3 (written to ASC 2026-12-12, read back MATCH; NOT submitted)
+### 1.4h "Nyheder" / "What's New" — 1.3.3 (written to ASC 2026-12-12, read back MATCH; SUBMITTED 2026-12-13, build 65)
 
 **State in ASC, 2026-12-12:**
 - 1.3.2 (build 61) is READY_FOR_SALE.
@@ -540,7 +540,7 @@ Krea now remembers what your child was making.
    - Switch child: each child's pieces stay separate.
    - Do the same as a guest (no account).
 4. **Production build.** In Codemagic, run "production → TestFlight" (`ios-release`) on master.
-5. **Submit.** Tell the session "submit 1.3.3 when the build is ready". It attaches the build and submits through the API, as for 1.3.2.
+5. DONE 2026-12-13: ios-release on master gave **build 65** (VALID, encryption false). The owner added Contact Info → Name to App Privacy, then said "submit 1.3.3". Build 65 was attached and submitted through the API. Read back: WAITING_FOR_REVIEW, AFTER_APPROVAL. **Submit.** Tell the session "submit 1.3.3 when the build is ready". It attaches the build and submits through the API, as for 1.3.2.
 
 ### 1.4f The download drop after 1.3 — measured 2026-11-05, PARKED for a later look (owner)
 
