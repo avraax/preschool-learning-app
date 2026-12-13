@@ -57,10 +57,13 @@ product edge, it says so; the owner may still override it here, in place.
     version of that piece is gone. Different pieces never interfere.
   - The ledger row is merged per entry (`max` of each field), and newSeen as a set union. Neither is
     plain LWW, because each device holds part of the truth.
-- **D4 Cheap on Neon (the Free ceiling, `project_neon-free-ceiling`).**
-  - No new timers that wake the database. Side data is pushed in the SAME wake-up as a progress sync
-    (`progressSync`'s 8 s commit debounce, pagehide, attach, the 5-minute poll), and only rows whose
-    `savedAt` changed since the last ack.
+- **D4 Cheap on Neon.** Neon moved from Free to **Launch** on 2026-12-13 (a32699d), which bills
+  $0.106 per CU-hour plus storage and never suspends. A runaway now costs dollars rather than an
+  outage, so this is economy, not survival.
+  - Should add no new timers that wake the database. Side data is pushed in the SAME wake-up as a
+    progress sync (`progressSync`'s 8 s commit debounce, pagehide, attach, the 5-minute poll), and only
+    rows whose `savedAt` changed since the last ack. A separate timer is acceptable if a stage
+    genuinely needs one; say so and count its requests in §7.
   - The pull is a manifest first (`key, savedAt` only); bodies are fetched only for rows that are newer
     than local.
   - One request may carry many rows.
@@ -130,7 +133,7 @@ product edge, it says so; the owner may still override it here, in place.
 - **Never test against production's Neon.** Local dev is the staging tier (`.env.local` →
   `bl-staging`). Run `auth:migrate` dry-run first, then `--apply` on staging only. Production's migration
   is an owner-approved step at release.
-- **Neon ceiling**: no new `setInterval`. Count the requests a 20-minute play session makes, before and
+- **Neon cost (Launch, billed per CU-hour since 2026-12-13)**: avoid a new `setInterval` (D4). Count the requests a 20-minute play session makes, before and
   after, and put the number in §7's results.
 
 ## §5 What must NOT change
