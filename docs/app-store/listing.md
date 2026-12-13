@@ -507,7 +507,7 @@ Krea now remembers what your child was making.
    - Count the commits ahead with `git rev-list --count origin/master..HEAD`. On 2026-12-12 there were 14.
    - The push deploys the web and the server to production. That puts the new privacy bullet live before review, which it should be.
 2. DONE: `AUTH_ALLOWED_EMAILS='*'` is already set in Vercel production (by the Apple ID-login session). It takes effect with the master push.
-3. **Staging build on the iPad.** `tf-1.3.3` is pushed on cca583a (2026-12-12). Tags do NOT trigger Codemagic in practice; run **ios-staging on tag `tf-1.3.3` in Codemagic** by hand, wait for TestFlight, then on the iPad:
+3. **Staging build on the iPad.** No git tags (owner rule 2026-12-13). After the master push, run **ios-staging on `master` in Codemagic** by hand, wait for TestFlight, then on the iPad:
    - Start a drawing, a bead board and a block build.
    - Swipe-kill the app and reopen it: each piece should be back where it was.
    - "Ny …" plus a hold clears it, and Fortryd brings it back.
