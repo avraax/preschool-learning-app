@@ -148,11 +148,10 @@ Three ways, in increasing effort:
 3. "Indstillinger" → the version chip at the bottom of the menu, which names the backend on every tier.
    That is how the production app answers the question, since it has no pill.
 
-## Open loose end
+## No tags
 
-**Tag triggers are not enabled yet.** The intent is that `git tag tf-46 && git push origin tf-46` starts
-a staging build without opening Codemagic. It needs tag webhook events turned on for the repository
-(Codemagic → the app → Settings → Webhooks). Until then, start both workflows by hand.
+**We don't use git tags** (owner rule, 2026-12-13). Push master, then run ios-staging on master by hand
+in Codemagic; ios-release is the same. Pushing master also deploys production (Vercel).
 
 ## One thing worth knowing before you are surprised by it
 

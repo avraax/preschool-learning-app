@@ -118,15 +118,12 @@ test('CI still never auto-submits to the App Store — on EITHER workflow', () =
   assert.ok(!/cyberpilot/i.test(yaml), 'the work domain is in the CI config')
 })
 
-test('only the STAGING workflow builds on a tag', () => {
-  // A production build must stay a deliberate act started from the UI. A tag trigger on the release
-  // workflow would make `git push --tags` ship a store candidate.
-  const releaseAt = ci.indexOf('\n  ios-release:')
-  const stagingBlock = ci.slice(0, releaseAt)
-  const releaseBlock = ci.slice(releaseAt)
-  assert.match(stagingBlock, /triggering:/, 'ios-staging has no tag trigger')
-  assert.match(stagingBlock, /pattern: 'tf-\*'/)
-  assert.ok(!/triggering:/.test(releaseBlock), 'ios-release has a trigger — production must be manual')
+test('neither workflow has a trigger: both are started by hand on master', () => {
+  // Owner rule 2026-12-13: no git tags. Every build is a deliberate act from the Codemagic UI on
+  // master; a trigger on ios-release would make a push ship a store candidate, and the old `tf-*` tag
+  // trigger on ios-staging let a build run on a ref that master did not contain.
+  assert.ok(!/^\s*triggering:/m.test(ci), 'a workflow has a trigger — builds must be started by hand')
+  assert.ok(!/tf-\*/.test(ci), 'the tf-* tag pattern is back')
 })
 
 test('set-build-tier refuses anything outside the table, and rewrites EVERY occurrence', () => {

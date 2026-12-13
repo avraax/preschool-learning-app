@@ -29,22 +29,15 @@
 # so that guard can keep matching it with an `m`-anchored regex: unanchored, it once accepted
 # `com.vraa.earlylearning2`, and a SUFFIXED staging id makes that failure mode live again.
 #
-# TRIGGERS: `ios-staging` builds on a `tf-*` tag, so an everyday build is one command from Windows
-# (`git tag tf-46 && git push origin tf-46`). NOT on every push to master — that burns Mac minutes and
-# floods TestFlight processing for commits nobody intends to install. `ios-release` has no trigger at
-# all: a production build stays a deliberate act, started from the Codemagic UI.
+# TRIGGERS: none, on either workflow. Both are started by hand from the Codemagic UI on `master`
+# (owner rule 2026-12-13: no git tags). Not on every push to master — that burns Mac minutes and floods
+# TestFlight processing — and a production build stays a deliberate act. `buildTiers.test.ts` pins it.
 
 workflows:
   ios-staging:
     name: Børnelæring — staging → TestFlight
     instance_type: mac_mini_m2
     max_build_duration: 60
-
-    triggering:
-      events:
-        - tag
-      tag_patterns:
-        - pattern: 'tf-*'
 
     integrations:
       app_store_connect: bornelaering-asc
