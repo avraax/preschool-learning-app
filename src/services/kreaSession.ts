@@ -1,9 +1,19 @@
 // A Krea piece in progress (a drawing, a bead plate, a block build) is KEPT ON THE DEVICE until the child
-// starts over: it survives the app being force-closed, like the sticker book. It never leaves the device
-// — no sync, no upload — and the privacy text says so ("Hvad appen gemmer på enheden").
+// starts over: it survives the app being force-closed, like the sticker book. For a GUEST it never leaves
+// the device. For a SIGNED-IN child it also syncs (accounts PRD-03), through `profileDataSync` and
+// `/api/profile-data` — never through the v4 progress document. This store stays network-free: it only
+// answers "what is dirty", takes acks, and applies remote rows; the rules are `config/profileItems.ts`.
 //
 // History: Krea PRD-01 §2.1.3 made this sessionStorage ("nothing is stored"), so a swipe-kill lost every
 // piece. The owner reversed that on 2026-12-12 after losing a build in production — don't put it back.
+//
+// SYNC BOOKKEEPING lives beside the pieces in `bl-krea-sync:<profileId>` (outside the `bl-krea:` budget
+// prefix): `acked` = the savedAt the server last confirmed per piece, `dead` = local deletions not yet
+// confirmed. Dirty = a piece whose savedAt isn't its acked one, plus every `dead` entry. Three rules:
+//   - Only a deliberate clear TOMBSTONES ("Nyt papir", "next", a piece undone to nothing). Budget
+//     EVICTION never does — that is storage pressure, not the child's intent (PRD-03 D6).
+//   - A remote row never overwrites a key with a PENDING local write; that one is newer by construction.
+//   - A remote row may only evict CLEAN (acked) pieces to fit; an unpushed piece is never sacrificed.
 //
 // Keyed `bl-krea:<profileId>:<gameId>:<itemId>`, per child, so a sibling never opens another child's
 // piece and switching children no longer has to wipe anything. Removed:
@@ -24,7 +34,18 @@
 // Every read and write is wrapped: a quota error or a private-mode throw degrades to "no resume", never
 // to a crash.
 
+import type { ProfileItemRow } from '../config/profileItems.ts'
+
 const PREFIX = 'bl-krea:'
+/** Sync bookkeeping per child — deliberately NOT under PREFIX, so the budget never counts or evicts it. */
+export const KREA_SYNC_PREFIX = 'bl-krea-sync:'
+
+interface SyncBook {
+  /** row key (`<gameId>:<itemId>`) → savedAt the server confirmed (also for confirmed deletions). */
+  acked: Record<string, number>
+  /** row key → when this device deleted it, until the server confirms. */
+  dead: Record<string, number>
+}
 /** ~2 MB of UTF-16; the book is a few KB. */
 export const KREA_BUDGET_CHARS = 1_000_000
 export const SAVE_SOON_MS = 500
@@ -76,13 +97,22 @@ interface Pending {
   produce: Produce
 }
 
-class KreaSession {
+/** Exported for the two-device sync tests; the app uses the `kreaSession` instance only. */
+export class KreaSession {
   private profileId: string | null = null
   private store: () => KeyValueStore | null = browserStore
   private legacy: () => KeyValueStore | null = legacyStore
   private now: () => number = () => Date.now()
   private pending = new Map<string, Pending>()
   private timer: ReturnType<typeof setTimeout> | null = null
+  private changeListeners = new Set<() => void>()
+  /** Is the attached child one that syncs? Supplied by profileDataSync; a guest's answer is no (D7). */
+  private syncs: () => boolean = () => false
+
+  /** profileDataSync's predicate. Until it is set, nothing writes sync bookkeeping — guest play is unchanged. */
+  setSyncPolicy(syncs: () => boolean): void {
+    this.syncs = syncs
+  }
 
   constructor() {
     if (typeof window === 'undefined' || typeof document === 'undefined') return
@@ -143,7 +173,9 @@ class KreaSession {
     if (!this.profileId) return false
     const key = kreaKey(this.profileId, gameId, itemId)
     this.pending.delete(key)
-    return this.write(key, value)
+    const ok = this.write(key, value)
+    if (ok) this.changed()
+    return ok
   }
 
   /**
@@ -170,6 +202,7 @@ class KreaSession {
     }
     const all = [...this.pending.values()]
     this.pending.clear()
+    let any = false
     for (const p of all) {
       let v: string | null | undefined
       try {
@@ -177,16 +210,157 @@ class KreaSession {
       } catch {
         continue
       }
-      if (v === null) this.remove(p.key)
-      else if (v !== undefined) this.write(p.key, v)
+      // A piece produced as nothing (every stroke undone) is the child emptying it: a deletion.
+      if (v === null) any = this.deleteDeliberately(p.key) || any
+      else if (v !== undefined) any = this.write(p.key, v) || any
     }
+    if (any) this.changed()
   }
 
   clearItem(gameId: string, itemId: string): void {
     if (!this.profileId) return
     const key = kreaKey(this.profileId, gameId, itemId)
     this.pending.delete(key)
-    this.remove(key)
+    if (this.deleteDeliberately(key)) this.changed()
+  }
+
+  /** Something landed that a sync should push. Never fired by `applyRemote` (that would echo). */
+  onChange(cb: () => void): () => void {
+    this.changeListeners.add(cb)
+    return () => this.changeListeners.delete(cb)
+  }
+
+  // ----- sync (accounts PRD-03) — network-free; profileDataSync drives it ------------------------
+
+  /** The attached child's rows that the server hasn't confirmed: changed pieces and unconfirmed deletions. */
+  dirtyRows(): ProfileItemRow[] {
+    const pid = this.profileId
+    if (!pid) return []
+    this.flush()
+    const book = this.readBook(pid)
+    const out: ProfileItemRow[] = []
+    for (const [rk, t] of this.localPieces(pid)) {
+      if (book.acked[rk] === t[0]) continue
+      out.push({ kind: 'krea', key: rk, value: t[1], savedAt: t[0] })
+    }
+    for (const [rk, at] of Object.entries(book.dead)) out.push({ kind: 'krea', key: rk, value: null, savedAt: at })
+    return out
+  }
+
+  /** row key → the newest savedAt this device knows for it (piece, deletion or confirmed state). */
+  localManifest(): Map<string, number> {
+    const m = new Map<string, number>()
+    const pid = this.profileId
+    if (!pid) return m
+    const book = this.readBook(pid)
+    const bump = (rk: string, t: number) => m.set(rk, Math.max(t, m.get(rk) ?? 0))
+    for (const [rk, t] of Object.entries(book.acked)) bump(rk, t)
+    for (const [rk, t] of Object.entries(book.dead)) bump(rk, t)
+    for (const [rk, [t]] of this.localPieces(pid)) bump(rk, t)
+    for (const k of this.pending.keys()) bump(k.slice(`${PREFIX}${pid}:`.length), Number.MAX_SAFE_INTEGER)
+    return m
+  }
+
+  /**
+   * The server confirmed these rows AT these savedAts. A piece edited since stays dirty (its savedAt
+   * moved on), which is what makes acking an in-flight push safe.
+   */
+  markAcked(rows: readonly { key: string; savedAt: number }[]): void {
+    const pid = this.profileId
+    if (!pid || !rows.length) return
+    const book = this.readBook(pid)
+    const s = this.store()
+    for (const r of rows) {
+      const local = unwrap(s?.getItem(`${PREFIX}${pid}:${r.key}`) ?? null)
+      if (book.dead[r.key] === r.savedAt) {
+        delete book.dead[r.key]
+        book.acked[r.key] = r.savedAt
+      } else if (local && local[0] === r.savedAt) {
+        book.acked[r.key] = r.savedAt
+      }
+    }
+    this.writeBook(pid, book)
+  }
+
+  /**
+   * Apply rows pulled from the server (newest first is the caller's job, `fitNewest`). Returns the keys
+   * applied. Never touches a key with a pending write, never replaces a newer local copy, and only
+   * evicts CLEAN pieces to make room — a piece that doesn't fit that way is skipped, not forced.
+   */
+  applyRemote(rows: readonly ProfileItemRow[]): string[] {
+    const pid = this.profileId
+    const s = this.store()
+    if (!pid || !s) return []
+    const book = this.readBook(pid)
+    const applied: string[] = []
+    for (const r of rows) {
+      if (r.kind !== 'krea') continue
+      const key = `${PREFIX}${pid}:${r.key}`
+      if (this.pending.has(key)) continue
+      let local: [number, string] | null
+      try {
+        local = unwrap(s.getItem(key))
+      } catch {
+        continue
+      }
+      const localT = Math.max(local?.[0] ?? 0, book.dead[r.key] ?? 0)
+      if (r.savedAt <= localT) continue
+      if (r.value === null) {
+        this.remove(key)
+      } else {
+        const wrapped = wrap(r.value, r.savedAt)
+        try {
+          if (!this.makeRoom(s, key, key.length + wrapped.length, (k, t) => book.acked[k.slice(`${PREFIX}${pid}:`.length)] === t)) continue
+          s.setItem(key, wrapped)
+        } catch {
+          this.remove(key)
+          continue
+        }
+      }
+      delete book.dead[r.key]
+      book.acked[r.key] = r.savedAt
+      applied.push(r.key)
+    }
+    this.writeBook(pid, book)
+    return applied
+  }
+
+  /** The child was reset at `resetAt`: everything this device holds from before it goes (PRD-03 D5). */
+  applyReset(resetAt: number): void {
+    const pid = this.profileId
+    const s = this.store()
+    if (!pid || !s || resetAt <= 0) return
+    const book = this.readBook(pid)
+    for (const [rk, [t]] of this.localPieces(pid)) if (t < resetAt) this.remove(`${PREFIX}${pid}:${rk}`)
+    for (const m of [book.acked, book.dead]) for (const [rk, t] of Object.entries(m)) if (t < resetAt) delete m[rk]
+    this.writeBook(pid, book)
+  }
+
+  /** The server says this copy predates the child's reset: drop it, without a tombstone. */
+  dropStale(rowKey: string, savedAt: number): void {
+    const pid = this.profileId
+    if (!pid) return
+    const key = `${PREFIX}${pid}:${rowKey}`
+    const local = unwrap(this.store()?.getItem(key) ?? null)
+    if (local && local[0] <= savedAt) this.remove(key)
+    const book = this.readBook(pid)
+    if (book.dead[rowKey] !== undefined && book.dead[rowKey] <= savedAt) delete book.dead[rowKey]
+    this.writeBook(pid, book)
+  }
+
+  /** Forget confirmed state for keys the server no longer lists (pruned tombstones). */
+  forgetAckedExcept(serverKeys: ReadonlySet<string>): void {
+    const pid = this.profileId
+    if (!pid) return
+    const book = this.readBook(pid)
+    const s = this.store()
+    let changed = false
+    for (const rk of Object.keys(book.acked)) {
+      if (serverKeys.has(rk) || s?.getItem(`${PREFIX}${pid}:${rk}`) != null) continue
+      delete book.acked[rk]
+      changed = true
+    }
+    if (changed) this.writeBook(pid, book)
   }
 
   /** How many unfinished pieces one child has on this device — the guest-adoption offer asks about them. */
@@ -226,6 +400,12 @@ class KreaSession {
       } catch {
         /* ignore */
       }
+    }
+    // Reset / deletion: the server side goes by meta/reset or the child delete, never by tombstones.
+    try {
+      this.store()?.removeItem(`${KREA_SYNC_PREFIX}${target}`)
+    } catch {
+      /* ignore */
     }
   }
 
@@ -273,16 +453,117 @@ class KreaSession {
     try {
       if (!this.makeRoom(s, key, key.length + wrapped.length)) throw new Error('over budget')
       s.setItem(key, wrapped)
-      return true
     } catch {
       // A half-written or stale copy is worse than none: it would resume an older picture.
       this.remove(key)
       return false
     }
+    // A piece drawn again after "Nyt papir" is no longer a deletion.
+    const own = this.rowKeyOf(key)
+    if (own) {
+      const book = this.readBook(own[0])
+      if (book.dead[own[1]] !== undefined) {
+        delete book.dead[own[1]]
+        this.writeBook(own[0], book)
+      }
+    }
+    return true
   }
 
-  /** Evict the oldest OTHER pieces until `need` fits the budget. False when it never can. */
-  private makeRoom(s: KeyValueStore, key: string, need: number): boolean {
+  /**
+   * Remove a piece BECAUSE THE CHILD CLEARED IT, and remember that for the sync as a tombstone — but only
+   * when there is something to delete somewhere (a local copy, or one the server confirmed). True when
+   * anything changed.
+   */
+  private deleteDeliberately(key: string): boolean {
+    const own = this.rowKeyOf(key)
+    let had = false
+    try {
+      had = this.store()?.getItem(key) != null
+    } catch {
+      /* ignore */
+    }
+    this.remove(key)
+    if (!own) return had
+    const [pid, rk] = own
+    const book = this.readBook(pid)
+    // A tombstone is only worth keeping where a server copy can exist: a child that syncs, or a piece
+    // the server already confirmed. A guest's "Nyt papir" leaves nothing behind, exactly as before.
+    if (book.acked[rk] === undefined && !(had && this.syncs())) return had
+    book.dead[rk] = this.now()
+    this.writeBook(pid, book)
+    return true
+  }
+
+  private changed(): void {
+    this.changeListeners.forEach((l) => {
+      try {
+        l()
+      } catch {
+        /* a listener must never break a save */
+      }
+    })
+  }
+
+  /** [profileId, row key] for one of our piece keys. */
+  private rowKeyOf(key: string): [string, string] | null {
+    if (!key.startsWith(PREFIX)) return null
+    const rest = key.slice(PREFIX.length)
+    const i = rest.indexOf(':')
+    return i > 0 ? [rest.slice(0, i), rest.slice(i + 1)] : null
+  }
+
+  /** row key → [savedAt, value] for every stored piece of one child. */
+  private localPieces(pid: string): Map<string, [number, string]> {
+    const out = new Map<string, [number, string]>()
+    const mine = `${PREFIX}${pid}:`
+    try {
+      const s = this.store()
+      if (!s) return out
+      for (let i = 0; i < s.length; i++) {
+        const k = s.key(i)
+        if (!k || !k.startsWith(mine)) continue
+        const v = unwrap(s.getItem(k))
+        if (v) out.set(k.slice(mine.length), v)
+      }
+    } catch {
+      /* ignore */
+    }
+    return out
+  }
+
+  private readBook(pid: string): SyncBook {
+    try {
+      const raw = this.store()?.getItem(`${KREA_SYNC_PREFIX}${pid}`)
+      const p = raw ? (JSON.parse(raw) as Partial<SyncBook>) : null
+      const num = (o: unknown): Record<string, number> => {
+        const r: Record<string, number> = {}
+        if (o && typeof o === 'object') for (const [k, v] of Object.entries(o)) if (typeof v === 'number') r[k] = v
+        return r
+      }
+      return { acked: num(p?.acked), dead: num(p?.dead) }
+    } catch {
+      return { acked: {}, dead: {} }
+    }
+  }
+
+  private writeBook(pid: string, book: SyncBook): void {
+    try {
+      const s = this.store()
+      if (!s) return
+      if (!Object.keys(book.acked).length && !Object.keys(book.dead).length) s.removeItem(`${KREA_SYNC_PREFIX}${pid}`)
+      else s.setItem(`${KREA_SYNC_PREFIX}${pid}`, JSON.stringify(book))
+    } catch {
+      /* quota → the next sync re-pushes; nothing is lost locally */
+    }
+  }
+
+  /**
+   * Evict the oldest OTHER pieces until `need` fits the budget. False when it never can. `evictable`
+   * narrows what may go — a REMOTE piece may only push out pieces the server already holds.
+   * Eviction never tombstones (PRD-03 D6).
+   */
+  private makeRoom(s: KeyValueStore, key: string, need: number, evictable?: (k: string, savedAt: number) => boolean): boolean {
     if (need > KREA_BUDGET_CHARS) return false
     const others: { k: string; t: number; n: number }[] = []
     let used = 0
@@ -295,13 +576,21 @@ class KreaSession {
       others.push({ k, t: unwrap(raw)?.[0] ?? 0, n })
     }
     if (used + need <= KREA_BUDGET_CHARS) return true
-    others.sort((a, b) => a.t - b.t)
-    for (const o of others) {
+    const candidates = evictable ? others.filter((o) => evictable(o.k, o.t)) : others
+    candidates.sort((a, b) => a.t - b.t)
+    let freed = 0
+    for (const o of candidates) {
+      if (used - freed + need <= KREA_BUDGET_CHARS) break
+      freed += o.n
+    }
+    if (used - freed + need > KREA_BUDGET_CHARS) return false
+    // Only now that it is known to fit: a remote piece that can't fit must not have evicted anything.
+    for (const o of candidates) {
+      if (used + need <= KREA_BUDGET_CHARS) break
       s.removeItem(o.k)
       used -= o.n
-      if (used + need <= KREA_BUDGET_CHARS) return true
     }
-    return used + need <= KREA_BUDGET_CHARS
+    return true
   }
 
   /** Move this child's pieces from the old sessionStorage home, so an update doesn't lose them. */

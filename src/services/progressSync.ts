@@ -11,6 +11,9 @@ import { apiUrl } from '../config/apiBase.ts'
 import { authStore } from './authStore.ts'
 import { normalizePersisted } from '../config/progressSchema.ts'
 import { routeKind } from '../components/common/scene/routeKind.ts'
+// The device-data side store (accounts PRD-03) rides THESE wake-ups rather than owning timers (D4):
+// `afterCycle` hands every one of them on. It never touches the v4 document.
+import { profileDataSync } from './profileDataSync.ts'
 
 export type SyncReason =
   | 'attach'
@@ -77,7 +80,7 @@ class ProgressSync {
       if (this.commitTimer) clearTimeout(this.commitTimer)
       this.commitTimer = setTimeout(() => {
         this.commitTimer = null
-        void this.push('commit-debounce')
+        void this.push('commit-debounce').then(() => this.afterCycle('commit-debounce'))
       }, COMMIT_DEBOUNCE_MS)
     })
 
@@ -88,7 +91,7 @@ class ProgressSync {
       if (document.visibilityState === 'hidden') this.flushBeacon()
       // Timers are throttled in a backgrounded PWA, so returning to the app is the reliable trigger —
       // not the interval below (§4.7).
-      else void this.pull('poll')
+      else void this.pull('poll').then(() => this.afterCycle('poll'))
     })
 
     this.pollTimer = setInterval(() => {
@@ -96,7 +99,7 @@ class ProgressSync {
       // NEVER pull mid-game: a merge landing during a round is safe (the join is lock-free) but the
       // network work and the possible re-render are not worth it while a child is playing.
       if (routeKind(window.location.pathname) === 'game') return
-      void this.pull('poll')
+      void this.pull('poll').then(() => this.afterCycle('poll'))
     }, POLL_INTERVAL_MS)
   }
 
@@ -114,6 +117,16 @@ class ProgressSync {
   async syncNow(reason: SyncReason): Promise<void> {
     await this.pull(reason)
     if (this.isDirty()) await this.push(reason)
+    this.afterCycle(reason)
+  }
+
+  /** Hand the wake-up on to the side store. Its own failures stay its own; never awaited. */
+  private afterCycle(reason: SyncReason): void {
+    try {
+      void profileDataSync.cycle(reason).catch(() => {})
+    } catch {
+      /* the progress sync must never fail because of the side store */
+    }
   }
 
   private isDirty(): boolean {
@@ -240,6 +253,8 @@ class ProgressSync {
         dirty: this.isDirty(),
         error: null,
       })
+      // The ceremony and the adult menu call push() directly; those are wake-ups too.
+      if (attempt === 0 && (reason === 'ceremony' || reason === 'manual')) this.afterCycle(reason)
     } catch {
       this.publish({ phase: 'offline' })
     }
@@ -258,6 +273,8 @@ class ProgressSync {
    * read the response. Staying dirty and re-pushing is the safe direction.
    */
   flushBeacon(): void {
+    // First, and regardless of whether the BOOK is dirty: a drawing changes no progress at all.
+    this.afterCycle('pagehide')
     if (!this.canSync()) return
     if (!this.isDirty()) return
     const doc = progressStore.exportPersisted()
