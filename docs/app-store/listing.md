@@ -552,7 +552,7 @@ Krea now remembers what your child was making.
   - **Submit is pre-approved only when all of these hold:**
     - the build is VALID;
     - the gate is green on the build's commit;
-    - prod is migrated (`inSync` true);
+    - prod is migrated (`inSync` true). **MET 2026-12-13** (3f0253d): I read `boernelaering.dk/api/schema-health` myself, and it returned `{"tier":"production","inSync":true,"missing":{"tables":0,"columns":0}}`. `profileItem` is in the plugin schema it checks. The public DK page did not yet list Other User Content at 21:08 UTC or on the re-check, though Name is listed, so this is publish lag;
     - App Privacy has Other User Content. This can't be read through the API, so the owner must confirm it. **MET 2026-12-13**: the owner said "App Privacy done, Other User Content published" (App Functionality, linked, no tracking).
   - **Codemagic can't be triggered from here.** There is no Codemagic API token on this machine. With one (Codemagic → Teams → Integrations → Codemagic API) kept outside the repo, `POST api.codemagic.io/builds` could start ios-release. Until then, the owner starts it.
   - **App Privacy also stays the owner's.** No session has a browser tool that can drive ASC, and the API 404s.
