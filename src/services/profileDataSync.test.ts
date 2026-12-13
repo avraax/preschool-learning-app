@@ -357,6 +357,42 @@ test('a 20-minute session costs a bounded number of requests', async () => {
   }
 })
 
+test('an ack only confirms the copy that was SENT: an edit during the request stays dirty', () => {
+  const clock = { t: 1_000 }
+  const krea = new KreaSession()
+  krea.useStore(new MemStore(), null, () => ++clock.t)
+  krea.attach('kid')
+  krea.save('krea.draw', 'paper', 'v1')
+  const sent = krea.dirtyRows()
+  krea.save('krea.draw', 'paper', 'v2') // lands while the PUT is in flight
+  krea.markAcked(sent.map((r) => ({ key: r.key, savedAt: r.savedAt })))
+  assert.deepEqual(krea.dirtyRows().map((r) => r.value), ['v2'])
+})
+
+test('applyRemote never replaces a NEWER local copy with an older remote one', () => {
+  const clock = { t: 5_000 }
+  const krea = new KreaSession()
+  krea.useStore(new MemStore(), null, () => ++clock.t)
+  krea.attach('kid')
+  krea.save('krea.draw', 'paper', 'local-new')
+  assert.deepEqual(krea.applyRemote([{ kind: 'krea', key: 'krea.draw:paper', value: 'remote-old', savedAt: 10 }]), [])
+  assert.deepEqual(krea.applyRemote([{ kind: 'krea', key: 'krea.draw:paper', value: null, savedAt: 10 }]), [])
+  assert.equal(krea.load('krea.draw', 'paper'), 'local-new')
+})
+
+test('a push the server answers "kept" fetches the server\'s newer copy, even on a push-only wake-up', async () => {
+  const server = makeServer()
+  const clock = { t: 1_000 }
+  const a = makeDevice(server, clock)
+  const b = makeDevice(server, clock)
+  a.krea.save('krea.beads', 'hjerte', 'A-older') // unpushed
+  b.krea.save('krea.beads', 'hjerte', 'B-newer')
+  await b.sync.cycle('manual')
+  await a.sync.cycle('commit-debounce') // no pull: only the "kept" answer can tell A
+  assert.equal(a.krea.load('krea.beads', 'hjerte'), 'B-newer')
+  assert.deepEqual(a.krea.dirtyRows(), [])
+})
+
 test('batches respect the row and char limits', () => {
   const rows = Array.from({ length: MAX_ROWS_PER_PUT + 5 }, (_, i): ProfileItemRow => ({ kind: 'krea', key: `krea.draw:p${i}`, value: 'x', savedAt: i + 1 }))
   assert.deepEqual(batches(rows).map((b) => b.length), [MAX_ROWS_PER_PUT, 5])

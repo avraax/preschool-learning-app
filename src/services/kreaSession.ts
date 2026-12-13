@@ -276,6 +276,8 @@ export class KreaSession {
         delete book.dead[r.key]
         book.acked[r.key] = r.savedAt
       } else if (local && local[0] === r.savedAt) {
+        // Defensive: dirtyRows compares against the piece's CURRENT savedAt, so an edit made during the
+        // request stays dirty either way; this just keeps `acked` from recording a copy we no longer hold.
         book.acked[r.key] = r.savedAt
       }
     }
