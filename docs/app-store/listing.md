@@ -547,7 +547,15 @@ Krea now remembers what your child was making.
 **Number.** The owner first said 1.3.5, then settled on 1.3.4. It carries everything on master after build 65's base, plus whatever lands next.
 
 **Version bump DONE** (package.json, package-lock root, both `MARKETING_VERSION`), as a725284 did for 1.3.3.
-- Create the ASC record only after 1.3.3 leaves review (WAITING_FOR_REVIEW on 2026-12-13).
+- Create the ASC record only after 1.3.3 leaves review (WAITING_FOR_REVIEW on 2026-12-13). The owner approved every remaining step in advance ("Do as much as you can. I approve it all", via the orchestrator).
+  - A session watches 1.3.3 and then runs a scratchpad script. The script creates the record, writes the What's New below and writes the review notes: the 1.3/1.3.1/1.3.3 sentences reworded, plus NEW IN 1.3.4. Each is read back.
+  - **Submit is pre-approved only when all of these hold:**
+    - the build is VALID;
+    - the gate is green on the build's commit;
+    - prod is migrated (`inSync` true);
+    - App Privacy has Other User Content. This can't be read through the API, so the owner must confirm it.
+  - **Codemagic can't be triggered from here.** There is no Codemagic API token on this machine. With one (Codemagic → Teams → Integrations → Codemagic API) kept outside the repo, `POST api.codemagic.io/builds` could start ios-release. Until then, the owner starts it.
+  - **App Privacy also stays the owner's.** No session has a browser tool that can drive ASC, and the API 404s.
 
 **Commits that go in** (running list; append as sessions report):
 - c04b3a8…cdd2607 (+ re-break tests): accounts PRD-03 W0–W4. A signed-in child's Krea pieces, practice ledger and newSeen sync through `/api/profile-data` to Neon eu-central-1. Guests are unchanged. Web production waits for the prod migration (the endpoint answers 503 until then).
