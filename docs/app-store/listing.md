@@ -572,12 +572,12 @@ Krea now remembers what your child was making.
 - **What's New** (skeleton; add lines as features land):
 
 ```
-• Logget ind: barnets påbegyndte tegninger, perleplader og byggerier følger nu med til en anden enhed. Uden konto bliver alt stadig på enheden.
+• Logget ind? Nu følger barnets påbegyndte tegninger, perleplader og byggerier med til jeres andre enheder – og appen husker på tværs af enheder, hvad barnet øver.
 • Mindre rettelser.
 ```
 
 ```
-• Signed in: your child's unfinished drawings, bead boards and buildings now follow them to another device. Without an account, everything still stays on the device.
+• Signed in? Your child's unfinished drawings, bead plates and block builds now follow them to your other devices – and the app remembers what they're practising across devices.
 • Small fixes.
 ```
 
