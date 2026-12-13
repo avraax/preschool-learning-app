@@ -553,7 +553,7 @@ Krea now remembers what your child was making.
     - the build is VALID;
     - the gate is green on the build's commit;
     - prod is migrated (`inSync` true);
-    - App Privacy has Other User Content. This can't be read through the API, so the owner must confirm it.
+    - App Privacy has Other User Content. This can't be read through the API, so the owner must confirm it. **MET 2026-12-13**: the owner said "App Privacy done, Other User Content published" (App Functionality, linked, no tracking).
   - **Codemagic can't be triggered from here.** There is no Codemagic API token on this machine. With one (Codemagic → Teams → Integrations → Codemagic API) kept outside the repo, `POST api.codemagic.io/builds` could start ios-release. Until then, the owner starts it.
   - **App Privacy also stays the owner's.** No session has a browser tool that can drive ASC, and the API 404s.
 
@@ -563,7 +563,7 @@ Krea now remembers what your child was making.
 - PrivacyInfo.xcprivacy gains `Name` and `OtherUserContent` (linked, App Functionality, not tracking). `capacitorConfig.test.ts` pins both, and was re-broken to confirm it fails without them.
 
 **Owed in ASC before submit:**
-- **App Privacy** (owner, web UI, no build): add **Other User Content**, linked to the user, not tracking, App Functionality. Name is already there (added 2026-12-13). The ledger and newSeen fall under the already declared Gameplay Content.
+- DONE 2026-12-13 (owner). **App Privacy** (owner, web UI, no build): add **Other User Content**, linked to the user, not tracking, App Functionality. Name is already there (added 2026-12-13). The ledger and newSeen fall under the already declared Gameplay Content.
 - **Review notes**: add a NEW IN 1.3.4 paragraph:
 
   > NEW IN 1.3.4: for signed-in families, a child's unfinished creative pieces (drawings, bead boards, block builds) now follow the child to another device, stored in the EU (Frankfurt). Guest play is unchanged: nothing leaves the device. Sign-in remains optional and behind the parental gate.
