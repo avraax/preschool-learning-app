@@ -170,3 +170,18 @@ test('a guest reset leaves no marker (D7)', async () => {
   })
   pendingReset.setSyncPolicy(() => true)
 })
+
+test('a stale KREA-only push is dropped on the spot (no merged row to trigger a pull), so it is not resent', async () => {
+  // B holds only an offline drawing — no ledger or newSeen change — and the adult resets on A.
+  await on('b', () => kreaB.save('krea.draw', 'offline', 'pre-reset only'))
+  await on('a', async () => {
+    progressStore.resetAll('adult-confirmed')
+    await syncA.cycle('commit-debounce')
+  })
+  await on('b', () => syncB.cycle('commit-debounce')) // push only
+  await on('b', () => {
+    assert.equal(kreaB.load('krea.draw', 'offline'), null, 'the server said erased: dropped without waiting for a pull')
+    assert.deepEqual(kreaB.dirtyRows(), [])
+  })
+  assert.equal(table.has('krea/krea.draw:offline'), false)
+})
