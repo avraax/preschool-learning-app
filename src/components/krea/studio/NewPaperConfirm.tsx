@@ -144,6 +144,9 @@ const NewPaperConfirm: React.FC<NewPaperConfirmProps> = ({ open, onFresh, onClos
             justifyContent: 'center',
             // The question already says "new": the button's + badge would only sit on the ring.
             '& [data-plus-badge]': { display: 'none' },
+            // Owner 2026-12-13 (VBRUE): the filling ring is the ONLY hold indicator — no grey disc. That disc
+            // was the button's touch ripple, which grows and stays for as long as the finger is down.
+            '& .MuiTouchRipple-root': { display: 'none' },
             touchAction: 'none',
             WebkitTouchCallout: 'none',
             userSelect: 'none',

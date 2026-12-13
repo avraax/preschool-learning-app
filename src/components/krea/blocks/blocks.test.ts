@@ -235,11 +235,26 @@ test('a pan redraws the shadow only every SHADOW_STEP, and settles it at the end
 // must keep clear of the handle that sticks out of the panel.
 test('the panel folds on phones only, and the plate keeps clear of the drawer handle', () => {
   const game = read(GAME)
-  assert.match(game, /const isPhone = useMediaQuery\(PHONE_ANY\)/, 'the fold is not keyed to the shared phone guard')
+  assert.match(game, /const isPhone = useMediaQuery\(PHONE_ANY, \{ noSsr: true \}\)/, 'the fold is not keyed to the shared phone guard (read on the FIRST render)')
+  // FEHCK (owner 2026-12-13): a phone starts folded.
+  assert.match(game, /const \[foldWanted, setFoldWanted\] = useState\(true\)/, 'a phone does not start folded')
+  // RN3DH: opening the drawer never refits the plate (it keeps the folded bar's insets), and the drawer
+  // slides by transform alone.
+  assert.match(game, /if \(fold === 'open' && foldedInsets\.current\[orient\]\)/, 'the open drawer refits the plate (the build moves)')
+  assert.match(game, /if \(fold === 'folded'\) foldedInsets\.current\[orient\] = next/, 'the folded insets are never kept')
+  assert.match(game, /el\.animate\(\[\{ transform: `translate\(\$\{dx\}px, \$\{dy\}px\)` \}, \{ transform: 'translate\(0px, 0px\)' \}\]/, 'the drawer does not slide by transform')
+  assert.match(game, /if \(!from \|\| !el \|\| reducedMotion\(\)/, 'the slide ignores reduced motion')
   assert.match(game, /const folded = isPhone && foldWanted\b/, 'a fold could survive onto a tablet-sized screen')
   assert.match(game, /\{isPhone && <FoldHandle folded=\{folded\} onPress=\{toggleFold\} \/>\}/, 'the handle is not phone-only')
   assert.match(game, /\{!folded && \(\s*<Box data-blocks-trayblock/, 'folding does not put the tray away')
   // The insets read the handle's pill too, and are measured again when the handle appears.
   assert.match(game, /querySelector\('\[data-blocks-fold-pill\]'\)/, 'the plate is fitted without the handle')
   assert.match(game, /\}, \[isPhone\]\)/, 'the insets are not re-measured when the handle comes or goes')
+})
+
+// VBRUE (owner 2026-12-13): the hold-to-clear ring is the only indicator — the button's touch ripple (a grey
+// disc that stays while the finger is down) is hidden. Shared by every Krea game's "Ny …?" confirm.
+test('the hold-to-clear confirm shows the ring only, never the grey ripple disc', () => {
+  const confirm = read('components/krea/studio/NewPaperConfirm.tsx')
+  assert.match(confirm, /'& \.MuiTouchRipple-root': \{ display: 'none' \}/, 'the grey ripple disc shows while holding')
 })

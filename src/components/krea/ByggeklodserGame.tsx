@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Box, useMediaQuery } from '@mui/material'
 import { DndContext, type DragEndEvent, type DragStartEvent } from '@dnd-kit/core'
 import GameShell from '../common/GameShell'
@@ -95,6 +95,8 @@ const CHIP = 'clamp(44px, 6.4vmin, 58px)'
 const SIDE_BTN = CHIP
 /** Air between the floating panel and the plate's free area / the header. */
 const PANEL_GAP_PX = 8
+/** The phone drawer's slide (owner 2026-12-13: "a fast slide"). */
+const FOLD_SLIDE_MS = 200
 /** What the ghost wears for the fixed-look panels and tiles; the eraser's ghost and the models are white. */
 const GHOST_LOOK: Partial<Record<BlockKind, string>> = { window: '#BFE3F7', door: '#9A5E2E', water: '#7CC6EE', path: '#E3D2AA' }
 const WHITE = '#FFFFFF'
@@ -584,36 +586,77 @@ const ByggeklodserGame: React.FC = () => {
   // FOLD, phones only (2026-12-12: on an iPhone the open panel covers a third of the screen in portrait and
   // most of it in landscape). 27 touch targets at 44 px cannot be packed smaller, so a phone can put the
   // pieces away: the panel folds to one bar — the piece in hand (tap = open again) and the tools. A tablet
-  // has the room and never sees the control. Opens unfolded every time, so the pieces are never "lost".
-  const isPhone = useMediaQuery(PHONE_ANY)
-  const [foldWanted, setFoldWanted] = useState(false)
+  // has the room and never sees the control.
+  // Owner 2026-12-13 (FEHCK): a phone STARTS folded. `noSsr` reads the query on the first render, so a phone
+  // never draws the open panel for a frame (and a tablet never draws the folded bar).
+  // Owner 2026-12-13 (RN3DH): the build stays STILL while the panel folds — on a phone the plate is fitted to
+  // the FOLDED bar only, and the open panel is a drawer over the stage (see `measure`). The drawer SLIDES
+  // (a fast transform-only FLIP, `FOLD_SLIDE_MS`), never a resize the camera follows.
+  const isPhone = useMediaQuery(PHONE_ANY, { noSsr: true })
+  const [foldWanted, setFoldWanted] = useState(true)
   const folded = isPhone && foldWanted
+  const foldFrom = useRef<DOMRect | null>(null)
   const toggleFold = () => {
     touched()
     sfx.play('tap')
+    foldFrom.current = panelRef.current?.getBoundingClientRect() ?? null
     setFoldWanted((f) => !f)
   }
+  // The slide: the panel is drawn at its new size at once and slid from where its edge was (FLIP), so
+  // nothing but a transform moves; reduced motion swaps instantly.
+  useLayoutEffect(() => {
+    const from = foldFrom.current
+    const el = panelRef.current
+    foldFrom.current = null
+    if (!from || !el || reducedMotion() || typeof el.animate !== 'function') return
+    const to = el.getBoundingClientRect()
+    const dx = Math.round(from.left - to.left)
+    const dy = Math.round(from.top - to.top)
+    if (!dx && !dy) return
+    el.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'translate(0px, 0px)' }], { duration: FOLD_SLIDE_MS, easing: 'cubic-bezier(0.2, 0.8, 0.2, 1)' })
+  }, [folded])
   const [insets, setInsets] = useState({ top: 0, right: 0, bottom: 0, left: 0 })
+  type Insets = typeof insets
+  /** The folded bar's insets per orientation (phones): what the plate is fitted to while the drawer is open. */
+  const foldedInsets = useRef<{ portrait?: Insets; landscape?: Insets }>({})
   const [headerBottom, setHeaderBottom] = useState(0)
   useEffect(() => {
     const measure = () => {
       const header = document.querySelector('[data-game-header]')
       const top = header ? Math.round(header.getBoundingClientRect().bottom) : 0
       setHeaderBottom(top)
-      const box = panelRef.current?.getBoundingClientRect()
-      if (!box) return
+      const el = panelRef.current
+      if (!el) return
+      // Mid-slide the rect is a transformed one: read it once the slide has finished.
+      const sliding = el.getAnimations?.() ?? []
+      if (sliding.length) {
+        void Promise.all(sliding.map((a) => a.finished)).then(measure, () => {})
+        return
+      }
+      const sideways = window.innerWidth > window.innerHeight
+      // RN3DH: on a phone the plate is fitted to the FOLDED bar only. The open panel is a drawer OVER the
+      // stage, so opening and closing it never moves the build. (Rotated while open and never folded in this
+      // orientation: fit to the open panel until it is folded once.)
+      const fold = el.dataset.blocksFold
+      const orient = sideways ? 'landscape' : 'portrait'
+      if (fold === 'open' && foldedInsets.current[orient]) {
+        const kept = { ...foldedInsets.current[orient]!, top }
+        setInsets((p) => (p.top === kept.top && p.right === kept.right && p.bottom === kept.bottom ? p : kept))
+        return
+      }
+      const box = el.getBoundingClientRect()
       // A phone's drawer handle sticks out of the panel toward the plate: the plate keeps clear of it too.
-      const pill = panelRef.current?.querySelector('[data-blocks-fold-pill]')?.getBoundingClientRect()
+      const pill = el.querySelector('[data-blocks-fold-pill]')?.getBoundingClientRect()
       const panel = pill ? { left: Math.min(box.left, pill.left), top: Math.min(box.top, pill.top) } : box
       // The lane's side follows the ORIENTATION, like its CSS — never the panel's shape (on a phone in
       // landscape the panel is wider than tall, and reading that as "bottom" shrank the plate to a stamp).
-      const sideways = window.innerWidth > window.innerHeight
       const next = {
         top,
         right: sideways ? Math.round(window.innerWidth - panel.left + PANEL_GAP_PX) : 0,
         bottom: sideways ? 0 : Math.round(window.innerHeight - panel.top + PANEL_GAP_PX),
         left: 0,
       }
+      if (fold === 'folded') foldedInsets.current[orient] = next
       setInsets((p) => (p.top === next.top && p.right === next.right && p.bottom === next.bottom ? p : next))
     }
     measure()
