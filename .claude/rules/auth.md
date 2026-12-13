@@ -17,6 +17,10 @@ paths:
   - "src/services/profileStore.ts"
   - "src/services/progressStore.ts"
   - "src/services/progressSync.ts"
+  - "src/services/profileDataSync.ts"
+  - "api/profile-data.ts"
+  - "lib/profile-data.ts"
+  - "src/config/profileItems.ts"
   - "src/utils/storageReset.ts"
   - "src/services/redact.ts"
   - "src/config/progressSchema.ts"
@@ -372,6 +376,22 @@ read model is derived from it and is **byte-identical to the pre-accounts shape*
 - **`markSynced` must not bump `rev`**, or the profile is permanently dirty and push-loops.
 - The unload push uses `fetch(..., { keepalive: true })`, **not `sendBeacon`** — a beacon cannot set
   headers, so it cannot carry the bearer token. Either way it must not advance `syncedRev`.
+
+## The side store: Krea pieces, the practice ledger, newSeen (accounts PRD-03)
+
+Signed-in only, OUTSIDE the v4 document: table `profileItem`, `/api/profile-data`, client
+`profileDataSync`. Every rule is the pure `config/profileItems.ts` (`planPut` is the whole PUT decision),
+shared by server, dev mirror and client. Krea is LWW per piece; the ledger (per-entry max, never a sum)
+and newSeen (union) are JOINS — fetched when the server's `savedAt` moves past the one last merged, so
+**a join that changes the stored copy must advance `savedAt`**, or a same-millisecond write is invisible.
+- **No interval.** It rides `progressSync`'s wake-ups (`afterCycle`); the ONE extra trigger is a Krea
+  save arming a ≤1/min push (Krea earns no XP, so nothing else would push a build).
+- **Guests write nothing**: tombstones, sync books and the pending reset are gated on a sync policy
+  `profileDataSync` sets. Budget eviction never tombstones; a remote piece only evicts ACKED pieces.
+- **Reset**: `resetAll` records `pendingReset`; the next push sends `meta/reset` first; rows older are
+  dropped server-side and on every device that pulls it. The epoch can't reach these rows.
+- **A missing table is 503 `not_migrated`, never a 500**, and the child-delete cleanup runs after the
+  soft delete — so code may deploy before a tier is migrated. `/api/schema-health` shows the gap.
 
 ## Verifying
 

@@ -28,6 +28,7 @@ your attention.
 | Never asks for birthdate, address, phone, location; no microphone, no camera, no contacts | **TRUE** | No `navigator.geolocation`, no contacts API, no `getUserMedia` call anywhere in `src/` |
 | Database is in the EU | **TRUE** | Neon `eu-central-1` (Frankfurt) |
 | **Bug reports are in the EU** | **WAS FALSE → fixed** | Reports carry a screenshot of the child's screen. The Blob store defaulted to `iad1` (Virginia) and stayed there for 27 days, unnoticed **because this table had no row for it** — "database" did not cover it. Now Blob store `bornelaering-bug-reports-eu` in `fra1`; a store's region cannot be changed, so it was recreated and the 25 reports copied across |
+| **Krea pieces, practice ledger, newSeen sync** (accounts PRD-03, 2026-12-13) | **TRUE on staging · prod pending migration + policy text** | Signed-in only, table `profileItem` in the SAME Neon `eu-central-1` (Frankfurt) databases (staging `bl-staging`, prod `neon-apricot-leaf`); cascades from `user` → `childProfile`; a child's soft delete removes its rows. Guests send nothing (`profileDataSync` tests). **The policy's "sendes aldrig nogen steder — heller ikke med konto" becomes FALSE the day prod is migrated** — ship the reviewed text first |
 | Speech synthesis region | **TRUE** | Azure `westeurope` |
 | Server functions in Frankfurt | **TRUE** | `vercel.json` `"regions": ["fra1"]` |
 | Deleting the account deletes the server rows | **TRUE** | Every family table declares `onDelete: 'cascade'` against `user` (`lib/auth-family-plugin.ts`) |

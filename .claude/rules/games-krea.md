@@ -101,7 +101,7 @@ gated again) — with the four front-page doors, where Krea's games stand in **F
 - **"Ny …?" clears only after a HOLD** (`HOLD_CONFIRM_MS`, a ring fills; a tap wiggles) and every game's
   Fortryd brings a cleared piece back (owner 2026-11-07: kids cleared by accident).
 - **Kept on the device** (`kreaSession`, localStorage per child × game × item; owner 2026-12-12 reversed
-  "session only" after a swipe-kill lost a build). Never synced; privacy text lists it. Games save via
+  "session only" after a swipe-kill lost a build). Signed in it also syncs (PRD-03: LWW per piece; only a deliberate clear tombstones); a guest's never leaves. Games save via
   `saveSoon` (flushes on hide/detach, outlives unmount — iOS freezes timers on background); a 1M-char
   budget evicts the oldest piece so Krea can't starve the book's quota. Guest pieces move with the book.
 - Studio controls act on the PRESS (`pressHandlers` — `click` dropped fast undo taps); a blocking

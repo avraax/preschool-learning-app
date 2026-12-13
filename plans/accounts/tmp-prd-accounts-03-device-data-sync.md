@@ -1,6 +1,6 @@
 # Accounts PRD-03 — sync the device-only data: Krea pieces, the practice ledger, newSeen
 
-**Authored 2026-12-13. NOT implemented.**
+**Authored 2026-12-13. W0–W4 IMPLEMENTED 2026-12-13 (pushed); W5's privacy text awaits the owner — see §10.**
 
 **Supersedes:**
 - Practice Loop PRD-01 **D2** ("device-local, its own key, never in the synced document"). The ledger
@@ -195,3 +195,90 @@ Rung 3 (owner): sign in on two devices, build on one, open it on the other.
 > with the "Apple ID-login" session before touching `api/profiles.ts`. Start with W0, the pure module
 > every other stage imports. Run migrations on STAGING only, never production's Neon. Re-break every
 > guard in §7, and name the rung for every claim.
+
+## §10 Progress log (implementation, 2026-12-13)
+
+Commits on master: W0 `c04b3a8` · W1 `88f5fac` `f0d6c42` `14af4ee` · W2 `31880cc` `35ddabf` · W3 `73b1523` +
+test · W4 `cdd2607` + test · W5 docs/rules (this commit). Staging Neon is migrated; **production is not**.
+
+**Decisions taken while building (deviations from the text above):**
+- `lib/profile-data.ts` holds the whole handler behind a store interface; `api/profile-data.ts` and the
+  `dev-server.js` mirror only wire the edge triple. That is what made the ownership / `deletedAt` / cap
+  guards unit-testable without a database.
+- **Fail-soft until migrated** (orchestrator's prod hazard): a missing table is 503 `not_migrated`, and the
+  child-delete cleanup runs after the soft delete and never fails it. Prod `/api/schema-health` reports
+  `inSync:false, missing 1 table` until the owner migrates; that is expected.
+- Over-cap rows are refused one by one and the rest still apply; the answer is 413 with `usage` when any
+  were refused (D6 read per row, so one fat piece can't freeze a child's sync).
+- `rowKey = profileId|kind/key` is the unique column (the adapter declares no composite unique).
+- One extra trigger beyond progressSync's wake-ups (D4 allows it, declared): a Krea save arms ONE push at
+  most every 60 s. Fri Tegning / Byggeklodser earn no XP, so nothing else would ever push a build.
+- Tombstones, the merged stores' bookkeeping and the pending reset are written ONLY for a child that
+  syncs (a policy `profileDataSync` sets) — a guest's storage is byte-for-byte as before (D7).
+- The ledger and newSeen keep `changedAt / ackedAt / remoteSeen` (`mergedItemSync.ts`); the server's
+  joined value rides the PUT ack. Data recorded before a child ever synced is seeded on the first push.
+- Two bugs the tests found: a server join that changed a merged row without advancing `savedAt` (same ms)
+  was invisible to other devices → `planPut` now bumps it; and sharing the cap rule with the merge turned
+  the ledger's local eviction alphabetical within one ms → `lastSeenAt` is strictly increasing.
+
+**Request counts (§7, unit rung against the real handler):** 20 min of Byggeklodser = 25 (5 manifests +
+20 PUTs); 20 min of quizzes = 11 (1 manifest + 10 ledger PUTs on the existing 8 s debounce). Before: 0.
+
+**Verified:** rung 1 + 2 (headless Chromium + real WebKit with an iPad UA), two browser contexts, local
+dev → staging Neon, scratch accounts deleted afterwards: draw in A's real Fri Tegning → B opens with the
+stroke; B's newer edit wins on A; Nyt papir → gone on B; the real menu tap → newSeen on B; reset on A with
+B truly offline (`setOffline`) → only `meta/reset` on staging and B's castle + offline drawing gone. Child
+delete → 0 rows and user delete cascade → 0 rows (SQL counts). Every §7 guard re-broken (W0 16, W1 14,
+W2 17, W3 12, W4 9); five vacuous ones were rewritten until they fire. **UNKNOWN (rung 3, the owner):**
+real touch feel, real pagehide timing on iPadOS 17.7, two physical devices.
+
+### W5 — the privacy text, for the owner (NOT yet in `legalContent.ts`)
+
+Pushing `legalContent.ts` deploys it at once, so it waits for the owner's Danish. **Order at release:
+approve this text → it ships → THEN migrate production** (until then the live policy's "heller ikke med
+konto" is still true, because prod sync is off).
+
+Danish (`PRIVACY_DA`), replacing three bullets and two processor/deletion lines:
+- "Hvad appen gemmer på enheden" — the ledger bullet: *Hvilke opgaver barnet har svaret forkert på, så de
+  kan komme igen kort efter, og hvilke nye spil barnet allerede har prøvet. Uden konto forlader det aldrig
+  enheden.*
+- same section — the Krea bullet: *Barnets påbegyndte tegninger, perleplader og byggerier i Krea, så
+  barnet kan fortsætte, hvor det slap. Uden konto bliver de på enheden og sendes aldrig nogen steder. De
+  slettes, når barnet starter forfra.*
+- "Hvad der sendes ud af enheden" — the account bullet: *Med konto: din e-mailadresse og dit navn fra
+  login, børneprofilernes navne og figurer, barnets fremgang, barnets påbegyndte tegninger, perleplader og
+  byggerier i Krea, hvilke opgaver barnet har svaret forkert på, og hvilke nye spil barnet har prøvet. Det
+  gemmes for at kunne synkronisere mellem enheder, så barnet kan fortsætte på en anden enhed.*
+- Neon processor line: *Kun hvis du opretter en konto: din e-mailadresse, børneprofilernes navne og
+  valgte figurer, barnets fremgang, barnets påbegyndte tegninger, perleplader og byggerier i Krea, og
+  hvilke opgaver barnet har svaret forkert på.*
+- Deletion: *"Nulstil fremgang" sletter et barns fremgang på enheden — og har du en konto, også på
+  serveren og dine andre enheder, inklusive barnets påbegyndte Krea-værker.* · *"Slet kontoen helt"
+  sletter kontoen, børneprofilerne, fremgangen og barnets påbegyndte Krea-værker på serveren.*
+
+English (`PRIVACY_EN`), the same five places:
+- *With an account: the adult's email address and name from sign-in, child profile names and chosen
+  characters, the child's progress, the child's unfinished drawings, bead plates and block builds in Krea,
+  which tasks the child answered wrong, and which new games the child has tried — kept so they follow the
+  child to another device.*
+- Neon: *Only if you create an account: your email address, the child profiles' names and chosen
+  characters, the child's progress, unfinished Krea pieces, and which tasks the child answered wrong.*
+- Retention: *…"Nulstil fremgang" clears a child's progress on the device — and, with an account, on the
+  server and your other devices too, including unfinished Krea pieces.* · *"Slet kontoen helt" deletes the
+  account, the child profiles, the progress and unfinished Krea pieces on the server.*
+
+Bump `PRIVACY_UPDATED_DA/EN`. Note, not this PRD's: both languages still say "fra Google-login" though
+Apple sign-in exists — the text above says "login" in the one bullet it touches.
+
+### Production migration (owner step, prepared, not run)
+
+PowerShell in the repo: `$env:DATABASE_URL = "<prod URL from Vercel → Storage → neon-apricot-leaf>"` →
+`npm run auth:migrate` (dry run: exactly `create table "profileItem"` + `create index
+"profileItem_profileId_idx"`) → `npm run auth:migrate -- --apply` → `Remove-Item Env:DATABASE_URL` →
+`npm run schema:check` (production `inSync: true`). Additive only; no redeploy needed.
+
+### Hand-off to "ship-bornelaering-app-store"
+ASC App Privacy, once prod is migrated: add data type **Other User Content** — linked to the user, not
+used for tracking, purpose App Functionality — covering unfinished Krea pieces; the ledger/newSeen fall
+under the same "Other User Content"/App Functionality answer. Review notes: signed-in families' Krea
+pieces now sync; guests unchanged.
