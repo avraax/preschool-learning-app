@@ -463,7 +463,8 @@ synthetic households replaying that shape.
   separate database change the curve.
 - **SUPERSEDED 2026-12-13: the Neon installation is on Launch** (pay-as-you-go, $0.106/CU-h, no
   suspension; billed via Vercel). The plan is **installation-level**, so staging and production moved
-  together; production compute is capped at 1 CU max. The ceiling above is now a bill, not an outage —
+  together; compute is capped at 0.25↔1 CU on production and 0.25 CU fixed on staging, and the
+  owner has set a spend alert. The ceiling above is now a bill, not an outage —
   the same awake-hours arithmetic prices it (0.25 CU awake 24/7 ≈ $19/month per project). Save cadence
   was re-evaluated and left as is: you pay per awake 5-minute window, not per write.
 - **Hence two env switches, both off by default** (`api/usage.ts`, mirrored in `dev-server.js`):

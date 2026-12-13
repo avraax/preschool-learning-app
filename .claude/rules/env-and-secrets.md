@@ -83,7 +83,8 @@ construction rather than by a setting somebody can flip. Org `team_GacOLmNdUS9It
   together or not at all.
 - **The Neon plan is INSTALLATION-level** (Vercel → Integrations → Neon → Settings → Change Plan):
   staging and production cannot be on different plans. Both on **Launch** since 2026-12-13 (no
-  suspension, billed via Vercel; prod compute max 1 CU). The resource page only *shows* the plan.
+  suspension, billed via Vercel; prod 0.25↔1 CU, staging fixed 0.25 CU — the upgrade reset both to
+  0.25↔8; owner's spend alert set). The resource page only *shows* the plan.
 - **`--prefix NEON2_` is the escape hatch** if two resources ever have to share one project. Not needed
   here, because the tiers are separate projects.
 - **Rotating the password is NOT possible from here.** `vercel integration` only adds/connects/removes;
