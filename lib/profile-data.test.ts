@@ -70,6 +70,12 @@ test('round trip: PUT a piece, the manifest lists it WITHOUT its body, keys= ret
   const m = (await handleProfileData(get({ profileId: 'mine' }), 'u1', s, NOW)).json as { rows: Record<string, unknown>[]; resetAt: number; usage: number }
   assert.deepEqual(m.rows, [{ kind: 'krea', key: 'krea.draw:paper', savedAt: NOW - 10, size: 'krea.draw:paper'.length + 7, tombstone: false }])
   assert.equal(m.resetAt, 0)
+  // The small merged kinds come back from the store WITH their value (planPut needs it); the manifest
+  // the CLIENT sees must still carry no bodies at all.
+  await handleProfileData(put('mine', [{ kind: 'newSeen', key: 'seen', value: '["krea.blocks"]', savedAt: NOW - 5 }]), 'u1', s, NOW)
+  const m2 = (await handleProfileData(get({ profileId: 'mine' }), 'u1', s, NOW)).json as { rows: Record<string, unknown>[] }
+  assert.equal(m2.rows.length, 2)
+  for (const r of m2.rows) assert.equal('value' in r, false, `manifest leaked a body for ${String(r.key)}`)
   const b = (await handleProfileData(get({ profileId: 'mine', keys: 'krea/krea.draw:paper' }), 'u1', s, NOW)).json as { rows: ProfileItemRow[] }
   assert.equal(b.rows[0].value, 'strokes')
 })
