@@ -503,9 +503,7 @@ Krea now remembers what your child was making.
 
 **Owner checklist, in order:**
 0. DONE 2026-12-12: `npm install` restored `node_modules` (this session's worktree removal had truncated it). Full gate green at 7c9f2e9: tsc, lint 0 errors, `npm test` 1269/1269 after the contextBudget trim, build, `context:check`, `audit:check`.
-1. **Push master.**
-   - Count the commits ahead with `git rev-list --count origin/master..HEAD`. On 2026-12-12 there were 14.
-   - The push deploys the web and the server to production. That puts the new privacy bullet live before review, which it should be.
+1. DONE 2026-12-13: master pushed (00db463..35c1dbd, 18 commits). Web, server and the new privacy bullet are live.
 2. DONE: `AUTH_ALLOWED_EMAILS='*'` is already set in Vercel production (by the Apple ID-login session). It takes effect with the master push.
 3. **Staging build on the iPad.** No git tags (owner rule 2026-12-13). After the master push, run **ios-staging on `master` in Codemagic** by hand, wait for TestFlight, then on the iPad:
    - Start a drawing, a bead board and a block build.
