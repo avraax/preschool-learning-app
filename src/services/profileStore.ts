@@ -16,6 +16,7 @@ import { authStore } from './authStore.ts'
 import { practiceLedger } from './practiceLedger.ts'
 import { kreaSession } from './kreaSession.ts'
 import { newSeen } from './newSeen.ts'
+import { pendingReset } from './pendingReset.ts'
 import { progressStore } from './progressStore.ts'
 import { progressSync } from './progressSync.ts'
 
@@ -482,6 +483,8 @@ class ProfileStore {
       practiceLedger.clear(id)
       kreaSession.clear(id)
       newSeen.clear(id)
+      // The server deleted the child's side rows with the child (api/profiles.ts): no reset to send.
+      pendingReset.forget(id)
       return true
     } catch {
       return false

@@ -68,6 +68,7 @@ import { getDeviceId } from './deviceId.ts'
 import { practiceLedger } from './practiceLedger.ts'
 import { kreaSession } from './kreaSession.ts'
 import { newSeen } from './newSeen.ts'
+import { pendingReset } from './pendingReset.ts'
 
 // Re-exported so all 45 consumers keep importing their types from here, unchanged.
 export type {
@@ -710,6 +711,9 @@ class ProgressStore {
     practiceLedger.clear(prev.profileId)
     kreaSession.clear(prev.profileId)
     newSeen.clear(prev.profileId)
+    // …and, for a child that syncs, on the server and every other device too: the side store's copies
+    // are not in the v4 document, so the epoch below can't reach them (accounts PRD-03 W4).
+    pendingReset.mark(prev.profileId, nowMs())
     const next = defaultPersisted(prev.profileId, getDeviceId(), nowMs())
     next.settings = structuredClone(prev.settings)
     next.settingsMeta = structuredClone(prev.settingsMeta)

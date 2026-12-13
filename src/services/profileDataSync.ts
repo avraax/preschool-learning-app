@@ -21,6 +21,7 @@ import { apiUrl } from '../config/apiBase.ts'
 import {
   MAX_KEYS_PER_GET,
   MAX_ROWS_PER_PUT,
+  RESET_ROW_KEY,
   ROW_MAX_CHARS,
   fitNewest,
   itemKey,
@@ -34,6 +35,7 @@ import { KREA_BUDGET_CHARS, kreaSession } from './kreaSession.ts'
 import type { MergedSide } from './mergedItemSync.ts'
 import { practiceLedger, practiceSyncBook } from './practiceLedger.ts'
 import { newSeen, newSeenSyncBook } from './newSeen.ts'
+import { pendingReset } from './pendingReset.ts'
 import { authStore } from './authStore.ts'
 import { progressStore } from './progressStore.ts'
 
@@ -62,8 +64,16 @@ export interface KreaSide {
   setSyncPolicy(syncs: () => boolean): void
 }
 
+/** The pending-reset marker as this module sees it (`pendingReset` in the app). */
+export interface ResetSide {
+  read(profileId: string | null): number
+  confirm(profileId: string | null, at: number): void
+}
+
 export interface DataSyncDeps {
   krea: KreaSide
+  /** W4: a reset this device made that the server hasn't confirmed yet. */
+  reset?: ResetSide
   /** The MERGED side rows (W3): the practice ledger and newSeen. */
   merged?: MergedSide[]
   /** The bearer token, or null (signed out / guest). */
@@ -261,13 +271,17 @@ export class ProfileDataSync {
   }
 
   private pushable(pid: string): ProfileItemRow[] {
+    // A pending reset goes FIRST: it must land before anything recorded after it, and the server erases
+    // what it predates in the same request.
+    const resetAt = this.deps.reset?.read(pid) ?? 0
+    const reset: ProfileItemRow[] = resetAt ? [{ kind: 'meta', key: RESET_ROW_KEY, value: String(resetAt), savedAt: resetAt }] : []
     const merged = this.sides(pid)
       .map((side) => side.dirtyRow())
       .filter((r): r is ProfileItemRow => !!r)
-    return [...merged, ...this.deps.krea.dirtyRows()]
+    return [...reset, ...merged, ...this.deps.krea.dirtyRows()]
       .filter((r) => (r.value?.length ?? 0) <= ROW_MAX_CHARS)
       .filter((r) => this.refused.get(`${pid}|${itemKey(r.kind, r.key)}`) !== r.savedAt)
-      .sort((a, b) => b.savedAt - a.savedAt)
+      .sort((a, b) => (a.kind === 'meta' ? -1 : b.kind === 'meta' ? 1 : b.savedAt - a.savedAt))
   }
 
   private async push(pid: string): Promise<boolean> {
@@ -286,6 +300,11 @@ export class ProfileDataSync {
       const body = (await res.json()) as PutBody
       const acked: { key: string; savedAt: number }[] = []
       for (const a of body.acks ?? []) {
+        if (a.kind === 'meta') {
+          // Stored, or the server already holds a NEWER reset ('kept'): either way this one is done.
+          if (a.outcome === 'stored' || a.outcome === 'kept') this.deps.reset?.confirm(pid, batch.find((r) => r.kind === 'meta')?.savedAt ?? a.savedAt)
+          continue
+        }
         if (a.kind !== 'krea') {
           const side = this.sides(pid).find((m) => m.kind === a.kind && m.key === a.key)
           const sent = batch.find((r) => r.kind === a.kind && r.key === a.key)
@@ -375,6 +394,7 @@ const GUEST_ID = 'local-guest'
 export const profileDataSync = new ProfileDataSync({
   krea: kreaSession,
   merged: [practiceLedger, newSeen],
+  reset: pendingReset,
   token: () => authStore.sessionToken(),
   profileId: () => {
     if (authStore.isDevBypass() || !progressStore.isAttached()) return null
@@ -389,6 +409,7 @@ export const profileDataSync = new ProfileDataSync({
 
 // The merged stores record changes only for a child that syncs (D7: a guest's storage is unchanged).
 practiceSyncBook.setSyncPolicy(() => profileDataSync.canSync())
+pendingReset.setSyncPolicy(() => profileDataSync.canSync())
 newSeenSyncBook.setSyncPolicy(() => profileDataSync.canSync())
 
 if (import.meta.env?.DEV && typeof window !== 'undefined') {
