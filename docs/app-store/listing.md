@@ -542,12 +542,11 @@ Krea now remembers what your child was making.
 4. **Production build.** In Codemagic, run "production → TestFlight" (`ios-release`) on master.
 5. DONE 2026-12-13: ios-release on master gave **build 65** (VALID, encryption false). The owner added Contact Info → Name to App Privacy, then said "submit 1.3.3". Build 65 was attached and submitted through the API. Read back: WAITING_FOR_REVIEW, AFTER_APPROVAL. **Submit.** Tell the session "submit 1.3.3 when the build is ready". It attaches the build and submits through the API, as for 1.3.2.
 
-### 1.4j Next release: 1.3.5 (owner's number; 1.3.4 is skipped, not yet confirmed). PREP, not submitted
+### 1.4j Next release: 1.3.4 (owner, 2026-12-13: "yes, use 1.3.4"). PREP, not submitted
 
-**Number.** Nothing was ever planned as 1.3.4; it appeared only in §1.4i below as "the next binary". Apple requires each version to be higher than the last, not consecutive, so 1.3.3 → 1.3.5 is accepted.
+**Number.** The owner first said 1.3.5, then settled on 1.3.4. It carries everything on master after build 65's base, plus whatever lands next.
 
-**Version bump and ASC record are HELD.** The orchestrator asked to hold them until the number is confirmed.
-- Bump `package.json`, `package-lock.json` and both `MARKETING_VERSION` lines, as a725284 did for 1.3.3.
+**Version bump DONE** (package.json, package-lock root, both `MARKETING_VERSION`), as a725284 did for 1.3.3.
 - Create the ASC record only after 1.3.3 leaves review (WAITING_FOR_REVIEW on 2026-12-13).
 
 **Commits that go in** (running list; append as sessions report):
@@ -557,9 +556,9 @@ Krea now remembers what your child was making.
 
 **Owed in ASC before submit:**
 - **App Privacy** (owner, web UI, no build): add **Other User Content**, linked to the user, not tracking, App Functionality. Name is already there (added 2026-12-13). The ledger and newSeen fall under the already declared Gameplay Content.
-- **Review notes**: add a NEW IN 1.3.5 paragraph:
+- **Review notes**: add a NEW IN 1.3.4 paragraph:
 
-  > NEW IN 1.3.5: for signed-in families, a child's unfinished creative pieces (drawings, bead boards, block builds) now follow the child to another device, stored in the EU (Frankfurt). Guest play is unchanged: nothing leaves the device. Sign-in remains optional and behind the parental gate.
+  > NEW IN 1.3.4: for signed-in families, a child's unfinished creative pieces (drawings, bead boards, block builds) now follow the child to another device, stored in the EU (Frankfurt). Guest play is unchanged: nothing leaves the device. Sign-in remains optional and behind the parental gate.
 
   Also reword the 1.3/1.3.1/1.3.3 "kept only on the device / not synced" sentences.
 - **What's New** (skeleton; add lines as features land):
