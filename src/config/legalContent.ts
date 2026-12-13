@@ -33,8 +33,8 @@ export const PROCESSORS = [
   {
     id: 'neon',
     name: 'Neon (Postgres-database i EU)',
-    da: 'Kun hvis du opretter en konto: din e-mailadresse, børneprofilernes navne og valgte figurer, og barnets fremgang.',
-    en: 'Only if you create an account: your email address, the child profiles’ names and chosen characters, and the child’s progress.',
+    da: 'Kun hvis du opretter en konto: din e-mailadresse, børneprofilernes navne og valgte figurer, barnets fremgang, barnets påbegyndte tegninger, perleplader og byggerier i Krea, og hvilke opgaver barnet har svaret forkert på.',
+    en: 'Only if you create an account: your email address, the child profiles’ names and chosen characters, the child’s progress, unfinished Krea pieces, and which tasks the child answered wrong.',
   },
   {
     id: 'vercel',
@@ -97,8 +97,8 @@ export interface LegalSection {
 }
 
 /** Last substantive revision, shown on the page. Bump when the CONTENT changes, not on a typo fix. */
-export const PRIVACY_UPDATED_DA = '28. november 2026'
-export const PRIVACY_UPDATED_EN = '28 November 2026'
+export const PRIVACY_UPDATED_DA = '13. december 2026'
+export const PRIVACY_UPDATED_EN = '13 December 2026'
 
 export const PRIVACY_DA: { title: string; intro: string[]; sections: LegalSection[] } = {
   title: 'Privatlivspolitik',
@@ -133,9 +133,9 @@ export const PRIVACY_DA: { title: string; intro: string[]; sections: LegalSectio
       bullets: [
         'Barnets fremgang: erfaringspoint, niveau, indsamlede klistermærker og personlige rekorder.',
         'Indstillinger: lyd, musik, stemme, tempo, tema og sværhedsgrad.',
-        'Hvilke opgaver barnet har svaret forkert på, så de kan komme igen kort efter. Dette forlader aldrig enheden.',
+        'Hvilke opgaver barnet har svaret forkert på, så de kan komme igen kort efter, og hvilke nye spil barnet allerede har prøvet. Uden konto forlader det aldrig enheden.',
         'Om lyd har virket på enheden.',
-        'Barnets påbegyndte tegninger, perleplader og byggerier i Krea, så barnet kan fortsætte, hvor det slap. De bliver på enheden og sendes aldrig nogen steder — heller ikke med konto — og slettes, når barnet starter forfra.',
+        'Barnets påbegyndte tegninger, perleplader og byggerier i Krea, så barnet kan fortsætte, hvor det slap. Uden konto bliver de på enheden og sendes aldrig nogen steder. De slettes, når barnet starter forfra.',
         'Hvis du er logget ind: en sessionsnøgle, så du ikke skal logge ind hver gang.',
       ],
     },
@@ -146,7 +146,7 @@ export const PRIVACY_DA: { title: string; intro: string[]; sections: LegalSectio
       ],
       bullets: [
         'Uden konto: intet om barnet. Appen sender ét anonymt tælleslag, når den åbnes (sammen med enhedstypen: iPad, iPhone, Android eller computer, og om det er appen eller browseren), når et spil åbnes, når barnet har spillet et spil i et halvt minut, når en opgave er løst (og om den blev løst i første forsøg), når barnet gør en tegning eller en perleplade færdig, når en voksen får vist eller trykker på "Log ind", når en voksen åbner en side i "Indstillinger", og når beskedformularen "' + FEEDBACK_ENTRY_LABEL + '" åbnes eller en besked sendes. Vi gemmer kun et tal pr. dag — aldrig noget om hvem, hvilken enhed, hvilken model eller hvornår på dagen. Alt andet spilles helt lokalt.',
-        'Med konto: din e-mailadresse og dit navn fra Google-login, børneprofilernes navne og figurer, og barnets fremgang. Det gemmes for at kunne synkronisere mellem enheder.',
+        'Med konto: din e-mailadresse og dit navn fra login, børneprofilernes navne og figurer, barnets fremgang, barnets påbegyndte tegninger, perleplader og byggerier i Krea, hvilke opgaver barnet har svaret forkert på, og hvilke nye spil barnet har prøvet. Det gemmes for at kunne synkronisere mellem enheder, så barnet kan fortsætte på en anden enhed.',
         'Hvis du selv skriver til os fra "' + FEEDBACK_ENTRY_LABEL + '" (taleboblen øverst på hver skærm, eller i "Indstillinger"): din besked, teknisk information om appen og enheden, og — hvis du lader fluebenet stå — et skærmbillede. Det sker kun, når du trykker på Send. Der følger hverken navn eller e-mailadresse med.',
         'Hvis appen går ned: en teknisk fejlbeskrivelse uden skærmbillede, så fejlen kan rettes.',
         'Hvis et login mislykkes: en teknisk rapport med et skærmbillede af login-skærmen, så fejlen kan findes. Den sendes automatisk, uden at du trykker på noget. Selve koden og adgangsnøgler fjernes fra billedet, før det sendes, og rapporten indeholder aldrig din e-mail eller din kode.',
@@ -192,8 +192,8 @@ export const PRIVACY_DA: { title: string; intro: string[]; sections: LegalSectio
     {
       heading: 'Hvor længe data gemmes, og hvordan du får dem slettet',
       bullets: [
-        'Data på enheden bliver der, indtil du sletter dem. "Indstillinger" → Konto → "Nulstil fremgang" sletter et barns fremgang på enheden.',
-        'Har du en konto, sletter "Indstillinger" → Konto → "Slet kontoen helt" kontoen, børneprofilerne og fremgangen på serveren. Det kan ikke fortrydes.',
+        'Data på enheden bliver der, indtil du sletter dem. "Indstillinger" → Konto → "Nulstil fremgang" sletter et barns fremgang på enheden — og har du en konto, også på serveren og dine andre enheder, inklusive barnets påbegyndte Krea-værker.',
+        'Har du en konto, sletter "Indstillinger" → Konto → "Slet kontoen helt" kontoen, børneprofilerne, fremgangen og barnets påbegyndte Krea-værker på serveren. Det kan ikke fortrydes.',
         'De anonyme tal om, hvor ofte spillene åbnes, gemmes uden tidsbegrænsning. De indeholder ingen personoplysninger, så der er ikke noget at slette for et bestemt barn.',
         'Beskeder og fejlrapporter, du selv har sendt, gemmes indtil de er læst og fejlen undersøgt. Skriv til ' + CONTROLLER.email + ' med koden fra beskeden, hvis du vil have en slettet før det.',
       ],
@@ -242,7 +242,7 @@ export const PRIVACY_EN: { title: string; intro: string[]; sections: LegalSectio
       heading: 'What leaves the device, and when',
       bullets: [
         'Without an account: nothing about the child. The app sends one anonymous tick when it opens (together with the kind of device: iPad, iPhone, Android or computer, and whether it is the app or the browser), when a game opens, when a child has played a game for half a minute, when a task is solved (and whether it was solved on the first try), when a child finishes a drawing or a bead plate, when an adult sees or taps "Log ind", when an adult opens a page in "Indstillinger", and when the "' + FEEDBACK_ENTRY_LABEL + '" form is opened or a message is sent. All we keep is a number per day — never anything about who, which device, which model, or what time of day. Everything else plays entirely locally.',
-        "With an account: the adult's email address and name from Google sign-in, child profile names and chosen characters, and the child's progress.",
+        "With an account: the adult's email address and name from sign-in, child profile names and chosen characters, the child's progress, the child's unfinished drawings, bead plates and block builds in Krea, which tasks the child answered wrong, and which new games the child has tried — kept so they follow the child to another device.",
         'If you send a problem report yourself: a screenshot and technical device information. Only when you tap it.',
         'If the app crashes: a technical error description with no screenshot.',
         'If a sign-in fails: a technical report with a screenshot of the sign-in screen, sent automatically without you tapping anything. The passcode and any credentials are stripped from the image first, and the report never contains your email or your passcode.',
@@ -293,8 +293,8 @@ export const PRIVACY_EN: { title: string; intro: string[]; sections: LegalSectio
     {
       heading: 'Retention and deletion',
       bullets: [
-        'Device data stays until you delete it. Grown-ups area → Barn → "Nulstil fremgang" clears a child’s progress on the device.',
-        'With an account, Grown-ups area → Konto → "Slet kontoen helt" deletes the account, the child profiles and the progress on the server. This cannot be undone.',
+        'Device data stays until you delete it. Grown-ups area → Barn → "Nulstil fremgang" clears a child’s progress on the device — and, with an account, on the server and your other devices too, including unfinished Krea pieces.',
+        'With an account, Grown-ups area → Konto → "Slet kontoen helt" deletes the account, the child profiles, the progress and unfinished Krea pieces on the server. This cannot be undone.',
         'The anonymous counts of how often each game is opened are kept indefinitely. They contain no personal data, so there is nothing in them to delete for any particular child.',
         `Messages and problem reports you sent yourself are kept until they have been read and the fault investigated. To have one deleted sooner, write to ${CONTROLLER.email} quoting the code shown when you sent it.`,
       ],
