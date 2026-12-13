@@ -476,6 +476,23 @@ Byggeklodser has grown a lot — and you can send feedback from any screen.
 - **Server-only**, live on the Vercel deploy and not in the binary, so not in What's New:
   - f3eaf88: `AUTH_ALLOWED_EMAILS='*'` opens sign-up to everyone. It needs the env var set on production.
   - 4a6e0ea: a per-account character budget on live Azure TTS.
+  - 01d272b: a progress PUT is capped at 128K characters.
+- Also in the binary, covered by "Mindre rettelser":
+  - cca583a: a guest who only played Krea is offered the move to the first child.
+  - c686bbe: the hold ring loses its grey disc.
+
+**Pre-submit re-check 2026-12-13 at ae3dbb5** (after the owner's staging test, "everything seems to work"):
+- Gate green: tsc, lint 0 errors, `npm test` 1275/1275, build, `context:check`, `audit:check`.
+- ASC 1.3.3 is PREPARE_FOR_SUBMISSION, AFTER_APPROVAL, with no build yet.
+  - What's New (da, en-GB) reads back as below.
+  - The review notes, `shots:check` and `header:check` all match (header from 25df6d7).
+- Unchanged and still valid:
+  - age rating 4+ (Kids 6–8, parental controls, no UGC);
+  - content rights DOES_NOT_USE_THIRD_PARTY_CONTENT;
+  - `ITSAppUsesNonExemptEncryption` false;
+  - privacy and support URLs (both 200).
+- Accounts PRD-03 (sync) is NOT implemented, so Krea stays device-only. The privacy policy, the review notes and the App Privacy answers all say so, and nothing on master claims otherwise.
+- Pre-existing gap since 1.3.1: the privacy text's list of anonymous ticks names a finished drawing or bead board but not `krea:built_blocks`. It is the same anonymous Product Interaction count, so App Privacy is unaffected. Left for the owner to decide, since editing it changes the binary after the staging test.
 
 ```
 Krea husker nu, hvad barnet var i gang med.
@@ -504,7 +521,7 @@ Krea now remembers what your child was making.
 0. DONE 2026-12-12: `npm install` restored `node_modules` (this session's worktree removal had truncated it). Full gate green at 7c9f2e9: tsc, lint 0 errors, `npm test` 1269/1269 after the contextBudget trim, build, `context:check`, `audit:check`.
 1. DONE 2026-12-13: master pushed (00db463..35c1dbd, 18 commits). Web, server and the new privacy bullet are live.
 2. DONE: `AUTH_ALLOWED_EMAILS='*'` is already set in Vercel production (by the Apple ID-login session). It takes effect with the master push.
-3. **Staging build on the iPad.** No git tags (owner rule 2026-12-13). After the master push, run **ios-staging on `master` in Codemagic** by hand, wait for TestFlight, then on the iPad:
+3. DONE 2026-12-13 (owner: "everything seems to work"). **Staging build on the iPad.** No git tags (owner rule 2026-12-13). After the master push, run **ios-staging on `master` in Codemagic** by hand, wait for TestFlight, then on the iPad:
    - Start a drawing, a bead board and a block build.
    - Swipe-kill the app and reopen it: each piece should be back where it was.
    - "Ny …" plus a hold clears it, and Fortryd brings it back.
