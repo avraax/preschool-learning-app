@@ -94,8 +94,16 @@ test('it persists under its OWN per-child key, and re-attaching reads it back', 
 test('the cap evicts the OLDEST-SEEN entries, not the most-missed', () => {
   // Ordering matters: evicting by insertion order would drop exactly the items still being practised.
   const pool = 'alphabet.quiz'
-  for (let i = 0; i < MAX_ENTRIES + 25; i++) {
-    practiceLedger.recordAttempt(pool, `item-${i}`, false)
+  // FROZEN clock: every answer in one millisecond, which is what a fast run does anyway. The order must
+  // still be "oldest first", not the key tie-break the sync merge uses (accounts PRD-03 W3).
+  const realNow = Date.now
+  Date.now = () => 1_800_000_000_000
+  try {
+    for (let i = 0; i < MAX_ENTRIES + 25; i++) {
+      practiceLedger.recordAttempt(pool, `item-${i}`, false)
+    }
+  } finally {
+    Date.now = realNow
   }
   assert.equal(practiceLedger.size(), MAX_ENTRIES)
   // The first 25 are gone (oldest `lastSeenAt`), the newest survive.

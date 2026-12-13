@@ -232,3 +232,18 @@ test('20 minutes of quizzes: one ledger PUT per round on the existing debounce, 
   assert.equal(h['PUT put'], 10)
   assert.ok(server.log.length <= 16, JSON.stringify(h))
 })
+
+test('a pulled copy never drops LOCAL entries the server has not seen yet (offline play survives a pull)', async () => {
+  signedIn = true
+  const server = makeServer()
+  const a = makeDevice(server)
+  await on(a, () => {
+    a.ledger.recordAttempt(POOL, 'OFFLINE', false)
+    a.seen.markOpened('krea.color')
+    a.ledger.applyRemote({ value: JSON.stringify({ [`${POOL}:REMOTE`]: { misses: 3, seen: 0, lastSeenAt: 5 } }), savedAt: 10 })
+    a.seen.applyRemote({ value: '["math.boat"]', savedAt: 10 })
+    assert.equal(a.ledger.missesFor(POOL, 'OFFLINE'), 1)
+    assert.equal(a.ledger.missesFor(POOL, 'REMOTE'), 3)
+    assert.deepEqual([...a.seen.opened()].sort(), ['krea.color', 'math.boat'])
+  })
+})
