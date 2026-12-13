@@ -492,6 +492,18 @@ Byggeklodser has grown a lot — and you can send feedback from any screen.
   - `ITSAppUsesNonExemptEncryption` false;
   - privacy and support URLs (both 200).
 - Accounts PRD-03 (sync) is NOT implemented, so Krea stays device-only. The privacy policy, the review notes and the App Privacy answers all say so, and nothing on master claims otherwise.
+- **Open sign-up (f3eaf88) review, 2026-12-13.** Fine:
+  - sign-in lives only in the Konto pane, behind the parental gate;
+  - Apple sits beside Google;
+  - "Slet kontoen helt" deletes the account in-app (5.1.1(v));
+  - the privacy policy covers account data, EU hosting, retention and deletion for any adult;
+  - no demo account is needed, because sign-in is optional.
+
+  The TTS budget (4a6e0ea) and the 128K PUT cap (01d272b) are server-only and change no disclosure.
+
+  **Gap:** better-auth stores the adult's **name** from the OIDC profile, and the policy says so. But neither App Privacy nor `PrivacyInfo.xcprivacy` declares Name; both list Email, User ID, Gameplay Content, Product Interaction and Crash Data. The fix is to add Contact Info → Name (linked, App Functionality, no tracking) in ASC. That is a UI-only edit with no build, and App Privacy is not API-readable.
+
+  Also, the policy line "dit navn fra Google-login" omits Apple. Fixing either the manifest or the policy wording changes the binary.
 - Pre-existing gap since 1.3.1: the privacy text's list of anonymous ticks names a finished drawing or bead board but not `krea:built_blocks`. It is the same anonymous Product Interaction count, so App Privacy is unaffected. Left for the owner to decide, since editing it changes the binary after the staging test.
 
 ```
