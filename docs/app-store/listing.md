@@ -542,6 +542,24 @@ Krea now remembers what your child was making.
 4. **Production build.** In Codemagic, run "production → TestFlight" (`ios-release`) on master.
 5. DONE 2026-12-13: ios-release on master gave **build 65** (VALID, encryption false). The owner added Contact Info → Name to App Privacy, then said "submit 1.3.3". Build 65 was attached and submitted through the API. Read back: WAITING_FOR_REVIEW, AFTER_APPROVAL. **Submit.** Tell the session "submit 1.3.3 when the build is ready". It attaches the build and submits through the API, as for 1.3.2.
 
+### 1.4i Owed at the next binary (1.3.4): accounts PRD-03 device-data sync (hand-off 2026-12-13)
+
+PRD-03 (c04b3a8…f430b4f, all after build 65's base) syncs a signed-in child's Krea pieces, practice ledger and newSeen to Neon in eu-central-1. Guests are unchanged.
+
+**1.3.3 is unaffected.**
+- The iOS app bundles its web build (`webDir: 'dist'`, no remote `server.url`, no live update), so build 65 has no sync client.
+- Its review note "not synced even when signed in" and its in-app policy stay true.
+- Do not edit the 1.3.3 record while it is in review.
+
+Web production syncs once the owner approves the policy text (PRD §10) and runs the prod migration. Until then the endpoint answers 503.
+
+**Before submitting the first binary that contains the sync:**
+- **ASC App Privacy** (owner, web UI, no build): add **Other User Content**, linked to the user, not tracking, purpose App Functionality. The ledger and newSeen fall under the already declared Gameplay Content.
+- **`ios/App/App/PrivacyInfo.xcprivacy`**: add `NSPrivacyCollectedDataTypeOtherUserContent` (linked, not tracking, AppFunctionality). Also add `NSPrivacyCollectedDataTypeName`, still missing since the 2026-12-13 open sign-up review, where ASC got Name but the manifest did not.
+- **Review notes**: replace the NEW IN 1.3.3 "not synced" sentence with: signed-in families' unfinished creative pieces now follow the child to another device; guest play is unchanged. Also adjust the 1.3/1.3.1 "kept only on the device" lines.
+- **Policy**: the PRD §10 DA/EN text, once the owner approves it. Separately, "dit navn fra Google-login" should say Google or Apple.
+- **What's New**: a line for signed-in families.
+
 ### 1.4f The download drop after 1.3 — measured 2026-11-05, PARKED for a later look (owner)
 
 From the ONGOING Analytics Reports feed (`analyticsReportRequests` 594bc37a…, reports r3 "App
