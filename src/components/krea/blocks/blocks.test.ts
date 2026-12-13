@@ -231,25 +231,23 @@ test('a pan redraws the shadow only every SHADOW_STEP, and settles it at the end
 })
 
 // 2026-12-12: on a phone the open panel covers a third of the screen (portrait) or most of it (landscape),
-// so a phone can fold it to one bar. A tablet has the room: the fold must never reach it, and the plate
-// must keep clear of the handle that sticks out of the panel.
-test('the panel folds on phones only, and the plate keeps clear of the drawer handle', () => {
+// so the panel folds to one bar. Owner 2026-12-13: the fold is on EVERY device; a phone STARTS folded
+// (FEHCK), a tablet or computer starts open; toggling never moves the build (RN3DH).
+test('the panel folds everywhere, starts folded only on phones, and never moves the build', () => {
   const game = read(GAME)
-  assert.match(game, /const isPhone = useMediaQuery\(PHONE_ANY, \{ noSsr: true \}\)/, 'the fold is not keyed to the shared phone guard (read on the FIRST render)')
-  // FEHCK (owner 2026-12-13): a phone starts folded.
-  assert.match(game, /const \[foldWanted, setFoldWanted\] = useState\(true\)/, 'a phone does not start folded')
-  // RN3DH: opening the drawer never refits the plate (it keeps the folded bar's insets), and the drawer
-  // slides by transform alone.
-  assert.match(game, /if \(fold === 'open' && foldedInsets\.current\[orient\]\)/, 'the open drawer refits the plate (the build moves)')
-  assert.match(game, /if \(fold === 'folded'\) foldedInsets\.current\[orient\] = next/, 'the folded insets are never kept')
+  assert.match(game, /const isPhone = useMediaQuery\(PHONE_ANY, \{ noSsr: true \}\)/, 'the starting state is not keyed to the shared phone guard (read on the FIRST render)')
+  assert.match(game, /const \[folded, setFolded\] = useState\(isPhone\)/, 'a phone does not start folded (or a tablet does)')
+  assert.match(game, /\n\s*<FoldHandle folded=\{folded\} onPress=\{toggleFold\} \/>/, 'the handle is not on every device')
+  assert.doesNotMatch(game, /isPhone && <FoldHandle/, 'the handle is phone-only again')
+  assert.match(game, /\{!folded && \(\s*<Box data-blocks-trayblock/, 'folding does not put the tray away')
+  // RN3DH: the plate keeps the STARTING state's insets, and the drawer slides by transform alone.
+  assert.match(game, /const baseFold = isPhone \? 'folded' : 'open'/, 'the plate is not fitted to the starting state')
+  assert.match(game, /if \(fold !== baseFoldRef\.current && baseInsets\.current\[orient\]\)/, 'toggling refits the plate (the build moves)')
+  assert.match(game, /if \(fold === baseFoldRef\.current\) baseInsets\.current\[orient\] = next/, 'the starting insets are never kept')
   assert.match(game, /el\.animate\(\[\{ transform: `translate\(\$\{dx\}px, \$\{dy\}px\)` \}, \{ transform: 'translate\(0px, 0px\)' \}\]/, 'the drawer does not slide by transform')
   assert.match(game, /if \(!from \|\| !el \|\| reducedMotion\(\)/, 'the slide ignores reduced motion')
-  assert.match(game, /const folded = isPhone && foldWanted\b/, 'a fold could survive onto a tablet-sized screen')
-  assert.match(game, /\{isPhone && <FoldHandle folded=\{folded\} onPress=\{toggleFold\} \/>\}/, 'the handle is not phone-only')
-  assert.match(game, /\{!folded && \(\s*<Box data-blocks-trayblock/, 'folding does not put the tray away')
-  // The insets read the handle's pill too, and are measured again when the handle appears.
+  // The insets read the handle's pill too.
   assert.match(game, /querySelector\('\[data-blocks-fold-pill\]'\)/, 'the plate is fitted without the handle')
-  assert.match(game, /\}, \[isPhone\]\)/, 'the insets are not re-measured when the handle comes or goes')
 })
 
 // VBRUE (owner 2026-12-13): the hold-to-clear ring is the only indicator — the button's touch ripple (a grey

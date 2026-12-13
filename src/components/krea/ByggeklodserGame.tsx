@@ -583,24 +583,27 @@ const ByggeklodserGame: React.FC = () => {
   // The plate is fitted to the screen MINUS the header and the panel, measured, never a tuned percentage:
   // the orientation says which edge the panel covers (right in landscape, bottom in portrait), its rect how much.
   const panelRef = useRef<HTMLDivElement>(null)
-  // FOLD, phones only (2026-12-12: on an iPhone the open panel covers a third of the screen in portrait and
-  // most of it in landscape). 27 touch targets at 44 px cannot be packed smaller, so a phone can put the
-  // pieces away: the panel folds to one bar — the piece in hand (tap = open again) and the tools. A tablet
-  // has the room and never sees the control.
-  // Owner 2026-12-13 (FEHCK): a phone STARTS folded. `noSsr` reads the query on the first render, so a phone
-  // never draws the open panel for a frame (and a tablet never draws the folded bar).
-  // Owner 2026-12-13 (RN3DH): the build stays STILL while the panel folds — on a phone the plate is fitted to
-  // the FOLDED bar only, and the open panel is a drawer over the stage (see `measure`). The drawer SLIDES
+  // FOLD (2026-12-12: on an iPhone the open panel covered a third of the screen in portrait and most of it
+  // in landscape; 27 touch targets at 44 px cannot be packed smaller). The panel folds to one bar — the piece
+  // in hand (tap = open again) and the tools — through a drawer handle on its plate-facing edge.
+  // Owner 2026-12-13: the fold is there on EVERY device; only the STARTING state differs — folded on a phone
+  // (FEHCK), open on a tablet or a computer. `noSsr` reads the query on the first render, so neither class
+  // draws the other's starting panel for a frame.
+  // Owner 2026-12-13 (RN3DH): the build stays STILL while the panel folds — the plate is fitted to the
+  // STARTING state only, and the other state is a drawer over the stage (see `measure`). The drawer SLIDES
   // (a fast transform-only FLIP, `FOLD_SLIDE_MS`), never a resize the camera follows.
   const isPhone = useMediaQuery(PHONE_ANY, { noSsr: true })
-  const [foldWanted, setFoldWanted] = useState(true)
-  const folded = isPhone && foldWanted
+  const [folded, setFolded] = useState(isPhone)
+  /** The state the plate is fitted to: the device's starting state. */
+  const baseFold = isPhone ? 'folded' : 'open'
+  const baseFoldRef = useRef(baseFold)
+  baseFoldRef.current = baseFold
   const foldFrom = useRef<DOMRect | null>(null)
   const toggleFold = () => {
     touched()
     sfx.play('tap')
     foldFrom.current = panelRef.current?.getBoundingClientRect() ?? null
-    setFoldWanted((f) => !f)
+    setFolded((f) => !f)
   }
   // The slide: the panel is drawn at its new size at once and slid from where its edge was (FLIP), so
   // nothing but a transform moves; reduced motion swaps instantly.
@@ -617,10 +620,11 @@ const ByggeklodserGame: React.FC = () => {
   }, [folded])
   const [insets, setInsets] = useState({ top: 0, right: 0, bottom: 0, left: 0 })
   type Insets = typeof insets
-  /** The folded bar's insets per orientation (phones): what the plate is fitted to while the drawer is open. */
-  const foldedInsets = useRef<{ portrait?: Insets; landscape?: Insets }>({})
+  /** The starting state's insets per orientation: what the plate stays fitted to while the panel is toggled. */
+  const baseInsets = useRef<{ portrait?: Insets; landscape?: Insets }>({})
   const [headerBottom, setHeaderBottom] = useState(0)
   useEffect(() => {
+    baseInsets.current = {}
     const measure = () => {
       const header = document.querySelector('[data-game-header]')
       const top = header ? Math.round(header.getBoundingClientRect().bottom) : 0
@@ -634,18 +638,18 @@ const ByggeklodserGame: React.FC = () => {
         return
       }
       const sideways = window.innerWidth > window.innerHeight
-      // RN3DH: on a phone the plate is fitted to the FOLDED bar only. The open panel is a drawer OVER the
-      // stage, so opening and closing it never moves the build. (Rotated while open and never folded in this
-      // orientation: fit to the open panel until it is folded once.)
+      // RN3DH: the plate is fitted to the STARTING state only; the other state is a drawer over the stage,
+      // so folding and unfolding never move the build. (Rotated into an orientation never seen in the
+      // starting state: fit to what is there until the panel is back in it once.)
       const fold = el.dataset.blocksFold
       const orient = sideways ? 'landscape' : 'portrait'
-      if (fold === 'open' && foldedInsets.current[orient]) {
-        const kept = { ...foldedInsets.current[orient]!, top }
+      if (fold !== baseFoldRef.current && baseInsets.current[orient]) {
+        const kept = { ...baseInsets.current[orient]!, top }
         setInsets((p) => (p.top === kept.top && p.right === kept.right && p.bottom === kept.bottom ? p : kept))
         return
       }
       const box = el.getBoundingClientRect()
-      // A phone's drawer handle sticks out of the panel toward the plate: the plate keeps clear of it too.
+      // The drawer handle sticks out of the panel toward the plate: the plate keeps clear of it too.
       const pill = el.querySelector('[data-blocks-fold-pill]')?.getBoundingClientRect()
       const panel = pill ? { left: Math.min(box.left, pill.left), top: Math.min(box.top, pill.top) } : box
       // The lane's side follows the ORIENTATION, like its CSS — never the panel's shape (on a phone in
@@ -656,7 +660,7 @@ const ByggeklodserGame: React.FC = () => {
         bottom: sideways ? 0 : Math.round(window.innerHeight - panel.top + PANEL_GAP_PX),
         left: 0,
       }
-      if (fold === 'folded') foldedInsets.current[orient] = next
+      if (fold === baseFoldRef.current) baseInsets.current[orient] = next
       setInsets((p) => (p.top === next.top && p.right === next.right && p.bottom === next.bottom ? p : next))
     }
     measure()
@@ -667,7 +671,7 @@ const ByggeklodserGame: React.FC = () => {
       ro.disconnect()
       window.removeEventListener('resize', measure)
     }
-    // The handle comes and goes with `isPhone` without resizing the panel: measure again when it does.
+    // Crossing the phone line (a resized desktop window) changes the starting state: fit afresh.
   }, [isPhone])
 
   // ----- drag a chip onto the stage (§4.3): the cell comes from a raycast at the REAL pointer -----------
@@ -822,7 +826,7 @@ const ByggeklodserGame: React.FC = () => {
           <Box
             ref={panelRef}
             data-blocks-panel
-            data-blocks-fold={isPhone ? (folded ? 'folded' : 'open') : undefined}
+            data-blocks-fold={folded ? 'folded' : 'open'}
             sx={{
               pointerEvents: 'auto',
               display: 'flex',
@@ -837,8 +841,8 @@ const ByggeklodserGame: React.FC = () => {
               borderRadius: '16px',
               // A soft card on the studio wall. No backdrop-filter (cost).
               background: PANEL_BG,
-              // Phones only: the drawer handle is placed against the panel's edge.
-              [PHONE_ANY]: { position: 'relative' },
+              // The drawer handle is placed against the panel's edge.
+              position: 'relative',
               boxShadow: '0 6px 18px rgba(60, 40, 20, 0.14)',
               '@media (orientation: landscape)': { flexDirection: 'column', flexWrap: 'nowrap' },
               // A phone in landscape is too short for tray-over-tools: the tools stand in a column beside the tray.
@@ -848,7 +852,7 @@ const ByggeklodserGame: React.FC = () => {
             {/* FOLDER TABS over the pieces (PRD-04 §2.7, §2b): Klodser · Hus · Natur · Dyr · Folk, a picture each,
                 spoken when picked. The grid below RESERVES the tallest tab's rows in every orientation, so a tab
                 switch never changes the panel's size — the build never jumps. Tap = the sticky pick; drag = one piece. */}
-            {isPhone && <FoldHandle folded={folded} onPress={toggleFold} />}
+<FoldHandle folded={folded} onPress={toggleFold} />
             {!folded && (
             <Box data-blocks-trayblock sx={{ display: 'flex', flexDirection: 'column', alignItems: 'stretch' }}>
               <Box
@@ -926,7 +930,7 @@ const ByggeklodserGame: React.FC = () => {
                 Landscape column: the pair, then "Ny" under it. Portrait row: pair · gap · Ny. Phone landscape:
                 one column beside the tray. */}
             <Box data-blocks-tools sx={{ display: 'flex', flexDirection: 'row', alignItems: 'center', gap: '22px', '@media (orientation: landscape)': { flexDirection: 'column', gap: '16px' }, [PHONE_LANDSCAPE]: { gap: '12px' } }}>
-              {/* Folded (phones): the piece in hand leads the tools — the child sees what a tap builds, and
+              {/* Folded: the piece in hand leads the tools — the child sees what a tap builds, and
                   tapping it brings the pieces back (as does the handle). */}
               {folded && (
                 <HeldChipButton onPress={toggleFold}>
@@ -937,7 +941,13 @@ const ByggeklodserGame: React.FC = () => {
                   )}
                 </HeldChipButton>
               )}
-              <Box sx={{ display: 'flex', gap: '8px', [PHONE_LANDSCAPE]: { flexDirection: 'column', gap: '6px' } }}>
+              <Box
+                sx={[
+                  { display: 'flex', gap: '8px', [PHONE_LANDSCAPE]: { flexDirection: 'column', gap: '6px' } },
+                  // Folded in landscape, on any screen: one slim column, not the open panel's row of three.
+                  folded && { '@media (orientation: landscape)': { flexDirection: 'column' } },
+                ]}
+              >
                 <StudioButton dataId="eraser" label="Viskelæder" selected={tool === 'eraser'} size={SIDE_BTN} onPress={pickEraser}>
                   <Img src={KREA_ART.eraser} />
                 </StudioButton>
@@ -990,7 +1000,7 @@ const FoldArrow: React.FC<{ out: boolean; size: string }> = ({ out, size }) => (
 const PANEL_BG = 'rgba(255, 252, 247, 0.92)'
 
 /**
- * The phone drawer handle (2026-12-12): a tab on the panel's edge that faces the plate — on top in portrait,
+ * The drawer handle (2026-12-12; on every device since 2026-12-13): a tab on the panel's edge that faces the plate — on top in portrait,
  * on the left in landscape — with an arrow the way the panel will go. It sits OUTSIDE the panel's tab grid
  * on purpose: an arrow tile beside the picture tabs read as "more tabs". The touch box is 44 px deep and
  * reaches only into the panel's own padding, never over a tab. Acts on the PRESS like every studio control.
