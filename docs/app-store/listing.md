@@ -542,7 +542,14 @@ Krea now remembers what your child was making.
 4. **Production build.** In Codemagic, run "production → TestFlight" (`ios-release`) on master.
 5. DONE 2026-12-13: ios-release on master gave **build 65** (VALID, encryption false). The owner added Contact Info → Name to App Privacy, then said "submit 1.3.3". Build 65 was attached and submitted through the API. Read back: WAITING_FOR_REVIEW, AFTER_APPROVAL. **Submit.** Tell the session "submit 1.3.3 when the build is ready". It attaches the build and submits through the API, as for 1.3.2.
 
-### 1.4j Next release: 1.3.4 (owner, 2026-12-13: "yes, use 1.3.4"). PREP, not submitted
+### 1.4j Next release: 1.3.4 (owner, 2026-12-13: "yes, use 1.3.4"). SUBMITTED 2026-12-14, build 68
+
+**SUBMITTED 2026-12-14**, pre-approved by the owner, with every condition met:
+- **Build:** 68, VALID, encryption false. It was the only 1.3.4 build in ASC: none existed at 06:41 UTC, right after the hold lifted, and 68 was uploaded at 06:47 UTC. The held build never reached ASC.
+- **Commit:** the owner started ios-release with origin/master at 5f9e25a, which contains 830aa8a.
+- **Gate green on 5f9e25a:** tsc, lint 0 errors, `npm test` 1342/1342, build, `context:check`, `audit:check`.
+- **Prod and privacy:** prod `inSync` is true, and App Privacy has Other User Content.
+- **Read back:** WAITING_FOR_REVIEW, AFTER_APPROVAL.
 
 **Number.** The owner first said 1.3.5, then settled on 1.3.4. It carries everything on master after build 65's base, plus whatever lands next.
 
