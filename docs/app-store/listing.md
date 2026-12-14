@@ -207,7 +207,7 @@ LAVET TIL BØRN
 • Ingen sporing og ingen analyseværktøjer fra tredjeparter
 • Ingen konto nødvendig for at spille
 • Al tale er dansk, syntetisk og lavet på forhånd, så spillene virker uden internet
-• Tegninger og perleplader bliver på enheden og deles aldrig
+• Tegninger og perleplader deles aldrig med andre
 
 FOR DE VOKSNE
 Under "Indstillinger" kan du vælge sværhedsgrad, oprette flere børneprofiler og læse hvad appen sender hvorhen. Området er beskyttet af en opgave, et barn ikke kan løse. Appen bruger hverken mikrofon eller kamera. Synkronisering mellem enheder kræver en konto.
@@ -562,6 +562,20 @@ Krea now remembers what your child was making.
 - f430b4f, 1b519e0: PRD-03 W5 docs and the owner-approved DA/EN policy text. The policy now says "navn fra login", so the Google-only wording is fixed.
 - PrivacyInfo.xcprivacy gains `Name` and `OtherUserContent` (linked, App Functionality, not tracking). `capacitorConfig.test.ts` pins both, and was re-broken to confirm it fails without them.
 
+**State 2026-12-14** (after 1.3.3 went READY_FOR_SALE):
+- The 1.3.4 record exists: PREPARE_FOR_SUBMISSION, AFTER_APPROVAL, no build yet.
+- What's New in da and en-GB reads back as MATCH.
+- **Review notes MATCH (3513 chars).** Apple caps them at 4000, and the per-version NEW IN paragraphs had grown past that. The 1.3–1.3.3 history is now one KREA paragraph, followed by NEW IN 1.3.4.
+- The description, keywords, 12 shots and header carried over: `desc:check`, `shots:check` and `header:check` all OK.
+- **Description fixed for sync**, in da via `desc:sync` and in en-GB via the API, both read back:
+  - "Tegninger og perleplader bliver på enheden og deles aldrig" → "…deles aldrig med andre"
+  - en-GB: "stay on the device and are never shared" → "are never shared with anyone"
+
+  A signed-in family's pieces now leave the device, so "stay on the device" was no longer true.
+- The public DK product page now lists **Other User Content** beside Gameplay Content under Data Linked to You.
+- Gate green at 0906402 (= origin/master): tsc, lint 0 errors, `npm test` 1337/1337, build, `context:check`, `audit:check`.
+- **Ready for the owner's ios-release run on master.** Submit (pre-approved) once the build is VALID, after re-running the gate if master has moved.
+
 **Owed in ASC before submit:**
 - DONE 2026-12-13 (owner). **App Privacy** (owner, web UI, no build): add **Other User Content**, linked to the user, not tracking, App Functionality. Name is already there (added 2026-12-13). The ledger and newSeen fall under the already declared Gameplay Content.
 - **Review notes**: add a NEW IN 1.3.4 paragraph:
@@ -643,7 +657,7 @@ MADE FOR CHILDREN
 • No tracking and no third-party analytics
 • No account needed to play
 • All speech is Danish, synthetic and generated in advance, so the games work without internet
-• Drawings and bead boards stay on the device and are never shared
+• Drawings and bead boards are never shared with anyone
 
 FOR GROWN-UPS
 In the grown-ups' area you can set the difficulty, add child profiles and read what the app sends where.
