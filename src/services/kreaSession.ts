@@ -262,22 +262,33 @@ export class KreaSession {
   }
 
   /**
-   * The server confirmed these rows AT these savedAts. A piece edited since stays dirty (its savedAt
-   * moved on), which is what makes acking an in-flight push safe.
+   * The server confirmed these rows. `sent` names the copy this device SENT; `savedAt` is what the
+   * server STORED — different when the server clamped a clock running ahead (PRD-03 D3). Matching on
+   * the sent copy and then adopting the server's savedAt is what stops a fast-clock iPad from never
+   * seeing its push confirmed, re-pushing its old copy on every wake-up, and (with each fresh clamp)
+   * overwriting a newer edit from another iPad. A piece edited since the push stays dirty: its savedAt
+   * is neither.
    */
-  markAcked(rows: readonly { key: string; savedAt: number }[]): void {
+  markAcked(rows: readonly { key: string; savedAt: number; sent?: number }[]): void {
     const pid = this.profileId
+    const s = this.store()
     if (!pid || !rows.length) return
     const book = this.readBook(pid)
-    const s = this.store()
     for (const r of rows) {
-      const local = unwrap(s?.getItem(`${PREFIX}${pid}:${r.key}`) ?? null)
-      if (book.dead[r.key] === r.savedAt) {
+      const sent = r.sent ?? r.savedAt
+      const key = `${PREFIX}${pid}:${r.key}`
+      const local = unwrap(s?.getItem(key) ?? null)
+      if (book.dead[r.key] === sent) {
         delete book.dead[r.key]
         book.acked[r.key] = r.savedAt
-      } else if (local && local[0] === r.savedAt) {
-        // Defensive: dirtyRows compares against the piece's CURRENT savedAt, so an edit made during the
-        // request stays dirty either way; this just keeps `acked` from recording a copy we no longer hold.
+      } else if (local && local[0] === sent) {
+        if (r.savedAt !== sent) {
+          try {
+            s?.setItem(key, wrap(local[1], r.savedAt))
+          } catch {
+            continue // the next push re-sends; nothing is lost
+          }
+        }
         book.acked[r.key] = r.savedAt
       }
     }

@@ -55,7 +55,7 @@ export interface KreaSide {
   owner(): string | null
   dirtyRows(): ProfileItemRow[]
   localManifest(): Map<string, number>
-  markAcked(rows: readonly { key: string; savedAt: number }[]): void
+  markAcked(rows: readonly { key: string; savedAt: number; sent?: number }[]): void
   applyRemote(rows: readonly ProfileItemRow[]): string[]
   applyReset(resetAt: number): void
   dropStale(rowKey: string, savedAt: number): void
@@ -298,7 +298,7 @@ export class ProfileDataSync {
       if (!(await this.answer(res))) return false
       if (this.deps.profileId() !== pid) return false
       const body = (await res.json()) as PutBody
-      const acked: { key: string; savedAt: number }[] = []
+      const acked: { key: string; savedAt: number; sent?: number }[] = []
       for (const a of body.acks ?? []) {
         if (a.kind === 'meta') {
           // Stored, or the server already holds a NEWER reset ('kept'): either way this one is done.
@@ -313,7 +313,11 @@ export class ProfileDataSync {
           else side.markAcked(sent.savedAt, a.savedAt, a.value)
           continue
         }
-        if (a.outcome === 'stored' || a.outcome === 'merged') acked.push({ key: a.key, savedAt: a.savedAt })
+        if (a.outcome === 'stored' || a.outcome === 'merged') {
+          // Ack the copy we SENT; the server's savedAt may be clamped (a clock running ahead).
+          const sent = batch.find((r) => r.kind === 'krea' && r.key === a.key)
+          acked.push({ key: a.key, savedAt: a.savedAt, ...(sent ? { sent: sent.savedAt } : {}) })
+        }
         else if (a.outcome === 'kept') kept.push(a.key)
         else if (a.outcome === 'erased') this.deps.krea.dropStale(a.key, batch.find((r) => r.key === a.key)?.savedAt ?? a.savedAt)
       }
