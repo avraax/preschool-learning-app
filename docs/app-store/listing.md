@@ -574,7 +574,10 @@ Krea now remembers what your child was making.
   A signed-in family's pieces now leave the device, so "stay on the device" was no longer true.
 - The public DK product page now lists **Other User Content** beside Gameplay Content under Data Linked to You.
 - Gate green at 0906402 (= origin/master): tsc, lint 0 errors, `npm test` 1337/1337, build, `context:check`, `audit:check`.
-- **Ready for the owner's ios-release run on master.** Submit (pre-approved) once the build is VALID, after re-running the gate if master has moved.
+- ~~Ready for the owner's ios-release run on master.~~ **HOLD 2026-12-14.** The first ios-release run for 1.3.4 started from c3d9e98 and **must not ship**. "Accounts device data sync" found a client sync defect: an iPad clock more than 60 s ahead re-pushes its old copy forever and can overwrite a newer edit from another iPad. The fix is in the binary.
+  - Leave that build unattached.
+  - The owner re-runs ios-release from the fix commit, and the orchestrator relays it.
+  - Submit only a build whose number is **higher than the held one** and whose commit contains the fix, with the gate green on that commit. `submit134.mjs` takes the newest VALID build, so check the number and commit first.
 
 **Owed in ASC before submit:**
 - DONE 2026-12-13 (owner). **App Privacy** (owner, web UI, no build): add **Other User Content**, linked to the user, not tracking, App Functionality. Name is already there (added 2026-12-13). The ledger and newSeen fall under the already declared Gameplay Content.
