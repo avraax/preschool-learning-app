@@ -577,7 +577,9 @@ Krea now remembers what your child was making.
 - ~~Ready for the owner's ios-release run on master.~~ **HOLD 2026-12-14.** The first ios-release run for 1.3.4 started from c3d9e98 and **must not ship**. "Accounts device data sync" found a client sync defect: an iPad clock more than 60 s ahead re-pushes its old copy forever and can overwrite a newer edit from another iPad. The fix is in the binary.
   - Leave that build unattached.
   - The owner re-runs ios-release from the fix commit, and the orchestrator relays it.
-  - Submit only a build whose number is **higher than the held one** and whose commit contains the fix, with the gate green on that commit. `submit134.mjs` takes the newest VALID build, so check the number and commit first.
+  - The fix is **be23861** (2026-12-14 07:05 +01). The hold STAYS until "Accounts device data sync" reports its hardening pass clean, and the orchestrator lifts it. Only then does the owner run ios-release.
+  - ASC builds carry no commit hash. So confirm the build's commit contains be23861 from the Codemagic run, or at least check that the build's upload came after both the hold lift and the held build.
+  - Submit only a build whose number is **higher than the held one** and whose commit contains be23861, with the gate green on that commit. `submit134.mjs` takes the newest VALID build, so check the number and commit first.
 
 **Owed in ASC before submit:**
 - DONE 2026-12-13 (owner). **App Privacy** (owner, web UI, no build): add **Other User Content**, linked to the user, not tracking, App Functionality. Name is already there (added 2026-12-13). The ledger and newSeen fall under the already declared Gameplay Content.
