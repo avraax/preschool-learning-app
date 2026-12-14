@@ -318,7 +318,15 @@ export class ProfileDataSync {
           const sent = batch.find((r) => r.kind === 'krea' && r.key === a.key)
           acked.push({ key: a.key, savedAt: a.savedAt, ...(sent ? { sent: sent.savedAt } : {}) })
         }
-        else if (a.outcome === 'kept') kept.push(a.key)
+        else if (a.outcome === 'kept') {
+          // "Kept" at the very savedAt we sent = the server already holds THIS write — its answer was
+          // lost (a keepalive on pagehide is never read; an app killed mid-request). That is a
+          // confirmation, not a newer copy: treating it as one fetched a body equal to ours, applied
+          // nothing, stayed dirty, and looped a PUT + GET on every wake-up.
+          const sent = batch.find((r) => r.kind === 'krea' && r.key === a.key)
+          if (sent && sent.savedAt === a.savedAt) acked.push({ key: a.key, savedAt: a.savedAt, sent: sent.savedAt })
+          else kept.push(a.key)
+        }
         else if (a.outcome === 'erased') this.deps.krea.dropStale(a.key, batch.find((r) => r.key === a.key)?.savedAt ?? a.savedAt)
       }
       this.deps.krea.markAcked(acked)

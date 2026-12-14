@@ -400,3 +400,23 @@ test('batches respect the row and char limits', () => {
   const fat = Array.from({ length: 4 }, (_, i): ProfileItemRow => ({ kind: 'krea', key: `krea.draw:f${i}`, value: 'x'.repeat(299_000), savedAt: i + 1 }))
   assert.deepEqual(batches(fat).map((b) => b.length), [3, 1])
 })
+
+test('a push whose RESPONSE was lost (keepalive, app killed) settles on the next wake-up — no request loop', async () => {
+  const server = makeServer()
+  const clock = { t: 1_000 }
+  const a = makeDevice(server, clock)
+  a.krea.save('krea.draw', 'paper', 'small drawing')
+  a.krea.clearItem('krea.beads', 'never-made') // no tombstone: nothing existed
+  a.krea.save('krea.beads', 'hjerte', 'plate')
+  await a.sync.cycle('manual')
+  a.krea.clearItem('krea.beads', 'hjerte') // a real deletion
+  a.sync.cycle('pagehide') // the server stores it; the device never reads the answer
+  await new Promise((r) => setTimeout(r, 10))
+  assert.equal(server.table.get('krea/krea.draw:paper')?.value, 'small drawing')
+  assert.equal(server.table.get('krea/krea.beads:hjerte')?.value, null)
+  await a.sync.cycle('commit-debounce')
+  assert.deepEqual(a.krea.dirtyRows(), [], 'the same write answered "kept" is a confirmation')
+  const n = server.log.length
+  for (let i = 0; i < 3; i++) await a.sync.cycle('commit-debounce')
+  assert.equal(server.log.length, n, 'no PUT/GET loop')
+})
