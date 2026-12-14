@@ -292,3 +292,18 @@ pieces now sync; guests unchanged.
   statements, `--apply` → "Migration applied." `/api/schema-health` → `inSync: true`, `npm run
   schema:check` → both tiers IN SYNC, `/api/profile-data` 401 without auth. No rows written, no account made.
 - 1.3.4 (iOS) carries the client; "ship-bornelaering-app-store" holds its submission on this migration.
+
+### Pre-1.3.4 hardening (2026-12-14)
+Two client defects found and fixed before the 1.3.4 binary (build from `830aa8a` or later):
+- `be23861`: a clock running >60 s AHEAD never saw its push confirmed (the server clamps `savedAt`), so it
+  re-pushed its old copy on every wake-up and each fresh clamp overwrote a newer edit. Acks now match the
+  SENT copy and adopt the stored savedAt.
+- `eb1935e`: after an unread response (every pagehide keepalive; an app killed mid-request) the next push
+  got `kept` at the same savedAt and looped PUT + GET forever. Equal-savedAt `kept` is a confirmation.
+
+Deployed-staging rung run (WebKit iPad UA + Chromium, two devices): sign-in, Fri Tegning, Byggeklodser,
+newSeen, offline→online all pass. Seeding a session into a DEPLOYED build needs the one-time sweep marker
+(`bornelaering-accounts-sweep` = '1') too, or the sweep deletes the seeded account.
+
+Known limits, accepted: a clock running BEHIND loses a same-piece conflict (D3); a reset made on a 1.3.3
+device (no sync client) doesn't reach the side store.
