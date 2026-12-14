@@ -420,3 +420,88 @@ test('a push whose RESPONSE was lost (keepalive, app killed) settles on the next
   for (let i = 0; i < 3; i++) await a.sync.cycle('commit-debounce')
   assert.equal(server.log.length, n, 'no PUT/GET loop')
 })
+
+test('SECOND CHILD: switching child while a pull is in flight never writes one child\'s rows into the other', async () => {
+  const server = makeServer()
+  const clock = { t: 1_000 }
+  const a = makeDevice(server, clock)
+  a.krea.save('krea.draw', 'paper', "kid's drawing")
+  await a.sync.cycle('manual')
+  // Device B starts as "kid", and the adult switches to a sibling the moment the manifest request leaves.
+  const storage = new MemStore()
+  const krea = new KreaSession()
+  krea.useStore(storage, null, () => ++clock.t)
+  krea.attach('kid')
+  let active = 'kid'
+  const base = server.fetchFor(() => clock.t)
+  const sync = new ProfileDataSync({
+    krea,
+    token: () => 'tok',
+    profileId: () => active,
+    fetch: (async (input: string | URL | Request, init?: RequestInit) => {
+      const res = await base(input, init)
+      if (active === 'kid') {
+        active = 'sibling'
+        krea.attach('sibling')
+      }
+      return res
+    }) as typeof fetch,
+    now: () => clock.t,
+    setTimeout: () => 0,
+    clearTimeout: () => {},
+  })
+  await sync.cycle('attach')
+  assert.equal(krea.load('krea.draw', 'paper'), null, "the sibling must not receive kid's drawing")
+  assert.ok(![...storage.m.keys()].some((k) => k.startsWith('bl-krea:sibling:')), 'nothing written under the sibling')
+})
+
+test('GUEST → first child: adopted pieces become the child\'s and are pushed on the first sync', async () => {
+  const server = makeServer()
+  const clock = { t: 1_000 }
+  const storage = new MemStore()
+  const krea = new KreaSession()
+  krea.useStore(storage, null, () => ++clock.t)
+  krea.attach('local-guest')
+  krea.save('krea.blocks', 'fri', 'built as a guest')
+  krea.detach()
+  krea.adopt('local-guest', 'kid') // ProfileGate does this BEFORE selectProfile
+  krea.attach('kid')
+  const sync = new ProfileDataSync({ krea, token: () => 'tok', profileId: () => 'kid', fetch: server.fetchFor(() => clock.t), now: () => clock.t, setTimeout: () => 0, clearTimeout: () => {} })
+  await sync.cycle('attach')
+  assert.equal(server.table.get('krea/krea.blocks:fri')?.value, 'built as a guest')
+})
+
+test('FAILURES: a network throw or a 500 leaves everything dirty and quiet; the next wake-up delivers', async () => {
+  const server = makeServer()
+  const clock = { t: 1_000 }
+  const storage = new MemStore()
+  const krea = new KreaSession()
+  krea.useStore(storage, null, () => ++clock.t)
+  krea.attach('kid')
+  let mode: 'throw' | '500' | 'ok' = 'throw'
+  const base = server.fetchFor(() => clock.t)
+  const sync = new ProfileDataSync({
+    krea,
+    token: () => 'tok',
+    profileId: () => 'kid',
+    fetch: (async (input: string | URL | Request, init?: RequestInit) => {
+      if (mode === 'throw') throw new TypeError('Load failed') // what WebKit says offline
+      if (mode === '500') return new Response('{"error":"x"}', { status: 500 })
+      return base(input, init)
+    }) as typeof fetch,
+    now: () => clock.t,
+    setTimeout: () => 0,
+    clearTimeout: () => {},
+  })
+  krea.save('krea.draw', 'paper', 'drawn offline')
+  await sync.cycle('attach')
+  assert.equal(sync.getStatus().phase, 'offline')
+  mode = '500'
+  await sync.cycle('attach')
+  assert.equal(sync.getStatus().phase, 'error')
+  assert.equal(krea.dirtyRows().length, 1)
+  mode = 'ok'
+  await sync.cycle('attach')
+  assert.equal(server.table.get('krea/krea.draw:paper')?.value, 'drawn offline')
+  assert.deepEqual(krea.dirtyRows(), [])
+})
