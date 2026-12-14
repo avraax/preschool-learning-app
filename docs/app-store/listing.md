@@ -577,9 +577,9 @@ Krea now remembers what your child was making.
 - ~~Ready for the owner's ios-release run on master.~~ **HOLD 2026-12-14.** The first ios-release run for 1.3.4 started from c3d9e98 and **must not ship**. "Accounts device data sync" found a client sync defect: an iPad clock more than 60 s ahead re-pushes its old copy forever and can overwrite a newer edit from another iPad. The fix is in the binary.
   - Leave that build unattached.
   - The owner re-runs ios-release from the fix commit, and the orchestrator relays it.
-  - The minimum commit is now **eb1935e** (2026-12-14 07:08 +01, the second client fix, which contains be23861). The hold STAYS until "Accounts device data sync" reports its hardening pass clean, and the orchestrator lifts it. Only then does the owner run ios-release.
-  - ASC builds carry no commit hash. So confirm the build's commit contains eb1935e from the Codemagic run, or at least check that the build's upload came after both the hold lift and the held build.
-  - Submit only a build whose number is **higher than the held one** and whose commit contains eb1935e, with the gate green on that commit. `submit134.mjs` takes the newest VALID build, so check the number and commit first.
+  - The minimum commit is now **830aa8a** (2026-12-14 07:09 +01; it contains be23861 + eb1935e). "Accounts device data sync" reported its hardening pass DONE with no blocker. The hold lifts when the owner runs ios-release on master, and the orchestrator relays that run's commit or build number. Nothing is submitted before then.
+  - ASC builds carry no commit hash. So confirm the build's commit contains 830aa8a from the Codemagic run, or at least check that the build's upload came after both the hold lift and the held build.
+  - Submit only a build whose number is **higher than the held one** and whose commit contains 830aa8a, with the gate green on that commit. `submit134.mjs` takes the newest VALID build, so check the number and commit first.
 
 **Owed in ASC before submit:**
 - DONE 2026-12-13 (owner). **App Privacy** (owner, web UI, no build): add **Other User Content**, linked to the user, not tracking, App Functionality. Name is already there (added 2026-12-13). The ledger and newSeen fall under the already declared Gameplay Content.
