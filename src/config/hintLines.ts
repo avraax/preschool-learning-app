@@ -27,7 +27,8 @@ import { spellingWordsFor } from './ordlegWords.ts'
 import { quizObjectPool, spokenColor, type QuizObject } from './colorContent.ts'
 import { LEVELS, MATH_COUNTING } from './difficulty.ts'
 import { ANIMALS, type Animal } from './natur/habitats.ts'
-import { affaldWhyLine, animalWhyLine } from './natur/naturPhrases.ts'
+import { affaldWhyLine, animalWhyLine, seasonWhyLine } from './natur/naturPhrases.ts'
+import { SEASON_ITEMS, type SeasonItem } from './natur/seasons.ts'
 import { WASTE_ITEMS, type WasteItem } from './natur/affald.ts'
 
 /** Which voice speaks a hint — Danish narration, or the en-US voice for the English section. */
@@ -106,10 +107,13 @@ export const naturDyrHintLine = (a: Animal): string => animalWhyLine(a)
 
 /** Sorter affaldet (Natur PRD-02 §2.1): the fraction + what happens to it next, while the bin glows. */
 export const naturAffaldHintLine = (i: WasteItem): string => affaldWhyLine(i)
+/** Årstidstræet: the season(s) it belongs to + why, while the right tree(s) glow. */
+export const naturAarstidHintLine = (i: SeasonItem): string => seasonWhyLine(i)
 
 export const HINT_LINES: Record<string, HintSpec> = {
   'natur.dyr': { voice: 'da', lines: () => ANIMALS.map(naturDyrHintLine) },
   'natur.affald': { voice: 'da', lines: () => WASTE_ITEMS.map(naturAffaldHintLine) },
+  'natur.aarstid': { voice: 'da', lines: () => SEASON_ITEMS.map(naturAarstidHintLine) },
   'alphabet.quiz': {
     voice: 'da',
     lines: () =>

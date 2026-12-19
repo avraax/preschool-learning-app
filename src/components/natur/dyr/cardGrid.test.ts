@@ -23,3 +23,18 @@ test('no level ever leaves an orphan row, on any field shape', () => {
     }
   }
 })
+
+test('cappedCardGrid: two trees stay side by side on a portrait iPad, four go 2×2 there and 4×1 on landscape', async () => {
+  const { cappedCardGrid } = await import('./cardGrid.ts')
+  const a = cappedCardGrid(2, 728, 640, 20, 0.8)
+  assert.equal(a.cols, 2, 'portrait iPad, Let: side by side')
+  assert.ok(a.cardW <= a.cardH * 0.8 + 0.01, 'the cap holds')
+  assert.equal(cappedCardGrid(4, 1326, 700, 20, 0.8).cols, 4)
+  assert.equal(cappedCardGrid(4, 728, 1050, 20, 0.8).cols, 2)
+  // Never smaller than plain cardGrid's choice once both are capped.
+  const { cardGrid } = await import('./cardGrid.ts')
+  for (const [n, w, h] of [[2, 728, 640], [4, 728, 1050], [2, 350, 400], [4, 1326, 700]] as const) {
+    const plain = cardGrid(n, w, h, 20)
+    assert.ok(cappedCardGrid(n, w, h, 20, 0.8).cardW >= Math.min(plain.cardW, plain.cardH * 0.8) - 0.5)
+  }
+})

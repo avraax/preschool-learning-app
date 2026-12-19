@@ -18,12 +18,15 @@ export interface HabitatCardProps {
   over: boolean
   shake: boolean
   reduce: boolean
+  /** The cropped edge-band share (default the habitat panels' EDGE; 0 for art with no bands, e.g. PRD-02's season trees). */
+  edge?: number
   children?: React.ReactNode
 }
 
-export const HabitatCard: React.FC<HabitatCardProps> = ({ panel, name, glowing, over, shake, reduce, children }) => (
+export const HabitatCard: React.FC<HabitatCardProps> = ({ panel, name, glowing, over, shake, reduce, edge = EDGE, children }) => (
   <Box
     data-habitat={name}
+    data-glow={glowing ? 'on' : undefined}
     sx={{
       position: 'relative',
       flex: 1,
@@ -56,8 +59,8 @@ export const HabitatCard: React.FC<HabitatCardProps> = ({ panel, name, glowing, 
           position: 'absolute',
           top: 0,
           height: '100%',
-          left: `${(-EDGE / (1 - 2 * EDGE)) * 100}%`,
-          width: `${(1 / (1 - 2 * EDGE)) * 100}%`,
+          left: `${(-edge / (1 - 2 * edge)) * 100}%`,
+          width: `${(1 / (1 - 2 * edge)) * 100}%`,
           objectFit: 'cover',
           objectPosition: 'center 45%',
           userSelect: 'none',

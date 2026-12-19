@@ -73,8 +73,8 @@ test('EVERY hint line is already prebaked — a hint never reaches live Azure', 
   // Game Depth W2: Hvilken Farve? 19 → 29 (the ten canonical new renders).
   // Natur PRD-01: + 35 for Hvor bor dyret? (one why line per animal; 31 + ulv/myre/kylling/haj).
   // Fyld Båden's 100 left with the game (2026-12-19).
-  // Natur PRD-02: + 30 for Sorter affaldet (one why line per waste item).
-  assert.equal(checked, 35 + 59 + 100 + 218 + 74 + 74 + 29 + 22 + 30, `checked ${checked} hint lines`)
+  // Natur PRD-02: + 30 for Sorter affaldet (one why line per waste item), + 28 for Årstidstræet.
+  assert.equal(checked, 35 + 59 + 100 + 218 + 74 + 74 + 29 + 22 + 30 + 28, `checked ${checked} hint lines`)
 })
 
 test('the lines are the SAME builders the app speaks, not lookalikes', () => {

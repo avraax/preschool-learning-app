@@ -31,8 +31,8 @@ test('every game with a hint uses the shared hook, and none runs its own fade', 
   walk('components')
   // Most games pass a type argument (`useNeverFailHint<string>(…)`), so match the call with or without it.
   const users = files.filter((f) => /useNeverFailHint(<[^>]*>)?\(/.test(code(f)))
-  // + Sorter affaldet (Natur PRD-02 W2).
-  assert.equal(users.length, 10, `expected the 10 known hint games, found: ${users.join(', ')}`)
-  assert.ok(users.length >= 10, `only ${users.length} games use the shared hint hook — re-point this guard`)
+  // + Sorter affaldet, Årstidstræet (Natur PRD-02 W2, W3).
+  assert.equal(users.length, 11, `expected the 11 known hint games, found: ${users.join(', ')}`)
+  assert.ok(users.length >= 11, `only ${users.length} games use the shared hint hook — re-point this guard`)
   for (const f of users) assert.ok(!/HINT_FADE_MS|HINT_GLOW_MS/.test(code(f)), `${f} runs its own hint fade`)
 })

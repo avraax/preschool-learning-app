@@ -24,3 +24,23 @@ export function cardGrid(n: number, width: number, height: number, gap: number):
   }
   return best ?? { cols: n, rows: 1, cardW: Math.max(0, (width - gap * (n - 1)) / n), cardH: Math.max(0, height) }
 }
+
+/**
+ * Natur PRD-02's season trees: cards capped to a PORTRAIT shape (width ≤ `maxAspect` × height) and
+ * centred. A capped card is limited by its width, so pick the grid that makes the CAPPED width largest —
+ * plain `cardGrid` would stack two trees on a portrait screen, which a cap then shrinks to a sliver.
+ */
+export function cappedCardGrid(n: number, width: number, height: number, gap: number, maxAspect: number): CardGrid {
+  let best: CardGrid | null = null
+  for (let cols = 1; cols <= n; cols++) {
+    if (n % cols !== 0) continue
+    const rows = n / cols
+    const cellW = (width - gap * (cols - 1)) / cols
+    const cellH = (height - gap * (rows - 1)) / rows
+    if (cellW <= 0 || cellH <= 0) continue
+    const cardW = Math.min(cellW, cellH * maxAspect)
+    const g = { cols, rows, cardW, cardH: cellH }
+    if (!best || cardW > best.cardW + 0.5) best = g
+  }
+  return best ?? { cols: n, rows: 1, cardW: 0, cardH: Math.max(0, height) }
+}

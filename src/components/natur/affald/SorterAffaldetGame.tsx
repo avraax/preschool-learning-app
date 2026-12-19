@@ -92,6 +92,8 @@ const SorterAffaldetGame: React.FC = () => {
 
   // The material sounds are lazy cues (they only matter here) — start loading them now.
   useEffect(() => { sfx.warm(AFFALD_SOUND_CUES.map((c): SfxCue => `natur-${c}`)) }, [])
+  // Warm the level's item pictures, so the next tray never shows an empty slot while one loads.
+  useEffect(() => { for (const i of board.dealable) new Image().src = naturAffaldArt[i.id] }, [board])
 
   // A level change rebuilds the board; deal a fresh tray from it (skips the first render).
   const firstBoard = useRef(board)

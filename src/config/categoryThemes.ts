@@ -250,6 +250,12 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
         route: '/natur/dyr',
         gradient: 'linear-gradient(135deg, #A1887F 0%, #795548 100%)'
       },
+      {
+        id: 'aarstid',
+        title: 'Årstidstræet',
+        route: '/natur/aarstider',
+        gradient: 'linear-gradient(135deg, #FFB74D 0%, #E65100 100%)'
+      },
       // Natur PRD-02. Menu order (PRD-01 D1): dyr · livet · aarstid · … · affald LAST.
       {
         id: 'affald',
