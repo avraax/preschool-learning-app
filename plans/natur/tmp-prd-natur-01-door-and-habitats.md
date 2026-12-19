@@ -607,7 +607,10 @@ The vertical-slice sign-off is this rung.
   2×2, Svær 3×2 on a landscape iPad; stacked on phones). The board shows the skin's own world under a
   ~90% wash of that skin's background colour (calm, themed on all four skins). Batch J's sky/grounds and
   batch K were generated; the grounds and sky are RETIRED (not shipped), the whole swan + seal are in.
-- **Tray:** every animal one size (as large as the band allows), the active one marked by a spotlight.
+- **Tray:** every animal one size (as large as the band allows). **No active/waiting animal**: every
+  unplaced animal can be dragged, in any order; a tap on one selects it (spotlight) so a card tap can
+  place it. Misses count per animal; the 2nd miss on one animal shows its help, which fades after 6 s.
+  A card tapped with nothing selected says its place ("Skoven").
 - **Narration:** arrival AND every Hør igen = "Hvor bor dyret? Træk dyret hen til det sted, hvor det bor."
   (`HVOR_BOR_DYRET_INTRO`); a tap on a tray animal asks "Hvor bor grisen?"; a tap on a placed animal says
   "Grisen bor på bondegården." (and never also places); the 2nd miss speaks the why line. The bare name
