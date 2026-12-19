@@ -11,12 +11,19 @@
 // (drag-and-drop.md: even an identity transform drifts the drag in WebKit). Static: no sway loop.
 import React from 'react'
 import { Box } from '@mui/material'
+import { NATUR_GROUND_FOCUS_X, NATUR_GROUND_HORIZON, NATUR_HORIZON } from './naturLayered'
 
 const BLEED = 9 // % of the zone width the image extends past each side
 const FADE = 7 // % of the (wider) image box spent fading in/out at each side
 
 export interface HabitatPanoramaProps {
   panel: string
+  /**
+   * LAYERED mode (Batch J): a keyed ground whose own horizon (NATUR_GROUND_HORIZON down the render) is
+   * seated at NATUR_HORIZON of the zone — the same line for all six, under ONE shared sky the game
+   * paints behind the whole row. Without it, the tall `panel` fills the zone as before.
+   */
+  ground?: string
   name: string
   glowing: boolean
   over: boolean
@@ -27,7 +34,18 @@ export interface HabitatPanoramaProps {
 
 const mask = `linear-gradient(to right, transparent 0%, #000 ${FADE}%, #000 ${100 - FADE}%, transparent 100%)`
 
-export const HabitatPanorama: React.FC<HabitatPanoramaProps> = ({ panel, name, glowing, over, shake, reduce, children }) => (
+// The ground box, as shares of the zone height: it fills from the horizon to the bottom, so its own
+// horizon line (groundH × gh from its top) lands exactly on NATUR_HORIZON.
+const groundBox = (habitat: string) => {
+  const gh = NATUR_GROUND_HORIZON[habitat as keyof typeof NATUR_GROUND_HORIZON] ?? 0.33
+  const h = (1 - NATUR_HORIZON) / (1 - gh)
+  const fx = NATUR_GROUND_FOCUS_X[habitat as keyof typeof NATUR_GROUND_FOCUS_X] ?? 0.5
+  return { gh, h, fx, top: NATUR_HORIZON - h * gh }
+}
+
+export const HabitatPanorama: React.FC<HabitatPanoramaProps> = ({ panel, ground, name, glowing, over, shake, reduce, children }) => {
+  const g = groundBox(name)
+  return (
   <Box
     data-habitat={name}
     sx={{
@@ -48,18 +66,19 @@ export const HabitatPanorama: React.FC<HabitatPanoramaProps> = ({ panel, name, g
   >
     <Box
       component="img"
-      src={panel}
+      src={ground ?? panel}
       alt=""
       draggable={false}
       sx={{
         position: 'absolute',
-        top: 0,
-        bottom: 0,
+        top: ground ? `${(g.top * 100).toFixed(3)}%` : 0,
         left: `-${BLEED}%`,
         width: `${100 + 2 * BLEED}%`,
-        height: '100%',
+        height: ground ? `${(g.h * 100).toFixed(3)}%` : '100%',
         objectFit: 'cover',
-        objectPosition: 'center 40%',
+        // Cover keeps the render's own horizon on the box's: when the crop is vertical, the 30% point
+        // of the image is pinned to the 30% point of the box.
+        objectPosition: ground ? `${(g.fx * 100).toFixed(0)}% ${(g.gh * 100).toFixed(1)}%` : 'center 40%',
         WebkitMaskImage: mask,
         maskImage: mask,
         pointerEvents: 'none',
@@ -82,6 +101,7 @@ export const HabitatPanorama: React.FC<HabitatPanoramaProps> = ({ panel, name, g
     />
     {children}
   </Box>
-)
+  )
+}
 
 export default HabitatPanorama

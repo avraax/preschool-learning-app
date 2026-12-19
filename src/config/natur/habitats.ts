@@ -72,13 +72,13 @@ export const ANIMALS: readonly Animal[] = [
   { id: 'torsk', name: 'torsk', article: 'en', definite: 'Torsken', homes: ['hav'], reason: 'Den svømmer i det salte vand.', sound: home('hav') },
   { id: 'vandmand', name: 'vandmand', article: 'en', definite: 'Vandmanden', homes: ['hav'], reason: 'Den flyder rundt i det salte vand.', sound: home('hav') },
   { id: 'blaeksprutte', name: 'blæksprutte', article: 'en', definite: 'Blæksprutten', homes: ['hav'], reason: 'Den gemmer sig på havets bund.', sound: home('hav'), reuse: 'hav-blaeksprutte' },
-  { id: 'sael', name: 'sæl', article: 'en', definite: 'Sælen', homes: ['hav', 'strand'], reason: 'Den svømmer i havet og hviler på stranden.', sound: call, reuse: 'hav-sael' },
+  { id: 'sael', name: 'sæl', article: 'en', definite: 'Sælen', homes: ['hav', 'strand'], reason: 'Den svømmer i havet og hviler på stranden.', sound: call }, // own whole-body render (batch K) — the sticker was cut at a waterline
   { id: 'soestjerne', name: 'søstjerne', article: 'en', definite: 'Søstjernen', homes: ['hav', 'strand'], reason: 'Den kravler langsomt på bunden.', sound: home('strand') },
   { id: 'krabbe', name: 'krabbe', article: 'en', definite: 'Krabben', homes: ['hav', 'strand'], reason: 'Den kravler sidelæns mellem stenene.', sound: home('strand'), reuse: 'hav-krabbe' },
   { id: 'musling', name: 'musling', article: 'en', definite: 'Muslingen', homes: ['hav', 'strand'], reason: 'Den sidder fast på stenene i vandet.', sound: home('strand') }, // own render (a blue mussel), not the spiral-shell sticker
   { id: 'maage', name: 'måge', article: 'en', definite: 'Mågen', homes: ['strand', 'hav'], reason: 'Den flyver over vandet og fanger fisk.', sound: call },
   { id: 'strandskade', name: 'strandskade', article: 'en', definite: 'Strandskaden', homes: ['strand'], reason: 'Den leder efter muslinger i sandet.', sound: home('strand') }, // no usable CC0 oystercatcher call (W4 search, 2026-12-19)
-  { id: 'svane', name: 'svane', article: 'en', definite: 'Svanen', homes: ['soe'], reason: 'Den svømmer på søen og spiser planter i vandet.', sound: call, reuse: 'sk-svane' },
+  { id: 'svane', name: 'svane', article: 'en', definite: 'Svanen', homes: ['soe'], reason: 'Den svømmer på søen og spiser planter i vandet.', sound: call }, // own whole-body render (batch K) — the sticker was cut at a waterline
   { id: 'gedde', name: 'gedde', article: 'en', definite: 'Gedden', homes: ['soe'], reason: 'Den svømmer i det ferske vand i søen.', sound: home('soe') },
   { id: 'haletudse', name: 'haletudse', article: 'en', definite: 'Haletudsen', homes: ['soe', 'mose'], reason: 'Den svømmer i vandet, til den bliver en frø.', sound: home('soe') },
   { id: 'froe', name: 'frø', article: 'en', definite: 'Frøen', homes: ['soe', 'mose'], reason: 'Den lægger sine æg i vandet.', sound: call },
@@ -96,6 +96,20 @@ export const soundCueOf = (a: Animal): string =>
 
 /** Every Natur sound the game can play — the coverage guard holds each to a shipped file. */
 export const NATUR_SOUND_CUES: readonly string[] = [...new Set(ANIMALS.map(soundCueOf))]
+
+/**
+ * How big an animal sits IN THE LANDSCAPE once placed, relative to a medium animal (1). The tray shows
+ * every animal at one size (owner, 2026-12-19); the world is where real proportions help it look natural
+ * — a whale is not frog-sized next to it. Deliberately COMPRESSED (0.7–1.3, not true scale) so the
+ * smallest stays a readable, tappable picture. An animal not listed is 1.
+ */
+export const WORLD_SCALE: Readonly<Record<string, number>> = {
+  hval: 1.3, hest: 1.18, ko: 1.15, delfin: 1.12, raadyr: 1.08, sael: 1.08, svane: 1.05, trane: 1.05, ged: 1.0,
+  gris: 1.0, faar: 1.0, raev: 0.95, graevling: 0.92, gedde: 0.9, torsk: 0.88, ugle: 0.88, blaeksprutte: 0.88,
+  hoene: 0.85, maage: 0.85, strandskade: 0.85, vandmand: 0.85, egern: 0.8, pindsvin: 0.8, spaette: 0.8,
+  krabbe: 0.8, soestjerne: 0.78, froe: 0.75, salamander: 0.75, musling: 0.72, guldsmed: 0.72, haletudse: 0.7,
+}
+export const worldScaleOf = (id: string): number => WORLD_SCALE[id] ?? 1
 
 /** The animal ids, in table order — the art-coverage guard reads the directory against this. */
 export const ANIMAL_IDS: readonly string[] = ANIMALS.map((a) => a.id)

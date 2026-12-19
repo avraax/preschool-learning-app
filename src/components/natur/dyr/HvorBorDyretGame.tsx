@@ -24,11 +24,12 @@ import { useOccludeWorld } from '../../common/scene/worldOcclusion'
 import { SortBoard } from '../sort/SortBoard'
 import { HabitatPanorama } from './HabitatPanorama'
 import { acceptingZones, createRun, dealTray, firstTry, type ResolveResult, type SortRun, type SortState } from '../sort/sortModel'
-import { ANIMALS, HABITATS, HVOR_BOR_DYRET_TASKS, soundCueOf, NATUR_SOUND_CUES, type Animal, type Habitat } from '../../../config/natur/habitats'
+import { ANIMALS, HABITATS, HVOR_BOR_DYRET_TASKS, soundCueOf, NATUR_SOUND_CUES, worldScaleOf, type Animal, type Habitat } from '../../../config/natur/habitats'
 import { animalHomeLine, animalQuestionLine } from '../../../config/natur/naturPhrases'
 import { naturDyrHintLine } from '../../../config/hintLines'
 import { NATUR_DYR } from '../../../config/difficulty'
-import { naturAnimalArt, naturPanelArt } from '../../../assets/games/natur'
+import { naturAnimalArt, naturGroundArt, naturPanelArt, naturSkyArt } from '../../../assets/games/natur'
+import { NATUR_HORIZON, naturLayered } from './naturLayered'
 import { useTaskRun } from '../../../hooks/useTaskRun'
 import { useDifficulty } from '../../../hooks/useDifficulty'
 import { useNeverFailHint } from '../../../hooks/useNeverFailHint'
@@ -207,6 +208,9 @@ const HvorBorDyretGame: React.FC = () => {
     />
   )
 
+  // One shared sky + grounds on a shared horizon once the Batch J art exists; the tall panels until then.
+  const layered = naturLayered(naturSkyArt, naturGroundArt)
+
   const placedIn = (habitat: string) =>
     state.placed.filter((p) => p.zoneId === habitat).map((p) => state.tray.find((a) => a.id === p.itemId)!).filter(Boolean)
 
@@ -228,10 +232,24 @@ const HvorBorDyretGame: React.FC = () => {
           enabled={gameReady && !leaving}
           onResolved={onResolved}
           onPickUp={() => { audio.cancelCurrentAudio(); sfx.play('pick-up') }}
+          // The shared sky is ONE layer behind every zone, so its clouds are continuous by construction;
+          // its warm bottom haze sits just under the horizon, where the grounds begin.
+          zonesSx={layered ? {
+            position: 'relative',
+            '&::before': {
+              content: '""', position: 'absolute', left: 0, right: 0, top: 0,
+              height: `${Math.round((NATUR_HORIZON + 0.06) * 100)}%`,
+              // Cropped to its MIDDLE band: the clouds sit in the sky render's upper two thirds, and a
+              // bottom-anchored crop of this wide, short strip showed only the haze and two clouds.
+              background: `url(${naturSkyArt}) center 45% / cover no-repeat`,
+              pointerEvents: 'none',
+            },
+          } : undefined}
           onItemTap={(a) => { interacted.current = true; speakQuestion(a) }}
           renderZone={(zone, { over }) => (
             <HabitatPanorama
               panel={naturPanelArt[zone.id]}
+              ground={layered ? naturGroundArt[zone.id] : undefined}
               name={zone.id}
               glowing={!!litZones?.includes(zone.id)}
               over={over}
@@ -281,7 +299,8 @@ const HvorBorDyretGame: React.FC = () => {
                       animation: justPlaced === a.id ? (reduce ? 'naturFadeIn 0.3s ease-out' : 'naturHop 1.1s ease-out') : 'none',
                     }}
                   >
-                    {animalImg(a, 'clamp(56px, min(11vh, 9vw), 120px)')}
+                    {/* Real-world proportions in the landscape (WORLD_SCALE), around a medium animal. */}
+                    {animalImg(a, `calc(clamp(60px, min(12vh, 10vw), 124px) * ${worldScaleOf(a.id)})`)}
                   </Box>
                 ))}
               </Box>
