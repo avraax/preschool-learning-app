@@ -61,7 +61,8 @@ const GLOB_CEILING_OVERRIDES = {
   // so the count tracks the app's size, not a widening of the rule.
   'audio-call-sites.md': { max: 150, reason: 'owns the component glob by design; 2.4 KB is the price' },
   'layout-contract.md': { max: 150, reason: 'owns the component glob by design; held under 6 KB' },
-  'scene-assets.md': { max: 500, reason: 'owns every art directory; those globs are asset trees, not code' },
+  // 500 → 600 with Natur PRD-01 W4 (art-src/natur + its 25 CC0 sound sources took it to 539).
+  'scene-assets.md': { max: 600, reason: 'owns every art directory; those globs are asset trees, not code' },
   'auth.md': { max: 60, reason: 'src/components/auth/** IS the subject; the gate refactor split it into more, smaller files' },
   'games-krea.md': { max: 80, reason: 'src/components/krea/** IS the subject; Perleplade (PRD-02) took it to 41 files, Byggeklodser (PRD-03 W1, blocks/**) to 65' },
   'env-and-secrets.md': { max: 60, reason: 'lib/** + api/** IS the subject — every serverless function reads env; it sat exactly on 40 and the usage-counter endpoint pushed it over' },

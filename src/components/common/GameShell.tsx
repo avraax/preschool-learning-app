@@ -229,6 +229,7 @@ const GameShell: React.FC<GameShellProps> = ({
               />
             )}
             <ProfileChip
+              dark={dark}
               size={phoneLandscape ? 26 : 32}
               sx={phoneLandscape ? { minHeight: 40, maxWidth: 120, py: 0.25 } : undefined}
             />

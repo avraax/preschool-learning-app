@@ -57,9 +57,14 @@ interface ProfileChipProps {
    */
   size?: number
   sx?: SxProps<Theme>
+  /**
+   * Override the skin's dark/light reading for the surface BEHIND the pill — GameShell passes false
+   * when the game paints its own light scene (`lightScene`), or white text vanishes on it.
+   */
+  dark?: boolean
 }
 
-const ProfileChip: React.FC<ProfileChipProps> = ({ size = 32, sx = {} }) => {
+const ProfileChip: React.FC<ProfileChipProps> = ({ size = 32, sx = {}, dark: darkProp }) => {
   const theme = useTheme()
   const { profiles, activeProfileId } = useProfiles()
   const [open, setOpen] = useState(false)
@@ -84,7 +89,7 @@ const ProfileChip: React.FC<ProfileChipProps> = ({ size = 32, sx = {} }) => {
   // surface here (a no-op on an accent that already reads, a darkening on the pale ones).
   const accent = theme.scene?.progressionCompanion?.ringColor ?? theme.palette.primary.main
   const ink = onTileColor(accent)
-  const dark = theme.scene?.dark
+  const dark = darkProp ?? theme.scene?.dark
 
   // Both the tap and the keyboard path go through here, so the counter cannot drift from the sheet
   // actually opening. First step of the adult-door funnel — see `ADULT_EVENTS`.
@@ -140,7 +145,7 @@ const ProfileChip: React.FC<ProfileChipProps> = ({ size = 32, sx = {} }) => {
             // fill and onto the glyphs (the `textShadow` below, the same device every themed title on
             // the scene uses), and the fill drops to a haze that only softens the sky behind the word.
             // The portrait is a green-screened cutout and sits on the world like the mascot either way.
-            bgcolor: alpha(theme.palette.background.paper, theme.scene?.dark ? 0.16 : 0.34),
+            bgcolor: alpha(theme.palette.background.paper, dark ? 0.16 : 0.34),
             boxSizing: 'border-box',
             userSelect: 'none',
             cursor: 'pointer',

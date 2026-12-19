@@ -52,6 +52,7 @@ const PerlepladeGame = lazy(() => import('./components/krea/PerlepladeGame'))
 const ByggeklodserGame = lazy(() => import('./components/krea/ByggeklodserGame'))
 // Natur og videnskab (Natur PRD-01) — GATED: staging/dev/harness only until PRD-04's release stage.
 const NaturSelection = lazy(() => import('./components/natur/NaturSelection'))
+const HvorBorDyretGame = lazy(() => import('./components/natur/dyr/HvorBorDyretGame'))
 const MemoryGame = lazy(() => import('./components/learning/MemoryGame'))
 const StickerAlbum = lazy(() => import('./components/hub/StickerAlbum'))
 // The two public text pages (App Store PRD §3.5 / A2). Also mounted OUTSIDE the gate by AuthGate, so
@@ -340,9 +341,10 @@ function App() {
         <Route path="/krea/klodser" element={<ByggeklodserGame />} />
 
         {/* Natur Routes (Natur PRD-01 §4.3) — GATED. On production the door menu and every /natur/* deep
-            link redirect home; the release stage (PRD-04) deletes the gate. The game routes land with
-            their games (W5) — until then a /natur/* link falls back to the door menu. */}
+            link redirect home; the release stage (PRD-04) deletes the gate. A /natur/* link to a game
+            that isn't built yet falls back to the door menu. */}
         <Route path="/natur" element={naturShown() ? <NaturSelection /> : <Navigate to="/" replace />} />
+        <Route path="/natur/dyr" element={naturShown() ? <HvorBorDyretGame /> : <Navigate to="/" replace />} />
         <Route path="/natur/*" element={<Navigate to={naturShown() ? '/natur' : '/'} replace />} />
 
         {/* Learning Routes */}

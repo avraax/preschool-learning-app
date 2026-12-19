@@ -1,0 +1,58 @@
+// Natur PRD-01 §7 guard 6 (the source half) + the game's wiring. `sortModel.test.ts` proves the
+// engine; it cannot see whether the board and the game USE it the way the rules say. Read as source,
+// comments stripped (a "why" comment naming the forbidden thing must never satisfy or break a guard).
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+
+const codeOf = (rel: string): string =>
+  readFileSync(new URL(rel, import.meta.url), 'utf8')
+    .replace(/\r\n/g, '\n')
+    .replace(/\/\*[\s\S]*?\*\//g, ' ')
+    .replace(/(^|[^:])\/\/.*$/gm, '$1')
+
+const board = codeOf('./sort/SortBoard.tsx')
+const game = codeOf('./dyr/HvorBorDyretGame.tsx')
+
+test('tap and drag reach the SAME resolve — exactly one call site in SortBoard', () => {
+  assert.equal((board.match(/\bresolve\(/g) ?? []).length, 1, 'SortBoard must call resolve( exactly once')
+  // Both gestures go through move(): the drop handler and the zone's tap.
+  assert.match(board, /if \(id\.startsWith\(ZONE_PREFIX\)\) move\(id\.slice\(ZONE_PREFIX\.length\)\)/)
+  assert.match(board, /onActivate=\{\(\) => move\(zone\.id\)\}/)
+  assert.ok(!/\bresolve\(/.test(game), 'the game must not resolve moves itself')
+})
+
+test('kidCollision, never closestCenter; a release over nothing springs back unscored', () => {
+  // The board's collision IS kidCollision, behind one tray rule (a release in the tray is no drop).
+  assert.match(board, /collisionDetection=\{collision\}/)
+  assert.match(board, /if \(p && tray && p\.y >= tray\.top\) return \[\]\n\s*return kidCollision\(args\)/)
+  assert.ok(!board.includes('closestCenter'))
+  assert.match(board, /if \(!e\.over\) return/)
+  assert.match(board, /strategy: MeasuringStrategy\.Always/)
+})
+
+test('the 2nd-miss why line is spoken from INSIDE the hint branch, never on every wrong move', () => {
+  const at = game.indexOf('if (result.hintNow) {')
+  assert.ok(at > 0, 'could not find the hint branch — re-point this guard')
+  const branch = game.slice(at, game.indexOf('\n      }', at))
+  assert.match(branch, /void audio\.speak\(naturDyrHintLine\(item\)\)/)
+  assert.match(branch, /setLitZones\(acceptingZones\(/)
+  assert.equal((game.match(/naturDyrHintLine\(/g) ?? []).length, 1, 'the why line has exactly one speaker')
+})
+
+test('a correct move sounds the ANIMAL (one press, one sound) and never awaits narration', () => {
+  assert.match(game, /sfx\.play\(`natur-\$\{soundCueOf\(item\)\}`\)/)
+  assert.ok(!/celebrateTier\('micro'\)/.test(game), "the micro tier plays `correct` — a second sound beside the animal's")
+  const handler = game.slice(game.indexOf('const onResolved'), game.indexOf('const animalImg'))
+  assert.ok(handler.length > 200, 'could not find onResolved')
+  assert.ok(!/await\s/.test(handler), 'onResolved must never await (narration or anything else)')
+  assert.match(handler, /later\(\(\) => advance\(false\), DWELL_CORRECT\(\)\)/)
+  assert.match(handler, /speechHoldMs\(audio\)/)
+})
+
+test('one animal = one task through the seam, at the round constant, identical at every level', () => {
+  assert.match(game, /useTaskRun\(\{ tasksInRound: HVOR_BOR_DYRET_TASKS, gameId: 'natur\.dyr' \}\)/)
+  assert.match(game, /window: HVOR_BOR_DYRET_TASKS/)
+  assert.equal((game.match(/run\.thenContinue\(/g) ?? []).length, 1)
+  assert.match(game, /useOccludeWorld\(\)/)
+})

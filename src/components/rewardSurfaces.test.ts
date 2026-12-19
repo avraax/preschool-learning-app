@@ -176,6 +176,7 @@ const SEAM_GAMES = [
   'components/krea/TegnMedMigGame.tsx',
   'components/krea/FarvelaegGame.tsx',
   'components/krea/PerlepladeGame.tsx',
+  'components/natur/dyr/HvorBorDyretGame.tsx',
 ]
 
 test('every game continues through the ceremony seam, exactly once (§W7.5)', () => {

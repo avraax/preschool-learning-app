@@ -1,0 +1,314 @@
+// Hvor bor dyret? (`natur.dyr`, Natur PRD-01) — drag each Danish animal home: skov · mose · sø ·
+// bondegård · strand · hav. The sort IS the lesson (classification); the feedback says WHY.
+//
+// Rules that live here (the engine's are in `sort/sortModel.ts`):
+//   • One active animal at a time, its NAME spoken when it becomes active ("Et egern") — vocabulary,
+//     never the habitat. A tap on it, or Hør igen, repeats the name.
+//   • Right home → the animal comes alive there and makes ITS sound (one press, one sound: the animal
+//     call IS the verdict, no marimba). One animal = one task with live XP; the ceremony fires at the
+//     seam. Wrong → spring-back cue; the 2nd miss on the same animal speaks its why line and lights the
+//     true home(s) (D6). No line on a correct move.
+//   • When the tray empties the placed animals leave together and a new tray comes; nothing
+//     accumulates across trays (progress shows in the world only as ambient density).
+//   • Never `await` narration in a drop handler: verdict → come-alive → `void speak` → a tracked fixed
+//     dwell → hold once for `speechHoldMs`.
+import React, { useEffect, useMemo, useRef, useState } from 'react'
+import { Box } from '@mui/material'
+import GameShell from '../../common/GameShell'
+import type { GuideReaction } from '../../common/ThemeMascot'
+import { useCelebration } from '../../common/CelebrationEffect'
+import { NaturRepeatButton } from '../../common/RepeatButton'
+import { useOccludeWorld } from '../../common/scene/worldOcclusion'
+import { SortBoard } from '../sort/SortBoard'
+import { HabitatPanorama } from './HabitatPanorama'
+import { acceptingZones, createRun, dealTray, firstTry, type ResolveResult, type SortRun, type SortState } from '../sort/sortModel'
+import { ANIMALS, HABITATS, HVOR_BOR_DYRET_TASKS, soundCueOf, NATUR_SOUND_CUES, type Animal, type Habitat } from '../../../config/natur/habitats'
+import { animalNameLine } from '../../../config/natur/naturPhrases'
+import { naturDyrHintLine } from '../../../config/hintLines'
+import { NATUR_DYR } from '../../../config/difficulty'
+import { naturAnimalArt, naturPanelArt } from '../../../assets/games/natur'
+import { useTaskRun } from '../../../hooks/useTaskRun'
+import { useDifficulty } from '../../../hooks/useDifficulty'
+import { useNeverFailHint } from '../../../hooks/useNeverFailHint'
+import { useReducedMotion } from '../../../hooks/useReducedMotion'
+import { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
+import { sfx, type SfxCue } from '../../../services/sfxClient'
+import { mascotBus } from '../../../services/mascotBus'
+import { DWELL_CORRECT, speechHoldMs } from '../../../theme/motion'
+import { PHONE_LANDSCAPE } from '../../../theme/phoneMedia'
+
+type AnimalItem = Animal & { homes: readonly Habitat[] }
+
+/** How long the placed animals take to leave before the next tray slides in. */
+const TRAY_SWAP_MS = 650
+
+const HvorBorDyretGame: React.FC = () => {
+  useOccludeWorld() // the panorama covers the whole world — stop drawing it underneath
+  const reduce = useReducedMotion()
+  const level = useDifficulty('natur')
+  const tuning = NATUR_DYR[level]
+  const audio = useSimplifiedAudioHook({ componentId: 'HvorBorDyretGame', autoInitialize: false })
+  const run = useTaskRun({ tasksInRound: HVOR_BOR_DYRET_TASKS, gameId: 'natur.dyr' })
+  const { celebrateTier, showCelebration, celebrationIntensity, celebrationDuration, stopCelebration } = useCelebration()
+  // The never-fail hint's glow state. WHEN it trips is the engine's (`hintNow` at exactly the 2nd miss
+  // of an item — sortModel.ts), so the hook is only the shared "what is lit" state + reset.
+  const { hint: litZones, setHint: setLitZones, reset: resetHint } = useNeverFailHint<string[]>()
+
+  // The board is rebuilt when the level changes (habitats, pool and tray all move with it).
+  const board: SortRun<AnimalItem> = useMemo(
+    () => createRun({ pool: ANIMALS as AnimalItem[], zones: tuning.habitats.map((id) => ({ id })), traySize: tuning.tray, window: HVOR_BOR_DYRET_TASKS }),
+    [tuning],
+  )
+  const [state, setState] = useState<SortState<AnimalItem>>(() => dealTray(board))
+  const [gameReady, setGameReady] = useState(false)
+  const [leaving, setLeaving] = useState(false)
+  const [shakeZone, setShakeZone] = useState<string | null>(null)
+  const [justPlaced, setJustPlaced] = useState<string | null>(null)
+  const [guideReaction, setGuideReaction] = useState<GuideReaction>(null)
+
+  const isAdvancing = useRef(false)
+  const timers = useRef<Array<ReturnType<typeof setTimeout>>>([])
+  const mounted = useRef(true)
+  const welcomeDone = useRef(false)
+  const lastNamed = useRef<string | null>(null)
+  // Set by ANY child action. The welcome's own follow-up (the first name) must never speak after it:
+  // it would cut off whatever the action started — measured cutting the why line off after 0.47 s.
+  const interacted = useRef(false)
+  const later = (fn: () => void, ms: number) => { timers.current.push(setTimeout(() => { if (mounted.current) fn() }, ms)) }
+
+  useEffect(() => {
+    mounted.current = true
+    return () => { mounted.current = false; timers.current.forEach(clearTimeout); timers.current = [] }
+  }, [])
+
+  // The animal sounds are lazy cues (they only matter here) — start loading them now.
+  useEffect(() => { sfx.warm(NATUR_SOUND_CUES.map((c): SfxCue => `natur-${c}`)) }, [])
+
+  // A level change rebuilds the board; deal a fresh tray from it (skips the first render).
+  const firstBoard = useRef(board)
+  useEffect(() => {
+    if (firstBoard.current === board) return
+    firstBoard.current = board
+    isAdvancing.current = false
+    resetHint()
+    setState(dealTray(board))
+  }, [board, resetHint])
+
+  const active = state.active >= 0 ? state.tray[state.active] : null
+
+  const speakName = (a: Animal) => {
+    lastNamed.current = a.id
+    audio.updateUserInteraction()
+    void audio.speak(animalNameLine(a)).catch(() => {})
+  }
+
+  // Welcome, then the first animal's name. The board is visible and answerable at once (game-dev rule
+  // 1–2); the welcome is not awaited by anything the child does.
+  useEffect(() => {
+    setGameReady(true)
+    if (!audio.isAudioReady || welcomeDone.current) return
+    welcomeDone.current = true
+    void (async () => {
+      try { await audio.playGameWelcome('naturdyr') } catch { /* ignore */ }
+      const a = active
+      if (mounted.current && a && !interacted.current && lastNamed.current === null) speakName(a)
+    })()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [audio.isAudioReady])
+
+  // Every later active animal says its name when it becomes active (a new name cancels the last:
+  // one audio at a time, no queue).
+  useEffect(() => {
+    if (!active || !welcomeDone.current || lastNamed.current === active.id) return
+    if (lastNamed.current === null && !interacted.current) return // the welcome path names the very first one
+    speakName(active)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [active?.id])
+
+  const reactGuide = (r: GuideReaction) => { setGuideReaction(r); later(() => setGuideReaction(null), 1100) }
+
+  const nextTray = () => {
+    setLeaving(true)
+    later(() => {
+      setLeaving(false)
+      setJustPlaced(null)
+      resetHint()
+      const s = dealTray(board)
+      setState(s)
+      isAdvancing.current = false
+      const a = s.tray[0]
+      if (a) speakName(a)
+    }, reduce ? 200 : TRAY_SWAP_MS)
+  }
+
+  const onResolved = (result: ResolveResult<AnimalItem>, item: AnimalItem, zone: { id: string }) => {
+    if (isAdvancing.current) return
+    interacted.current = true
+    audio.updateUserInteraction()
+    if (result.verdict === 'wrong') {
+      // One press, one sound: the spring-back cue is the verdict. The 2nd miss names WHY and lights home.
+      sfx.play('spring-back')
+      setState(result.state)
+      setShakeZone(zone.id)
+      later(() => setShakeZone(null), 450)
+      reactGuide('think')
+      if (result.hintNow) {
+        setLitZones(acceptingZones(board, result.state).map((z) => z.id))
+        mascotBus.emit('hint')
+        void audio.speak(naturDyrHintLine(item)).catch(() => {})
+      }
+      return
+    }
+    // Correct: the verdict, then the come-alive, then the animal's own sound — synchronously.
+    isAdvancing.current = true
+    const wasFirstTry = firstTry(result.state, item.id)
+    setState(result.state)
+    setLitZones(null)
+    setJustPlaced(item.id)
+    audio.cancelCurrentAudio()
+    sfx.play(`natur-${soundCueOf(item)}`)
+    reactGuide('cheer')
+    const advance = (held: boolean) => {
+      const hold = held ? 0 : speechHoldMs(audio)
+      if (hold) { later(() => advance(true), hold); return }
+      stopCelebration()
+      // THE SEAM: one animal = one task; a crossing plays the ceremony before the board moves on.
+      const r = run.completeTask(wasFirstTry)
+      if (r.streak > 0 && r.streak % 3 === 0 && !r.crossedLevel) {
+        celebrateTier('streak')
+        mascotBus.emit('streak')
+      }
+      run.thenContinue(() => {
+        if (!mounted.current) return
+        resetHint()
+        if (result.state.trayDone) nextTray()
+        else isAdvancing.current = false
+      })
+    }
+    later(() => advance(false), DWELL_CORRECT())
+  }
+
+  const animalImg = (a: Animal, size: string) => (
+    <Box
+      component="img"
+      src={naturAnimalArt[a.id]}
+      alt={a.name}
+      draggable={false}
+      sx={{ width: size, height: size, objectFit: 'contain', display: 'block', pointerEvents: 'none', userSelect: 'none', filter: 'drop-shadow(0 6px 8px rgba(0,0,0,0.25))' }}
+    />
+  )
+
+  const placedIn = (habitat: string) =>
+    state.placed.filter((p) => p.zoneId === habitat).map((p) => state.tray.find((a) => a.id === p.itemId)!).filter(Boolean)
+
+  return (
+    <GameShell
+      categoryId="natur"
+      title="Hvor bor dyret?"
+      fullBleed
+      // The panorama is a LIGHT painted scene on every skin, so the dark skins' white header text would vanish.
+      lightScene
+      guide={false}
+      guideReaction={guideReaction}
+      celebration={{ show: showCelebration, intensity: celebrationIntensity, duration: celebrationDuration, onComplete: stopCelebration }}
+    >
+      <Box data-natur-board sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', bgcolor: '#C9C3A0' }}>
+        <SortBoard<AnimalItem>
+          run={board}
+          state={state}
+          enabled={gameReady && !leaving}
+          onResolved={onResolved}
+          onPickUp={() => { audio.cancelCurrentAudio(); sfx.play('pick-up') }}
+          onItemTap={(a) => { interacted.current = true; speakName(a) }}
+          renderZone={(zone, { over }) => (
+            <HabitatPanorama
+              panel={naturPanelArt[zone.id]}
+              name={zone.id}
+              glowing={!!litZones?.includes(zone.id)}
+              over={over}
+              shake={shakeZone === zone.id}
+              reduce={reduce}
+            >
+              {/* The placed animals sit in the lower part of their home, on a SIBLING layer. */}
+              <Box
+                sx={{
+                  position: 'relative',
+                  display: 'flex',
+                  flexWrap: 'wrap',
+                  justifyContent: 'center',
+                  alignItems: 'flex-end',
+                  gap: '4px',
+                  px: '6%',
+                  pb: '6%',
+                  minHeight: '30%',
+                  transition: reduce ? 'opacity 0.2s' : 'opacity 0.5s ease, transform 0.6s ease',
+                  opacity: leaving ? 0 : 1,
+                  transform: leaving && !reduce ? 'translateX(28px)' : 'none',
+                }}
+              >
+                {placedIn(zone.id).map((a) => (
+                  <Box
+                    key={a.id}
+                    data-placed={a.id}
+                    sx={{
+                      '@keyframes naturHop': {
+                        '0%': { transform: 'translateY(0) scale(0.6)', opacity: 0 },
+                        '45%': { transform: 'translateY(-22px) scale(1.06)', opacity: 1 },
+                        '70%': { transform: 'translateY(0) scale(0.97)' },
+                        '85%': { transform: 'translateY(-6px) scale(1.01)' },
+                        '100%': { transform: 'translateY(0) scale(1)', opacity: 1 },
+                      },
+                      '@keyframes naturFadeIn': { from: { opacity: 0 }, to: { opacity: 1 } },
+                      animation: justPlaced === a.id ? (reduce ? 'naturFadeIn 0.3s ease-out' : 'naturHop 1.1s ease-out') : 'none',
+                    }}
+                  >
+                    {animalImg(a, 'clamp(56px, min(11vh, 9vw), 120px)')}
+                  </Box>
+                ))}
+              </Box>
+            </HabitatPanorama>
+          )}
+          renderItem={(a, { active: isActive }) =>
+            animalImg(a, isActive ? 'clamp(84px, 17vh, 150px)' : 'clamp(44px, 8vh, 72px)')
+          }
+          renderTray={(activeNode, waiting) => (
+            <Box
+              data-natur-tray
+              sx={{
+                flex: '0 0 auto',
+                position: 'relative',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                gap: { xs: 1.5, md: 3 },
+                height: 'clamp(112px, 22vh, 190px)',
+                pb: 'env(safe-area-inset-bottom)',
+                px: 'max(12px, env(safe-area-inset-left))',
+                background: 'linear-gradient(180deg, rgba(244,236,214,0.92) 0%, rgba(226,212,178,0.98) 100%)',
+                boxShadow: '0 -6px 18px rgba(60,40,10,0.18)',
+                borderTop: '3px solid rgba(255,255,255,0.7)',
+                [PHONE_LANDSCAPE]: { height: '96px' },
+                transition: reduce ? 'opacity 0.2s' : 'opacity 0.35s ease',
+                opacity: leaving ? 0.4 : 1,
+              }}
+            >
+              <Box sx={{ position: 'absolute', left: 'max(12px, env(safe-area-inset-left))', top: '50%', transform: 'translateY(-50%)' }}>
+                <NaturRepeatButton onClick={() => { interacted.current = true; if (active) speakName(active) }} disabled={!active} />
+              </Box>
+              <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: { xs: 1.5, md: 3 } }}>
+                {activeNode}
+                <Box sx={{ display: 'flex', gap: 1, opacity: 0.75 }}>{waiting}</Box>
+              </Box>
+            </Box>
+          )}
+        />
+        {/* Habitat names for the adult reading along (aria), never spoken as a giveaway. */}
+        <Box component="span" sx={{ position: 'absolute', width: 1, height: 1, overflow: 'hidden', clip: 'rect(0 0 0 0)' }}>
+          {tuning.habitats.map((h) => HABITATS[h].name).join(', ')}
+        </Box>
+      </Box>
+    </GameShell>
+  )
+}
+
+export default HvorBorDyretGame

@@ -28,7 +28,8 @@ const codeOf = (rel: string): string =>
     .replace(/\/\*[\s\S]*?\*\//g, ' ')
     .replace(/(^|[^:])\/\/.*$/gm, '$1')
 
-const SECTIONS = ['alphabet', 'math', 'farver', 'english', 'ordleg', 'krea', 'natur']
+// Natur's games live one level down (`natur/dyr/…`), beside the shared sort engine.
+const SECTIONS = ['alphabet', 'math', 'farver', 'english', 'ordleg', 'krea', 'natur', 'natur/dyr']
 const sectionFiles = (): string[] =>
   SECTIONS.flatMap((dir) =>
     readdirSync(path.join(SRC, 'components', dir))
@@ -71,7 +72,8 @@ test('EVERY hint line is already prebaked — a hint never reaches live Azure', 
   // Game Depth PRD-01 W7: Bogstav Quiz's 28 → 59 (every picture a letter can show has its own hint).
   // Game Depth W2: Hvilken Farve? 19 → 29 (the ten canonical new renders).
   // Harbour PRD-01: + 100 for Fyld Båden ("Fyld båden med {tal}", 1–100).
-  assert.equal(checked, 59 + 100 + 100 + 218 + 74 + 74 + 29 + 22, `checked ${checked} hint lines`)
+  // Natur PRD-01: + 31 for Hvor bor dyret? (one why line per animal).
+  assert.equal(checked, 31 + 59 + 100 + 100 + 218 + 74 + 74 + 29 + 22, `checked ${checked} hint lines`)
 })
 
 test('the lines are the SAME builders the app speaks, not lookalikes', () => {
