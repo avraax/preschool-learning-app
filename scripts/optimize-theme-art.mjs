@@ -842,6 +842,65 @@ async function optimizeDoors() {
   console.log(`  ${'letters'.padEnd(14)} → icons/letters.webp  ${String(kb((await stat(outPath)).size)).padStart(4)} KB`)
 }
 
+// Natur PRD-01 W4 — Hvor bor dyret?. art-src/natur/<animal id>.webp (green screen, the owner's
+// Gemini renders, picked takes named by id), icon-door / icon-dyr, and panels/<habitat>.webp (opaque
+// scenery, 2:3). The 14 animals that already ship as reward renders are RE-TRIMMED from the
+// highest-resolution approved source — never re-keyed (real alpha, no screen left).
+const NATUR_OUT = join(ROOT, 'src', 'assets', 'games', 'natur')
+// The tray's active animal is the biggest use (~160 CSS px on an iPad, 2× DPR) — 512 covers it.
+const NATUR_SIZE = 512
+const NATUR_FILL = 0.88
+// Measured green-excess histograms (W4, 2026-12-19): the pike's olive body reaches ~30 and the door
+// icon's leaf ~50, both far under the screen's 240+, so the thresholds go into that valley. Everything
+// else measured ≤ 3% of subject pixels above the default `faint` (edge halo only) — defaults hold.
+const NATUR_KEY_OVERRIDES = {
+  gedde: { vivid: 150, faint: 60, despill: 50 },
+  'icon-door': { vivid: 150, faint: 90, despill: 80, darkScreenMax: 9 },
+}
+const NATUR_REUSE = {
+  // animal id → the approved, already-keyed source (the biggest one that exists)
+  raev: 'games/ordleg/raev', ko: 'games/english/cow', gris: 'games/english/pig', hest: 'games/english/horse',
+  hval: 'games/farver/whale',
+  ugle: 'rewards/sk-ugle', faar: 'rewards/dyr-faar', hoene: 'rewards/sk-hoene', delfin: 'rewards/hav-delfin',
+  blaeksprutte: 'rewards/hav-blaeksprutte', sael: 'rewards/hav-sael', krabbe: 'rewards/hav-krabbe',
+  musling: 'rewards/hav-musling', svane: 'rewards/sk-svane',
+}
+async function optimizeNatur() {
+  const srcDir = join(SRC_ROOT, 'natur')
+  if (!existsSync(srcDir)) {
+    console.error('! no art-src/natur — skipping')
+    return
+  }
+  await mkdir(join(NATUR_OUT, 'panels'), { recursive: true })
+  console.log('\n=== natur ===')
+  const files = (await readdir(srcDir)).filter((f) => /\.(png|jpe?g|webp)$/i.test(f))
+  for (const file of files) {
+    const id = basename(file, extname(file)).toLowerCase()
+    const override = NATUR_KEY_OVERRIDES[id]
+    let outPath
+    if (id === 'icon-door') outPath = join(ROOT, 'src', 'assets', 'themes', 'icons', 'natur.webp')
+    else if (id === 'icon-dyr') outPath = join(ROOT, 'src', 'assets', 'themes', 'icons', 'games', 'natur.dyr.webp')
+    else outPath = join(NATUR_OUT, `${id}.webp`)
+    const icon = id.startsWith('icon-')
+    await greenKeySprite(join(srcDir, file), outPath, icon ? { size: 512, fill: UI_FILL, ...override } : { size: NATUR_SIZE, fill: NATUR_FILL, ...override })
+    console.log(`  ${id.padEnd(14)} → ${basename(outPath)}  ${String(kb((await stat(outPath)).size)).padStart(4)} KB${override ? ' [override]' : ''}`)
+  }
+  for (const [id, rel] of Object.entries(NATUR_REUSE)) {
+    const src = join(ROOT, 'src', 'assets', `${rel}.webp`)
+    if (!existsSync(src)) throw new Error(`natur reuse ${id}: missing ${rel}.webp`)
+    const outPath = join(NATUR_OUT, `${id}.webp`)
+    await retrimSprite(src, outPath, { size: NATUR_SIZE, fill: NATUR_FILL })
+    console.log(`  ${id.padEnd(14)} → ${id}.webp  ${String(kb((await stat(outPath)).size)).padStart(4)} KB [re-trimmed from ${rel}]`)
+  }
+  // Panels: opaque scenery, kept at the render's own size (no upscale), plain WebP.
+  for (const file of (await readdir(join(srcDir, 'panels'))).filter((f) => /\.(png|jpe?g|webp)$/i.test(f))) {
+    const id = basename(file, extname(file)).toLowerCase()
+    const outPath = join(NATUR_OUT, 'panels', `${id}.webp`)
+    await sharp(join(srcDir, 'panels', file)).webp({ quality: 84, effort: 6 }).toFile(outPath)
+    console.log(`  panel ${id.padEnd(8)} → panels/${id}.webp  ${String(kb((await stat(outPath)).size)).padStart(4)} KB`)
+  }
+}
+
 const args = process.argv.slice(2)
 const themes = args.length ? args : await readdir(SRC_ROOT)
 
@@ -876,6 +935,10 @@ for (const id of themes) {
   }
   if (id === 'doors') {
     await optimizeDoors()
+    continue
+  }
+  if (id === 'natur') {
+    await optimizeNatur()
     continue
   }
   if (!(await stat(join(SRC_ROOT, id)).then((s) => s.isDirectory()).catch(() => false))) continue

@@ -77,7 +77,7 @@ export const ANIMALS: readonly Animal[] = [
   { id: 'krabbe', name: 'krabbe', article: 'en', definite: 'Krabben', homes: ['hav', 'strand'], reason: 'Den kravler sidelæns mellem stenene.', sound: home('strand'), reuse: 'hav-krabbe' },
   { id: 'musling', name: 'musling', article: 'en', definite: 'Muslingen', homes: ['hav', 'strand'], reason: 'Den sidder fast på stenene i vandet.', sound: home('strand'), reuse: 'hav-musling' },
   { id: 'maage', name: 'måge', article: 'en', definite: 'Mågen', homes: ['strand', 'hav'], reason: 'Den flyver over vandet og fanger fisk.', sound: call },
-  { id: 'strandskade', name: 'strandskade', article: 'en', definite: 'Strandskaden', homes: ['strand'], reason: 'Den leder efter muslinger i sandet.', sound: call },
+  { id: 'strandskade', name: 'strandskade', article: 'en', definite: 'Strandskaden', homes: ['strand'], reason: 'Den leder efter muslinger i sandet.', sound: home('strand') }, // no usable CC0 oystercatcher call (W4 search, 2026-12-19)
   { id: 'svane', name: 'svane', article: 'en', definite: 'Svanen', homes: ['soe'], reason: 'Den svømmer på søen og spiser planter i vandet.', sound: call, reuse: 'sk-svane' },
   { id: 'gedde', name: 'gedde', article: 'en', definite: 'Gedden', homes: ['soe'], reason: 'Den svømmer i det ferske vand i søen.', sound: home('soe') },
   { id: 'haletudse', name: 'haletudse', article: 'en', definite: 'Haletudsen', homes: ['soe', 'mose'], reason: 'Den svømmer i vandet, til den bliver en frø.', sound: home('soe') },
@@ -86,6 +86,16 @@ export const ANIMALS: readonly Animal[] = [
   { id: 'trane', name: 'trane', article: 'en', definite: 'Tranen', homes: ['mose'], reason: 'Den går på lange ben i den våde mose.', sound: call },
   { id: 'salamander', name: 'vandsalamander', article: 'en', definite: 'Vandsalamanderen', homes: ['mose', 'soe'], reason: 'Den lægger sine æg i små vandhuller.', sound: home('mose') },
 ]
+
+/**
+ * The SFX cue an animal plays when it lands home (D10): its own call, or its home's sound. The cue ids
+ * name the files `public/sounds/ui/natur-<cue>.mp3` (baked by `scripts/fetch-natur-sfx.mjs`).
+ */
+export const soundCueOf = (a: Animal): string =>
+  a.sound.kind === 'animal' ? a.id : `habitat-${a.sound.habitat}`
+
+/** Every Natur sound the game can play — the coverage guard holds each to a shipped file. */
+export const NATUR_SOUND_CUES: readonly string[] = [...new Set(ANIMALS.map(soundCueOf))]
 
 /** The animal ids, in table order — the art-coverage guard reads the directory against this. */
 export const ANIMAL_IDS: readonly string[] = ANIMALS.map((a) => a.id)

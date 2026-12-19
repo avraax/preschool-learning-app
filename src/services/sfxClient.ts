@@ -1,6 +1,7 @@
 import { Howl, Howler } from 'howler'
 import { progressStore } from './progressStore'
 import { guardHowlCleanBuffer } from './howlerGuard'
+import { NATUR_SOUND_CUES } from '../config/natur/habitats'
 
 // Patch Howler's iOS _cleanBuffer crash once, at module load, before any Howl is built (see
 // howlerGuard.ts for the full rationale).
@@ -74,6 +75,9 @@ export type SfxCue =
   | 'block-place'
   | 'block-remove'
   | 'block-back'
+  // Hvor bor dyret? (Natur PRD-01 D10): one recorded CC0 animal call or habitat sound per id in
+  // NATUR_SOUND_CUES (`natur-ko`, `natur-habitat-hav`…), baked to -22 LUFS by scripts/fetch-natur-sfx.mjs.
+  | `natur-${string}`
 
 // New drag/game cues (pick-up/spring-back/chomp/match) reuse curated files for now (real sound,
 // distinct cue names); swap to dedicated files when available — missing files degrade to silence.
@@ -124,11 +128,17 @@ const CUE_FILES: Record<SfxCue, string> = {
   'block-place': '/sounds/ui/block-place.mp3',
   'block-remove': '/sounds/ui/block-remove.mp3',
   'block-back': '/sounds/ui/block-back.mp3',
+  ...Object.fromEntries(NATUR_SOUND_CUES.map((c) => [`natur-${c}`, `/sounds/ui/natur-${c}.mp3`])),
 }
 
 // Not part of the first-gesture preload: a 40 s bed is ~320 KB and ~5 MB decoded, and only Fyld Båden
 // plays these — they load when that game first asks for them.
-const LAZY_CUES: ReadonlySet<SfxCue> = new Set<SfxCue>(['harbour-ambience', 'boat-motor'])
+// The ~25 Natur animal sounds (~17 KB each) only matter inside Hvor bor dyret?, which warms them itself.
+const LAZY_CUES: ReadonlySet<SfxCue> = new Set<SfxCue>([
+  'harbour-ambience',
+  'boat-motor',
+  ...NATUR_SOUND_CUES.map((c): SfxCue => `natur-${c}`),
+])
 
 // Per-cue base volume — keep cues subtle so they don't fight narration.
 // The answer + travel files (bake-ui-sounds.mjs) measure correct -21.9 / wrong -27.5 / tap -28.3 /
@@ -253,6 +263,11 @@ class SfxClient {
     if (this.preloaded) return
     this.preloaded = true
     ;(Object.keys(CUE_FILES) as SfxCue[]).filter((cue) => !LAZY_CUES.has(cue)).forEach((cue) => this.getHowl(cue))
+  }
+
+  /** Start loading lazy cues now (a game's own sounds, on mount) so the first play isn't late. */
+  warm(cues: readonly SfxCue[]): void {
+    for (const cue of cues) this.getHowl(cue)
   }
 
   play(cue: SfxCue, opts: PlayOptions = {}): void {
