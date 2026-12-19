@@ -28,8 +28,15 @@ export const animalWhyLine = (a: Animal): string => {
   return `${a.definite} bor ${where}. ${a.reason}`
 }
 
-/** The game's welcome title — the menu tile's title (`categoryThemes.ts`), spoken on arrival. */
+/** The menu tile's title (`categoryThemes.ts`). */
 export const HVOR_BOR_DYRET_TITLE = 'Hvor bor dyret?'
+
+/**
+ * The game's spoken INTRO — said on arrival AND by every press of Hør igen, word for word the same line
+ * (owner, 2026-12-19): the question plus what to do. "Træk" names the drag; a tap works too, and needs
+ * no words. `GAME_WELCOME_MESSAGES.naturdyr` (SimplifiedAudioController) holds this exact string.
+ */
+export const HVOR_BOR_DYRET_INTRO = 'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.'
 
 /** Every Natur line, for the enumerator. A superset is safe; a subset is not. */
 export const allNaturLines = (): string[] => [

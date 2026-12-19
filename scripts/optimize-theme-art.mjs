@@ -860,7 +860,8 @@ const NATUR_KEY_OVERRIDES = {
 const NATUR_REUSE = {
   // animal id → the approved, already-keyed source (the biggest one that exists)
   raev: 'games/ordleg/raev', ko: 'games/english/cow', gris: 'games/english/pig', hest: 'games/english/horse',
-  hval: 'games/farver/whale',
+  hval: 'games/farver/whale', ulv: 'games/ordleg/ulv', kylling: 'games/farver/chick', haj: 'games/ordleg/haj',
+  myre: 'rewards/sk-myre',
   ugle: 'rewards/sk-ugle', faar: 'rewards/dyr-faar', hoene: 'rewards/sk-hoene', delfin: 'rewards/hav-delfin',
   // sael + svane are NOT reused any more: both stickers were cut at a waterline (ragged bottoms on the
   // cream tray) — own whole-body renders since batch K, 2026-12-19.

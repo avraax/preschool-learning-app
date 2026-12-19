@@ -26,7 +26,7 @@ import { HabitatCard } from './HabitatCard'
 import { cardGrid } from './cardGrid'
 import { acceptingZones, createRun, dealTray, firstTry, type ResolveResult, type SortRun, type SortState } from '../sort/sortModel'
 import { ANIMALS, HABITATS, HVOR_BOR_DYRET_TASKS, soundCueOf, NATUR_SOUND_CUES, worldScaleOf, type Animal, type Habitat } from '../../../config/natur/habitats'
-import { animalHomeLine, animalQuestionLine } from '../../../config/natur/naturPhrases'
+import { HVOR_BOR_DYRET_INTRO, animalHomeLine, animalQuestionLine } from '../../../config/natur/naturPhrases'
 import { naturDyrHintLine } from '../../../config/hintLines'
 import { NATUR_DYR } from '../../../config/difficulty'
 import { naturAnimalArt, naturPanelArt } from '../../../assets/games/natur'
@@ -221,14 +221,20 @@ const HvorBorDyretGame: React.FC = () => {
   const [field, setField] = useState({ w: 0, h: 0 })
   useLayoutEffect(() => {
     const el = zonesRef.current
-    if (!el || typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(() => {
+    if (!el) return
+    const measure = () => {
       const cs = getComputedStyle(el)
       setField({
         w: el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
         h: el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom),
       })
-    })
+    }
+    // Measured SYNCHRONOUSLY before the first paint (a layout effect's setState re-renders before the
+    // browser paints) — waiting for the observer's first callback painted one frame of the unmeasured
+    // fallback, all cards in one tall row, before they snapped into the grid (owner, 2026-12-19).
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(measure)
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -394,7 +400,16 @@ const HvorBorDyretGame: React.FC = () => {
             >
               {/* In flow, not absolute: the animal row centres in what is LEFT, so it can never run under it. */}
               <Box sx={{ flex: '0 0 auto' }}>
-                <NaturRepeatButton onClick={() => { interacted.current = true; if (active) speakQuestion(active) }} disabled={!active} />
+                {/* Hør igen repeats the game's INTRO — the same line the arrival speaks (owner, 2026-12-19);
+                    the per-animal question belongs to a tap on the animal itself. */}
+                <NaturRepeatButton
+                  onClick={() => {
+                    interacted.current = true
+                    audio.updateUserInteraction()
+                    void audio.speak(HVOR_BOR_DYRET_INTRO).catch(() => {})
+                  }}
+                  disabled={false}
+                />
               </Box>
               <Box sx={{ flex: '1 1 auto', minWidth: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', [PHONE_LANDSCAPE]: { gap: '8px' }, [PHONE_PORTRAIT]: { flex: '0 0 auto', width: '100%', gap: '8px' } }}>
                 {activeNode}

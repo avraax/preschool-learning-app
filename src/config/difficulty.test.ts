@@ -660,6 +660,7 @@ test('NATUR_DYR: the owner\'s habitats per level, land-to-sea, and every pool �
   const letPool = animalPool(NATUR_DYR.let.habitats)
   assert.deepEqual(
     ['skov', 'bondegaard', 'hav'].map((h) => letPool.filter((a) => a.homes.includes(h as 'skov')).length),
-    [7, 6, 10],
+    // + ulv, myre (skov), kylling (bondegård), haj (hav) — owner 2026-12-19.
+    [9, 7, 11],
   )
 })

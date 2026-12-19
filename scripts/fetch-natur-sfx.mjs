@@ -44,7 +44,7 @@ const QUERIES = {
   ko: ['cow moo', 'cow'], gris: ['pig oink', 'pig grunt', 'pig'], faar: ['sheep baa', 'sheep'], hest: ['horse neigh', 'horse whinny'],
   hoene: ['hen clucking', 'chicken cluck', 'hen'], ged: ['goat bleat', 'goat'], hval: ['whale song', 'whale', 'humpback whale', 'whale call'],
   delfin: ['dolphin', 'dolphin whistle', 'dolphins', 'dolphin echolocation', 'porpoise'], sael: ['seal bark', 'seal', 'sea lion', 'grey seal', 'harbor seal', 'seal colony'], maage: ['seagull call', 'seagull', 'gull'],
-  strandskade: ['oystercatcher', 'Haematopus ostralegus', 'shorebird', 'wader bird', 'redshank', 'curlew'], svane: ['swan', 'swan wings'], froe: ['frog croak', 'frog'],
+  strandskade: ['oystercatcher', 'Haematopus ostralegus', 'shorebird', 'wader bird', 'redshank', 'curlew'], svane: ['swan', 'swan wings'], ulv: ['wolf howl', 'wolf'], kylling: ['chick peep', 'chicks chirping', 'baby chicken'], froe: ['frog croak', 'frog'],
   guldsmed: ['dragonfly', 'insect wings', 'insect buzz', 'flying insect', 'bee buzz', 'fly buzzing'], trane: ['common crane', 'Grus grus', 'crane bird', 'cranes calling', 'cranes flying'],
   'habitat-skov': ['leaves rustle', 'forest footsteps leaves'], 'habitat-hav': ['underwater bubbles', 'bubbles water'],
   'habitat-strand': ['waves pebbles', 'small waves', 'beach waves', 'shore waves', 'waves lapping', 'gentle waves', 'sea shore'], 'habitat-soe': ['water plop', 'water splash'],

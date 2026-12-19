@@ -70,3 +70,12 @@ test('a tray animal asks "Hvor bor …?"; a sitting animal says where it lives �
   assert.match(placed, /animalHomeLine\(a, zone\.id as Habitat\)/)
   assert.match(game, /onClick=\{isActive \? undefined : \(\) => \{ interacted\.current = true; speakQuestion\(a\) \}\}/)
 })
+
+// Owner, 2026-12-19: Hør igen always repeats the game's own question; and the card grid is measured
+// before the first paint (no frame of the unmeasured one-row fallback).
+test('Hør igen says the game intro; the grid is measured synchronously on mount', () => {
+  const btn = game.slice(game.indexOf('<NaturRepeatButton'), game.indexOf('/>', game.indexOf('<NaturRepeatButton')))
+  assert.match(btn, /void audio\.speak\(HVOR_BOR_DYRET_INTRO\)/)
+  assert.ok(!/speakQuestion/.test(btn), 'Hør igen must not ask about the active animal')
+  assert.match(game, /useLayoutEffect\(\(\) => \{[\s\S]*?measure\(\)\n\s*if \(typeof ResizeObserver/)
+})

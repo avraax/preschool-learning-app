@@ -61,7 +61,7 @@ export const WELCOME_TITLES = [
   'Stav Ordet', 'Sammenlign Tal', 'Vendespil', 'Farver', 'Farvejagt', 'Ram Farven',
   'Lær Farver', 'Hvilken Farve?', 'Nuancer', 'Lyt og Find', 'Find det Engelske Ord',
   'Læs Ordet', 'Hvad Mangler?', 'Fyld Båden', 'Fri Tegning', 'Tegn med Mig', 'Farvelæg', 'Perleplade', 'Byggeklodser',
-  'Hvor bor dyret?',
+  'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.',
 ]
 
 /**

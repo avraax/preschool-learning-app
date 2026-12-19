@@ -60,15 +60,21 @@ export const ANIMALS: readonly Animal[] = [
   { id: 'raev', name: 'ræv', article: 'en', definite: 'Ræven', homes: ['skov'], reason: 'Den graver sin hule mellem træerne.', sound: call, reuse: 'dyr-raev' },
   { id: 'graevling', name: 'grævling', article: 'en', definite: 'Grævlingen', homes: ['skov'], reason: 'Den graver lange gange under skoven.', sound: home('skov') },
   { id: 'ugle', name: 'ugle', article: 'en', definite: 'Uglen', homes: ['skov'], reason: 'Den sidder i træerne og jager om natten.', sound: call, reuse: 'sk-ugle' },
+  // + ulv, myre, kylling, haj (owner, 2026-12-19: more variety from art already in the app — each with
+  // ONE clear Danish home; pets, mice, bees, butterflies, the bear and the duck stay out).
+  { id: 'ulv', name: 'ulv', article: 'en', definite: 'Ulven', homes: ['skov'], reason: 'Den lever i de store skove og løber i flok.', sound: call, reuse: 'ordleg/ulv' },
+  { id: 'myre', name: 'myre', article: 'en', definite: 'Myren', homes: ['skov'], reason: 'Den bygger en stor myretue af nåle og blade.', sound: home('skov'), reuse: 'sk-myre' },
   { id: 'spaette', name: 'spætte', article: 'en', definite: 'Spætten', homes: ['skov'], reason: 'Den hakker huller i træerne.', sound: call },
   { id: 'ko', name: 'ko', article: 'en', definite: 'Koen', homes: ['bondegaard'], reason: 'Landmanden malker den og passer den.', sound: call, reuse: 'dyr-ko' },
   { id: 'gris', name: 'gris', article: 'en', definite: 'Grisen', homes: ['bondegaard'], reason: 'Landmanden giver den mad i stalden.', sound: call, reuse: 'dyr-gris' },
   { id: 'faar', name: 'får', article: 'et', definite: 'Fåret', homes: ['bondegaard'], reason: 'Landmanden klipper dets uld.', sound: call, reuse: 'dyr-faar' },
   { id: 'hest', name: 'hest', article: 'en', definite: 'Hesten', homes: ['bondegaard'], reason: 'Den står i stalden, og landmanden passer den.', sound: call, reuse: 'dyr-hest' },
   { id: 'hoene', name: 'høne', article: 'en', definite: 'Hønen', homes: ['bondegaard'], reason: 'Den lægger æg i hønsehuset.', sound: call, reuse: 'sk-hoene' },
+  { id: 'kylling', name: 'kylling', article: 'en', definite: 'Kyllingen', homes: ['bondegaard'], reason: 'Den kommer ud af et æg i hønsehuset.', sound: call, reuse: 'farver/chick' },
   { id: 'ged', name: 'ged', article: 'en', definite: 'Geden', homes: ['bondegaard'], reason: 'Den bor i en fold, og landmanden passer den.', sound: call },
   { id: 'hval', name: 'hval', article: 'en', definite: 'Hvalen', homes: ['hav'], reason: 'Den er så stor, at den kun kan svømme i havet.', sound: call, reuse: 'hav-hval' },
   { id: 'delfin', name: 'delfin', article: 'en', definite: 'Delfinen', homes: ['hav'], reason: 'Den svømmer hurtigt i de store bølger.', sound: call, reuse: 'hav-delfin' },
+  { id: 'haj', name: 'haj', article: 'en', definite: 'Hajen', homes: ['hav'], reason: 'Den svømmer langt ude i det dybe hav.', sound: home('hav'), reuse: 'ordleg/haj' },
   { id: 'torsk', name: 'torsk', article: 'en', definite: 'Torsken', homes: ['hav'], reason: 'Den svømmer i det salte vand.', sound: home('hav') },
   { id: 'vandmand', name: 'vandmand', article: 'en', definite: 'Vandmanden', homes: ['hav'], reason: 'Den flyder rundt i det salte vand.', sound: home('hav') },
   { id: 'blaeksprutte', name: 'blæksprutte', article: 'en', definite: 'Blæksprutten', homes: ['hav'], reason: 'Den gemmer sig på havets bund.', sound: home('hav'), reuse: 'hav-blaeksprutte' },
@@ -108,6 +114,7 @@ export const WORLD_SCALE: Readonly<Record<string, number>> = {
   gris: 1.0, faar: 1.0, raev: 0.95, graevling: 0.92, gedde: 0.9, torsk: 0.88, ugle: 0.88, blaeksprutte: 0.88,
   hoene: 0.85, maage: 0.85, strandskade: 0.85, vandmand: 0.85, egern: 0.8, pindsvin: 0.8, spaette: 0.8,
   krabbe: 0.8, soestjerne: 0.78, froe: 0.75, salamander: 0.75, musling: 0.72, guldsmed: 0.72, haletudse: 0.7,
+  haj: 1.15, ulv: 1.0, kylling: 0.72, myre: 0.7,
 }
 export const worldScaleOf = (id: string): number => WORLD_SCALE[id] ?? 1
 

@@ -3,9 +3,9 @@
 > AUTO-GENERATED (by the `/audit` harness via the dev-server, or `npm run audit:approve-all`).
 > Do not hand-edit — source of truth is `narration-audit.json`.
 
-Last updated: 2026-12-19T19:59:34.284Z
+Last updated: 2026-12-19T20:54:54.316Z
 
-**4322 OK · 1 wrong · 0 unaudited** (of 4323 clips)
+**4335 OK · 1 wrong · 0 unaudited** (of 4336 clips)
 
 ## Bogstaver
 
@@ -1208,6 +1208,7 @@ Last updated: 2026-12-19T19:59:34.284Z
 | ✅ | Hvad Mangler? | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Hvilken Farve? | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Hvor bor dyret? | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Hvor bor dyret? Træk dyret hen til det sted, hvor det bor. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Kom så! Du er så tæt på! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lyt og Find | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lær Alfabetet | Bulk-approved (PRD-11 owner listen pass) |  |

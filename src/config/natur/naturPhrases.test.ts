@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { ANIMALS, ANIMAL_IDS, HABITATS, HABITAT_ORDER, animalById } from './habitats.ts'
-import { HVOR_BOR_DYRET_TITLE, allNaturLines, animalHomeLine, animalNameLine, animalQuestionLine, animalWhyLine } from './naturPhrases.ts'
+import { HVOR_BOR_DYRET_INTRO, allNaturLines, animalHomeLine, animalNameLine, animalQuestionLine, animalWhyLine } from './naturPhrases.ts'
 
 const a = (id: string) => animalById(id)!
 
@@ -35,7 +35,7 @@ test('every why line names EVERY true home, and no question names a habitat', ()
 })
 
 test('every animal has a gender, a definite form, a reason and a known home', () => {
-  assert.equal(ANIMALS.length, 31)
+  assert.equal(ANIMALS.length, 35)
   assert.equal(new Set(ANIMAL_IDS).size, ANIMAL_IDS.length, 'duplicate animal id')
   for (const x of ANIMALS) {
     assert.ok(x.article === 'en' || x.article === 'et', x.id)
@@ -59,5 +59,14 @@ test('every Natur line is enumerated for prebake and present in the prebaked man
     assert.ok(clip, `"${line}" is not enumerated`)
     assert.ok(manifest.includes(clip.key), `"${line}" is not prebaked — run npm run tts:prebake`)
   }
-  assert.ok((WELCOME_TITLES as string[]).includes(HVOR_BOR_DYRET_TITLE), 'the welcome title is not enumerated')
+  assert.ok((WELCOME_TITLES as string[]).includes(HVOR_BOR_DYRET_INTRO), 'the intro is not enumerated')
+})
+
+// Owner, 2026-12-19: the arrival and Hør igen say the SAME line — pinned on both sides, since the
+// welcome map is an inline literal in the audio controller.
+test('the arrival greeting and Hør igen are word for word the same intro', async () => {
+  const { readFileSync: read } = await import('node:fs')
+  assert.equal(HVOR_BOR_DYRET_INTRO, 'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.')
+  const ctl = read(new URL('../../utils/SimplifiedAudioController.ts', import.meta.url), 'utf8')
+  assert.ok(ctl.includes(`naturdyr: '${HVOR_BOR_DYRET_INTRO}'`), 'GAME_WELCOME_MESSAGES.naturdyr drifted from the intro')
 })

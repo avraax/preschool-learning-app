@@ -410,7 +410,7 @@ export class SimplifiedAudioController {
       kreacolor: 'Farvelæg',
       kreabeads: 'Perleplade',
       kreablocks: 'Byggeklodser',
-      naturdyr: 'Hvor bor dyret?'
+      naturdyr: 'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.'
     }
     
     const welcomeMessage = GAME_WELCOME_MESSAGES[gameType as keyof typeof GAME_WELCOME_MESSAGES]

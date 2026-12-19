@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T19:59:34.284Z",
+  "updatedAt": "2026-12-19T20:54:54.316Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -34584,6 +34584,110 @@
       "text": "Vandsalamanderen bor i søen.",
       "group": "natur",
       "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor ulven?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor ulven?",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor myren?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor myren?",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor kyllingen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor kyllingen?",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor hajen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor hajen?",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Ulven bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ulven bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Myren bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Myren bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Kyllingen bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kyllingen bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hajen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hajen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Ulven bor i skoven. Den lever i de store skove og løber i flok.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ulven bor i skoven. Den lever i de store skove og løber i flok.",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Myren bor i skoven. Den bygger en stor myretue af nåle og blade.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Myren bor i skoven. Den bygger en stor myretue af nåle og blade.",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Kyllingen bor på bondegården. Den kommer ud af et æg i hønsehuset.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kyllingen bor på bondegården. Den kommer ud af et æg i hønsehuset.",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hajen bor i havet. Den svømmer langt ude i det dybe hav.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hajen bor i havet. Den svømmer langt ude i det dybe hav.",
+      "group": "natur",
+      "updatedAt": 1797713569338
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.",
+      "group": "phrases",
+      "updatedAt": 1797713694315
     }
   }
 }
