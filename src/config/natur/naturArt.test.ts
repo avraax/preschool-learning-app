@@ -4,7 +4,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
-import { ANIMAL_IDS, HABITAT_ORDER, NATUR_SOUND_CUES } from './habitats.ts'
+import { ANIMAL_IDS, HABITAT_ORDER } from './habitats.ts'
+import { ALL_NATUR_SOUND_CUES } from './naturSounds.ts'
 
 const dir = (rel: string) => new URL(rel, import.meta.url)
 const stems = (rel: string, ext: string) =>
@@ -30,9 +31,9 @@ test('every Natur sound has a shipped MP3 and a CC0 licence row, and no sound is
     .filter((f) => f.startsWith('natur-') && f.endsWith('.mp3'))
     .map((f) => f.slice('natur-'.length, -'.mp3'.length))
     .sort()
-  assert.deepEqual(shipped, [...NATUR_SOUND_CUES].sort())
+  assert.deepEqual(shipped, [...ALL_NATUR_SOUND_CUES].sort())
   const sources = readFileSync(dir('../../../art-src/sfx/SOURCES.md'), 'utf8')
-  for (const cue of NATUR_SOUND_CUES) {
+  for (const cue of ALL_NATUR_SOUND_CUES) {
     const row = sources.split('\n').find((l) => l.startsWith(`| \`public/sounds/ui/natur-${cue}.mp3\``))
     assert.ok(row, `natur-${cue}.mp3 has no licence row in SOURCES.md`)
     assert.match(row, /\| CC0 /, `natur-${cue}.mp3 is not recorded as CC0`)

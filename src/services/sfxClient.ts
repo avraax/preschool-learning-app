@@ -1,7 +1,7 @@
 import { Howl, Howler } from 'howler'
 import { progressStore } from './progressStore'
 import { guardHowlCleanBuffer } from './howlerGuard'
-import { NATUR_SOUND_CUES } from '../config/natur/habitats'
+import { ALL_NATUR_SOUND_CUES } from '../config/natur/naturSounds'
 
 // Patch Howler's iOS _cleanBuffer crash once, at module load, before any Howl is built (see
 // howlerGuard.ts for the full rationale).
@@ -66,7 +66,7 @@ export type SfxCue =
   | 'block-remove'
   | 'block-back'
   // Hvor bor dyret? (Natur PRD-01 D10): one recorded CC0 animal call or habitat sound per id in
-  // NATUR_SOUND_CUES (`natur-ko`, `natur-habitat-hav`…), baked to -22 LUFS by scripts/fetch-natur-sfx.mjs.
+  // ALL_NATUR_SOUND_CUES (`natur-ko`, `natur-affald-glas`, `natur-aarstid-vinter`…), baked to -22 LUFS by scripts/fetch-natur-sfx.mjs.
   | `natur-${string}`
 
 // New drag/game cues (pick-up/spring-back/chomp/match) reuse curated files for now (real sound,
@@ -109,13 +109,13 @@ const CUE_FILES: Record<SfxCue, string> = {
   'block-place': '/sounds/ui/block-place.mp3',
   'block-remove': '/sounds/ui/block-remove.mp3',
   'block-back': '/sounds/ui/block-back.mp3',
-  ...Object.fromEntries(NATUR_SOUND_CUES.map((c) => [`natur-${c}`, `/sounds/ui/natur-${c}.mp3`])),
+  ...Object.fromEntries(ALL_NATUR_SOUND_CUES.map((c) => [`natur-${c}`, `/sounds/ui/natur-${c}.mp3`])),
 }
 
 // Not part of the first-gesture preload: the ~25 Natur animal sounds (~17 KB each) only matter inside
 // Hvor bor dyret?, which warms them itself.
 const LAZY_CUES: ReadonlySet<SfxCue> = new Set<SfxCue>([
-  ...NATUR_SOUND_CUES.map((c): SfxCue => `natur-${c}`),
+  ...ALL_NATUR_SOUND_CUES.map((c): SfxCue => `natur-${c}`),
 ])
 
 // Per-cue base volume — keep cues subtle so they don't fight narration.
