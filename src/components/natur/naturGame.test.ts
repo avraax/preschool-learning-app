@@ -17,8 +17,11 @@ const game = codeOf('./dyr/HvorBorDyretGame.tsx')
 test('tap and drag reach the SAME resolve — exactly one call site in SortBoard', () => {
   assert.equal((board.match(/\bresolve\(/g) ?? []).length, 1, 'SortBoard must call resolve( exactly once')
   // Both gestures go through move(): the drop handler and the zone's tap.
-  assert.match(board, /if \(id\.startsWith\(ZONE_PREFIX\)\) move\(id\.slice\(ZONE_PREFIX\.length\)\)/)
-  assert.match(board, /onActivate=\{\(\) => move\(zone\.id\)\}/)
+  // A drop moves the DRAGGED animal; a zone tap moves the SELECTED one (any animal can be either).
+  assert.match(board, /if \(id\.startsWith\(ZONE_PREFIX\)\) move\(String\(e\.active\.id\)\.slice\(ITEM_PREFIX\.length\), id\.slice\(ZONE_PREFIX\.length\)\)/)
+  assert.match(board, /onActivate=\{\(\) => \(selectedId \? move\(selectedId, zone\.id\) : onZoneTap\?\.\(zone\)\)\}/)
+  // Owner, 2026-12-19: no "waiting" animals — every unplaced one is its own draggable.
+  assert.match(board, /const nodes = items\.map\(\(item\) => \(\n\s*<DraggableItem/)
   assert.ok(!/\bresolve\(/.test(game), 'the game must not resolve moves itself')
 })
 
@@ -68,7 +71,7 @@ test('a tray animal asks "Hvor bor …?"; a sitting animal says where it lives �
   assert.match(placed, /onPointerDown=\{\(e\) => e\.stopPropagation\(\)\}/, 'a tap on a sitting animal would reach the zone and place')
   assert.match(placed, /e\.stopPropagation\(\)\n\s*interacted\.current = true/)
   assert.match(placed, /animalHomeLine\(a, zone\.id as Habitat\)/)
-  assert.match(game, /onClick=\{isActive \? undefined : \(\) => \{ interacted\.current = true; speakQuestion\(a\) \}\}/)
+  assert.match(game, /onItemTap=\{\(a\) => \{ interacted\.current = true; setSelectedId\(a\.id\); speakQuestion\(a\) \}\}/)
 })
 
 // Owner, 2026-12-19: Hør igen always repeats the game's own question; and the card grid is measured
@@ -78,4 +81,10 @@ test('Hør igen says the game intro; the grid is measured synchronously on mount
   assert.match(btn, /void audio\.speak\(HVOR_BOR_DYRET_INTRO\)/)
   assert.ok(!/speakQuestion/.test(btn), 'Hør igen must not ask about the active animal')
   assert.match(game, /useLayoutEffect\(\(\) => \{[\s\S]*?measure\(\)\n\s*if \(typeof ResizeObserver/)
+})
+
+// Owner, 2026-12-19: the hint glow fades by itself; a card tapped with nothing selected names its place.
+test('the hint glow times out, and a bare card tap says the place name', () => {
+  assert.match(game, /later\(\(\) => \{ if \(litFor\.current === item\.id\) \{ setLitZones\(null\); litFor\.current = null \} \}, HINT_GLOW_MS\)/)
+  assert.match(game, /onZoneTap=\{\(z\) => \{[\s\S]*?void audio\.speak\(habitatNameLine\(z\.id as Habitat\)\)/)
 })

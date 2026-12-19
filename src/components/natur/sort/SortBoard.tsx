@@ -18,7 +18,7 @@ import { kidCollision } from '../../common/dnd/kidCollision'
 import { DraggableItem } from '../../common/dnd/DraggableItem'
 import { DroppableZone } from '../../common/dnd/DroppableZone'
 import { useDragActive } from '../../common/dnd/useDragActive'
-import { activeItem, resolve, type ResolveResult, type SortItem, type SortRun, type SortState, type SortZone } from './sortModel'
+import { resolve, unplaced, type ResolveResult, type SortItem, type SortRun, type SortState, type SortZone } from './sortModel'
 
 export interface SortBoardProps<I extends SortItem> {
   run: SortRun<I>
@@ -27,25 +27,30 @@ export interface SortBoardProps<I extends SortItem> {
   enabled: boolean
   onResolved: (result: ResolveResult<I>, item: I, zone: SortZone) => void
   onPickUp?: (item: I) => void
-  /** A tap on the ACTIVE item (it repeats its name in Hvor bor dyret?). */
+  /** A tap on a tray item — the game SELECTS it (and asks about it), so a tap on a zone can place it. */
   onItemTap?: (item: I) => void
+  /** The item a tap on a zone places — the last one the child tapped. */
+  selectedId: string | null
+  /** A tap on a zone with NO item selected: nothing moves, the game names the place. */
+  onZoneTap?: (zone: SortZone) => void
   renderZone: (zone: SortZone, ctx: { over: boolean }) => React.ReactNode
-  renderItem: (item: I, ctx: { active: boolean; lifted: boolean }) => React.ReactNode
+  renderItem: (item: I, ctx: { selected: boolean; lifted: boolean }) => React.ReactNode
   /** The zones container's layout (a flex row by default; Hvor bor dyret? makes it a card grid). */
   zonesSx?: object
   /** The zones container, for a game that sizes its layout from the room it actually has. */
   zonesRef?: React.Ref<HTMLDivElement>
-  /** The tray, given the rendered active item and the waiting items. */
-  renderTray: (active: React.ReactNode | null, waiting: React.ReactNode[]) => React.ReactNode
+  /** The tray, given every unplaced item, each already wrapped as a draggable. */
+  renderTray: (items: React.ReactNode[]) => React.ReactNode
 }
 
 const ZONE_PREFIX = 'zone:'
+const ITEM_PREFIX = 'item:'
 
 export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
-  const { run, state, enabled, onResolved, onPickUp, onItemTap, renderZone, renderItem, zonesSx, zonesRef, renderTray } = props
+  const { run, state, enabled, onResolved, onPickUp, onItemTap, selectedId, onZoneTap, renderZone, renderItem, zonesSx, zonesRef, renderTray } = props
   const sensors = useDragOnlySensors()
   const { activeId, overId, setActiveId, onDragOver, clearActive } = useDragActive()
-  const current = activeItem(state)
+  const items = unplaced(state)
   const trayRef = useRef<HTMLDivElement | null>(null)
   // kidCollision, plus ONE rule this layout needs: a release with the finger INSIDE the tray is a child
   // putting the animal back, never a drop. The tray sits flush under the zones, so kidCollision's
@@ -58,14 +63,15 @@ export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
     return kidCollision(args)
   }, [])
 
-  // THE one resolution path for both gestures.
-  const move = (zoneId: string) => {
-    if (!enabled || !current) return
+  // THE one resolution path for both gestures: a drop moves the dragged item, a zone tap the SELECTED one.
+  const move = (itemId: string | null, zoneId: string) => {
+    const item = items.find((t) => t.id === itemId)
+    if (!enabled || !item) return
     const zone = run.zones.find((z) => z.id === zoneId)
     if (!zone) return
-    const result = resolve(run, state, current.id, zoneId)
+    const result = resolve(run, state, item.id, zoneId)
     if (result.verdict === 'ignored') return
-    onResolved(result, current, zone)
+    onResolved(result, item, zone)
   }
 
   const handleDragEnd = (e: DragEndEvent) => {
@@ -73,26 +79,22 @@ export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
     // A release in empty space is a change of mind: spring back, score nothing (kidCollision → []).
     if (!e.over) return
     const id = String(e.over.id)
-    if (id.startsWith(ZONE_PREFIX)) move(id.slice(ZONE_PREFIX.length))
+    if (id.startsWith(ZONE_PREFIX)) move(String(e.active.id).slice(ITEM_PREFIX.length), id.slice(ZONE_PREFIX.length))
   }
 
-  const waiting = state.tray
-    .map((item, i) => ({ item, i }))
-    .filter(({ i }) => i > state.active)
-    .map(({ item }) => <Box key={item.id} data-sort-waiting={item.id}>{renderItem(item, { active: false, lifted: false })}</Box>)
-
-  const activeNode = current ? (
+  // EVERY unplaced item is draggable (owner, 2026-12-19: no "waiting" animals).
+  const nodes = items.map((item) => (
     <DraggableItem
-      key={current.id}
-      id={`item:${current.id}`}
+      key={item.id}
+      id={`${ITEM_PREFIX}${item.id}`}
       inline
       disabled={!enabled}
       lift={{ scale: 1.1, rotate: 4 }}
-      onActivate={onItemTap ? () => onItemTap(current) : undefined}
+      onActivate={onItemTap ? () => onItemTap(item) : undefined}
     >
-      <Box data-sort-active={current.id}>{renderItem(current, { active: true, lifted: activeId === `item:${current.id}` })}</Box>
+      <Box data-sort-item={item.id}>{renderItem(item, { selected: selectedId === item.id, lifted: activeId === `${ITEM_PREFIX}${item.id}` })}</Box>
     </DraggableItem>
-  ) : null
+  ))
 
   return (
     <DndContext
@@ -101,7 +103,8 @@ export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
       measuring={{ droppable: { strategy: MeasuringStrategy.Always } }}
       onDragStart={(e) => {
         setActiveId(String(e.active.id))
-        if (current) onPickUp?.(current)
+        const picked = items.find((t) => `${ITEM_PREFIX}${t.id}` === String(e.active.id))
+        if (picked) onPickUp?.(picked)
       }}
       onDragOver={onDragOver}
       onDragEnd={handleDragEnd}
@@ -113,7 +116,7 @@ export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
             <DroppableZone
               id={`${ZONE_PREFIX}${zone.id}`}
               overColor="transparent"
-              onActivate={() => move(zone.id)}
+              onActivate={() => (selectedId ? move(selectedId, zone.id) : onZoneTap?.(zone))}
               style={{ flex: 1, position: 'relative', display: 'flex' }}
             >
               {renderZone(zone, { over: overId === `${ZONE_PREFIX}${zone.id}` })}
@@ -121,7 +124,7 @@ export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
           </Box>
         ))}
       </Box>
-      <Box ref={trayRef} sx={{ flex: '0 0 auto', display: 'flex', flexDirection: 'column' }}>{renderTray(activeNode, waiting)}</Box>
+      <Box ref={trayRef} sx={{ flex: '0 0 auto', display: 'flex', flexDirection: 'column' }}>{renderTray(nodes)}</Box>
     </DndContext>
   )
 }

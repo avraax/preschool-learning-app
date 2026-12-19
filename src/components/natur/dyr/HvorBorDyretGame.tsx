@@ -26,7 +26,7 @@ import { HabitatCard } from './HabitatCard'
 import { cardGrid } from './cardGrid'
 import { acceptingZones, createRun, dealTray, firstTry, type ResolveResult, type SortRun, type SortState } from '../sort/sortModel'
 import { ANIMALS, HABITATS, HVOR_BOR_DYRET_TASKS, soundCueOf, NATUR_SOUND_CUES, worldScaleOf, type Animal, type Habitat } from '../../../config/natur/habitats'
-import { HVOR_BOR_DYRET_INTRO, animalHomeLine, animalQuestionLine } from '../../../config/natur/naturPhrases'
+import { HVOR_BOR_DYRET_INTRO, animalHomeLine, animalQuestionLine, habitatNameLine } from '../../../config/natur/naturPhrases'
 import { naturDyrHintLine } from '../../../config/hintLines'
 import { NATUR_DYR } from '../../../config/difficulty'
 import { naturAnimalArt, naturPanelArt } from '../../../assets/games/natur'
@@ -41,6 +41,9 @@ import { DWELL_CORRECT, speechHoldMs } from '../../../theme/motion'
 import { PHONE_LANDSCAPE, PHONE_PORTRAIT } from '../../../theme/phoneMedia'
 
 type AnimalItem = Animal & { homes: readonly Habitat[] }
+
+/** How long the 2nd-miss hint glow stays before it fades by itself. */
+const HINT_GLOW_MS = 6000
 
 /** How long the placed animals take to leave before the next tray slides in. */
 const TRAY_SWAP_MS = 650
@@ -90,6 +93,8 @@ const HvorBorDyretGame: React.FC = () => {
   const mounted = useRef(true)
   const welcomeDone = useRef(false)
   const lastNamed = useRef<string | null>(null)
+  // Which animal the hint glow belongs to (the one that just missed twice).
+  const litFor = useRef<string | null>(null)
   // Set by ANY child action. The welcome's own follow-up (the first name) must never speak after it:
   // it would cut off whatever the action started — measured cutting the why line off after 0.47 s.
   const interacted = useRef(false)
@@ -113,7 +118,9 @@ const HvorBorDyretGame: React.FC = () => {
     setState(dealTray(board))
   }, [board, resetHint])
 
-  const active = state.active >= 0 ? state.tray[state.active] : null
+  // EVERY tray animal can be dragged (owner, 2026-12-19). A TAP on one selects it (and asks about it), so a
+  // tap on a habitat can place it — the tap alternative the drag-and-drop rules require.
+  const [selectedId, setSelectedId] = useState<string | null>(null)
 
   const speakQuestion = (a: Animal) => {
     lastNamed.current = a.id
@@ -121,7 +128,7 @@ const HvorBorDyretGame: React.FC = () => {
     void audio.speak(animalQuestionLine(a)).catch(() => {})
   }
 
-  // Welcome, then the first animal's name. The board is visible and answerable at once (game-dev rule
+  // The welcome (the game's intro line). The board is visible and answerable at once (game-dev rule
   // 1–2); the welcome is not awaited by anything the child does.
   useEffect(() => {
     setGameReady(true)
@@ -129,14 +136,10 @@ const HvorBorDyretGame: React.FC = () => {
     welcomeDone.current = true
     void (async () => {
       try { await audio.playGameWelcome('naturdyr') } catch { /* ignore */ }
-      const a = active
-      if (mounted.current && a && !interacted.current && lastNamed.current === null) speakQuestion(a)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [audio.isAudioReady])
 
-  // The NEXT animal is asked about after the come-alive dwell (thenContinue, below) and on a new tray —
-  // never from a state effect at the moment of the drop, where it landed on top of the animal's sound.
 
   const reactGuide = (r: GuideReaction) => { setGuideReaction(r); later(() => setGuideReaction(null), 1100) }
 
@@ -146,11 +149,9 @@ const HvorBorDyretGame: React.FC = () => {
       setLeaving(false)
       setJustPlaced(null)
       resetHint()
-      const s = dealTray(board)
-      setState(s)
+      setState(dealTray(board))
+      setSelectedId(null)
       isAdvancing.current = false
-      const a = s.tray[0]
-      if (a) speakQuestion(a)
     }, reduce ? 200 : TRAY_SWAP_MS)
   }
 
@@ -166,7 +167,10 @@ const HvorBorDyretGame: React.FC = () => {
       later(() => setShakeZone(null), 450)
       reactGuide('think')
       if (result.hintNow) {
-        setLitZones(acceptingZones(board, result.state).map((z) => z.id))
+        setLitZones(acceptingZones(board, result.state, item.id).map((z) => z.id))
+        litFor.current = item.id
+        // The glow is a pointer, not a state: it fades on its own (owner, 2026-12-19).
+        later(() => { if (litFor.current === item.id) { setLitZones(null); litFor.current = null } }, HINT_GLOW_MS)
         mascotBus.emit('hint')
         void audio.speak(naturDyrHintLine(item)).catch(() => {})
       }
@@ -177,6 +181,7 @@ const HvorBorDyretGame: React.FC = () => {
     const wasFirstTry = firstTry(result.state, item.id)
     setState(result.state)
     setLitZones(null)
+    setSelectedId(null)
     setJustPlaced(item.id)
     audio.cancelCurrentAudio()
     sfx.play(`natur-${soundCueOf(item)}`)
@@ -195,11 +200,7 @@ const HvorBorDyretGame: React.FC = () => {
         if (!mounted.current) return
         resetHint()
         if (result.state.trayDone) nextTray()
-        else {
-          isAdvancing.current = false
-          const next = result.state.tray[result.state.active]
-          if (next) speakQuestion(next)
-        }
+        else isAdvancing.current = false
       })
     }
     later(() => advance(false), DWELL_CORRECT())
@@ -273,7 +274,13 @@ const HvorBorDyretGame: React.FC = () => {
           state={state}
           enabled={gameReady && !leaving}
           onResolved={onResolved}
-          onPickUp={() => { audio.cancelCurrentAudio(); sfx.play('pick-up') }}
+          selectedId={selectedId}
+          onPickUp={(a) => {
+            audio.cancelCurrentAudio()
+            sfx.play('pick-up')
+            // A different animal picked up: the previous one's hint glow no longer applies.
+            if (litFor.current && litFor.current !== a.id) { setLitZones(null); litFor.current = null }
+          }}
           zonesRef={zonesRef}
           // The cards stand on the soft shared sky, in the grid `cardGrid` chose. The top padding keeps
           // them clear of the floating header (fullBleed).
@@ -289,7 +296,13 @@ const HvorBorDyretGame: React.FC = () => {
             px: 'max(20px, env(safe-area-inset-left))',
             [PHONE_LANDSCAPE]: { pt: '58px', pb: '8px' },
           }}
-          onItemTap={(a) => { interacted.current = true; speakQuestion(a) }}
+          onItemTap={(a) => { interacted.current = true; setSelectedId(a.id); speakQuestion(a) }}
+          // A card tapped with no animal selected names its place: "Skoven" (owner, 2026-12-19).
+          onZoneTap={(z) => {
+            interacted.current = true
+            audio.updateUserInteraction()
+            void audio.speak(habitatNameLine(z.id as Habitat)).catch(() => {})
+          }}
           renderZone={(zone, { over }) => (
             <HabitatCard
               panel={naturPanelArt[zone.id]}
@@ -349,12 +362,9 @@ const HvorBorDyretGame: React.FC = () => {
               </Box>
             </HabitatCard>
           )}
-          renderItem={(a, { active: isActive }) => (
+          renderItem={(a, { selected }) => (
             <Box
-              data-tray-slot={isActive ? 'active' : 'waiting'}
-              // A waiting animal asks about ITSELF on a tap (the active one's tap is the draggable's own
-              // `onActivate`, so it is not handled twice here).
-              onClick={isActive ? undefined : () => { interacted.current = true; speakQuestion(a) }}
+              data-tray-slot={selected ? 'selected' : 'idle'}
               sx={{
                 position: 'relative',
                 width: TRAY_ANIMAL,
@@ -364,10 +374,9 @@ const HvorBorDyretGame: React.FC = () => {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                opacity: isActive ? 1 : 0.72,
-                // The active animal's spotlight: a soft warm pool UNDER it (a sibling layer — never a
-                // transform on the draggable).
-                '&::before': isActive
+                // The SELECTED animal's spotlight (after a tap): a soft warm pool UNDER it (a sibling layer —
+                // never a transform on the draggable). Every animal is equally movable otherwise.
+                '&::before': selected
                   ? { content: '""', position: 'absolute', inset: '-6%', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,0.95), rgba(255,236,170,0.55) 55%, rgba(255,236,170,0) 100%)', zIndex: 0 }
                   : undefined,
               }}
@@ -375,7 +384,7 @@ const HvorBorDyretGame: React.FC = () => {
               <Box sx={{ position: 'relative', zIndex: 1, width: '100%', height: '100%' }}>{animalImg(a, '100%')}</Box>
             </Box>
           )}
-          renderTray={(activeNode, waiting) => (
+          renderTray={(items) => (
             <Box
               data-natur-tray
               style={{ ['--slots' as string]: String(tuning.tray) }}
@@ -412,8 +421,7 @@ const HvorBorDyretGame: React.FC = () => {
                 />
               </Box>
               <Box sx={{ flex: '1 1 auto', minWidth: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', [PHONE_LANDSCAPE]: { gap: '8px' }, [PHONE_PORTRAIT]: { flex: '0 0 auto', width: '100%', gap: '8px' } }}>
-                {activeNode}
-                {waiting}
+                {items}
               </Box>
             </Box>
           )}

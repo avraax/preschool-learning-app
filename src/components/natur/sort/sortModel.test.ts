@@ -5,7 +5,7 @@ import assert from 'node:assert/strict'
 import {
   HINT_AT_MISS,
   acceptingZones,
-  activeItem,
+  unplaced,
   createRun,
   dealTray,
   firstTry,
@@ -69,7 +69,7 @@ test('a tray holds the level\'s count of DISTINCT animals, the first one active'
       const s = dealTray(runFor(level, seed))
       assert.equal(s.tray.length, NATUR_DYR[level].tray)
       assert.equal(new Set(s.tray.map((a) => a.id)).size, s.tray.length, `${level} seed ${seed}: repeat in a tray`)
-      assert.equal(activeItem(s)?.id, s.tray[0].id)
+      assert.deepEqual(unplaced(s).map((a) => a.id), s.tray.map((a) => a.id), 'every dealt animal starts movable')
     }
   }
 })
@@ -84,7 +84,7 @@ test('a wrong move never places, and the hint fires at exactly the 2nd miss of a
   assert.equal(r1.verdict, 'wrong')
   assert.equal(r1.hintNow, false, 'the 1st miss is sound only')
   assert.equal(r1.state.placed.length, 0)
-  assert.equal(activeItem(r1.state)?.id, 'ko', 'a wrong move must not advance')
+  assert.deepEqual(unplaced(r1.state).map((a) => a.id), ['ko'], 'a wrong move must not place')
   const r2 = resolve(run, r1.state, 'ko', 'hav')
   assert.equal(r2.hintNow, true, 'the 2nd miss speaks the why line')
   assert.equal(HINT_AT_MISS, 2)
@@ -93,7 +93,7 @@ test('a wrong move never places, and the hint fires at exactly the 2nd miss of a
   assert.equal(r3.state.placed.length, 0)
   s = r3.state
   assert.equal(firstTry(s, 'ko'), false)
-  assert.deepEqual(acceptingZones(run, s).map((z) => z.id), ['bondegaard'], 'the hint lights the true home')
+  assert.deepEqual(acceptingZones(run, s, 'ko').map((z) => z.id), ['bondegaard'], 'the hint lights the true home')
   const ok = resolve(run, s, 'ko', 'bondegaard')
   assert.equal(ok.verdict, 'correct')
   assert.equal(ok.state.trayDone, true)
@@ -108,26 +108,37 @@ test('a multi-home animal is accepted in EACH of its homes', () => {
   }
 })
 
-test('a correct move advances to the next animal; a move for anything but the active one is ignored', () => {
+// Owner, 2026-12-19: no "waiting" animals — ANY unplaced animal can be moved, in any order.
+test('any unplaced animal can be moved, in any order; a placed or foreign one is ignored', () => {
   const run = fixedRun(
     [{ id: 'ko', homes: ['bondegaard'] }, { id: 'hval', homes: ['hav'] }],
     ['bondegaard', 'hav'],
   )
   const s = dealTray(run)
-  const first = activeItem(s)!.id
-  const other = s.tray.find((a) => a.id !== first)!.id
-  const ignored = resolve(run, s, other, run.zones[0].id)
-  assert.equal(ignored.verdict, 'ignored')
-  assert.equal(ignored.state, s, 'an ignored move changes nothing — no miss, no first-try break')
-  const home = first === 'ko' ? 'bondegaard' : 'hav'
-  const r = resolve(run, s, first, home)
-  assert.equal(r.verdict, 'correct')
-  assert.equal(activeItem(r.state)?.id, other)
+  const second = s.tray[1].id // NOT the first dealt — order must not matter
+  const home = (id: string) => (id === 'ko' ? 'bondegaard' : 'hav')
+  const r = resolve(run, s, second, home(second))
+  assert.equal(r.verdict, 'correct', 'the second-dealt animal can go first')
   assert.equal(r.state.trayDone, false)
-  const done = resolve(run, r.state, other, other === 'ko' ? 'bondegaard' : 'hav')
+  const again = resolve(run, r.state, second, home(second))
+  assert.equal(again.verdict, 'ignored', 'a placed animal cannot be moved again')
+  assert.equal(again.state, r.state, 'an ignored move changes nothing — no miss, no first-try break')
+  assert.equal(resolve(run, r.state, 'ugle', 'hav').verdict, 'ignored', 'an animal not in the tray is ignored')
+  const first = s.tray[0].id
+  const done = resolve(run, r.state, first, home(first))
   assert.equal(done.state.trayDone, true)
-  assert.equal(done.state.active, -1)
-  assert.equal(resolve(run, done.state, other, 'hav').verdict, 'ignored', 'nothing scores once the tray is done')
+  assert.deepEqual(unplaced(done.state), [])
+  assert.equal(resolve(run, done.state, first, 'hav').verdict, 'ignored', 'nothing scores once the tray is done')
+})
+
+test('misses count PER animal: two misses on different animals never trip a hint', () => {
+  const run = fixedRun([{ id: 'ko', homes: ['bondegaard'] }, { id: 'hval', homes: ['hav'] }], ['bondegaard', 'hav'])
+  const s0 = dealTray(run)
+  const a = resolve(run, s0, 'ko', 'hav')
+  const b = resolve(run, a.state, 'hval', 'bondegaard')
+  assert.equal(a.hintNow, false)
+  assert.equal(b.hintNow, false, 'one miss each is not two misses on one animal')
+  assert.equal(resolve(run, b.state, 'ko', 'hav').hintNow, true, "ko's own 2nd miss trips its hint")
 })
 
 test('an unknown zone is ignored, never a miss', () => {

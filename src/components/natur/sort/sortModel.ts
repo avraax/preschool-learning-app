@@ -6,7 +6,8 @@
 //   • Items are dealt in TRAYS from a prompt bag (the pass is the cycle; no item repeats within the
 //     game's round constant), and only items with at least one accepting zone are ever dealt — an
 //     animal whose homes are all hidden at this level can never reach the tray.
-//   • ONE active item at a time (the front of the tray). Tap and drag both land in `resolve`.
+//   • ANY unplaced item in the tray can be moved (owner, 2026-12-19: no "waiting" items — every animal
+//     can be dragged). Tap and drag both land in `resolve`, with the item they move.
 //   • A wrong move never places. `hintNow` is true EXACTLY at an item's 2nd miss (D6): the first miss is
 //     sound only, the second speaks the why line and lights the right zone.
 //
@@ -48,10 +49,8 @@ export interface SortRun<I extends SortItem> {
 }
 
 export interface SortState<I extends SortItem> {
-  /** This tray, in deal order. The active item is `tray[active]`. */
+  /** This tray, in deal order. */
   tray: readonly I[]
-  /** Index of the active item, or -1 once every item in the tray is placed. */
-  active: number
   placed: readonly Placement[]
   /** Misses per item id, this tray. */
   misses: Readonly<Record<string, number>>
@@ -87,7 +86,7 @@ export function createRun<I extends SortItem>(opts: CreateRunOptions<I>): SortRu
   return { zones: opts.zones, accepts, dealable, traySize, bag }
 }
 
-/** A fresh tray of `traySize` distinct items, the first one active. */
+/** A fresh tray of `traySize` distinct items, all of them movable. */
 export function dealTray<I extends SortItem>(run: SortRun<I>): SortState<I> {
   const tray: I[] = []
   // The bag's window (≥ the tray, clamped below the pool) already rules out a repeat inside a tray;
@@ -97,15 +96,17 @@ export function dealTray<I extends SortItem>(run: SortRun<I>): SortState<I> {
     const next = run.bag.next()
     if (!tray.some((t) => t.id === next.id)) tray.push(next)
   }
-  return { tray, active: 0, placed: [], misses: {}, trayDone: false }
+  return { tray, placed: [], misses: {}, trayDone: false }
 }
 
-export const activeItem = <I extends SortItem>(state: SortState<I>): I | null =>
-  state.active >= 0 ? (state.tray[state.active] ?? null) : null
+/** The items still in the tray, in deal order. */
+export const unplaced = <I extends SortItem>(state: SortState<I>): I[] =>
+  state.tray.filter((t) => !state.placed.some((p) => p.itemId === t.id))
 
 /**
- * THE one resolve — a tap on a zone and a drop on a zone both call this, with the active item.
- * A move for anything but the active item (a late drop during a tray swap) is `ignored`: it scores
+ * THE one resolve — a tap on a zone and a drop on a zone both call this, with the item moved.
+ * A move for anything not in the tray (a late drop during a tray swap, an item already placed) is
+ * `ignored`: it scores
  * nothing and breaks no first-try flag.
  */
 export function resolve<I extends SortItem>(
@@ -114,9 +115,9 @@ export function resolve<I extends SortItem>(
   itemId: string,
   zoneId: string,
 ): ResolveResult<I> {
-  const item = activeItem(state)
+  const item = unplaced(state).find((t) => t.id === itemId) ?? null
   const zone = run.zones.find((z) => z.id === zoneId)
-  if (state.trayDone || !item || item.id !== itemId || !zone) {
+  if (state.trayDone || !item || !zone) {
     return { verdict: 'ignored', state, hintNow: false }
   }
   if (!run.accepts(item, zone, state.placed)) {
@@ -128,11 +129,10 @@ export function resolve<I extends SortItem>(
     }
   }
   const placed = [...state.placed, { itemId, zoneId }]
-  const next = state.active + 1
-  const trayDone = next >= state.tray.length
+  const trayDone = placed.length >= state.tray.length
   return {
     verdict: 'correct',
-    state: { ...state, placed, active: trayDone ? -1 : next, trayDone },
+    state: { ...state, placed, trayDone },
     hintNow: false,
   }
 }
@@ -141,8 +141,8 @@ export function resolve<I extends SortItem>(
 export const firstTry = <I extends SortItem>(state: SortState<I>, itemId: string): boolean =>
   (state.misses[itemId] ?? 0) === 0
 
-/** The zones that would accept the active item now — what the hint lights. */
-export const acceptingZones = <I extends SortItem>(run: SortRun<I>, state: SortState<I>): SortZone[] => {
-  const item = activeItem(state)
+/** The zones that would accept `itemId` now — what the hint lights. */
+export const acceptingZones = <I extends SortItem>(run: SortRun<I>, state: SortState<I>, itemId: string): SortZone[] => {
+  const item = state.tray.find((t) => t.id === itemId)
   return item ? run.zones.filter((z) => run.accepts(item, z, state.placed)) : []
 }

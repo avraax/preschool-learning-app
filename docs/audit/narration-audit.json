@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T20:54:54.316Z",
+  "updatedAt": "2026-12-19T21:17:22.911Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -34688,6 +34688,54 @@
       "text": "Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.",
       "group": "phrases",
       "updatedAt": 1797713694315
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Skoven": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skoven",
+      "group": "natur",
+      "updatedAt": 1797715042911
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Mosen": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mosen",
+      "group": "natur",
+      "updatedAt": 1797715042911
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Søen": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Søen",
+      "group": "natur",
+      "updatedAt": 1797715042911
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bondegården": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bondegården",
+      "group": "natur",
+      "updatedAt": 1797715042911
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Stranden": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Stranden",
+      "group": "natur",
+      "updatedAt": 1797715042911
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Havet": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Havet",
+      "group": "natur",
+      "updatedAt": 1797715042911
     }
   }
 }

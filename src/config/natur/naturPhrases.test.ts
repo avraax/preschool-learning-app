@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { ANIMALS, ANIMAL_IDS, HABITATS, HABITAT_ORDER, animalById } from './habitats.ts'
-import { HVOR_BOR_DYRET_INTRO, allNaturLines, animalHomeLine, animalNameLine, animalQuestionLine, animalWhyLine } from './naturPhrases.ts'
+import { HVOR_BOR_DYRET_INTRO, allNaturLines, habitatNameLine, animalHomeLine, animalNameLine, animalQuestionLine, animalWhyLine } from './naturPhrases.ts'
 
 const a = (id: string) => animalById(id)!
 
@@ -16,6 +16,8 @@ test('exact name and why lines — one forest, one farm, one multi-home', () => 
   assert.equal(animalQuestionLine(a('egern')), 'Hvor bor egernet?')
   assert.equal(animalQuestionLine(a('salamander')), 'Hvor bor vandsalamanderen?')
   assert.equal(animalHomeLine(a('gris'), 'bondegaard'), 'Grisen bor på bondegården.')
+  assert.equal(habitatNameLine('bondegaard'), 'Bondegården')
+  assert.equal(habitatNameLine('soe'), 'Søen')
   assert.equal(animalHomeLine(a('sael'), 'strand'), 'Sælen bor på stranden.')
   assert.equal(animalWhyLine(a('raev')), 'Ræven bor i skoven. Den graver sin hule mellem træerne.')
   assert.equal(animalWhyLine(a('ko')), 'Koen bor på bondegården. Landmanden malker den og passer den.')
@@ -53,7 +55,7 @@ test('every Natur line is enumerated for prebake and present in the prebaked man
   const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
   const lines = allNaturLines()
   const homes = ANIMALS.reduce((n, x) => n + x.homes.length, 0)
-  assert.equal(lines.length, ANIMALS.length * 2 + homes)
+  assert.equal(lines.length, 6 + ANIMALS.length * 2 + homes)
   for (const line of lines) {
     const clip = clips.find((c) => c.text === line)
     assert.ok(clip, `"${line}" is not enumerated`)

@@ -28,6 +28,9 @@ export const animalWhyLine = (a: Animal): string => {
   return `${a.definite} bor ${where}. ${a.reason}`
 }
 
+/** "Skoven", "Bondegården" — said when a card is tapped with no animal selected (owner, 2026-12-19). */
+export const habitatNameLine = (h: Habitat): string => `${cap(HABITATS[h].name)}`
+
 /** The menu tile's title (`categoryThemes.ts`). */
 export const HVOR_BOR_DYRET_TITLE = 'Hvor bor dyret?'
 
@@ -40,6 +43,7 @@ export const HVOR_BOR_DYRET_INTRO = 'Hvor bor dyret? Træk dyret hen til det ste
 
 /** Every Natur line, for the enumerator. A superset is safe; a subset is not. */
 export const allNaturLines = (): string[] => [
+  ...(Object.keys(HABITATS) as Habitat[]).map(habitatNameLine),
   ...ANIMALS.map(animalQuestionLine),
   ...ANIMALS.flatMap((a) => a.homes.map((h) => animalHomeLine(a, h))),
   ...ANIMALS.map(animalWhyLine),
