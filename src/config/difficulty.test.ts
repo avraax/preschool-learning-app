@@ -636,3 +636,30 @@ test('every widened sequence read-back and every Ordleg word is enumerated for p
   }
   assert.ok(spokenOrdlegWords().length >= 45, 'the Ordleg spoken-word set looks truncated')
 })
+
+// Natur PRD-01 §7 guard 7 — Hvor bor dyret?'s levels are the owner's (D9), pinned literally, and every
+// level's pool is at least the round constant (the pool IS the repeat period in endless play).
+test('NATUR_DYR: the owner\'s habitats per level, land-to-sea, and every pool ≥ the round constant', async () => {
+  const { NATUR_DYR } = await import('./difficulty.ts')
+  const { HABITAT_ORDER, HVOR_BOR_DYRET_TASKS, animalPool } = await import('./natur/habitats.ts')
+  assert.deepEqual(NATUR_DYR, {
+    let: { habitats: ['skov', 'bondegaard', 'hav'], tray: 3 },
+    normal: { habitats: ['skov', 'soe', 'bondegaard', 'hav'], tray: 4 },
+    svaer: { habitats: ['skov', 'mose', 'soe', 'bondegaard', 'strand', 'hav'], tray: 5 },
+  })
+  for (const [level, t] of Object.entries(NATUR_DYR)) {
+    const order = t.habitats.map((h) => HABITAT_ORDER.indexOf(h))
+    assert.deepEqual(order, [...order].sort((x, y) => x - y), `${level}: habitats out of land-to-sea order`)
+    const pool = animalPool(t.habitats)
+    assert.ok(pool.length >= HVOR_BOR_DYRET_TASKS, `${level}: pool ${pool.length} < round constant ${HVOR_BOR_DYRET_TASKS}`)
+    assert.ok(t.tray >= 3 && t.tray <= 5, `${level}: a tray holds 3–5 animals (D11)`)
+    // Every shown home must have something to receive, or a habitat is dead weight on the board.
+    for (const h of t.habitats) assert.ok(pool.some((a) => a.homes.includes(h)), `${level}: nothing lives in ${h}`)
+  }
+  // The PRD's own arithmetic for Let (§3.2): skov 7, bondegård 6, hav 10.
+  const letPool = animalPool(NATUR_DYR.let.habitats)
+  assert.deepEqual(
+    ['skov', 'bondegaard', 'hav'].map((h) => letPool.filter((a) => a.homes.includes(h as 'skov')).length),
+    [7, 6, 10],
+  )
+})

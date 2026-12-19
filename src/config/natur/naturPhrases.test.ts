@@ -1,0 +1,57 @@
+// Natur PRD-01 §7 guard 8 + the 8-step protocol's step 4: exact strings, and every line enumerated and
+// prebaked (a line that reached live Azure is silent for a GUEST, not slow).
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { ANIMALS, ANIMAL_IDS, HABITATS, HABITAT_ORDER, animalById } from './habitats.ts'
+import { HVOR_BOR_DYRET_TITLE, allNaturLines, animalNameLine, animalWhyLine } from './naturPhrases.ts'
+
+const a = (id: string) => animalById(id)!
+
+test('exact name and why lines — one forest, one farm, one multi-home', () => {
+  assert.equal(animalNameLine(a('egern')), 'Et egern')
+  assert.equal(animalNameLine(a('raev')), 'En ræv')
+  assert.equal(animalNameLine(a('salamander')), 'En vandsalamander')
+  assert.equal(animalWhyLine(a('raev')), 'Ræven bor i skoven. Den graver sin hule mellem træerne.')
+  assert.equal(animalWhyLine(a('ko')), 'Koen bor på bondegården. Landmanden malker den og passer den.')
+  assert.equal(
+    animalWhyLine(a('sael')),
+    'Sælen bor i havet og på stranden. Den svømmer i havet og hviler på stranden.',
+  )
+})
+
+test('every why line names EVERY true home, and no name line names a habitat', () => {
+  for (const x of ANIMALS) {
+    const why = animalWhyLine(x)
+    for (const h of x.homes) assert.ok(why.includes(HABITATS[h].prep), `${x.id}: why line omits ${h}`)
+    const name = animalNameLine(x).toLowerCase()
+    for (const h of HABITAT_ORDER) assert.ok(!name.includes(HABITATS[h].name), `${x.id}: the name restates a home`)
+  }
+})
+
+test('every animal has a gender, a definite form, a reason and a known home', () => {
+  assert.equal(ANIMALS.length, 31)
+  assert.equal(new Set(ANIMAL_IDS).size, ANIMAL_IDS.length, 'duplicate animal id')
+  for (const x of ANIMALS) {
+    assert.ok(x.article === 'en' || x.article === 'et', x.id)
+    assert.match(x.definite, /^[A-ZÆØÅ]/, `${x.id}: definite must open the sentence`)
+    assert.ok(x.reason.endsWith('.'), `${x.id}: reason must be a sentence`)
+    assert.ok(x.homes.length >= 1 && x.homes.every((h) => HABITAT_ORDER.includes(h)), x.id)
+    assert.match(x.id, /^[a-z]+$/, `${x.id}: ids are ASCII (file names, cue ids)`)
+  }
+  assert.ok(!ANIMAL_IDS.includes('and'), 'the duck is banned (D9): it lives on lake AND farm')
+})
+
+test('every Natur line is enumerated for prebake and present in the prebaked manifest', async () => {
+  const { collectNarrationClips, WELCOME_TITLES } = await import('../../../shared-narration-clips.js')
+  const clips = collectNarrationClips() as Array<{ text: string; key: string; group: string }>
+  const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
+  const lines = allNaturLines()
+  assert.equal(lines.length, ANIMALS.length * 2)
+  for (const line of lines) {
+    const clip = clips.find((c) => c.text === line)
+    assert.ok(clip, `"${line}" is not enumerated`)
+    assert.ok(manifest.includes(clip.key), `"${line}" is not prebaked — run npm run tts:prebake`)
+  }
+  assert.ok((WELCOME_TITLES as string[]).includes(HVOR_BOR_DYRET_TITLE), 'the welcome title is not enumerated')
+})

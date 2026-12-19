@@ -1,0 +1,148 @@
+// The Natur SORT ENGINE (Natur PRD-01 §3.3) — pure, no React. Hvor bor dyret? sorts animals into
+// habitats; PRD-02's Sorter affaldet, Årstidstræet and Fra æg til frø reuse it with their own items,
+// zones and (for the life cycle) an order-aware `accepts`.
+//
+// The rules it owns, each pinned by `sortModel.test.ts`:
+//   • Items are dealt in TRAYS from a prompt bag (the pass is the cycle; no item repeats within the
+//     game's round constant), and only items with at least one accepting zone are ever dealt — an
+//     animal whose homes are all hidden at this level can never reach the tray.
+//   • ONE active item at a time (the front of the tray). Tap and drag both land in `resolve`.
+//   • A wrong move never places. `hintNow` is true EXACTLY at an item's 2nd miss (D6): the first miss is
+//     sound only, the second speaks the why line and lights the right zone.
+//
+// PURE + Node-importable → relative imports carry `.ts`.
+import { makePromptBag, type PromptBag } from '../../../config/promptBag.ts'
+
+export interface SortItem {
+  id: string
+  /** The zone ids that accept this item (the default `accepts`). */
+  homes?: readonly string[]
+}
+
+export interface SortZone {
+  id: string
+}
+
+export interface Placement {
+  itemId: string
+  zoneId: string
+}
+
+/** Whether `zone` accepts `item`, given what is already placed this tray (PRD-02's life cycle uses it). */
+export type Accepts<I extends SortItem> = (item: I, zone: SortZone, placed: readonly Placement[]) => boolean
+
+/** The default rule: a zone accepts an item when it is one of the item's homes. */
+export const homesAccept = <I extends SortItem>(item: I, zone: SortZone): boolean =>
+  (item.homes ?? []).includes(zone.id)
+
+/** A hint fires on exactly this miss of the same item (D6). */
+export const HINT_AT_MISS = 2
+
+export interface SortRun<I extends SortItem> {
+  zones: readonly SortZone[]
+  accepts: Accepts<I>
+  /** The items that CAN be dealt: the pool filtered to those with an accepting zone. */
+  dealable: readonly I[]
+  traySize: number
+  bag: PromptBag<I>
+}
+
+export interface SortState<I extends SortItem> {
+  /** This tray, in deal order. The active item is `tray[active]`. */
+  tray: readonly I[]
+  /** Index of the active item, or -1 once every item in the tray is placed. */
+  active: number
+  placed: readonly Placement[]
+  /** Misses per item id, this tray. */
+  misses: Readonly<Record<string, number>>
+  trayDone: boolean
+}
+
+export type Verdict = 'correct' | 'wrong' | 'ignored'
+
+export interface ResolveResult<I extends SortItem> {
+  verdict: Verdict
+  state: SortState<I>
+  /** True exactly at this item's `HINT_AT_MISS`-th miss. */
+  hintNow: boolean
+}
+
+export interface CreateRunOptions<I extends SortItem> {
+  pool: readonly I[]
+  zones: readonly SortZone[]
+  traySize: number
+  /** The game's round constant — the bag's no-repeat window (clamped below the pool by the bag). */
+  window: number
+  rnd?: () => number
+  accepts?: Accepts<I>
+}
+
+export function createRun<I extends SortItem>(opts: CreateRunOptions<I>): SortRun<I> {
+  const accepts = opts.accepts ?? (homesAccept as Accepts<I>)
+  // Dealability is judged on an EMPTY board: an item no zone could ever take is never dealt.
+  const dealable = opts.pool.filter((item) => opts.zones.some((z) => accepts(item, z, [])))
+  if (dealable.length === 0) throw new Error('sortModel: nothing in the pool fits any shown zone')
+  const traySize = Math.max(1, Math.min(opts.traySize, dealable.length))
+  const bag = makePromptBag(dealable, { key: (i) => i.id, window: opts.window, rnd: opts.rnd })
+  return { zones: opts.zones, accepts, dealable, traySize, bag }
+}
+
+/** A fresh tray of `traySize` distinct items, the first one active. */
+export function dealTray<I extends SortItem>(run: SortRun<I>): SortState<I> {
+  const tray: I[] = []
+  // The bag's window (≥ the tray, clamped below the pool) already rules out a repeat inside a tray;
+  // the guard is a belt for a caller that passes a tiny window.
+  let guard = 0
+  while (tray.length < run.traySize && guard++ < run.traySize * 20) {
+    const next = run.bag.next()
+    if (!tray.some((t) => t.id === next.id)) tray.push(next)
+  }
+  return { tray, active: 0, placed: [], misses: {}, trayDone: false }
+}
+
+export const activeItem = <I extends SortItem>(state: SortState<I>): I | null =>
+  state.active >= 0 ? (state.tray[state.active] ?? null) : null
+
+/**
+ * THE one resolve — a tap on a zone and a drop on a zone both call this, with the active item.
+ * A move for anything but the active item (a late drop during a tray swap) is `ignored`: it scores
+ * nothing and breaks no first-try flag.
+ */
+export function resolve<I extends SortItem>(
+  run: SortRun<I>,
+  state: SortState<I>,
+  itemId: string,
+  zoneId: string,
+): ResolveResult<I> {
+  const item = activeItem(state)
+  const zone = run.zones.find((z) => z.id === zoneId)
+  if (state.trayDone || !item || item.id !== itemId || !zone) {
+    return { verdict: 'ignored', state, hintNow: false }
+  }
+  if (!run.accepts(item, zone, state.placed)) {
+    const n = (state.misses[itemId] ?? 0) + 1
+    return {
+      verdict: 'wrong',
+      state: { ...state, misses: { ...state.misses, [itemId]: n } },
+      hintNow: n === HINT_AT_MISS,
+    }
+  }
+  const placed = [...state.placed, { itemId, zoneId }]
+  const next = state.active + 1
+  const trayDone = next >= state.tray.length
+  return {
+    verdict: 'correct',
+    state: { ...state, placed, active: trayDone ? -1 : next, trayDone },
+    hintNow: false,
+  }
+}
+
+/** Whether the item was placed with no miss — what the task's first-try XP bonus reads. */
+export const firstTry = <I extends SortItem>(state: SortState<I>, itemId: string): boolean =>
+  (state.misses[itemId] ?? 0) === 0
+
+/** The zones that would accept the active item now — what the hint lights. */
+export const acceptingZones = <I extends SortItem>(run: SortRun<I>, state: SortState<I>): SortZone[] => {
+  const item = activeItem(state)
+  return item ? run.zones.filter((z) => run.accepts(item, z, state.placed)) : []
+}

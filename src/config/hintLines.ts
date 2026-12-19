@@ -26,6 +26,8 @@ import { quizEnglishWords } from './englishVocab.ts'
 import { spellingWordsFor } from './ordlegWords.ts'
 import { quizObjectPool, spokenColor, type QuizObject } from './colorContent.ts'
 import { LEVELS, MATH_COUNTING } from './difficulty.ts'
+import type { Animal } from './natur/habitats.ts'
+import { animalWhyLine } from './natur/naturPhrases.ts'
 
 /** Which voice speaks a hint — Danish narration, or the en-US voice for the English section. */
 export type HintVoice = 'da' | 'en'
@@ -94,6 +96,15 @@ const spellingLetters = (): string[] => {
  * Keyed by `gameId`, TOTAL over every game that has a never-fail hint — `hintLines.test.ts` derives that
  * set from the components themselves, so a new game with a hint must land here with a decision.
  */
+/**
+ * Hvor bor dyret? (Natur PRD-01 D6): after the 2nd miss on the same animal, say WHY it lives where it
+ * does — the line that names every true home — while the right habitat glows. The why line is its own
+ * baked sentence (`naturPhrases.ts`), not a reuse: this game had no correct-drop sentence to borrow.
+ * Its `HINT_LINES` entry lands with the game component (W5) — the table may only name a game a
+ * component names (`hintLines.test.ts`). The lines are already baked via `allNaturLines()`.
+ */
+export const naturDyrHintLine = (a: Animal): string => animalWhyLine(a)
+
 export const HINT_LINES: Record<string, HintSpec> = {
   'alphabet.quiz': {
     voice: 'da',

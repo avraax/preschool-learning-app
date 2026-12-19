@@ -409,7 +409,8 @@ export class SimplifiedAudioController {
       kreaguide: 'Tegn med Mig',
       kreacolor: 'Farvelæg',
       kreabeads: 'Perleplade',
-      kreablocks: 'Byggeklodser'
+      kreablocks: 'Byggeklodser',
+      naturdyr: 'Hvor bor dyret?'
     }
     
     const welcomeMessage = GAME_WELCOME_MESSAGES[gameType as keyof typeof GAME_WELCOME_MESSAGES]

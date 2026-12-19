@@ -17,6 +17,7 @@
 import type { DifficultyLevel } from './progressSchema.ts'
 import type { ColorPool } from './colorContent.ts'
 import type { FormatShare } from './formatBag.ts'
+import type { Habitat } from './natur/habitats.ts'
 
 export type { DifficultyLevel }
 
@@ -638,6 +639,23 @@ export const KREA_BLOCKS: Record<DifficultyLevel, KreaBlocksTuning> = {
   svaer: { island: 128, heightCap: 48, horizon: true },
 }
 
+/**
+ * Hvor bor dyret? (`natur.dyr`, Natur PRD-01 D9/D11). The axis is HOW MANY HOMES the child chooses
+ * between — 3 → 4 → all 6, always in the panorama's land-to-sea order — and with them the pool (an
+ * animal is dealt only if one of its homes is shown). `tray` is how many animals wait per tray; it
+ * makes no task longer, so XP stays per animal (`HVOR_BOR_DYRET_TASKS`, identical at every level).
+ * Audit a level by SAMPLING the deal (`sortModel.test.ts`), never by reading this table.
+ */
+export interface NaturDyrTuning {
+  habitats: readonly Habitat[]
+  tray: number
+}
+export const NATUR_DYR: Record<DifficultyLevel, NaturDyrTuning> = {
+  let: { habitats: ['skov', 'bondegaard', 'hav'], tray: 3 },
+  normal: { habitats: ['skov', 'soe', 'bondegaard', 'hav'], tray: 4 },
+  svaer: { habitats: ['skov', 'mose', 'soe', 'bondegaard', 'strand', 'hav'], tray: 5 },
+}
+
 // ================================================================================================
 // 4. The registry + the exempt list
 // ================================================================================================
@@ -671,6 +689,7 @@ export const TUNING: Record<string, Record<DifficultyLevel, object>> = {
   'krea.color': KREA_PALETTE,
   'krea.beads': KREA_BEADS,
   'krea.blocks': KREA_BLOCKS,
+  'natur.dyr': NATUR_DYR,
 }
 
 /**
@@ -703,6 +722,7 @@ export const TILE_AXIS_EXEMPT: Record<string, string> = {
   'krea.blocks': 'block building — the axis is the island size',
   'memory.letters': 'card board — the axis is pairs',
   'memory.numbers': 'card board — the axis is pairs',
+  'natur.dyr': 'drag-into-a-world sort, no answer tiles — the axis is how many habitats are shown',
 }
 
 /** Answer-tile counts per quiz, keyed by `gameId`. Læs Ordet keeps 6 at Svær (its tiles are pictures). */
