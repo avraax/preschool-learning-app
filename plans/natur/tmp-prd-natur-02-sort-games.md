@@ -400,6 +400,7 @@ list it checked) and now builds its lines independently from the level tables.
 **Waiting on the owner:**
 - strikes (W0 brief part 1) — a struck item is a deletion in the data module + a re-prebake;
 - the art (W0 brief part 3, 19 messages → `Downloads\natur\04`);
-- sound picks: `Downloads\sfx-natur-02\picker.html` → `picks.json` →
-  `node --env-file=.env.local --import ./scripts/js-to-ts-resolve.mjs scripts/fetch-natur-sfx.mjs --set prd02 --apply <picks.json>`,
-  then wire the 12 cues into `sfxClient.ts` (`CUE_FILES`) from `AFFALD/AARSTID/LIVET_SOUND_CUES`.
+- ~~sound picks~~ DONE (90e6616): the owner delegated the pick; 12 cues baked and registered via
+  `ALL_NATUR_SOUND_CUES` (`naturSounds.ts`). Play them as `sfx.play('natur-affald-glas')` etc. and warm
+  each game's own list on mount (as Hvor bor dyret? does). Weakest by title: `affald-mad`, `livet-chime`
+  — re-pick with `--set prd02 --apply` if the iPad says so (rung 3).
