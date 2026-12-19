@@ -154,6 +154,8 @@ export interface SceneTokens {
   // pick between them with `homeAnchorsFor`. Its xPct is a percentage of the MASCOT-RESERVED seating
   // field, not of the viewport (PRD T4) — HomePage gives the field a left inset of the mascot's width.
   homeAnchorsDoors?: HomeAnchor[]
+  // FIVE doors (Natur PRD-01 §4.4): the 4 + Natur og videnskab, seated only while `naturShown()`.
+  homeAnchorsDoors5?: HomeAnchor[]
   sectionFocus?: Partial<Record<SceneSectionId, SceneFocus>> // per-section camera focus (W2/W4/W5)
   // NB there is deliberately no `bloomScenery` here any more. Stage-gated sprites seated in the world
   // by hand-authored xPct/yPct were removed 2026-08-03 (owner: they read as misplaced). Progress shows

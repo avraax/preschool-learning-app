@@ -7,12 +7,5 @@ import { BL_TIER } from '../config/backendTarget'
 import { DEV } from './devHarness'
 import { showsNatur } from '../config/naturGate'
 
-/**
- * Staged roll-in: W1 lands the section and its data with NO UI; the door, its menu and the 5th
- * Indstillinger row arrive together in W2, which deletes this constant. Until then nothing shows,
- * on any tier.
- */
-const NATUR_UI_BUILT = false
-
 /** True on staging, in local dev and in a harness build; false on production until the release. */
-export const naturShown = (): boolean => NATUR_UI_BUILT && showsNatur(BL_TIER, DEV, DEV)
+export const naturShown = (): boolean => showsNatur(BL_TIER, DEV, DEV)

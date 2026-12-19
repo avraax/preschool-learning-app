@@ -26,6 +26,9 @@ export interface SceneFieldItem {
   onActivate: () => void
   rotate?: number
   isNew?: boolean               // "new in this release" glow (`newThisRelease.ts`)
+  // Let the label wrap to TWO lines instead of ellipsising (Natur PRD-01 §4.4: "Natur og videnskab"
+  // must never be cut on a phone). Opt-in, so every existing label renders exactly as before.
+  labelWrap?: boolean
 }
 
 interface SceneObjectFieldProps {
@@ -83,6 +86,7 @@ const SceneObjectField: React.FC<SceneObjectFieldProps> = ({
               onActivate={item.onActivate}
               isNew={item.isNew}
               newSize={newSize}
+              labelWrap={item.labelWrap}
               size={`clamp(${Math.round(98 * a.scale)}px, ${(15 * a.scale).toFixed(1)}vh, ${Math.round(158 * a.scale)}px)`}
               sx={{
                 position: 'absolute',
@@ -113,6 +117,7 @@ const SceneObjectField: React.FC<SceneObjectFieldProps> = ({
       onActivate={item.onActivate}
       isNew={item.isNew}
       newSize={newSize}
+      labelWrap={item.labelWrap}
       size={flowSize}
     />
   )

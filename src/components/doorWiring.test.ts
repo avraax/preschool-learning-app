@@ -104,3 +104,23 @@ test('the door colour alias is registered at startup from the four-door gate', (
   assert.match(main, /setCategoryPaletteAlias\(paletteAliasFor\(fourDoorsShown\(\)\)\)/)
   assert.ok(main.indexOf('setCategoryPaletteAlias(') < main.indexOf('createRoot('), 'alias must be set before render')
 })
+
+// Natur PRD-01 §4.3/§4.4: every DISPLAY surface reads the gate, and five doors never orphan a row.
+test('home shows the Natur door only through the gate, seats it on the 5-arc, and flows five as 3+2', () => {
+  const home = codeOf('components/home/HomePage.tsx')
+  assert.match(home, /const NATUR_SHOWN = naturShown\(\)/)
+  assert.match(home, /\? doorsFor\(NATUR_SHOWN\)\.map\(/)
+  assert.doesNotMatch(home, /\bDOORS\.map\(/, 'home must not read the ungated door list')
+  assert.match(home, /homeAnchorsFor\(theme\.scene, FOUR_DOORS, NATUR_SHOWN\)/)
+  assert.match(home, /balancedRows\(homeItems\.length, portrait \? \(homeItems\.length === 5 \? 3 : 2\) : 4\)/)
+  // "Natur og videnskab" wraps to two lines instead of being cut on a phone (§4.4).
+  assert.match(home, /labelWrap: NATUR_SHOWN,/)
+})
+
+test('the /natur menu and every /natur/* deep link redirect home when Natur is hidden', () => {
+  // `strip` would eat from the `/*` inside the route path "/natur/*" to the next comment's `*/`, so this
+  // one strips only JSX comments — the only comment form between the routes.
+  const app = readFileSync(path.join(SRC, 'App.tsx'), 'utf8').replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ')
+  assert.match(app, /<Route path="\/natur" element=\{naturShown\(\) \? <NaturSelection \/> : <Navigate to="\/" replace \/>\} \/>/)
+  assert.match(app, /<Route path="\/natur\/\*" element=\{<Navigate to=\{naturShown\(\) \? '\/natur' : '\/'\} replace \/>\} \/>/)
+})

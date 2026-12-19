@@ -98,6 +98,15 @@ export const dinoThemeTokens: ThemeTokens = {
       { section: 'english', xPct: 62, yPct: 66, scale: 1.04, rotate: -2, depth: 0.32 },
       { section: 'colors', xPct: 87, yPct: 70, scale: 0.96, rotate: 3, depth: 0.3 },
     ],
+    // FIVE doors (Natur PRD-01 §4.4) — staging/dev only until the release; the 4-door arc above stays
+    // production's. Same smile and y-band; xPct is a share of the mascot-reserved field (T4).
+    homeAnchorsDoors5: [
+      { section: 'alphabet', xPct: 13, yPct: 70, scale: 0.96, rotate: -3, depth: 0.3 },
+      { section: 'math', xPct: 31, yPct: 66, scale: 1.02, rotate: 2, depth: 0.32 },
+      { section: 'english', xPct: 50, yPct: 64, scale: 1.04, rotate: -1, depth: 0.33 },
+      { section: 'colors', xPct: 68, yPct: 66, scale: 1.02, rotate: -2, depth: 0.32 },
+      { section: 'natur', xPct: 88, yPct: 70, scale: 0.96, rotate: 3, depth: 0.3 },
+    ],
     sectionFocus: {
       alphabet: { xPct: 22, yPct: 68, zoom: 1.32 },
       math: { xPct: 36, yPct: 65, zoom: 1.34 },

@@ -45,6 +45,8 @@ interface SceneObjectProps {
   // object's corners for the whole release (`NewSparkles`). Reduced motion → the same stars, static.
   isNew?: boolean
   newSize?: NewSparklesSize    // 'door' on the front page (a size up), 'tile' in the submenus
+  // Two-line label instead of an ellipsis (Natur PRD-01 §4.4). Off = byte-identical to before.
+  labelWrap?: boolean
 }
 
 const SceneObject: React.FC<SceneObjectProps> = ({
@@ -62,6 +64,7 @@ const SceneObject: React.FC<SceneObjectProps> = ({
   sx,
   isNew = false,
   newSize = 'tile',
+  labelWrap = false,
 }) => {
   const theme = useTheme()
   const dark = theme.scene.dark
@@ -207,9 +210,16 @@ const SceneObject: React.FC<SceneObjectProps> = ({
               boxShadow: '0 2px 8px rgba(0,0,0,0.14)',
               maxWidth: 'min(40vw, 200px)',
               textAlign: 'center',
-              whiteSpace: 'nowrap',
               overflow: 'hidden',
-              textOverflow: 'ellipsis',
+              ...(labelWrap
+                ? {
+                    // Clamp at two lines; a wrapped pill reads as a rounded card, not an oval.
+                    display: '-webkit-box',
+                    WebkitLineClamp: 2,
+                    WebkitBoxOrient: 'vertical',
+                    borderRadius: '14px',
+                  }
+                : { whiteSpace: 'nowrap', textOverflow: 'ellipsis' }),
             }}
           >
             {label}

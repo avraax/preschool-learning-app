@@ -132,3 +132,10 @@ export const EnglishRepeatButton: React.FC<EnglishRepeatButtonProps> = (props) =
 export const OrdlegRepeatButton: React.FC<OrdlegRepeatButtonProps> = (props) => (
   <RepeatButton {...props} category="ordleg" label="Hør igen" />
 )
+
+/**
+ * Pre-configured repeat button for the Natur og videnskab games (earth-brown theme)
+ */
+export const NaturRepeatButton: React.FC<OrdlegRepeatButtonProps> = (props) => (
+  <RepeatButton {...props} category="natur" label="Hør igen" />
+)

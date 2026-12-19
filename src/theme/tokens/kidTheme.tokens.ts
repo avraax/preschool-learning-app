@@ -176,6 +176,15 @@ export const kidThemeTokens: ThemeTokens = {
       { section: 'english', xPct: 62, yPct: 61, scale: 1.02, rotate: -2, depth: 0.32 },
       { section: 'colors', xPct: 87, yPct: 65, scale: 0.94, rotate: 3, depth: 0.3 },
     ],
+    // FIVE doors (Natur PRD-01 §4.4) — staging/dev only until the release; the 4-door arc above stays
+    // production's. Same smile and y-band; xPct is a share of the mascot-reserved field (T4).
+    homeAnchorsDoors5: [
+      { section: 'alphabet', xPct: 13, yPct: 65, scale: 0.94, rotate: -3, depth: 0.3 },
+      { section: 'math', xPct: 31, yPct: 61, scale: 1.0, rotate: 2, depth: 0.32 },
+      { section: 'english', xPct: 50, yPct: 59, scale: 1.02, rotate: -1, depth: 0.33 },
+      { section: 'colors', xPct: 68, yPct: 61, scale: 1.0, rotate: -2, depth: 0.32 },
+      { section: 'natur', xPct: 88, yPct: 65, scale: 0.94, rotate: 3, depth: 0.3 },
+    ],
     // Section framing (PRD-05 W4/W5): each section pushes into the region where its object sat,
     // so /alphabet feels like a different corner of the sky than /math (continuity with the push-in).
     sectionFocus: {

@@ -62,6 +62,8 @@ test('every production route in App.tsx maps to an event', () => {
     if (p === '*') continue
     // The memory routes are parameterised; they are covered by their own test below.
     if (p.includes(':')) continue
+    // A `/x/*` catch-all is a REDIRECT (Natur's gated deep links), never a screen of its own.
+    if (p.endsWith('/*')) continue
     assert.ok(
       eventForPath(p),
       `route ${p} exists in App.tsx but has no entry in ROUTE_EVENTS — add one or exclude it deliberately`,

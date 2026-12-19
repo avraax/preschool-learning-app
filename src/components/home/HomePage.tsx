@@ -70,11 +70,13 @@ const homeCards = allHomeCards
 // the sections. Each door is keyed by its PRIMARY section, which is also its anchor's key and its
 // colour. Production (gate off) keeps the five section objects above, byte-identical, until v1.3.
 const FOUR_DOORS = fourDoorsShown()
+// The 5th door (Natur PRD-01): staging/dev/harness only until the release — production keeps four.
+const NATUR_SHOWN = naturShown()
 // `isNew`: the door holds a game new in this release (Tal + Farver og Krea in 1.3) → it glows for the
 // whole release (`newThisRelease.ts`). Only the four-door home carries it — that is the 1.3 front page.
 interface HomeItem { key: HomeCardId; route: string; label: string; art: string; isNew: boolean }
 const homeItems: HomeItem[] = FOUR_DOORS
-  ? doorsFor(naturShown()).map((d) => ({ key: d.primary as HomeCardId, route: d.route, label: d.label, art: doorIconImages[d.id], isNew: isNewDoor(d.id) }))
+  ? doorsFor(NATUR_SHOWN).map((d) => ({ key: d.primary as HomeCardId, route: d.route, label: d.label, art: doorIconImages[d.id], isNew: isNewDoor(d.id) }))
   : homeCards.map((c) => ({ key: c.id, route: c.route, label: categoryThemes[c.id].name, art: sectionIconImages[c.id], isNew: false }))
 
 // The home mascot's footprint, ONE definition for both the mascot and the room reserved for it (PRD T4).
@@ -111,14 +113,16 @@ const HomePage: React.FC = () => {
   // take the centred flow as a 2×2 — never 3+1 — and a phone in landscape keeps one row of four.
   const seatSix = FOUR_DOORS ? !portrait : homeCards.length < 6 || !portrait
   const seated = seatSix && !isPhone
-  const doorRows = FOUR_DOORS ? balancedRows(homeItems.length, portrait ? 2 : 4) : undefined
+  // Five doors (Natur PRD-01 §4.4): a cap of 2 would give 2+2+1 — an orphan (four-door D2) — so five
+  // flow at most three a row, 3+2. Four keep their 2×2 unchanged.
+  const doorRows = FOUR_DOORS ? balancedRows(homeItems.length, portrait ? (homeItems.length === 5 ? 3 : 2) : 4) : undefined
   const { rewardNumber } = useProgress()
   // THE number — rewards handed over, the same one the ring badge and the book header show.
   const rewardsOwned = rewardNumber()
 
   // The 5 section objects, built FROM the theme's home anchors so item ↔ anchor stay index-aligned
   // regardless of the authored order. Each is a tappable soft-3D object that lives in the world.
-  const anchors = homeAnchorsFor(theme.scene, FOUR_DOORS)
+  const anchors = homeAnchorsFor(theme.scene, FOUR_DOORS, NATUR_SHOWN)
   const sceneItems: SceneFieldItem[] = anchors.map((a) => {
     const cat = getCategoryTheme(a.section)
     const item = homeItems.find((h) => h.key === a.section)
@@ -131,6 +135,8 @@ const HomePage: React.FC = () => {
       onActivate: () => navigateWithTransition(item?.route ?? SECTION_ROUTES[a.section]),
       // A door sparkles while it still holds a new game THIS child has not opened (`newSeen`).
       isNew: (item?.isNew ?? false) && showsNewDoor(doorOf(a.section).id, newSeen.opened()),
+      // Five doors bring the longest label ("Natur og videnskab"): wrap, never cut (Natur PRD-01 §4.4).
+      labelWrap: NATUR_SHOWN,
     }
   })
 

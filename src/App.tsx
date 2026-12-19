@@ -1,6 +1,7 @@
 import React, { useEffect, Suspense } from 'react'
 import { lazyWithReload as lazy } from './utils/lazyWithReload'
-import { Routes, Route, useNavigate, useLocation } from 'react-router-dom'
+import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
+import { naturShown } from './utils/naturShown'
 import { fourDoorsShown } from './utils/fourDoors'
 import { logIOSIssue } from './utils/remoteConsole'
 import { deviceInfo } from './utils/deviceDetection'
@@ -49,6 +50,8 @@ const FarvelaegGame = lazy(() => import('./components/krea/FarvelaegGame'))
 const PerlepladeGame = lazy(() => import('./components/krea/PerlepladeGame'))
 // three.js lives ONLY in this chunk (Krea PRD-03 §4.2; `blocksBundle.test.ts` reads dist/ for it).
 const ByggeklodserGame = lazy(() => import('./components/krea/ByggeklodserGame'))
+// Natur og videnskab (Natur PRD-01) — GATED: staging/dev/harness only until PRD-04's release stage.
+const NaturSelection = lazy(() => import('./components/natur/NaturSelection'))
 const MemoryGame = lazy(() => import('./components/learning/MemoryGame'))
 const StickerAlbum = lazy(() => import('./components/hub/StickerAlbum'))
 // The two public text pages (App Store PRD §3.5 / A2). Also mounted OUTSIDE the gate by AuthGate, so
@@ -335,6 +338,12 @@ function App() {
         <Route path="/krea/perler" element={<PerlepladeGame />} />
         {/* Byggeklodser (Krea PRD-03) — released in 1.3.1 (the staging gate `blocksGate.ts` is gone). */}
         <Route path="/krea/klodser" element={<ByggeklodserGame />} />
+
+        {/* Natur Routes (Natur PRD-01 §4.3) — GATED. On production the door menu and every /natur/* deep
+            link redirect home; the release stage (PRD-04) deletes the gate. The game routes land with
+            their games (W5) — until then a /natur/* link falls back to the door menu. */}
+        <Route path="/natur" element={naturShown() ? <NaturSelection /> : <Navigate to="/" replace />} />
+        <Route path="/natur/*" element={<Navigate to={naturShown() ? '/natur' : '/'} replace />} />
 
         {/* Learning Routes */}
         {/* One route per memory TYPE — the board size is the difficulty level now, not the URL

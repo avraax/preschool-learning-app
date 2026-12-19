@@ -209,16 +209,31 @@ export const defaultHomeAnchorsDoors = (): HomeAnchor[] => [
   { section: 'colors', xPct: 87, yPct: 54, scale: 1, depth: 0.3 },
 ]
 
+// FIVE doors (Natur PRD-01 §4.4): the pre-1.3 five-section arc proved five fit, but its 16→84 overlapped
+// the outer pair's wide labels by 5–13px (WebKit, 1024×768), so the left seat is the 4-door arc's 13
+// and the right pair sits 68/88 ("Natur og videnskab" is the widest label). Keyed by door primaries
+// in `doorsFor(true)` order, Natur og videnskab last.
+export const defaultHomeAnchorsDoors5 = (): HomeAnchor[] => [
+  { section: 'alphabet', xPct: 13, yPct: 54, scale: 1, depth: 0.3 },
+  { section: 'math', xPct: 31, yPct: 47, scale: 1, depth: 0.32 },
+  { section: 'english', xPct: 50, yPct: 44, scale: 1, depth: 0.34 },
+  { section: 'colors', xPct: 68, yPct: 47, scale: 1, depth: 0.32 },
+  { section: 'natur', xPct: 88, yPct: 54, scale: 1, depth: 0.3 },
+]
+
 /**
  * The home arc to seat: the authored 5-object one while four doors are gated off (production, until
  * the v1.3 release — that arc must stay exactly as it was), the 4-door one once they are shown.
  */
 export const homeAnchorsFor = (
-  scene: { homeAnchors?: HomeAnchor[]; homeAnchorsDoors?: HomeAnchor[] },
+  scene: { homeAnchors?: HomeAnchor[]; homeAnchorsDoors?: HomeAnchor[]; homeAnchorsDoors5?: HomeAnchor[] },
   fourDoors: boolean,
+  naturShown = false,
 ): HomeAnchor[] =>
   fourDoors
-    ? (scene.homeAnchorsDoors ?? defaultHomeAnchorsDoors())
+    ? naturShown
+      ? (scene.homeAnchorsDoors5 ?? defaultHomeAnchorsDoors5())
+      : (scene.homeAnchorsDoors ?? defaultHomeAnchorsDoors())
     : (scene.homeAnchors ?? defaultHomeAnchors())
 
 // A neutral centred focus per section (no zoom-in) — themes override to frame their own locale.

@@ -36,3 +36,21 @@ test('the four doors are no bigger than the five sections were', () => {
     for (const a of homeAnchorsFor(t.scene ?? {}, true)) assert.ok(a.scale <= maxFive, `${t.id}: ${a.section} grew`)
   }
 })
+
+// Natur PRD-01 §7 guard 5: with Natur shown, home seats FIVE doors in `doorsFor(true)` order on the
+// same smile, no bigger than the five sections were — and the 4-door arc above is untouched.
+test('every registered skin seats the 5 doors (Natur shown) in door order, on the same smile', () => {
+  const order = doorsFor(true).map((d) => d.primary)
+  for (const t of themes) {
+    const five = homeAnchorsFor(t.scene ?? {}, true, true)
+    assert.equal(five.length, 5, `${t.id}: 5-door arc`)
+    const byX = [...five].sort((a, b) => a.xPct - b.xPct)
+    assert.deepEqual(byX.map((a) => a.section), order, `${t.id}: 5 doors out of order`)
+    smile(byX.map((a) => a.yPct), `${t.id} five doors`)
+    const maxFive = Math.max(...homeAnchorsFor(t.scene ?? {}, false).map((a) => a.scale))
+    for (const a of five) assert.ok(a.scale <= maxFive, `${t.id}: ${a.section} grew`)
+    if (t.scene?.homeAnchorsDoors?.length) assert.equal(t.scene.homeAnchorsDoors5?.length, 5, `${t.id}: authored a 4-door arc but no 5-door arc`)
+    // Production's arc must not learn about natur.
+    assert.ok(!homeAnchorsFor(t.scene ?? {}, true, false).some((a) => a.section === 'natur'), `${t.id}: natur leaked into the 4-door arc`)
+  }
+})
