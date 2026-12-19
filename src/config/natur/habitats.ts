@@ -75,7 +75,7 @@ export const ANIMALS: readonly Animal[] = [
   { id: 'sael', name: 'sæl', article: 'en', definite: 'Sælen', homes: ['hav', 'strand'], reason: 'Den svømmer i havet og hviler på stranden.', sound: call, reuse: 'hav-sael' },
   { id: 'soestjerne', name: 'søstjerne', article: 'en', definite: 'Søstjernen', homes: ['hav', 'strand'], reason: 'Den kravler langsomt på bunden.', sound: home('strand') },
   { id: 'krabbe', name: 'krabbe', article: 'en', definite: 'Krabben', homes: ['hav', 'strand'], reason: 'Den kravler sidelæns mellem stenene.', sound: home('strand'), reuse: 'hav-krabbe' },
-  { id: 'musling', name: 'musling', article: 'en', definite: 'Muslingen', homes: ['hav', 'strand'], reason: 'Den sidder fast på stenene i vandet.', sound: home('strand'), reuse: 'hav-musling' },
+  { id: 'musling', name: 'musling', article: 'en', definite: 'Muslingen', homes: ['hav', 'strand'], reason: 'Den sidder fast på stenene i vandet.', sound: home('strand') }, // own render (a blue mussel), not the spiral-shell sticker
   { id: 'maage', name: 'måge', article: 'en', definite: 'Mågen', homes: ['strand', 'hav'], reason: 'Den flyver over vandet og fanger fisk.', sound: call },
   { id: 'strandskade', name: 'strandskade', article: 'en', definite: 'Strandskaden', homes: ['strand'], reason: 'Den leder efter muslinger i sandet.', sound: home('strand') }, // no usable CC0 oystercatcher call (W4 search, 2026-12-19)
   { id: 'svane', name: 'svane', article: 'en', definite: 'Svanen', homes: ['soe'], reason: 'Den svømmer på søen og spiser planter i vandet.', sound: call, reuse: 'sk-svane' },

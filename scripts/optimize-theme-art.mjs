@@ -863,7 +863,9 @@ const NATUR_REUSE = {
   hval: 'games/farver/whale',
   ugle: 'rewards/sk-ugle', faar: 'rewards/dyr-faar', hoene: 'rewards/sk-hoene', delfin: 'rewards/hav-delfin',
   blaeksprutte: 'rewards/hav-blaeksprutte', sael: 'rewards/hav-sael', krabbe: 'rewards/hav-krabbe',
-  musling: 'rewards/hav-musling', svane: 'rewards/sk-svane',
+  // musling is NOT reused: the reward sticker is a spiral shell, and the game says a blue mussel sits on
+  // the stones — its own render, art-src/natur/musling.webp (owner 2026-12-19).
+  svane: 'rewards/sk-svane',
 }
 async function optimizeNatur() {
   const srcDir = join(SRC_ROOT, 'natur')
