@@ -33,6 +33,7 @@ export type AuditGroup =
   | 'english'
   | 'levelup'
   | 'krea'
+  | 'natur'
   | 'doors'
 
 export interface AuditClip {
@@ -55,6 +56,7 @@ export const GROUP_ORDER: AuditGroup[] = [
   'colours',
   'ordleg',
   'krea',
+  'natur',
   'memory',
   'levelup',
   'mixed',
@@ -69,6 +71,7 @@ export const GROUP_LABELS: Record<AuditGroup, string> = {
   colours: 'Farver',
   ordleg: 'Ordleg',
   krea: 'Krea',
+  natur: 'Natur og videnskab',
   doors: 'Forsidens døre',
   memory: 'Vendespil',
   levelup: 'Belønninger',

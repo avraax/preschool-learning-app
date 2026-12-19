@@ -246,6 +246,19 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
         gradient: 'linear-gradient(135deg, #81C784 0%, #388E3C 100%)'
       }
     ]
+  },
+  // Natur PRD-01 — the 5th door, GATED (`naturShown()`) until PRD-04's release stage.
+  natur: {
+    name: 'Natur og videnskab',
+    description: 'Dyr, planter, vejr og små forsøg',
+    games: [
+      {
+        id: 'dyr',
+        title: 'Hvor bor dyret?',
+        route: '/natur/dyr',
+        gradient: 'linear-gradient(135deg, #A1887F 0%, #795548 100%)'
+      }
+    ]
   }
 }
 

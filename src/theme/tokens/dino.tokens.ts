@@ -29,6 +29,7 @@ export const dinoThemeTokens: ThemeTokens = {
     english: category(['#ECEFF1', '#CFD8DC', '#B0BEC5'], '#455A64', '#78909C', '#263238', '#ECEFF1'),
     ordleg: category(['#FFF8E1', '#FFECB3', '#FFE082'], '#FF8F00', '#FFB300', '#E65100', '#FFF8E1'),
     krea: category(['#F3E5F5', '#E1BEE7', '#CE93D8'], '#7B1FA2', '#BA68C8', '#4A148C', '#F3E5F5'),
+    natur: category(['#FFF8E1', '#F3E3B5', '#E2C98A'], '#A66F00', '#C9A04A', '#7A5200', '#FFF8E1'),
   },
 
   decor: {
@@ -105,6 +106,7 @@ export const dinoThemeTokens: ThemeTokens = {
       english: { xPct: 64, yPct: 65, zoom: 1.34 },
       ordleg: { xPct: 78, yPct: 68, zoom: 1.32 },
       krea: { xPct: 84, yPct: 66, zoom: 1.3 },
+      natur: { xPct: 88, yPct: 68, zoom: 1.3 },
     },
   },
 

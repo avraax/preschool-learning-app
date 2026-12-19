@@ -10,7 +10,7 @@ import {
   isAppVersion,
   isUsageEvent,
 } from './usageEvents.ts'
-import { DOORS } from './doors.ts'
+import { DOORS, doorsFor } from './doors.ts'
 import { ADULT_IA } from './adultSettingsIa.ts'
 import { SETTINGS_PANE_EVENTS } from './usageEvents.ts'
 
@@ -128,8 +128,9 @@ test('with the doors still gated, the SAME paths report the six-card names', () 
     assert.equal(eventForPath(path), event, `${path} defaults to the post-door name`)
   }
   assert.equal(Object.keys(PRE_DOOR_ROUTE_EVENTS).length, 4, 'four menus were renamed, no more, no less')
-  // Every door route must be in both maps, or one era reports a screen the other does not.
-  for (const door of DOORS) {
+  // Every door route that EXISTED in the six-card era must be in both maps, or one era reports a screen
+  // the other does not. Natur (PRD-01) was born a door, so it has only the post-door name.
+  for (const door of doorsFor(false)) {
     assert.ok(PRE_DOOR_ROUTE_EVENTS[door.route], `${door.route} has no pre-door name`)
   }
 })

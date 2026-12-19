@@ -7,7 +7,7 @@
 // view groups it. The accepted cost: words at Let with letters at Svær can no longer be set from here.
 
 import type { SectionId } from './progressSchema.ts'
-import { DOORS, doorOf } from './doors.ts'
+import { DOORS, doorOf, doorsFor } from './doors.ts'
 
 export const SECTION_LABELS: Record<SectionId, string> = {
   alphabet: 'Alfabetet',
@@ -16,6 +16,7 @@ export const SECTION_LABELS: Record<SectionId, string> = {
   english: 'Engelsk',
   ordleg: 'Ordleg',
   krea: 'Krea',
+  natur: 'Natur og videnskab',
 }
 
 /** One adjustable difficulty row: what the adult reads, and every section a change writes. */
@@ -29,9 +30,9 @@ export interface DifficultyRow {
  * The per-section difficulty rows. Four doors → one row per door (D10). Otherwise one row per section,
  * with Krea's only when Krea is shown (Krea PRD-01 §2.5 — no setting for a hidden section).
  */
-export const difficultyRows = (fourDoors: boolean, kreaShown: boolean): DifficultyRow[] =>
+export const difficultyRows = (fourDoors: boolean, kreaShown: boolean, naturShown: boolean): DifficultyRow[] =>
   fourDoors
-    ? DOORS.map((d) => ({ key: d.id, label: d.label, members: d.members }))
+    ? doorsFor(naturShown).map((d) => ({ key: d.id, label: d.label, members: d.members }))
     : (['alphabet', 'math', 'colors', 'english', 'ordleg', 'krea'] as SectionId[])
         .filter((s) => s !== 'krea' || kreaShown)
         .map((s) => ({ key: s, label: SECTION_LABELS[s], members: [s] }))

@@ -1,5 +1,5 @@
 import type { ThemeTokens } from './types'
-import { COMIC_FONT, WHITE_DOTS, category, neutralShadows } from './helpers'
+import { COMIC_FONT, WHITE_DOTS, category, neutralShadows } from './helpers.ts'
 
 // 🌴 Junglen (Jungle) — lush leaf greens & tropical teal with parrot orange, macaw blue
 // and jungle-flower pink.
@@ -29,6 +29,7 @@ export const jungleThemeTokens: ThemeTokens = {
     english: category(['#E3F2FD', '#BBDEFB', '#90CAF9'], '#1565C0', '#42A5F5', '#0D47A1', '#E3F2FD'),
     ordleg: category(['#FCE4EC', '#F8BBD0', '#F48FB1'], '#C2185B', '#EC407A', '#880E4F', '#FCE4EC'),
     krea: category(['#F3E5F5', '#E1BEE7', '#CE93D8'], '#7B1FA2', '#BA68C8', '#4A148C', '#F3E5F5'),
+    natur: category(['#EFEBE9', '#D7CCC8', '#BCAAA4'], '#6D4C41', '#A1887F', '#4E342E', '#EFEBE9'),
   },
 
   decor: {

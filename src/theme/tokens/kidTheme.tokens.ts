@@ -90,6 +90,17 @@ export const kidThemeTokens: ThemeTokens = {
       cardSurface: 'linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(252, 228, 236, 0.9) 100%)',
       cardBlur: 'blur(15px)',
     },
+    // Natur PRD-01 §2.4: an EARTH brown, kept clear of Engelsk's green and Farver's orange.
+    natur: {
+      gradient: 'linear-gradient(135deg, #EFEBE9 0%, #D7CCC8 50%, #BCAAA4 100%)',
+      accent: '#795548',
+      onCard: onCardColor('#795548'),
+      tileSurface: tileSurface('#795548'),
+      border: '#A1887F',
+      hoverBorder: '#795548',
+      cardSurface: 'linear-gradient(135deg, rgba(255, 255, 255, 0.95) 0%, rgba(239, 235, 233, 0.9) 100%)',
+      cardBlur: 'blur(15px)',
+    },
   },
 
   decor: {
@@ -178,6 +189,7 @@ export const kidThemeTokens: ThemeTokens = {
       english: { xPct: 64, yPct: 46, zoom: 1.34 },
       ordleg: { xPct: 78, yPct: 52, zoom: 1.32 },
       krea: { xPct: 84, yPct: 56, zoom: 1.3 },
+      natur: { xPct: 88, yPct: 56, zoom: 1.3 },
     },
   },
 

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-11-29T09:13:08.298Z",
+  "updatedAt": "2026-12-19T17:24:50.181Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -33504,6 +33504,14 @@
       "text": "golf",
       "group": "krea",
       "updatedAt": 1795943588298
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Natur og videnskab": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Natur og videnskab",
+      "group": "doors",
+      "updatedAt": 1797701090181
     }
   }
 }

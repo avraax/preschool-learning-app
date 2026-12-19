@@ -32,6 +32,8 @@ export const sectionForPath = (pathname: string): SectionId | null => {
       return 'ordleg'
     case 'krea':
       return 'krea'
+    case 'natur':
+      return 'natur'
     default:
       return null
   }

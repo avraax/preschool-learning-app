@@ -73,12 +73,20 @@ const stampFor = (p: PersistedProgress, path: string): LwwStamp => p.settingsMet
  * clock-synced devices converge on the SAME answer whichever order they merge in. When the stamps are
  * completely equal we fall back to a deterministic total order on the VALUE itself — without that,
  * two unstamped defaults holding different values would make the merge non-commutative.
+ *
+ * `presentWins` (per-section difficulty only — Natur PRD-01 §4.1): on that exact tie a VALUE beats an
+ * ABSENCE. An old client that doesn't know a section drops its override but copies the stamp through
+ * (`normalizeSettingsMeta` keeps every key), so its push carries the stored stamp with no value; under
+ * plain JSON order `'null' > '"svaer"'` and that push deleted the override for every device. A genuine
+ * clear always carries a NEWER stamp, so it never reaches this line. Null as the bottom of a total
+ * order keeps the tie-break commutative and associative. Scoped, so `themeId`'s order is unchanged.
  */
 function pickSide<T>(
   local: T,
   remote: T,
   ls: LwwStamp,
   rs: LwwStamp,
+  presentWins = false,
 ): { value: T; fromRemote: boolean } {
   if (rs.at > ls.at) return { value: remote, fromRemote: true }
   if (ls.at > rs.at) return { value: local, fromRemote: false }
@@ -87,6 +95,10 @@ function pickSide<T>(
   const lj = JSON.stringify(local ?? null)
   const rj = JSON.stringify(remote ?? null)
   if (lj === rj) return { value: local, fromRemote: false }
+  if (presentWins) {
+    if (lj === 'null') return { value: remote, fromRemote: true }
+    if (rj === 'null') return { value: local, fromRemote: false }
+  }
   return rj > lj ? { value: remote, fromRemote: true } : { value: local, fromRemote: false }
 }
 
@@ -381,7 +393,7 @@ export function mergeProgress(
     const rv = readSetting(remote.settings, path)
     const ls = stampFor(local, path)
     const rs = stampFor(remote, path)
-    const { value, fromRemote } = pickSide(lv, rv, ls, rs)
+    const { value, fromRemote } = pickSide(lv, rv, ls, rs, path.startsWith('difficulty.perSection.'))
     if (fromRemote) {
       writeSetting(merged.settings, path, value)
       merged.settingsMeta[path] = rs === NO_STAMP ? { at: 0, by: '' } : { ...rs }

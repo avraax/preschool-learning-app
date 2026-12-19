@@ -188,7 +188,7 @@ export const noMaterials = (): MaterialTokens => ({
 // arrangement so the home objects + section framing work. Each theme is expected to OVERRIDE
 // these with anchors that sit on its own near-layer features (clouds/shore/asteroids/ridges).
 
-export const SCENE_SECTION_ORDER: SceneSectionId[] = ['alphabet', 'math', 'colors', 'english', 'ordleg', 'krea']
+export const SCENE_SECTION_ORDER: SceneSectionId[] = ['alphabet', 'math', 'colors', 'english', 'ordleg', 'krea', 'natur']
 
 // 5 objects on a gentle rainbow arc across the lower-middle of the scene (predictable, uncluttered).
 export const defaultHomeAnchors = (): HomeAnchor[] => [
@@ -231,5 +231,6 @@ export const defaultSectionFocus = (): Record<SceneSectionId, SceneFocus> => {
     english: { ...centred },
     ordleg: { ...centred },
     krea: { ...centred },
+    natur: { ...centred },
   }
 }

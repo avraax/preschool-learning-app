@@ -11,7 +11,8 @@ import { PHONE_ANY, PHONE_LANDSCAPE } from '../../theme/phoneMedia'
 import { doorIconImages, sectionIconImages } from '../../assets/themes/icons'
 import { homeAnchorsFor } from '../../theme/tokens/helpers'
 import { fourDoorsShown } from '../../utils/fourDoors'
-import { DOORS, doorOf } from '../../config/doors'
+import { doorOf, doorsFor } from '../../config/doors'
+import { naturShown } from '../../utils/naturShown'
 import { balancedRows } from '../../config/menuRows'
 import { isNewDoor, showsNewDoor } from '../../config/newThisRelease'
 import { newSeen } from '../../services/newSeen'
@@ -34,7 +35,7 @@ import appLogo from '../../assets/logo.webp'
 // ONE door to the book: two objects at opposite ends of the same screen, both meaning "your rewards",
 // is the confusion the whole PRD exists to remove — and home gets the space back for the world. Do not
 // re-add a second entrance; `rewardSurfaces.test.ts` fails the build if one appears.
-type HomeCardId = 'alphabet' | 'math' | 'colors' | 'english' | 'ordleg' | 'krea'
+type HomeCardId = 'alphabet' | 'math' | 'colors' | 'english' | 'ordleg' | 'krea' | 'natur'
 
 // Section → its menu route (the SectionId `colors` lives at `/farver`).
 const SECTION_ROUTES: Record<SceneSectionId, string> = {
@@ -44,6 +45,7 @@ const SECTION_ROUTES: Record<SceneSectionId, string> = {
   english: '/english',
   ordleg: '/ordleg',
   krea: '/krea',
+  natur: '/natur',
 }
 
 const allHomeCards: Array<{
@@ -72,7 +74,7 @@ const FOUR_DOORS = fourDoorsShown()
 // whole release (`newThisRelease.ts`). Only the four-door home carries it — that is the 1.3 front page.
 interface HomeItem { key: HomeCardId; route: string; label: string; art: string; isNew: boolean }
 const homeItems: HomeItem[] = FOUR_DOORS
-  ? DOORS.map((d) => ({ key: d.primary as HomeCardId, route: d.route, label: d.label, art: doorIconImages[d.id], isNew: isNewDoor(d.id) }))
+  ? doorsFor(naturShown()).map((d) => ({ key: d.primary as HomeCardId, route: d.route, label: d.label, art: doorIconImages[d.id], isNew: isNewDoor(d.id) }))
   : homeCards.map((c) => ({ key: c.id, route: c.route, label: categoryThemes[c.id].name, art: sectionIconImages[c.id], isNew: false }))
 
 // The home mascot's footprint, ONE definition for both the mascot and the room reserved for it (PRD T4).

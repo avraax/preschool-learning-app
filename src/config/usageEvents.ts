@@ -244,6 +244,7 @@ export const TASK_EVENTS: Readonly<Record<string, { first: string; retry: string
     'colors.ramfarven',
     'english.listen',
     'english.word',
+    'natur.dyr',
   ].map((id) => {
     const key = id.replace('.', '_')
     return [id, { first: `task:${key}:first`, retry: `task:${key}:retry` }]
@@ -366,6 +367,11 @@ export const ROUTE_EVENTS: Readonly<Record<string, string>> = {
   '/krea/farvelaeg': 'route:krea_color',
   '/krea/perler': 'route:krea_beads',
   '/krea/klodser': 'route:krea_blocks',
+
+  // Natur PRD-01 (gated until PRD-04's release; the allow-list knows them first so the release counts).
+  // A door born after the rename: no pre-door era, so no `PRE_DOOR_ROUTE_EVENTS` entry.
+  '/natur': 'route:door_natur',
+  '/natur/dyr': 'route:natur_dyr',
 
   '/learning/memory/letters': 'route:memory_letters',
   '/learning/memory/numbers': 'route:memory_numbers',

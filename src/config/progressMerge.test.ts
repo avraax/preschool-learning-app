@@ -409,6 +409,98 @@ test('difficulty is LWW PER SECTION, and clearing an override propagates (absenc
   assert.equal(merged.settings.difficulty.perSection?.colors, 'svaer', 'other sections untouched')
 })
 
+// ----- an OLD client's push must not delete a per-section override (Natur PRD-01 §4.1) ------------
+//
+// An old client (iOS ≤ 1.3.4's bundled web, a long-lived tab) does not know a new section. Its
+// normaliser drops `difficulty.perSection.<new>` but COPIES the stamp through (normalizeSettingsMeta
+// keeps every key). Both sides then carry an IDENTICAL stamp, so pickSide falls to its JSON value
+// order — where 'null' > '"svaer"' — and the empty side used to win: writeSetting deleted the override
+// on the server, and every device pulled the deletion. A genuine clear always carries a NEWER stamp,
+// so preferring the non-null side on an exact tie loses nothing.
+const oldClientPush = (stored: PersistedProgress, section: string, device: string) => {
+  const raw = JSON.parse(JSON.stringify(stored)) as Record<string, any>
+  delete raw.settings.difficulty.perSection[section] // the old normaliser dropped the value…
+  if (!Object.keys(raw.settings.difficulty.perSection).length) delete raw.settings.difficulty.perSection
+  raw.ledger[device] = { xp: 5, slots: 0, bloom: { math: 5 } } // …and the stamp rode through
+  return normalizePersisted(raw)!
+}
+
+for (const section of ['krea', 'natur'] as const) {
+  test(`OLD-CLIENT TIE: a copied stamp with no value keeps the stored ${section} override, both orders`, () => {
+    const stored = stamped(doc(2, 'device-NEW'), `difficulty.perSection.${section}`, 7000, 'device-NEW')
+    stored.settings.difficulty.perSection = { [section]: 'svaer', math: 'let' }
+    stamped(stored, 'difficulty.perSection.math', 7000, 'device-NEW')
+    const s = normalizePersisted(JSON.parse(JSON.stringify(stored)))!
+    assert.equal(s.settings.difficulty.perSection?.[section], 'svaer', 'fixture: section must be known')
+
+    const old = oldClientPush(s, section, 'device-OLD')
+    assert.equal(old.settings.difficulty.perSection?.[section], undefined, 'fixture: value dropped')
+    assert.deepEqual(old.settingsMeta[`difficulty.perSection.${section}`], { at: 7000, by: 'device-NEW' })
+
+    const server = mergeProgress(s, old, { now: NOW, deviceId: 'server' }).merged
+    assert.equal(server.settings.difficulty.perSection?.[section], 'svaer', 'stored ⊔ old push lost it')
+    const client = mergeProgress(old, s, { now: NOW, deviceId: 'device-OLD' }).merged
+    assert.equal(client.settings.difficulty.perSection?.[section], 'svaer', 'old push ⊔ stored lost it')
+    assert.equal(server.settings.difficulty.perSection?.math, 'let')
+    assert.equal(contentFingerprint(server), contentFingerprint(client), 'must stay commutative')
+  })
+}
+
+test('OLD-CLIENT TIE fix does not stop a genuine clear: a NEWER-stamped clear still clears', () => {
+  const stored = stamped(doc(2, 'device-A'), 'difficulty.perSection.natur', 7000, 'device-A')
+  stored.settings.difficulty.perSection = { natur: 'svaer' }
+  const cleared = stamped(doc(2, 'device-B'), 'difficulty.perSection.natur', 8000, 'device-B')
+  cleared.settings.difficulty.perSection = undefined
+  assert.equal(mergeProgress(stored, cleared, CTX).merged.settings.difficulty.perSection?.natur, undefined)
+  assert.equal(mergeProgress(cleared, stored, CTX).merged.settings.difficulty.perSection?.natur, undefined)
+})
+
+test('OLD-CLIENT TIE fix is scoped: an unstamped themeId tie keeps its existing value order', () => {
+  // themeId's tie-break is unchanged: on equal (absent) stamps the JSON order decides, null included.
+  const a = doc(1, 'device-A')
+  a.settings.themeId = 'space'
+  const b = doc(1, 'device-A')
+  delete b.settings.themeId
+  const ab = mergeProgress(a, b, CTX).merged.settings.themeId
+  const ba = mergeProgress(b, a, CTX).merged.settings.themeId
+  assert.equal(ab, ba)
+  // JSON order: 'null' > '"space"', so the absent side wins exactly as before the fix.
+  assert.equal(ab, undefined)
+})
+
+test('per-section settings merge is commutative AND associative over random docs (property)', () => {
+  const levels = [undefined, 'let', 'normal', 'svaer'] as const
+  const sections = ['math', 'krea', 'natur'] as const
+  let seed = 12345
+  const rnd = () => ((seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff)
+  const pick = <T,>(xs: readonly T[]) => xs[Math.floor(rnd() * xs.length)]
+  const mk = (device: string) => {
+    const p = doc(1, device)
+    const per: Record<string, string> = {}
+    for (const s of sections) {
+      const v = pick(levels)
+      if (v) per[s] = v
+      if (rnd() < 0.7) p.settingsMeta[`difficulty.perSection.${s}`] = { at: pick([0, 5, 9]), by: pick(['A', 'B']) }
+    }
+    p.settings.difficulty.perSection = Object.keys(per).length ? (per as any) : undefined
+    return normalizePersisted(JSON.parse(JSON.stringify(p)))!
+  }
+  // Canonical: an absent key and an `undefined` one are the same state, and key order is not state.
+  const canon = (p: PersistedProgress) =>
+    JSON.stringify([p.settings.difficulty.global, Object.entries(p.settings.difficulty.perSection ?? {}).sort()])
+  for (let i = 0; i < 400; i++) {
+    const a = mk('device-A')
+    const b = mk('device-B')
+    const c = mk('device-C')
+    const ab = mergeProgress(a, b, CTX).merged
+    const ba = mergeProgress(b, a, CTX).merged
+    assert.equal(canon(ab), canon(ba), `commutativity, iteration ${i}`)
+    const l = mergeProgress(mergeProgress(a, b, CTX).merged, c, CTX).merged
+    const r = mergeProgress(a, mergeProgress(b, c, CTX).merged, CTX).merged
+    assert.equal(canon(l), canon(r), `associativity, iteration ${i}`)
+  }
+})
+
 test('themeId syncs the skin across devices', () => {
   const a = stamped(doc(1, 'device-A'), 'themeId', 1000, 'device-A')
   a.settings.themeId = 'kid'

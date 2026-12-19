@@ -1,5 +1,5 @@
 import type { ThemeTokens } from './types'
-import { COMIC_FONT, WHITE_DOTS, category, neutralShadows } from './helpers'
+import { COMIC_FONT, WHITE_DOTS, category, neutralShadows } from './helpers.ts'
 
 // 🍭 Slikland (Candy Land) — sweet & soft: pastel gradient surfaces with rich candy
 // accents (bubblegum pink, grape, tangerine, mint, blueberry) that stay readable.
@@ -29,6 +29,7 @@ export const candyThemeTokens: ThemeTokens = {
     english: category(['#E0F2F1', '#B2DFDB', '#80CBC4'], '#00897B', '#4DB6AC', '#00695C', '#E0F2F1'),
     ordleg: category(['#E1F5FE', '#B3E5FC', '#81D4FA'], '#039BE5', '#4FC3F7', '#0277BD', '#E1F5FE'),
     krea: category(['#F1F8E9', '#DCEDC8', '#C5E1A5'], '#689F38', '#9CCC65', '#33691E', '#F1F8E9'),
+    natur: category(['#EFEBE9', '#D7CCC8', '#BCAAA4'], '#8D5B3A', '#A1887F', '#5D4037', '#EFEBE9'),
   },
 
   decor: {

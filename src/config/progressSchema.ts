@@ -42,12 +42,14 @@ export type ResetReason = 'adult-confirmed' | 'dev-harness'
 // ----- The read model (unchanged shape — moved here so both halves share one definition) ---------
 
 export type DifficultyLevel = 'let' | 'normal' | 'svaer'
-export type SectionId = 'alphabet' | 'math' | 'colors' | 'english' | 'ordleg' | 'krea'
+export type SectionId = 'alphabet' | 'math' | 'colors' | 'english' | 'ordleg' | 'krea' | 'natur'
 
 /** Canonical section list (note: colors is `colors`, the route is `/farver`). */
-// `krea` (Krea PRD-01) joined WITHOUT a schema bump — an unknown section key is simply dropped by an
-// older client's normaliser and kept by the server's per-device max merge (`progressMerge.test.ts`).
-export const SECTION_IDS: SectionId[] = ['alphabet', 'math', 'colors', 'english', 'ordleg', 'krea']
+// `krea` (Krea PRD-01) and `natur` (Natur PRD-01) joined WITHOUT a schema bump — an unknown section
+// key is simply dropped by an older client's normaliser and kept by the server's per-device max merge
+// (`progressMerge.test.ts`). A per-section difficulty override needed one more rule for that to hold:
+// see `pickSide`'s `presentWins` in progressMerge.ts.
+export const SECTION_IDS: SectionId[] = ['alphabet', 'math', 'colors', 'english', 'ordleg', 'krea', 'natur']
 
 export interface DifficultySetting {
   global: DifficultyLevel

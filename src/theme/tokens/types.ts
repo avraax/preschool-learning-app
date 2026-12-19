@@ -54,6 +54,7 @@ export interface CategoryTokens {
   english: CategoryPalette
   ordleg: CategoryPalette
   krea: CategoryPalette
+  natur: CategoryPalette
 }
 
 // Decorative styling currently hardcoded across components.

@@ -29,6 +29,7 @@ export const spaceThemeTokens: ThemeTokens = {
     english: category(['#E0F7FA', '#B2EBF2', '#80DEEA'], '#00ACC1', '#4DD0E1', '#00838F', '#E0F7FA'),
     ordleg: category(['#FFF8E1', '#FFECB3', '#FFE082'], '#FF8F00', '#FFB300', '#FF6F00', '#FFF8E1'),
     krea: category(['#FCE4EC', '#F8BBD0', '#F48FB1'], '#EC407A', '#F48FB1', '#C2185B', '#FCE4EC'),
+    natur: category(['#FBF3E0', '#EEDDB0', '#DCC27E'], '#9E7B2F', '#C4A55E', '#6E5214', '#FBF3E0'),
   },
 
   decor: {
@@ -99,6 +100,7 @@ export const spaceThemeTokens: ThemeTokens = {
       english: { xPct: 63, yPct: 40, zoom: 1.34 },
       ordleg: { xPct: 76, yPct: 46, zoom: 1.32 },
       krea: { xPct: 82, yPct: 44, zoom: 1.3 },
+      natur: { xPct: 86, yPct: 46, zoom: 1.3 },
     },
   },
 

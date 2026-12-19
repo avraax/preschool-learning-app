@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { themes } from '../themes.ts'
 import { homeAnchorsFor } from './helpers.ts'
-import { DOORS } from '../../config/doors.ts'
+import { doorsFor } from '../../config/doors.ts'
 
 // Production shows the FIVE section objects until v1.3; with four doors on (Category restructure
 // PRD-01, riding the Krea gate) home seats the FOUR doors. The two arcs are separate lists so the five
@@ -22,7 +22,7 @@ test('every registered skin seats the 5 sections without four doors, and the 4 d
     assert.ok(!five.some((a) => a.section === 'krea'), `${t.id}: Krea leaked into the production arc`)
     assert.equal(four.length, 4, `${t.id}: 4-door arc`)
     const byX = <T extends { xPct: number }>(l: T[]) => [...l].sort((a, b) => a.xPct - b.xPct)
-    assert.deepEqual(byX(four).map((a) => a.section), DOORS.map((d) => d.primary), `${t.id}: doors out of order`)
+    assert.deepEqual(byX(four).map((a) => a.section), doorsFor(false).map((d) => d.primary), `${t.id}: doors out of order`)
     smile(byX(five).map((a) => a.yPct), `${t.id} five`)
     smile(byX(four).map((a) => a.yPct), `${t.id} four`)
     if (t.scene?.homeAnchors?.length) assert.ok(t.scene.homeAnchorsDoors?.length === 4, `${t.id}: authored a 5-arc but no 4-door arc`)

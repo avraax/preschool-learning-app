@@ -5,6 +5,7 @@ import {
   SECTION_MENU_ROUTE,
   allDoorNameLines,
   doorAtRoute,
+  doorsFor,
   doorOf,
   menuRouteFor,
   paletteAliasFor,
@@ -45,6 +46,7 @@ test('the four doors, their labels and their order are the owner\'s', () => {
       ['math', 'Tal', '/math'],
       ['english', 'Engelsk', '/english'],
       ['colors', 'Farver og Krea', '/farver'],
+      ['natur', 'Natur og videnskab', '/natur'],
     ],
   )
   assert.deepEqual(doorOf('alphabet').games, ['alphabet.learn', 'alphabet.quiz', 'alphabet.memory', 'ordleg.read', 'ordleg.spelling'])
@@ -136,7 +138,8 @@ test('gameId helpers split on the FIRST dot only', () => {
 })
 
 test('the spoken door names are the labels, one per door', () => {
-  assert.deepEqual(allDoorNameLines(), ['Bogstaver og Ord', 'Tal', 'Engelsk', 'Farver og Krea'])
+  // The natur name is baked while gated (PRD §4.3): the enumerator walks the full DOORS on purpose.
+  assert.deepEqual(allDoorNameLines(), ['Bogstaver og Ord', 'Tal', 'Engelsk', 'Farver og Krea', 'Natur og videnskab'])
 })
 
 // audio-system.md protocol steps 3–5: the enumerator bakes exactly these strings, and each one ships
@@ -150,4 +153,23 @@ test('every door name is enumerated for prebake and present in the prebaked mani
     assert.ok(clip, `"${line}" is not enumerated`)
     assert.ok(manifest.includes(clip.key), `"${line}" (${clip.key}) is not prebaked — run npm run tts:prebake`)
   }
+})
+
+// Natur PRD-01 §7 guard 4. Production shows exactly today's four; the gate filters for DISPLAY and
+// never deletes, so a natur game's back route and the palette alias resolve whatever the gate says.
+test('doorsFor(false) is exactly the four production doors; doorsFor(true) appends natur last', () => {
+  assert.deepEqual(
+    doorsFor(false).map((d) => d.id),
+    ['letters', 'math', 'english', 'colors'],
+  )
+  assert.deepEqual(doorsFor(false), DOORS.slice(0, 4))
+  assert.deepEqual(doorsFor(true).map((d) => d.id), ['letters', 'math', 'english', 'colors', 'natur'])
+  assert.equal(doorsFor(true)[4].label, 'Natur og videnskab')
+})
+
+test('doorOf(natur) and its menu route resolve while the door is hidden', () => {
+  assert.equal(doorOf('natur').id, 'natur')
+  assert.equal(menuRouteFor('natur', true), '/natur')
+  assert.equal(menuRouteFor('natur', false), '/natur')
+  assert.equal(sectionOfGame('natur.dyr'), 'natur')
 })

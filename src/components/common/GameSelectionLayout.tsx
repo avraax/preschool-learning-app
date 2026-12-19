@@ -44,7 +44,7 @@ import { PHONE_ANY, PHONE_LANDSCAPE, PHONE_PORTRAIT } from '../../theme/phoneMed
 const DOOR_NAME_DELAY_MS = 250
 
 interface GameSelectionLayoutProps {
-  categoryId: 'alphabet' | 'math' | 'colors' | 'english' | 'ordleg' | 'krea'
+  categoryId: 'alphabet' | 'math' | 'colors' | 'english' | 'ordleg' | 'krea' | 'natur'
 }
 
 const GameSelectionLayout: React.FC<GameSelectionLayoutProps> = ({ categoryId }) => {

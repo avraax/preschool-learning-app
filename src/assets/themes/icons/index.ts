@@ -10,8 +10,10 @@ import ordleg from './ordleg.webp'
 import krea from './krea.webp'
 // The Bogstaver og Ord DOOR (Category restructure PRD-01) — books + clay letters A/B/Æ.
 import letters from './letters.webp'
+// PLACEHOLDER (Natur PRD-01 W1): the reward leaf, until the owner's magnifier-over-leaf render (W4).
+import natur from './natur.webp'
 
-export type SectionIconId = 'alphabet' | 'math' | 'colors' | 'english' | 'ordleg' | 'krea'
+export type SectionIconId = 'alphabet' | 'math' | 'colors' | 'english' | 'ordleg' | 'krea' | 'natur'
 
 export const sectionIconImages: Record<SectionIconId, string> = {
   alphabet,
@@ -20,6 +22,7 @@ export const sectionIconImages: Record<SectionIconId, string> = {
   english,
   ordleg,
   krea,
+  natur,
 }
 
 // The four front-page DOORS' pictures (Category restructure PRD-01 D7). Each must show BOTH what its
@@ -31,10 +34,12 @@ export const sectionIconImages: Record<SectionIconId, string> = {
 //     books say "Ord", the letters say "Bogstaver".
 // The speech bubble (`ordleg`) and the easel (`krea`) are NOT door art; they retire at the 1.3 release
 // with the five-section home that still shows them.
-export type DoorIconId = 'letters' | 'math' | 'english' | 'colors'
+export type DoorIconId = 'letters' | 'math' | 'english' | 'colors' | 'natur'
 export const doorIconImages: Record<DoorIconId, string> = {
   letters,
   math,
   english,
   colors,
+  // The section's own icon IS the door (one member) — Natur PRD-01 D5.
+  natur,
 }

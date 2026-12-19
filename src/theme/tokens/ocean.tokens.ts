@@ -28,6 +28,7 @@ export const oceanThemeTokens: ThemeTokens = {
     english: category(['#FFFDE7', '#FFF9C4', '#FFF59D'], '#F9A825', '#FFD54F', '#F57F17', '#FFFDE7'),
     ordleg: category(['#EDE7F6', '#D1C4E9', '#B39DDB'], '#5E35B1', '#9575CD', '#4527A0', '#EDE7F6'),
     krea: category(['#FCE4EC', '#F8BBD0', '#F48FB1'], '#D81B60', '#F06292', '#AD1457', '#FCE4EC'),
+    natur: category(['#EFEBE9', '#D7CCC8', '#BCAAA4'], '#6D4C41', '#A1887F', '#4E342E', '#EFEBE9'),
   },
 
   decor: {
@@ -108,6 +109,7 @@ export const oceanThemeTokens: ThemeTokens = {
       english: { xPct: 64, yPct: 48, zoom: 1.34 },
       ordleg: { xPct: 78, yPct: 55, zoom: 1.32 },
       krea: { xPct: 84, yPct: 52, zoom: 1.3 },
+      natur: { xPct: 88, yPct: 55, zoom: 1.3 },
     },
   },
 
