@@ -27,7 +27,8 @@ import { spellingWordsFor } from './ordlegWords.ts'
 import { quizObjectPool, spokenColor, type QuizObject } from './colorContent.ts'
 import { LEVELS, MATH_COUNTING } from './difficulty.ts'
 import { ANIMALS, type Animal } from './natur/habitats.ts'
-import { animalWhyLine } from './natur/naturPhrases.ts'
+import { affaldWhyLine, animalWhyLine } from './natur/naturPhrases.ts'
+import { WASTE_ITEMS, type WasteItem } from './natur/affald.ts'
 
 /** Which voice speaks a hint — Danish narration, or the en-US voice for the English section. */
 export type HintVoice = 'da' | 'en'
@@ -103,8 +104,12 @@ const spellingLetters = (): string[] => {
  */
 export const naturDyrHintLine = (a: Animal): string => animalWhyLine(a)
 
+/** Sorter affaldet (Natur PRD-02 §2.1): the fraction + what happens to it next, while the bin glows. */
+export const naturAffaldHintLine = (i: WasteItem): string => affaldWhyLine(i)
+
 export const HINT_LINES: Record<string, HintSpec> = {
   'natur.dyr': { voice: 'da', lines: () => ANIMALS.map(naturDyrHintLine) },
+  'natur.affald': { voice: 'da', lines: () => WASTE_ITEMS.map(naturAffaldHintLine) },
   'alphabet.quiz': {
     voice: 'da',
     lines: () =>

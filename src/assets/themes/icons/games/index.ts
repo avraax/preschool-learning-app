@@ -34,6 +34,7 @@ import kreaBeads from './krea.beads.webp'
 import kreaBlocks from './krea.blocks.webp'
 // PLACEHOLDER (Natur PRD-01 W1): the reward fox, until the owner's squirrel-in-a-stump render (W4).
 import naturDyr from './natur.dyr.webp'
+import naturAffald from './natur.affald.webp'
 
 // Keyed `<section>.<id>`; GameTileIcon builds the key and falls back to emoji for any missing key.
 export const gameIconImages: Record<string, string> = {
@@ -63,4 +64,5 @@ export const gameIconImages: Record<string, string> = {
   'krea.beads': kreaBeads,
   'krea.blocks': kreaBlocks,
   'natur.dyr': naturDyr,
+  'natur.affald': naturAffald,
 }

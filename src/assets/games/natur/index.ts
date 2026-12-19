@@ -12,3 +12,18 @@ const byStem = (mods: Record<string, string>): Record<string, string> =>
 export const naturAnimalArt: Record<string, string> = byStem(animals)
 /** habitat id → panel WebP URL */
 export const naturPanelArt: Record<string, string> = byStem(panels)
+
+// Natur PRD-02 (`scripts/optimize-theme-art.mjs natur02`): one subdirectory per game, so the flat animal
+// glob above never sees them. Coverage: `src/config/natur/natur02Art.test.ts` (no hole, no orphan).
+const affald = import.meta.glob('./affald/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const aarstid = import.meta.glob('./aarstid/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const livet = import.meta.glob('./livet/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const trees = import.meta.glob('./trees/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+/** waste item id, and `bin-<fraction>` → WebP URL */
+export const naturAffaldArt: Record<string, string> = byStem(affald)
+/** season item id → WebP URL */
+export const naturAarstidArt: Record<string, string> = byStem(aarstid)
+/** life stage id → WebP URL */
+export const naturLivetArt: Record<string, string> = byStem(livet)
+/** season id → opaque 2:3 tree card WebP URL */
+export const naturTreeArt: Record<string, string> = byStem(trees)

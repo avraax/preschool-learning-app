@@ -249,6 +249,13 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
         title: 'Hvor bor dyret?',
         route: '/natur/dyr',
         gradient: 'linear-gradient(135deg, #A1887F 0%, #795548 100%)'
+      },
+      // Natur PRD-02. Menu order (PRD-01 D1): dyr · livet · aarstid · … · affald LAST.
+      {
+        id: 'affald',
+        title: 'Sorter affaldet',
+        route: '/natur/affald',
+        gradient: 'linear-gradient(135deg, #81C784 0%, #2E7D32 100%)'
       }
     ]
   }

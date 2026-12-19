@@ -52,6 +52,7 @@ const ByggeklodserGame = lazy(() => import('./components/krea/ByggeklodserGame')
 // Natur og videnskab (Natur PRD-01) — GATED: staging/dev/harness only until PRD-04's release stage.
 const NaturSelection = lazy(() => import('./components/natur/NaturSelection'))
 const HvorBorDyretGame = lazy(() => import('./components/natur/dyr/HvorBorDyretGame'))
+const SorterAffaldetGame = lazy(() => import('./components/natur/affald/SorterAffaldetGame'))
 const MemoryGame = lazy(() => import('./components/learning/MemoryGame'))
 const StickerAlbum = lazy(() => import('./components/hub/StickerAlbum'))
 // The two public text pages (App Store PRD §3.5 / A2). Also mounted OUTSIDE the gate by AuthGate, so
@@ -344,6 +345,7 @@ function App() {
             that isn't built yet falls back to the door menu. */}
         <Route path="/natur" element={naturShown() ? <NaturSelection /> : <Navigate to="/" replace />} />
         <Route path="/natur/dyr" element={naturShown() ? <HvorBorDyretGame /> : <Navigate to="/" replace />} />
+        <Route path="/natur/affald" element={naturShown() ? <SorterAffaldetGame /> : <Navigate to="/" replace />} />
         <Route path="/natur/*" element={<Navigate to={naturShown() ? '/natur' : '/'} replace />} />
 
         {/* Learning Routes */}

@@ -98,7 +98,9 @@ export const WASTE_ITEMS: readonly WasteItem[] = [
   w('syltetoejsglas', 'et syltetøjsglas', 'Syltetøjsglasset', 'glas', 'Konservesglas'),
   // Rendered with NO deposit mark (§4.1 pant).
   w('glasflaske', 'en glasflaske', 'Glasflasken', 'glas', 'Glasflasker (uden pant)'),
-  w('parfumeglas', 'et parfumeglas', 'Parfumeglasset', 'glas', 'Glasemballage'),
+  // Owner, 2026-12-19: the drinking glass over the perfume bottle ("Drikkeglas" is named outright; a
+  // perfume bottle's spray pump should come off first). Not the bin's motif — that is a STEMMED glass.
+  w('drikkeglas', 'et drikkeglas', 'Drikkeglasset', 'glas', 'Drikkeglas'),
 
   w('konservesdaase', 'en konservesdåse', 'Konservesdåsen', 'metal', 'Konservesdåser'),
   w('metallaag', 'et låg af metal', 'Låget', 'metal', 'Kapsler og låg'),

@@ -70,7 +70,7 @@ export const DOORS: readonly Door[] = [
     route: '/natur',
     primary: 'natur',
     members: ['natur'],
-    games: ['natur.dyr'],
+    games: ['natur.dyr', 'natur.affald'],
   },
   {
     id: 'english',

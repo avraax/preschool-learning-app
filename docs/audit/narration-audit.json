@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T21:59:28.037Z",
+  "updatedAt": "2026-12-19T23:02:07.985Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -37192,6 +37192,38 @@
       "text": "Mariehønen lægger nye æg, og så begynder det forfra.",
       "group": "natur",
       "updatedAt": 1797717568037
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Et drikkeglas": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et drikkeglas",
+      "group": "natur",
+      "updatedAt": 1797721327985
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor skal drikkeglasset hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal drikkeglasset hen?",
+      "group": "natur",
+      "updatedAt": 1797721327985
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drikkeglasset skal i glas.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drikkeglasset skal i glas.",
+      "group": "natur",
+      "updatedAt": 1797721327985
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drikkeglasset skal i glas. Det bliver smeltet og lavet til nye glas.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drikkeglasset skal i glas. Det bliver smeltet og lavet til nye glas.",
+      "group": "natur",
+      "updatedAt": 1797721327985
     }
   }
 }
