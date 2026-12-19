@@ -46,16 +46,6 @@ export type SfxCue =
   | 'nav-warp'
   | 'nav-stomp'
   | 'back'
-  // Fyld Båden (Harbour PRD-01): alias curated files until the harbour pack lands in /sounds/ui/.
-  | 'fish-land'
-  | 'box-land'
-  | 'bundle'
-  | 'horn'
-  | 'splash'
-  // Fyld Båden's two long sounds (owner's downloads, baked by scripts/bake-harbour-sounds.mjs): a quiet
-  // looping harbour bed, and the diesel motor swelled in and out around each arrival and departure.
-  | 'harbour-ambience'
-  | 'boat-motor'
   // Krea's studio (Krea PRD-01 §2.3.14), synthesised by scripts/bake-krea-sounds.mjs. No ambience: it is
   // quiet while creating. Drawing and erasing make NO sound at all (owner, 2026-10-16: the crayon
   // scratch loop read as noise) — only picking, stamping, filling, undo and the paper do.
@@ -104,15 +94,6 @@ const CUE_FILES: Record<SfxCue, string> = {
   'nav-warp': '/sounds/ui/nav-forward.mp3',
   'nav-stomp': '/sounds/ui/nav-forward.mp3',
   back: '/sounds/ui/nav-back.mp3',
-  // Kenney "Impact Sounds" (CC0): impactSoft_medium_002 (a fish lands) / impactWood_heavy_001 (a box).
-  'fish-land': '/sounds/ui/fish-land.mp3',
-  'box-land': '/sounds/ui/box-land.mp3',
-  bundle: '/sounds/ui/streak-up.mp3',
-  // The owner's ship's horn (dragon-studio, baked by scripts/bake-harbour-sounds.mjs): a correct send.
-  horn: '/sounds/ui/boat-horn.mp3',
-  splash: '/sounds/ui/flip.mp3',
-  'harbour-ambience': '/sounds/ui/harbour-ambience.mp3',
-  'boat-motor': '/sounds/ui/boat-motor.mp3',
   'krea-shimmer': '/sounds/ui/krea-shimmer.mp3',
   'krea-twinkle': '/sounds/ui/krea-twinkle.mp3',
   'krea-stamp': '/sounds/ui/krea-stamp.mp3',
@@ -131,12 +112,9 @@ const CUE_FILES: Record<SfxCue, string> = {
   ...Object.fromEntries(NATUR_SOUND_CUES.map((c) => [`natur-${c}`, `/sounds/ui/natur-${c}.mp3`])),
 }
 
-// Not part of the first-gesture preload: a 40 s bed is ~320 KB and ~5 MB decoded, and only Fyld Båden
-// plays these — they load when that game first asks for them.
-// The ~25 Natur animal sounds (~17 KB each) only matter inside Hvor bor dyret?, which warms them itself.
+// Not part of the first-gesture preload: the ~25 Natur animal sounds (~17 KB each) only matter inside
+// Hvor bor dyret?, which warms them itself.
 const LAZY_CUES: ReadonlySet<SfxCue> = new Set<SfxCue>([
-  'harbour-ambience',
-  'boat-motor',
   ...NATUR_SOUND_CUES.map((c): SfxCue => `natur-${c}`),
 ])
 
@@ -164,16 +142,6 @@ const CUE_VOLUME: Partial<Record<SfxCue, number>> = {
   'nav-warp': 0.5,
   'nav-stomp': 0.5,
   back: 0.5,
-  'fish-land': 0.5,
-  'box-land': 0.55,
-  bundle: 0.5,
-  // Baked at -24 LUFS → ~-28 effective: the loudest cue in the game, on purpose — it IS the reward beat.
-  horn: 0.6,
-  splash: 0.4,
-  // Baked at -32 / -26 LUFS → ~-38 LUFS effective for the bed (under narration and every cue: it is
-  // atmosphere; owner 2026-10-15 asked for "a bit louder" than the first ~-42) and ~-34 for the motor.
-  'harbour-ambience': 0.5,
-  'boat-motor': 0.4,
   'krea-shimmer': 0.45,
   'krea-twinkle': 0.45,
   'krea-stamp': 0.6,

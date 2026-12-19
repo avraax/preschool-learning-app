@@ -77,15 +77,7 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
     name: 'Tal og Regning',
     description: 'Lær tal, optælling og grundlæggende matematik på en sjov måde',
     games: [
-      // Fyld Båden (Harbour PRD-01). The MENU order is `doors.ts` (owner 2026-10-17: after Minus Opgaver),
-      // not this list's order.
-      // Ships in 1.3 (owner, 2026-10-17) — the staging gate is deleted.
-      {
-        id: 'boat',
-        title: 'Fyld Båden',
-        route: '/math/boat',
-        gradient: 'linear-gradient(135deg, #A855F7 0%, #9333EA 100%)'
-      },
+      // The MENU order is `doors.ts`, not this list's order.
       {
         id: 'numbers',
         title: 'Lær Tal',

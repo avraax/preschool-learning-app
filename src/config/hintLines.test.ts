@@ -71,9 +71,9 @@ test('EVERY hint line is already prebaked — a hint never reaches live Azure', 
   // Game Depth PRD-01 W1: 18 → 19 (`ost` joins as the one canonical reused object).
   // Game Depth PRD-01 W7: Bogstav Quiz's 28 → 59 (every picture a letter can show has its own hint).
   // Game Depth W2: Hvilken Farve? 19 → 29 (the ten canonical new renders).
-  // Harbour PRD-01: + 100 for Fyld Båden ("Fyld båden med {tal}", 1–100).
   // Natur PRD-01: + 35 for Hvor bor dyret? (one why line per animal; 31 + ulv/myre/kylling/haj).
-  assert.equal(checked, 35 + 59 + 100 + 100 + 218 + 74 + 74 + 29 + 22, `checked ${checked} hint lines`)
+  // Fyld Båden's 100 left with the game (2026-12-19).
+  assert.equal(checked, 35 + 59 + 100 + 218 + 74 + 74 + 29 + 22, `checked ${checked} hint lines`)
 })
 
 test('the lines are the SAME builders the app speaks, not lookalikes', () => {

@@ -10,10 +10,8 @@ import {
   COMPARE_MAX,
   ENGLISH_QUIZ,
   EXEMPT,
-  INVERTED_FROM,
   LEVELS,
   MATH_ADDITION,
-  MATH_BOAT,
   MATH_COMPARISON,
   MATH_COUNTING,
   MATH_LEARN,
@@ -43,8 +41,6 @@ import {
   numberDistractors,
   operationDistractors,
   pickQuizNumber,
-  pickBoatNumber,
-  BOAT_RECENT_WINDOW,
   farMinGap,
   sequenceDistractors,
   swapDigits,
@@ -95,12 +91,6 @@ test('the §4 per-game tables are exactly these values', () => {
     normal: { options: 4, max: 50, distractors: 'near' },
     svaer: { options: 5, max: 100, distractors: 'confusable' },
   })
-  assert.deepEqual(MATH_BOAT, {
-    let: { max: 15, highFrom: 11, highShare: 1 / 3 },
-    normal: { max: 50, highFrom: 21, highShare: 0.6 },
-    svaer: { max: 100, highFrom: 21, highShare: 0.95 },
-  })
-  assert.equal(INVERTED_FROM, 21)
   assert.deepEqual(MATH_ADDITION, {
     let: { options: 3, sumMax: 10, addendMin: 1, crossTen: 'never', missing: 0 },
     normal: { options: 4, sumMax: 20, addendMin: 2, crossTen: 'allowed', missing: { alt: 1, of: 3 } },
@@ -364,31 +354,6 @@ test('Sammenlign: Normal does not serve Svær-tight pairs', () => {
       Math.abs(left - right) > svaer.gapMax,
       `Normal produced ${left} vs ${right}, a gap of ${Math.abs(left - right)} — that's a Svær pair`,
     )
-  }
-})
-
-// ------------------------------------------------------------------------------------------------
-// Sampled behaviour — Fyld Båden
-// ------------------------------------------------------------------------------------------------
-
-// The band mix IS the calibration (owner, 2026-10-15). Measured over the samples with LITERAL bands, so
-// a mix that drifts — the old "75%" lean really drew ~90% at Normal — fails instead of passing on range.
-test('Fyld Båden: every boat is in range, no repeat inside 5 boats, and each level draws its band mix', () => {
-  const ceiling = { let: 15, normal: 50, svaer: 100 } as const
-  const band = { let: [11, 0.28, 0.39], normal: [21, 0.55, 0.65], svaer: [21, 0.92, 0.98] } as const
-  assert.equal(BOAT_RECENT_WINDOW, 4)
-  for (const level of LEVELS) {
-    let inverted = 0
-    const recent: number[] = []
-    for (let i = 0; i < SAMPLES; i++) {
-      const n = pickBoatNumber(level, recent)
-      assert.ok(Number.isInteger(n) && n >= 1 && n <= ceiling[level], `${level} asked for ${n}`)
-      assert.ok(!recent.slice(-4).includes(n), `${level} asked for ${n} again within 5 boats`)
-      if (n >= band[level][0]) inverted++
-      recent.push(n)
-    }
-    const share = inverted / SAMPLES
-    assert.ok(share >= band[level][1] && share <= band[level][2], `${level} drew ${(share * 100).toFixed(0)}% from ${band[level][0]}+`)
   }
 })
 

@@ -13,7 +13,6 @@
 // import graph (see `.claude/rules/audio-system.md`).
 import {
   MATH_ADDITION,
-  MATH_BOAT,
   MATH_COMPARISON,
   MATH_COUNTING,
   MATH_SEQUENCE,
@@ -252,25 +251,6 @@ export const swapDigits = (n: number): number | null => {
 /** The number Tal Quiz asks for, inside the level's range. */
 export const pickQuizNumber = (level: DifficultyLevel, rnd: Rnd = Math.random): number =>
   randInt(rnd, 1, MATH_COUNTING[level].max)
-
-/**
- * Fyld Båden's next boat (Harbour PRD-01 §2.1.9): `highShare` of draws come from `highFrom..max`, the
- * rest from `1..highFrom-1` — two disjoint bands, so the share is exactly what the table says. None of
- * the last `BOAT_RECENT_WINDOW` boats comes
- * back — a second identical boat reads as "the game didn't take my answer", and a play-through probe
- * drew 2, x, 2, x, 2 at Let under a plain no-immediate-repeat rule.
- */
-export const BOAT_RECENT_WINDOW = 4
-
-export function pickBoatNumber(level: DifficultyLevel, recent: readonly number[] = [], rnd: Rnd = Math.random): number {
-  const { max, highFrom, highShare } = MATH_BOAT[level]
-  const avoid = new Set(recent.slice(-BOAT_RECENT_WINDOW))
-  for (let tries = 0; ; tries++) {
-    const n = rnd() < highShare ? randInt(rnd, highFrom, max) : randInt(rnd, 1, highFrom - 1)
-    // Every level's range is far wider than the window, so this always terminates; the guard is a backstop.
-    if (!avoid.has(n) || tries > 200) return n
-  }
-}
 
 /**
  * The minimum distance a `far` (Let) distractor must keep from the answer, DERIVED from the level's

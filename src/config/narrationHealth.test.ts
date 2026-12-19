@@ -92,16 +92,11 @@ test('the three audio-only boards reveal their answer, and ONLY those three', ()
   const engine = codeOf('components/common/UnifiedQuizGame.tsx')
   assert.match(engine, /<ListenHero[\s\S]{0,200}reveal=\{audio\.narrationHealthy \? undefined : String\(item\.value\)\}/)
 
-  // Fyld Båden (Harbour PRD-01): the number lives only in speech, so in silence it is painted on the sail.
-  const boat = codeOf('components/math/FyldBaadenGame.tsx')
-  assert.match(boat, /const degradedReveal = audio\.narrationHealthy \? undefined : target/)
-  assert.ok(!/isAudioReady[^\n]*degraded|degraded[^\n]*isAudioReady/.test(boat), 'Fyld Båden must not gate its reveal on isAudioReady')
-
   // The `audioOnly` CONFIG FLAG is deleted (Endless Play PRD-01 W3): it only ever fed the personal-best
   // suppression, which went with personal bests. So "no other game may claim audioOnly" is re-pointed
-  // at what is actually load-bearing now — the REVEAL itself. Exactly three components may contain one,
-  // and they are these. A fourth would be a board handing out its own answer with nothing to stop it.
-  const REVEALERS = ['components/math/MathGame.tsx', 'components/common/UnifiedQuizGame.tsx', 'components/math/FyldBaadenGame.tsx']
+  // at what is actually load-bearing now — the REVEAL itself. Exactly two components may contain one,
+  // and they are these. A third would be a board handing out its own answer with nothing to stop it.
+  const REVEALERS = ['components/math/MathGame.tsx', 'components/common/UnifiedQuizGame.tsx']
   const offenders: string[] = []
   const walk = (dir: string): void => {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {

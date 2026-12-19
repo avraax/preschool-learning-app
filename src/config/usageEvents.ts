@@ -235,6 +235,8 @@ export const TASK_EVENTS: Readonly<Record<string, { first: string; retry: string
     'math.counting',
     'math.addition',
     'math.subtraction',
+    // Fyld Båden is removed (2026-12-19) but installed 1.3.x apps still report it, and the server
+    // validates against this list — keep the key so their batches aren't rejected.
     'math.boat',
     'math.comparison',
     'math.patterns',
@@ -335,7 +337,7 @@ export const ROUTE_EVENTS: Readonly<Record<string, string>> = {
 
   '/math': 'route:door_math',
   '/math/counting': 'route:math_counting',
-  '/math/boat': 'route:math_boat',
+  '/math/boat': 'route:math_boat', // removed game; kept for installed 1.3.x apps (see TASK_EVENTS)
   '/math/numbers': 'route:math_numbers',
   '/math/addition': 'route:math_addition',
   '/math/subtraction': 'route:math_subtraction',

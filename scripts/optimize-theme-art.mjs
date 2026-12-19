@@ -285,7 +285,7 @@ async function greenKeySprite(srcPath, outPath, opts) {
   // own darkest green keeps some red/blue (12,48,6). Its green-excess overlaps the subject's, so no
   // `faint` separates them; this lets the border flood also take pixels with max(r,b) ≤ darkScreenMax.
   // `keepAspect` (opt-in): output the trimmed subject at `size` px WIDE in its own aspect, instead of
-  // contained in a transparent square — for wide strips (Fyld Båden's wave bands) and scene props whose
+  // contained in a transparent square — for wide strips and scene props whose
   // placement is measured against their real box.
   const { size, fill, vivid = UI_VIVID, faint = UI_FAINT, despill = UI_DESPILL, quality = 90, darkScreenMax = -1, keepAspect = false } = opts
   const { data, info } = await sharp(srcPath).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
@@ -403,153 +403,6 @@ async function greenKeySprite(srcPath, outPath, opts) {
     .composite([{ input: subject, gravity: 'center' }])
     .webp({ quality, effort: 6 })
     .toFile(outPath)
-}
-
-// Fyld Båden (Harbour PRD-01) — art-src/harbour/<id>.jpg → src/assets/games/boat/<id>.webp, one spec per
-// file (size = output px; props keep their own aspect so placement can be measured against the real box).
-// The backdrop is OPAQUE (a full picture, not green screen): resized + WebP only, never keyed. The menu
-// icon lands beside the other game icons at their 512² / 0.81 fill.
-const HARBOUR_OUT = join(ROOT, 'src', 'assets', 'games', 'boat')
-const HARBOUR_SPECS = {
-  box: { size: 512, keepAspect: true },
-  'boat-red': { size: 1400, keepAspect: true },
-  // The yellow hull's shaded underside picks up green bounce light from the screen, and the default
-  // `faint` grow ran straight through it — the whole yellow hull vanished on the defaults (measured).
-  'boat-yellow': { size: 1400, keepAspect: true, faint: 60, vivid: 110, despill: 40 },
-  'boat-navy': { size: 1400, keepAspect: true },
-  'boat-paleblue': { size: 1400, keepAspect: true },
-  jetty: { size: 1024, keepAspect: true },
-  horn: { size: 320, keepAspect: true },
-  // `periodic`: the renders don't tile as delivered (a seam every tile), and stretching ONE across the
-  // screen squashed it to a third of its height (owner: "stretched and distorted"). So each is cut at a
-  // whole number of its own wave periods and repeated at its natural proportions.
-  'wave-near': { size: 1024, keepAspect: true, periodic: true },
-  'wave-far': { size: 1024, keepAspect: true, periodic: true },
-  splash: { size: 420, keepAspect: true },
-  puff: { size: 256, keepAspect: true },
-}
-// Turn a keyed wave strip into a seamless tile by cutting it at a WHOLE NUMBER of its own wave periods:
-// the period is found from the crest silhouette (each column's first opaque row), and the tile is the
-// longest run of whole periods. No blending at all — the cross-fade below left a faint second crest every
-// tile, which the owner saw as "double vision" (2026-10-14).
-async function makePeriodicX(path) {
-  const { data, info } = await sharp(await readFile(path)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  const { width: w, height: h, channels: c } = info
-  const prof = new Float64Array(w)
-  for (let x = 0; x < w; x++) {
-    let y = 0
-    while (y < h && data[(y * w + x) * c + 3] < 128) y++
-    prof[x] = y
-  }
-  let bestP = 0
-  let bestErr = Infinity
-  for (let p = Math.round(w * 0.08); p <= Math.round(w * 0.5); p++) {
-    let err = 0
-    for (let x = 0; x + p < w; x++) err += Math.abs(prof[x] - prof[x + p])
-    err /= w - p
-    if (err < bestErr) {
-      bestErr = err
-      bestP = p
-    }
-  }
-  // The render is lit unevenly across its width, so a bare cut at k periods still showed a brightness
-  // STEP at every join. Cut at k periods, then blend the first q columns with the q columns that follow
-  // the cut — those are the SAME wave shapes one tile later, so only the lighting is evened out and no
-  // ghost crest can appear (shape-aligned, unlike the old fixed-fraction cross-fade).
-  const q = Math.round(bestP * 0.6)
-  const k = Math.floor((w - q) / bestP)
-  const tw = k * bestP
-  const out = Buffer.alloc(tw * h * c)
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < tw; x++) {
-      const o = (y * tw + x) * c
-      const a = (y * w + x) * c
-      if (x >= q) {
-        data.copy(out, o, a, a + c)
-        continue
-      }
-      const b = (y * w + (tw + x)) * c
-      const t = x / q
-      const wa = (data[a + 3] / 255) * t
-      const wb = (data[b + 3] / 255) * (1 - t)
-      const sum = wa + wb
-      for (let ch = 0; ch < 3; ch++) out[o + ch] = sum > 0 ? Math.round((data[a + ch] * wa + data[b + ch] * wb) / sum) : 0
-      out[o + 3] = Math.round(data[b + 3] * (1 - t) + data[a + 3] * t)
-    }
-  }
-  await writeFile(path, await sharp(out, { raw: { width: tw, height: h, channels: c } }).webp({ quality: 90, effort: 6 }).toBuffer())
-  return { period: bestP, periods: k, err: bestErr.toFixed(2) }
-}
-
-// (kept for reference — superseded by makePeriodicX) Cross-fade a strip's ends into a seamless tile.
-async function makeSeamlessX(path, frac) {
-  // Read through a buffer: on Windows sharp keeps a handle on a path it read, and writing back to the
-  // same path then fails ("unable to open for write").
-  const { data, info } = await sharp(await readFile(path)).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
-  const { width: w, height: h, channels: c } = info
-  const ov = Math.round(w * frac)
-  const tw = w - ov
-  const out = Buffer.alloc(tw * h * c)
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < tw; x++) {
-      const o = (y * tw + x) * c
-      const a = (y * w + x) * c
-      if (x >= ov) {
-        data.copy(out, o, a, a + c)
-        continue
-      }
-      const b = (y * w + (tw + x)) * c // the dropped tail, laid over the head
-      const t = x / ov
-      // Colour is weighted by ALPHA: a transparent pixel still carries the keyed screen's green RGB, and
-      // a plain lerp let that green ghost into the blend (seen on wave-far).
-      const wa = (data[a + 3] / 255) * t
-      const wb = (data[b + 3] / 255) * (1 - t)
-      const sum = wa + wb
-      for (let k = 0; k < 3; k++) out[o + k] = sum > 0 ? Math.round((data[a + k] * wa + data[b + k] * wb) / sum) : 0
-      out[o + 3] = Math.round(data[b + 3] * (1 - t) + data[a + 3] * t)
-    }
-  }
-  const buf = await sharp(out, { raw: { width: tw, height: h, channels: c } }).webp({ quality: 90, effort: 6 }).toBuffer()
-  await writeFile(path, buf)
-}
-
-async function optimizeHarbour() {
-  const srcDir = join(SRC_ROOT, 'harbour')
-  if (!existsSync(srcDir)) {
-    console.error('! no art-src/harbour — skipping')
-    return
-  }
-  await mkdir(HARBOUR_OUT, { recursive: true })
-  console.log('\n=== harbour ===')
-  let total = 0
-  for (const [id, spec] of Object.entries(HARBOUR_SPECS)) {
-    const src = (await readdir(srcDir)).find((f) => basename(f, extname(f)) === id)
-    if (!src) {
-      console.warn(`  ! ${id}: no source in art-src/harbour`)
-      continue
-    }
-    const outPath = join(HARBOUR_OUT, `${id}.webp`)
-    await greenKeySprite(join(srcDir, src), outPath, { fill: 1, ...spec })
-    if (spec.periodic) console.log(`    periodic tile:`, await makePeriodicX(outPath))
-    const kbs = kb((await stat(outPath)).size)
-    total += kbs
-    console.log(`  ${id.padEnd(14)} → ${id}.webp  ${String(kbs).padStart(4)} KB`)
-  }
-  const bd = (await readdir(srcDir)).find((f) => basename(f, extname(f)) === 'backdrop')
-  if (bd) {
-    const outPath = join(HARBOUR_OUT, 'backdrop.webp')
-    await sharp(join(srcDir, bd)).webp({ quality: 86, effort: 6 }).toFile(outPath)
-    const kbs = kb((await stat(outPath)).size)
-    total += kbs
-    console.log(`  ${'backdrop'.padEnd(14)} → backdrop.webp  ${String(kbs).padStart(4)} KB [opaque, not keyed]`)
-  }
-  const icon = (await readdir(srcDir)).find((f) => basename(f, extname(f)) === 'icon')
-  if (icon) {
-    const outPath = join(ROOT, 'src', 'assets', 'themes', 'icons', 'games', 'math.boat.webp')
-    await greenKeySprite(join(srcDir, icon), outPath, { size: 512, fill: UI_FILL })
-    console.log(`  ${'icon'.padEnd(14)} → icons/games/math.boat.webp  ${String(kb((await stat(outPath)).size)).padStart(4)} KB`)
-  }
-  console.log(`  ${'TOTAL'.padEnd(14)}   ${total} KB`)
 }
 
 // Krea (Krea PRD-01) — art-src/krea/<id>.jpg → src/assets/games/krea/<id>.webp. Squares trimmed onto
@@ -927,10 +780,6 @@ for (const id of themes) {
   }
   if (id === 'farver') {
     await optimizeFarver()
-    continue
-  }
-  if (id === 'harbour') {
-    await optimizeHarbour()
     continue
   }
   if (id === 'krea') {

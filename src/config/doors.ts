@@ -50,13 +50,12 @@ export const DOORS: readonly Door[] = [
     route: '/math',
     primary: 'math',
     members: ['math'],
-    // The owner's order (2026-10-17, revised the same day): Lær Tal, Plus, Minus, Fyld Båden, Tal Quiz,
-    // Sammenlign, Hvad Mangler?, Vendespil.
+    // The owner's order (2026-10-17, revised the same day; Fyld Båden removed 2026-12-19): Lær Tal, Plus,
+    // Minus, Tal Quiz, Sammenlign, Hvad Mangler?, Vendespil.
     games: [
       'math.numbers',
       'math.addition',
       'math.subtraction',
-      'math.boat',
       'math.counting',
       'math.comparison',
       'math.patterns',

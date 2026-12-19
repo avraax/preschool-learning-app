@@ -3,7 +3,7 @@ paths:
   - "src/components/math/*.tsx"
 ---
 
-# Games catalog — Math — `math.counting/.boat/.addition/.subtraction/.comparison/.patterns`
+# Games catalog — Math — `math.counting/.addition/.subtraction/.comparison/.patterns`
 
 One section of the games catalog. The cross-game invariants it relies on — the difficulty spine, the
 no-giveaway rule, pool-vs-bag, both-gestures — are in `.claude/rules/games-catalog.md`, which loads
@@ -23,8 +23,8 @@ alongside this file.
 - **NOTHING on a math board restates a number that's already on it.** The owner removed every countable
   stand-in (Lær Tal's dots, Sammenlign's piles, Tal Quiz's object row, Plus/Minus's ten-frame,
   2026-08-01/02): each let the child count blobs instead of reading the numerals, which is the skill.
-  Don't re-add one to a board whose numbers are visible. **Fyld Båden is the one exception** (owner
-  2026-10-13): its number is only spoken until a correct send, and the crates ARE the answer.
+  Don't re-add one to a board whose numbers are visible. (Fyld Båden, the place-value boat game, was the
+  one exception; it was removed 2026-12-19 as too little played to maintain.)
 - **Tal Quiz is LISTEN-then-recognise, and shows NOTHING of the answer** (owner 2026-08-01): the
   number lives only in the spoken "Find tallet N" (+ Hør igen) and the focal zone is the shared
   `ListenHero` (speaker + audio-driven equalizer, also used by Lyt og Find). Both earlier visuals were

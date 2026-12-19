@@ -1,6 +1,6 @@
 // "NEW IN THIS RELEASE" — the marker on what v1.3 added (owner, 2026-10-17).
 //
-// The four Krea games, Fyld Båden, and the two front-page doors they stand behind (Tal, Farver og Krea)
+// The Krea games and the two front-page doors they stand behind (Tal, Farver og Krea)
 // carry three twinkling white stars (`NewSparkles`) until THAT CHILD has opened the game — a door until
 // every new game behind it is opened (owner, 2026-10-17, reversing his first "whole release, every
 // visit": after the first play the stars said something false and kept pulling him toward the same
@@ -19,8 +19,8 @@ import type { SectionId } from './progressSchema.ts'
 /** The release whose additions glow. The guard pins it to package.json's major.minor. */
 export const NEW_RELEASE = '1.3'
 
-/** The games 1.3 added, as full gameIds. Fyld Båden's stars are off (owner, 2026-12-19), so Tal no
- *  longer sparkles; the Krea games keep theirs. */
+/** The games 1.3 added, as full gameIds. Fyld Båden is removed (owner, 2026-12-19), so Tal no longer
+ *  sparkles; the Krea games keep theirs. */
 export const NEW_GAME_IDS: readonly string[] = [
   'krea.draw',
   'krea.guide',

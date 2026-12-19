@@ -33,8 +33,7 @@ import {
   mathPromptText, mathFactText, mathMissingPromptText, missingPairs,
   COMPARE_PROMPT, comparisonFactText, COMPARE_SMALLER_PROMPT, comparisonSmallerFactText,
   HVAD_MANGLER_PROMPT, sequenceFactText, sequenceStarts, sequenceNumbers,
-  MEMORY_LETTERS_INSTRUCTION, MEMORY_NUMBERS_INSTRUCTION, BOAT_PROMPT_MAX, fillBoatPrompt, boatLoadedText, boatCountText, BOAT_SEND_HINT,
-  NUANCER_INSTRUCTION, colorMixTargetText, colorMixResultText, colorMixQuestionText, colorObjectFactText,
+  MEMORY_LETTERS_INSTRUCTION, MEMORY_NUMBERS_INSTRUCTION, NUANCER_INSTRUCTION, colorMixTargetText, colorMixResultText, colorMixQuestionText, colorObjectFactText,
   colorQuizPromptText,
 } from './src/config/gamePhrases.ts'
 import { primaryColors, possibleTargets, mixingRules, recipeNamesFor } from './src/config/colorMixing.ts'
@@ -60,7 +59,7 @@ export const WELCOME_TITLES = [
   'Bogstav Quiz', 'Lær Alfabetet', 'Tal Quiz', 'Lær Tal', 'Plus Opgaver', 'Minus Opgaver',
   'Stav Ordet', 'Sammenlign Tal', 'Vendespil', 'Farver', 'Farvejagt', 'Ram Farven',
   'Lær Farver', 'Hvilken Farve?', 'Nuancer', 'Lyt og Find', 'Find det Engelske Ord',
-  'Læs Ordet', 'Hvad Mangler?', 'Fyld Båden', 'Fri Tegning', 'Tegn med Mig', 'Farvelæg', 'Perleplade', 'Byggeklodser',
+  'Læs Ordet', 'Hvad Mangler?', 'Fri Tegning', 'Tegn med Mig', 'Farvelæg', 'Perleplade', 'Byggeklodser',
   'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.',
 ]
 
@@ -112,15 +111,6 @@ export function collectNarrationClips() {
   // question now that the numeral and the counting-object row were both removed as giveaways
   // (2026-08-01), so it must be a prebaked clip and not a live Azure round-trip per question.
   for (let n = 1; n <= 100; n++) da('numbers', DANISH_PHRASES.gamePrompts.findNumber(n))
-
-  // Fyld Båden — "Fyld båden med {tal} fisk" (the prompt) and "Der er {tal} fisk" (a wrong send names
-  // the load), every number 1–100. The correct-send line is the bare number clip, baked below for Lær Tal.
-  for (let n = 1; n <= BOAT_PROMPT_MAX; n++) {
-    da('numbers', fillBoatPrompt(n))
-    da('numbers', boatLoadedText(n))
-    da('numbers', boatCountText(n))
-  }
-  da('numbers', BOAT_SEND_HINT)
 
   // Plus/Minus/Sammenlign — the spoken QUESTION and the correct-answer FACT for every problem each
   // game can generate (2026-08-02). All four sets come from the same builders + bounds the games use

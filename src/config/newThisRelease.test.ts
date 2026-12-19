@@ -17,13 +17,12 @@ test('the "new" glow belongs to the release being built — remove it when the v
   )
 })
 
-// Owner, 2026-12-19: Fyld Båden's stars come off (so Tal stops sparkling), the Krea games keep theirs,
-// and the whole Natur section is new — every game in it, present and future.
-test('1.3 marks the Krea games and the whole Natur section, and not Fyld Båden', () => {
+// Owner, 2026-12-19: Fyld Båden is removed (so Tal stops sparkling), the Krea games keep theirs, and
+// the whole Natur section is new — every game in it, present and future.
+test('1.3 marks the Krea games and the whole Natur section', () => {
   assert.deepEqual([...NEW_GAME_IDS].sort(), ['krea.beads', 'krea.blocks', 'krea.color', 'krea.draw', 'krea.guide'])
   assert.equal(isNewGame('krea.draw'), true)
   assert.deepEqual(NEW_SECTIONS, ['natur'])
-  assert.equal(isNewGame('math.boat'), false)
   assert.equal(isNewGame('natur.dyr'), true)
   assert.equal(isNewGame('natur.anything-later'), true, 'a later Natur game sparkles with no list edit')
   const all = new Set(DOORS.flatMap((d) => d.games))
@@ -46,7 +45,7 @@ test('once opened, a game stops sparkling; a door stops only when all its new ga
   assert.equal(showsNewDoor('colors', someKrea), true, 'Perleplade still unopened')
   assert.equal(showsNewDoor('colors', new Set([...someKrea, 'krea.beads'])), true, 'Byggeklodser still unopened')
   assert.equal(showsNewDoor('colors', new Set([...someKrea, 'krea.beads', 'krea.blocks'])), false)
-  assert.equal(showsNewDoor('math', none), false, 'Fyld Båden no longer sparkles, so Tal does not')
+  assert.equal(showsNewDoor('math', none), false, 'no new game behind Tal')
   assert.equal(showsNewDoor('natur', none), true)
   assert.equal(showsNewDoor('natur', new Set(['natur.dyr'])), false)
   assert.equal(showsNewDoor('letters', none), false)

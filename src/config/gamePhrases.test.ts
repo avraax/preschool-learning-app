@@ -17,11 +17,6 @@ import {
   sequenceNumbers,
   SEQUENCE_LENGTH,
   NUANCER_INSTRUCTION,
-  BOAT_PROMPT_MAX,
-  fillBoatPrompt,
-  boatLoadedText,
-  boatCountText,
-  BOAT_SEND_HINT,
   colorMixTargetText,
   colorMixResultText,
 } from './gamePhrases.ts'
@@ -53,15 +48,6 @@ test('spoken math/comparison/sequence/colour lines are exactly these strings', (
   assert.equal(colorMixTargetText('lilla'), 'Lav lilla farve ved at blande farverne')
   assert.equal(colorMixResultText('rød', 'blå', 'lilla'), 'rød og blå bliver lilla')
   assert.equal(startsWithQuestion('Æble'), 'Hvad starter | Æble med?')
-  assert.equal(fillBoatPrompt(37), 'Fyld båden med syvogtredive fisk')
-  assert.equal(fillBoatPrompt(1), 'Fyld båden med en fisk')
-  assert.equal(fillBoatPrompt(100), 'Fyld båden med et hundrede fisk')
-  assert.equal(boatLoadedText(73), 'Der er treoghalvfjerds fisk')
-  assert.equal(boatLoadedText(1), 'Der er en fisk')
-  assert.equal(boatCountText(12), 'tolv fisk')
-  assert.equal(boatCountText(1), 'en fisk')
-  assert.equal(BOAT_SEND_HINT, 'Tryk på den grønne knap, når båden er klar')
-  assert.equal(BOAT_PROMPT_MAX, 100)
 })
 
 // The welcome map lives inline in `playGameWelcome` and the enumerator's WELCOME_TITLES is a hand-copied
@@ -123,12 +109,6 @@ test('every composed game line is enumerated for prebake', () => {
   want(HVAD_MANGLER_PROMPT)
   for (const spec of sequenceStarts) want(sequenceFactText(sequenceNumbers(spec)))
   want(NUANCER_INSTRUCTION)
-  for (let n = 1; n <= BOAT_PROMPT_MAX; n++) {
-    want(fillBoatPrompt(n))
-    want(boatLoadedText(n))
-    want(boatCountText(n))
-  }
-  want(BOAT_SEND_HINT)
   for (const tgt of possibleTargets) want(colorMixTargetText(tgt.name))
   for (const key of Object.keys(mixingRules)) {
     const [c1, c2] = key.split('+')

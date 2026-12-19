@@ -48,7 +48,6 @@ for (const f of [
   '../components/common/UnifiedQuizGame.tsx',
   '../components/math/MathOperationGame.tsx',
   '../components/math/ComparisonGame.tsx',
-  '../components/math/FyldBaadenGame.tsx',
   '../components/farver/FarveQuizGame.tsx',
   '../components/farver/RamFarvenGame.tsx',
   '../components/farver/FarvejagtGame.tsx',
