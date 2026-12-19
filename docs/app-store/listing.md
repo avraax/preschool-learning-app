@@ -190,11 +190,11 @@ the paste landed** — the API round-trip is in `.claude/rules/ios-shell.md`. Re
 verified byte-identical on read-back, all four sections present.
 
 ```
-Børnelæring er en rolig, dansk læringsapp til børn i førskolealderen og i 0. og 1. klasse. Fire døre, 26 spil og en tydelig dansk stemme, der læser alt højt — så barnet kan spille selv, også før det kan læse.
+Børnelæring er en rolig, dansk læringsapp til børn i førskolealderen og i 0. og 1. klasse. Fire døre, 25 spil og en tydelig dansk stemme, der læser alt højt — så barnet kan spille selv, også før det kan læse.
 
 FIRE DØRE
 • Bogstaver og Ord — find bogstaver, hør deres lyd, stav og læs korte ord
-• Tal — tæl, sammenlign, plus og minus, og fyld båden med tiere og enere
+• Tal — tæl, sammenlign, læg sammen og træk fra, og find det tal, der mangler
 • Engelsk — de første engelske ord, læst op af en engelsk stemme
 • Farver og Krea — kend farverne og bland dem, tegn frit eller trin for trin, farvelæg, lav perleplader og byg med klodser
 
@@ -651,11 +651,11 @@ Apple School Manager volume purchase, i.e. a school or municipality. Keep it out
 ### 1.5 Description — English (en-US locale, and useful context for the reviewer)
 
 ```
-Børnelæring is a calm Danish learning app for children in preschool and the first two years of Danish primary school (børnehaveklasse and 1. klasse). Four doors, 26 games, and a clear Danish voice that reads everything aloud — so a child can play alone, even before learning to read.
+Børnelæring is a calm Danish learning app for children in preschool and the first two years of Danish primary school (børnehaveklasse and 1. klasse). Four doors, 25 games, and a clear Danish voice that reads everything aloud — so a child can play alone, even before learning to read.
 
 FOUR DOORS
 • Letters and words — find letters, hear their sounds, spell and read short words
-• Numbers — count, compare, add and subtract, and load a fishing boat with tens and ones
+• Numbers — count, compare, add and subtract, and find the missing number
 • English — first English words, read by an English voice
 • Colours and Krea — learn colours and mix them, draw freely or step by step, colour in, make bead pictures and build with blocks
 
@@ -899,7 +899,11 @@ because that is what a new install sees (Dinosaurer since 1.2).
 
 **The 1.3 re-shoot (2026-10-17) changed two subjects; the filenames stayed** (asc-shots.mjs pins them).
 Shot 1 is the four-door home (the "new" stars on Tal and Farver og Krea, as a fresh profile sees them),
-**shot 3 `*-3-tal` is now Fyld Båden** (`/math/boat`, with `--tap '[data-boat-source="box"]'` ×2 and
+**shot 3 `*-3-tal` is now Fyld Båden** — **STALE since 2026-12-19: the game was deleted (8a12f6b) and
+`/math/boat` now redirects. Re-shoot shot 3 on another Tal game (both iPad and iPhone sets) and upload it
+before the next submission; the description lines in §1.4/§1.5 and the game count (26→25) were already
+changed in this file but NOT yet in ASC (no editable version exists while 1.3.4 is the live record).**
+Old recipe, for the record: (`/math/boat`, with `--tap '[data-boat-source="box"]'` ×2 and
 `"fish"` ×3 so the deck carries cargo — the sail number only appears after a correct send, so don't wait
 for it), and **shot 4 `*-4-farver` is now the Perleplade picker** (`/krea/perler`). Shot 6 shows the
 Læring pane's four door rows. Before shot 6, **check `src/config/version.ts`** — it was reset to the stale
