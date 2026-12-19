@@ -288,3 +288,28 @@ vandsalamander) share a soft habitat sound instead — five cues:
 **If you'd rather not download sounds:** say so, and the game ships its first slice with the five habitat
 cues synthesised (like Krea's studio cues — nothing to license) and the animal recordings added later.
 The animal sound is D10 though, so the release waits for them.
+
+---
+
+## Batch I — a real blue mussel (REPLACES the reused spiral shell, owner 2026-12-19)
+
+Why: the reused `hav-musling` sticker is a spiral snail-type shell, but the game says "Muslingen sidder
+fast på stenene i vandet" — that is a Danish blue mussel (blåmusling). Save into
+`C:\Users\AllanBrinkVraa\Downloads\natur\02`.
+
+**Attach these 2 files:**
+- `C:\Source\preschool-learning-app\src\assets\rewards\hav-krabbe.webp`
+- `C:\Source\preschool-learning-app\art-src\natur\soestjerne.webp`
+
+```
+I need TWO SEPARATE IMAGES — two individual image files, two takes of the same subject. Do NOT combine them into one picture, grid or collage.
+
+Style: single centered subject on its OWN full background, soft-3D claymation style, Pixar-lite, rounded matte clay, soft top-left key light, gentle rim light, soft contact shadow, warm and child-safe, slight 3/4 top-down angle, no text or letters, flat solid #00FF00 background edge to edge, square 1:1, highest resolution. Match the exact clay style and friendly face of the attached references.
+
+Subject: a Danish blue mussel (Danish "blåmusling") — ONE closed, elongated, rounded-teardrop shell made of TWO halves joined along one edge, a DEEP blue-black colour with a soft violet-blue sheen and faint growth lines, NOT a spiral snail shell, NOT a scallop, NOT a clam. Lying on its side, slightly tilted toward the viewer, with a small friendly face (two eyes and a smile) on the shell. No pearl, no water, no rocks, no sand — flat solid #00FF00 green behind it, NOT a beach.
+
+Remember: a blue mussel, not a snail shell — and two separate image files, not one picture containing two.
+```
+
+*(Once keyed it replaces `src/assets/games/natur/musling.webp` in the game only — the Reward Book's
+"Musling" sticker keeps its current picture unless you also want that swapped.)*
