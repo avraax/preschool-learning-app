@@ -1,0 +1,297 @@
+# PRD — Natur 03: Synker eller flyder? and Let eller tung (the experiments)
+
+Status: authored 2026-12-19. **NOT implemented.** Owner decision session (the same one as PRD-01).
+
+**PRD 3 of 4** in `plans/natur/`. **Requires PRD-01 implemented**: the `natur` section, the gated door,
+and the sort engine. PRD-02 is not required. Read PRD-01 §2 (shared decisions D4–D8 and the XP-pace
+rule §2.5), §3.3 and §4 first; this PRD doesn't repeat them. Read its §10 progress log (and PRD-02's, if
+it exists) for what was actually built.
+
+Both games are **guess-then-test experiments** on one new shared model: the child decides, the world
+answers with a visible physical result, and the decision is scored against it. They share the
+mechanics, so they share a model and a PRD.
+
+---
+
+## 1. Why
+
+- **"Videnskab" in the door's name is these two games.** Prediction then observation is the science skill
+  the daycare læreplan asks for: "iagttage naturfænomener … årsag, virkning og sammenhænge" (BEK
+  968/2018 Bilag 5). "Tung/let" is named there word for word, and "let/tung" again in the June-2026
+  draft fagplan.
+- **The evidence is specific:**
+  - A randomised study of a touchscreen app (Tenenbaum & Van Herwegen 2023, ages 3–5) improved
+    children's understanding of **buoyancy**, with a marginal gain on balance.
+  - 5-year-olds predict sink/float at about 71% but can't explain why. **Material** is the cue that
+    matters, and "big = heavy / big = sinks" is the misconception to break.
+  - Hands-on testing improved later predictions (van Schaik 2020).
+  - So: a guess, a real-looking test, then a *why* that names the material.
+- **The market:** Thinkrolls 2 makes sink/float the puzzle, and Tinybop Simple Machines runs an
+  experiment loop. Thinkrolls is in Denmark's paid education top 100 (#71, 2026-12-19). No
+  Danish-voiced app does either.
+- **It is manipulative, not a quiz:** the child drops the object in the water and loads the seesaw. That
+  is the 40%+ stay tier.
+
+## 2. Decisions — owner, 2026-12-19. Do not re-litigate.
+
+Shared rules are PRD-01 D4–D8:
+- gated until all seven are flawless
+- wrong move = spring back, with a why line plus a glow on the 2nd miss
+- an own painted scene per game
+- XP pace equal to the rest of the app (PRD-01 §2.5)
+
+- **F1 Synker eller flyder?: Let tests, Normal and Svær guess first.**
+  - **Let:** the child drops the object in the water, watches, then drags it to the "synker" or "flyder"
+    shelf.
+  - **Normal and Svær:** the child first puts it on the shelf they *think* is right (the guess), then
+    drops it in to check.
+- **F2 Let eller tung: a seesaw, guess first at Normal and up.**
+  - **Let:** put two things on the seesaw, watch which side goes down, then pick the heavy one.
+  - **Normal:** guess before testing.
+  - **Svær:** three things to put in order, plus tricks where **big ≠ heavy** (a balloon against a
+    stone).
+- **F3 This absorbs "Vægten"** from the analysis's Tal list. No balance game is built in Tal.
+
+### 2.1 Decided by the author (the owner would not care; change freely)
+- **How a guess maps to the miss rule (PRD-01 D6).** A wrong guess is attempt 1:
+  1. The test reveals the truth (the object floats or sinks; the seesaw tips). There is a short
+     "surprise" sound and **no narration**.
+  2. The child must then put the object on the right shelf, or pick the right object.
+  3. **A wrong move there is attempt 2** → the why line plus a glow.
+
+  A correct guess is a first-try task. A wrong guess followed by the right placement is a task, not
+  first-try.
+- **What counts as a task (XP):**
+
+  | Game | Level | Task |
+  |---|---|---|
+  | Synker eller flyder? | all | one object correctly shelved |
+  | Let eller tung | Let, Normal | one pair resolved (heavy one picked) |
+  | Let eller tung | Svær | each correctly filled order slot, so a trio is 3 tasks |
+
+  A trio takes about three pairs' time, so XP per minute stays level across levels (PRD-01 §2.5). The
+  starting `tasksInRound` is **5** for both games, because a guess, a test and a placement take longer
+  than a quiz answer. W5 measures it and sets it.
+- **Tap parity (one resolve function per game):**
+  - **Synker eller flyder?** Drag the active object to the tub (test) or to a shelf (guess/place). Or
+    tap the tub or tap a shelf, which acts on the active object.
+  - **Let eller tung, Let:** drag each object onto a free seat, or tap the object to send it to the
+    next free seat. Then pick the heavy one by dragging it to the "tung" plinth or tapping it.
+  - **Let eller tung, Normal:** guess by dragging an object to the "tung" plinth or tapping it. Both
+    objects then hop onto the seesaw by themselves (the test).
+  - **Let eller tung, Svær:** drag any two of the three onto the seesaw to compare, as often as wanted.
+    Comparing is free and never scored. Then drag each object to one of three order plinths, or tap a
+    plinth to place the active one.
+- **Markers are pictures, not words** (pre-readers):
+  - **Shelves:** "flyder" is an object riding on a wave line; "synker" is an object resting on a sandy
+    bottom.
+  - **The tung plinth** is a sturdy low block with a downward arrow.
+  - **The order plinths** are three steps of increasing size.
+  - A tap on a marker while no object is active speaks its word ("Flyder", "Synker", "Tung",
+    "Lettest", "Tungest").
+- **Names are spoken when an object becomes active** ("En kork", "En sten"), as in the sort games.
+- **Why lines name the cause:**
+  - **Synker eller flyder?** names the material or the air: "Korken flyder. Kork er let og fuld af
+    luft."; "Nøglen synker. Den er lavet af metal." For a trick item: "Træstammen flyder, selvom den
+    er stor. Træ flyder."
+  - **Let eller tung** compares: "Stenen er tungere end ballonen." When the heavy one is the smaller
+    one, it adds: "Selvom den er mindre."
+- **Physics is scripted, never simulated.**
+  - **Float:** the object drops, bobs at the surface, and settles (tween keyframes; cubic-bezier, never
+    a spring).
+  - **Sink:** it drops, glides to the bottom with a few bubbles, and settles.
+  - **Seesaw:** the angle comes from the log of the weight ratio, clamped to ±18°, settling with one
+    small overshoot. Equal pairs never occur.
+  - All motion is deterministic from data.
+
+## 3. What changes in code
+
+| Game | gameId | Route | Tile id | Usage event |
+|---|---|---|---|---|
+| Synker eller flyder? | `natur.flyder` | `/natur/flyder` | `flyder` | `route:natur_flyder` |
+| Let eller tung | `natur.vaegt` | `/natur/vaegt` | `vaegt` | `route:natur_vaegt` |
+
+Menu order (PRD-01 D1): … Plant en have · **Synker eller flyder?** · **Let eller tung** · Sorter affaldet.
+
+| Path | Change | |
+|---|---|---|
+| `src/components/natur/experiment/experimentModel.ts` (+test) | **Pure** model (§3.3): `guess`, `test`, `place`, `compare` (Svær), per-object miss count across guess+place, `hintNow` at attempt 2, `firstTry` | new |
+| `src/config/natur/flyder.ts` (+test) | objects: id, names, gender, `floats: boolean`, material, `trick: boolean`, why reason (§3.1) | new |
+| `src/config/natur/vaegt.ts` (+test) | objects: id, names, gender, `grams`, `sizeRank`, `trick`; pair/trio dealing rules (§3.2) | new |
+| `src/config/natur/naturPhrases.ts` (+test) | `flyderWhyLine`, `vaegtWhyLine(heavy, light)`, marker words, name lines | edit |
+| `src/components/natur/flyder/SynkerFlyderGame.tsx` + `WaterTub.tsx` | game + scene (an outdoor table with a big clear tub of water, the two shelves) | new |
+| `src/components/natur/vaegt/LetTungGame.tsx` + `Seesaw.tsx` | game + scene (a garden/playground with a wooden seesaw, the plinths) | new |
+| `src/config/difficulty.ts` (+test) | `NATUR_FLYDER { guessFirst: boolean, pool: 'plain'\|'plain+trick' }` (Let: test-only/plain; Normal: guess/plain; Svær: guess/plain+trick); `NATUR_VAEGT { mode: 'pair'\|'pair-guess'\|'trio', tricks: boolean, minRatio }`; `TUNING`; `TILE_AXIS_EXEMPT` reasons | edit |
+| `src/config/doors.ts`, `categoryThemes.ts`, `doors.test.ts` | two tiles in menu order | edit |
+| `src/App.tsx` | two lazy routes, **gated** | edit |
+| icons, `src/assets/games/natur/`, `optimize-theme-art.mjs` | 2 game icons, objects, scenes, seesaw parts, markers | edit/new |
+| `usageEvents.ts`, `hintLines.ts`, `shared-narration-clips.js`, `GAME_WELCOME_MESSAGES` | registration, as PRD-01 §3 | edit |
+| `sfxClient.ts` + `public/sounds/ui/natur/`, `art-src/sfx/SOURCES.md` | splash, plop-and-bob, bubbles, seesaw creak + thunk, surprise | edit/new |
+| `rewardSurfaces.test.ts`, `sweep.mjs`, `music-fade.mjs`, `games-natur.md`, `docs/ui-reference/` | as PRD-01 | edit |
+
+### 3.1 Synker eller flyder? objects (fresh tap water; ★ = existing render, reuse)
+
+| Floats | Sinks |
+|---|---|
+| en kork · en træklods ★ (`leg-klods`, check it reads as wood; else render) · en fjer · et blad · en badebold · et æble ★ (`mad-aeble`) · en isterning · en tom plastbøtte med låg · en legoklods | en sten · en mønt · en nøgle ★ (`hj-noegle`) · en metalske ★ (`hj-ske`, check it's metal) · et søm · en glaskugle · en skrue |
+
+**Svær trick pool** (adds to plain): en stor træstamme (flyder) · en appelsin (flyder) · en lille sten (synker) · et
+æg ★ (`english/egg`, synker in fresh water) · en kartoffel (synker). Why lines for tricks say "selvom den
+er stor/lille" plus the material.
+
+### 3.2 Let eller tung objects (approximate grams decide everything; `sizeRank` 1 small … 5 big)
+
+| Object | g | sizeRank |
+|---|---|---|
+| en fjer | 1 | 1 |
+| en ballon | 5 | 4 |
+| et blad | 2 | 1 |
+| en badebold (oppustet) | 100 | 4 |
+| et æble ★ | 150 | 2 |
+| en bamse ★ | 250 | 3 |
+| en pude | 300 | 4 |
+| en lille sten | 400 | 1 |
+| en bog | 500 | 2 |
+| en hammer | 600 | 2 |
+| en mursten | 2,500 | 3 |
+| et græskar ★ | 3,000 | 4 |
+| en vandmelon | 4,000 | 4 |
+| en bowlingkugle | 6,000 | 3 |
+
+**Dealing rules (pinned by tests):**
+- **Let/Normal pairs:**
+  - weight ratio ≥ 3
+  - the heavier object also has `sizeRank` ≥ the lighter's (no tricks)
+- **Svær:**
+  - a trio's adjacent weights differ by ≥ 2×
+  - at least 1 in 3 trios contains a trick: a lighter object with a larger `sizeRank` than a heavier
+    one (ballon vs lille sten, badebold vs hammer, pude vs mursten)
+- No pair or trio repeats back-to-back.
+
+## 4. The traps — read this before you write any of it
+
+All of PRD-01 §4 still applies. Specific to these two:
+
+### 4.1 Physical truth
+- **Only items whose result is robust in fresh tap water.** Peeled oranges sink, carrots are borderline,
+  and a "plastic bottle" depends on its lid and content. Every float/sink fact in `flyder.ts` must be one
+  the owner could reproduce at the kitchen sink. List the full table in the W0 brief for the owner to
+  strike any doubtful item. Wrong physics teaches the wrong thing, which is worse than no game.
+- **"Svamp" means both sponge and mushroom.** Don't use it. "Blad" in Let eller tung and Synker means a
+  leaf (fine in a nature game), so render it unmistakably as a leaf.
+- **The seesaw must agree with the numbers.** The angle comes from the data, and a test pins
+  sign(angle) = sign(log ratio) for every dealable pair, so the heavy side always goes down.
+
+### 4.2 The guess must not be given away
+- **Before a guess, nothing on screen may hint at the answer.** The object is shown dry, beside the tub.
+  Never let it pre-float or sit in a "wet" pose. At Let eller tung Normal, the seesaw stays level and
+  empty until the guess.
+- **The shelves don't fill with past results** in a way that sorts by look. Shelved objects leave when
+  the next object arrives (no accumulation, PRD-01 §2.4), so the board never becomes a reference chart.
+- **Svær comparing is free:** weighing on the seesaw is the tool, not a scored move, and never breaks
+  first-try. Only a wrong order placement is a miss.
+
+### 4.3 Flow, locks and audio
+- The test animation (~1.6 s in water, ~1.2 s seesaw) runs **under the advance lock**. A drop during it
+  is ignored, and a "test" can't be triggered twice.
+- **Never `await` the animation or the narration in a handler.** Resolve state synchronously, start the
+  animation, and schedule follow-ups on tracked timers cleared on unmount, with the `mounted` ref
+  checked after each continuation (`game-development.md`).
+- **The surprise sound on a wrong guess is SFX**, and one press = one sound: the splash/creak is the
+  test's own sound, and the surprise replaces the `spring-back` here (the object doesn't spring back,
+  it's revealed).
+- **The ceremony at the seam** comes after the task's settle animation, via `run.thenContinue`.
+
+### 4.4 Scenes and motion
+- **The water surface is one CSS-keyframe shimmer** (transform/opacity) and the bubbles are a one-shot.
+  No continuous particle system. Measure with `perf.mjs` (A10X floor).
+- **The tub is a droppable that may move** (bob), so use `MeasuringStrategy.Always`.
+- **The seesaw's tilt is a transform on the seesaw art, never on a drag ancestor** (the WebKit drift trap,
+  `drag-and-drop.md`). Objects riding the seesaw are separate positioned layers that follow the computed
+  seat positions.
+- Reduced motion: a float/sink becomes a fade to the final pose, and the seesaw snaps to its angle.
+
+## 5. What must NOT change
+- Everything in PRD-01 §5.
+- No board restates its own answer (§4.2). A marker never shows the active object.
+- Comparing at Svær is never scored. XP never depends on level (the task rule in §2.1 keeps XP per
+  minute level).
+
+## 6. Work stages (one commit each, each green on its own)
+
+- **W0: Art, sound and content brief.**
+  - `plans/natur/natur-03-art-prompts.md`: objects, tub scene, seesaw in parts (beam, pivot, seats as
+    separate layers), markers, two icons.
+  - The full object tables for the owner to strike doubtful physics.
+  - The CC0 sound list.
+- **W1: Model and data.**
+  - `experimentModel.ts`, `flyder.ts` and `vaegt.ts` with their tests, including the dealing rules and
+    the angle-sign test.
+  - Phrases through the 8-step prebake.
+  - Difficulty tables with sampling tests, registration (gated) and SFX.
+- **W2: Synker eller flyder?**
+  - Art in, contact sheet → **owner sign-off (a)**.
+  - Normal on iPad landscape → staging → **owner sign-off (b)**.
+  - Then Let and Svær, all sizes and reduced motion.
+- **W3: Let eller tung.** Same shape as W2, including the Svær trio and free comparing.
+- **W4: XP pace and verification.**
+  - Measure both per PRD-01 §7 and set `tasksInRound`.
+  - Sweep, shots, `games-natur.md`.
+  - A §10 progress log here.
+
+## 7. Verification
+
+**Rung 1–2:**
+- Each route at every level, size, skin, dark mode and reduced motion: no scroll, 44 px targets, the tub,
+  shelves, seesaw and plinths never overlap, ring legible.
+- Drag/tap probes for every step (guess, test, place, seat, plinth, compare): abort springs back, the
+  positive control lands, a tap does the same as a drag, and there's no double gesture.
+- A wrong guess: the reveal plays and no why line yet. Then a wrong placement: the why line and glow.
+- Svær: comparing several times never changes first-try.
+- `--audio-report`: splash, bubbles, creak, surprise, name and why lines.
+- `perf.mjs` idle cost.
+- `sweep.mjs` XP probe.
+
+**New guards, each re-broken with `/re-break`:**
+1. `experimentModel.test.ts`:
+   - Let skips the guess
+   - Normal/Svær require it
+   - a wrong guess = attempt 1, and the next wrong placement = attempt 2 with `hintNow`
+   - a correct guess = `firstTry`
+   - compare never counts
+   - tap and drag reach the one resolve (source-read guard per game component, comments stripped)
+2. `flyder.test.ts`:
+   - every object has `floats` and a material
+   - trick items only in Svær's pool
+   - no "svamp" id
+   - pools ≥ 5
+3. `vaegt.test.ts`:
+   - Let/Normal pairs have ratio ≥ 3 and no trick
+   - Svær trios have adjacent ≥ 2× and ≥ 1/3 trick trios over many seeds
+   - **sign(seesaw angle) = sign(log weight ratio)** for every dealable pair
+   - no back-to-back repeats
+4. `naturPhrases.test.ts`: exact strings, including the "Selvom den er mindre." branch; everything
+   enumerated.
+5. `difficulty.test.ts` literal pins and distinct levels; art coverage; `gameIcons`.
+6. Existing guards green (as PRD-01 §7 #11).
+
+**Rung 3 (owner's iPad):**
+- whether the float/sink and the seesaw read as real
+- whether a child understands the guess shelves without words
+- the Danish
+- the pace against a quiz
+- whether it's fun
+
+## 8. Out of scope
+- Simulated physics, volume/density explanations, water displacement.
+- Numbers on the seesaw (grams, kg) — that would be Tal's job.
+- Magnets, light, air (other "science phenomena" named in the law; a possible later PRD).
+- Plant en have and the release (PRD-04).
+
+## 9. Kickoff prompt for a fresh session
+
+> Implement `plans/natur/tmp-prd-natur-03-experiments.md` (PRD-01 must already be implemented; read its §2, §3.3, §4 and §10 first).
+> Also read `CLAUDE.md`, `.claude/rules/working-in-this-tree.md`, `drag-and-drop.md`, `game-development.md` (locks, timers),
+> `audio-system.md` (8-step protocol), `scene-assets.md` and `games-natur.md`. Start with W0, because the owner must strike doubtful
+> physics and generate art first. Then W1. Physical truth (§4.1) and the hidden guess (§4.2) are where a working game teaches
+> wrong, so test those first. Re-break every guard in §7 and name the rung behind every claim.
