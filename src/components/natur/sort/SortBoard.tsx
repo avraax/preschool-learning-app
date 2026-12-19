@@ -31,8 +31,10 @@ export interface SortBoardProps<I extends SortItem> {
   onItemTap?: (item: I) => void
   renderZone: (zone: SortZone, ctx: { over: boolean }) => React.ReactNode
   renderItem: (item: I, ctx: { active: boolean; lifted: boolean }) => React.ReactNode
-  /** The zones row (flex columns). */
+  /** The zones container's layout (a flex row by default; Hvor bor dyret? makes it a card grid). */
   zonesSx?: object
+  /** The zones container, for a game that sizes its layout from the room it actually has. */
+  zonesRef?: React.Ref<HTMLDivElement>
   /** The tray, given the rendered active item and the waiting items. */
   renderTray: (active: React.ReactNode | null, waiting: React.ReactNode[]) => React.ReactNode
 }
@@ -40,7 +42,7 @@ export interface SortBoardProps<I extends SortItem> {
 const ZONE_PREFIX = 'zone:'
 
 export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
-  const { run, state, enabled, onResolved, onPickUp, onItemTap, renderZone, renderItem, zonesSx, renderTray } = props
+  const { run, state, enabled, onResolved, onPickUp, onItemTap, renderZone, renderItem, zonesSx, zonesRef, renderTray } = props
   const sensors = useDragOnlySensors()
   const { activeId, overId, setActiveId, onDragOver, clearActive } = useDragActive()
   const current = activeItem(state)
@@ -105,7 +107,7 @@ export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
       onDragEnd={handleDragEnd}
       onDragCancel={clearActive}
     >
-      <Box sx={{ display: 'flex', flex: '1 1 auto', minHeight: 0, ...zonesSx }}>
+      <Box ref={zonesRef} sx={{ display: 'flex', flex: '1 1 auto', minHeight: 0, ...zonesSx }}>
         {run.zones.map((zone) => (
           <Box key={zone.id} sx={{ flex: '1 1 0', minWidth: 0, position: 'relative', display: 'flex' }}>
             <DroppableZone

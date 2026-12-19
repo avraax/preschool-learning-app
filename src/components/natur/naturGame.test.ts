@@ -54,7 +54,11 @@ test('one animal = one task through the seam, at the round constant, identical a
   assert.match(game, /useTaskRun\(\{ tasksInRound: HVOR_BOR_DYRET_TASKS, gameId: 'natur\.dyr' \}\)/)
   assert.match(game, /window: HVOR_BOR_DYRET_TASKS/)
   assert.equal((game.match(/run\.thenContinue\(/g) ?? []).length, 1)
-  assert.match(game, /useOccludeWorld\(\)/)
+  // The cards stand on the skin's own world under a calm wash of its background colour (owner,
+  // 2026-12-19): never occlude the world, never a fixed picture behind the cards.
+  assert.ok(!/useOccludeWorld\(\)/.test(game), 'the board must show the themed world, not occlude it')
+  assert.match(game, /const wash = muiTheme\.palette\.background\.default/)
+  assert.match(game, /background: `linear-gradient\(180deg, \$\{alpha\(wash, 0\.86\)\} 0%, \$\{alpha\(wash, 0\.94\)\} 100%\)`/)
 })
 
 // Owner, 2026-12-19: every tap on an animal is narrated, each line fitting where the animal is.

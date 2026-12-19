@@ -14,22 +14,22 @@
 //     accumulates across trays (progress shows in the world only as ambient density).
 //   • Never `await` narration in a drop handler: verdict → come-alive → `void speak` → a tracked fixed
 //     dwell → hold once for `speechHoldMs`.
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Box } from '@mui/material'
+import { alpha, useTheme } from '@mui/material/styles'
 import GameShell from '../../common/GameShell'
 import type { GuideReaction } from '../../common/ThemeMascot'
 import { useCelebration } from '../../common/CelebrationEffect'
 import { NaturRepeatButton } from '../../common/RepeatButton'
-import { useOccludeWorld } from '../../common/scene/worldOcclusion'
 import { SortBoard } from '../sort/SortBoard'
-import { HabitatPanorama } from './HabitatPanorama'
+import { HabitatCard } from './HabitatCard'
+import { cardGrid } from './cardGrid'
 import { acceptingZones, createRun, dealTray, firstTry, type ResolveResult, type SortRun, type SortState } from '../sort/sortModel'
 import { ANIMALS, HABITATS, HVOR_BOR_DYRET_TASKS, soundCueOf, NATUR_SOUND_CUES, worldScaleOf, type Animal, type Habitat } from '../../../config/natur/habitats'
 import { animalHomeLine, animalQuestionLine } from '../../../config/natur/naturPhrases'
 import { naturDyrHintLine } from '../../../config/hintLines'
 import { NATUR_DYR } from '../../../config/difficulty'
-import { naturAnimalArt, naturGroundArt, naturPanelArt, naturSkyArt } from '../../../assets/games/natur'
-import { NATUR_HORIZON, naturLayered } from './naturLayered'
+import { naturAnimalArt, naturPanelArt } from '../../../assets/games/natur'
 import { useTaskRun } from '../../../hooks/useTaskRun'
 import { useDifficulty } from '../../../hooks/useDifficulty'
 import { useNeverFailHint } from '../../../hooks/useNeverFailHint'
@@ -52,10 +52,17 @@ const TRAY_SWAP_MS = 650
 const TRAY_ANIMAL = 'min(calc(min(22vh, 190px) * 0.8), calc((100vw - 240px) / var(--slots) - 12px), 160px)'
 const TRAY_ANIMAL_PHONE = 'min(78px, calc((100vw - 200px) / var(--slots) - 8px))'
 // Phone portrait stacks the pill ABOVE the row, so the row gets the whole width.
-const TRAY_ANIMAL_PHONE_PORTRAIT = 'min(100px, calc((100vw - 24px) / var(--slots) - 8px))'
+// …and bounded by the stacked tray's height too (26vh minus the pill + gaps), or a short phone pushes the
+// row out of the tray (measured at 375×667, Let).
+const TRAY_ANIMAL_PHONE_PORTRAIT = 'min(100px, calc((100vw - 24px) / var(--slots) - 8px), calc(26vh - 74px))'
 
 const HvorBorDyretGame: React.FC = () => {
-  useOccludeWorld() // the panorama covers the whole world — stop drawing it underneath
+  // The cards stand on the app's OWN world, in the active skin (owner, 2026-12-19: every theme) — under a
+  // calm wash of that skin's own background colour (~90%), so only a hint of the theme shows through and
+  // the cards and animals carry the focus (owner: the world behind was "too noisy"). The wash is light on
+  // every skin, so the header takes its light-surface colours (`lightScene`).
+  const muiTheme = useTheme()
+  const wash = muiTheme.palette.background.default
   const reduce = useReducedMotion()
   const level = useDifficulty('natur')
   const tuning = NATUR_DYR[level]
@@ -208,8 +215,28 @@ const HvorBorDyretGame: React.FC = () => {
     />
   )
 
-  // One shared sky + grounds on a shared horizon once the Batch J art exists; the tall panels until then.
-  const layered = naturLayered(naturSkyArt, naturGroundArt)
+  // THE CARD GRID (owner, 2026-12-19: framed habitat cards). Sized from the room the zones really have,
+  // measured — never a tuned percentage — so every level, orientation and phone gets its largest cards.
+  const zonesRef = useRef<HTMLDivElement | null>(null)
+  const [field, setField] = useState({ w: 0, h: 0 })
+  useLayoutEffect(() => {
+    const el = zonesRef.current
+    if (!el || typeof ResizeObserver === 'undefined') return
+    const ro = new ResizeObserver(() => {
+      const cs = getComputedStyle(el)
+      setField({
+        w: el.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight),
+        h: el.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom),
+      })
+    })
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const gap = field.w < 600 ? 12 : 20
+  const grid = cardGrid(tuning.habitats.length, field.w, field.h, gap)
+  // A placed animal's base size follows the CARD, so it reads the same in a big Let card and a small
+  // Svær one; WORLD_SCALE then sets the real-world proportion around it.
+  const placedBase = Math.max(48, Math.min(grid.cardH * 0.34, grid.cardW * 0.4, 130))
 
   const placedIn = (habitat: string) =>
     state.placed.filter((p) => p.zoneId === habitat).map((p) => state.tray.find((a) => a.id === p.itemId)!).filter(Boolean)
@@ -219,37 +246,47 @@ const HvorBorDyretGame: React.FC = () => {
       categoryId="natur"
       title="Hvor bor dyret?"
       fullBleed
-      // The panorama is a LIGHT painted scene on every skin, so the dark skins' white header text would vanish.
       lightScene
       guide={false}
       guideReaction={guideReaction}
       celebration={{ show: showCelebration, intensity: celebrationIntensity, duration: celebrationDuration, onComplete: stopCelebration }}
     >
-      <Box data-natur-board sx={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', overflow: 'hidden', bgcolor: '#C9C3A0' }}>
+      <Box
+        data-natur-board
+        sx={{
+          position: 'absolute',
+          inset: 0,
+          display: 'flex',
+          flexDirection: 'column',
+          overflow: 'hidden',
+          background: `linear-gradient(180deg, ${alpha(wash, 0.86)} 0%, ${alpha(wash, 0.94)} 100%)`,
+        }}
+      >
         <SortBoard<AnimalItem>
           run={board}
           state={state}
           enabled={gameReady && !leaving}
           onResolved={onResolved}
           onPickUp={() => { audio.cancelCurrentAudio(); sfx.play('pick-up') }}
-          // The shared sky is ONE layer behind every zone, so its clouds are continuous by construction;
-          // its warm bottom haze sits just under the horizon, where the grounds begin.
-          zonesSx={layered ? {
-            position: 'relative',
-            '&::before': {
-              content: '""', position: 'absolute', left: 0, right: 0, top: 0,
-              height: `${Math.round((NATUR_HORIZON + 0.06) * 100)}%`,
-              // Cropped to its MIDDLE band: the clouds sit in the sky render's upper two thirds, and a
-              // bottom-anchored crop of this wide, short strip showed only the haze and two clouds.
-              background: `url(${naturSkyArt}) center 45% / cover no-repeat`,
-              pointerEvents: 'none',
-            },
-          } : undefined}
+          zonesRef={zonesRef}
+          // The cards stand on the soft shared sky, in the grid `cardGrid` chose. The top padding keeps
+          // them clear of the floating header (fullBleed).
+          zonesSx={{
+            display: 'grid',
+            gridTemplateColumns: `repeat(${grid.cols}, minmax(0, 1fr))`,
+            gridTemplateRows: `repeat(${grid.rows}, minmax(0, 1fr))`,
+            gap: `${gap}px`,
+            // Clear of the floating header's controls (back, ring, name pill, feedback): the probe measured
+            // the top cards under them at 76px on landscape iPads.
+            pt: 'calc(env(safe-area-inset-top) + 96px)',
+            pb: '16px',
+            px: 'max(20px, env(safe-area-inset-left))',
+            [PHONE_LANDSCAPE]: { pt: '58px', pb: '8px' },
+          }}
           onItemTap={(a) => { interacted.current = true; speakQuestion(a) }}
           renderZone={(zone, { over }) => (
-            <HabitatPanorama
+            <HabitatCard
               panel={naturPanelArt[zone.id]}
-              ground={layered ? naturGroundArt[zone.id] : undefined}
               name={zone.id}
               glowing={!!litZones?.includes(zone.id)}
               over={over}
@@ -300,11 +337,11 @@ const HvorBorDyretGame: React.FC = () => {
                     }}
                   >
                     {/* Real-world proportions in the landscape (WORLD_SCALE), around a medium animal. */}
-                    {animalImg(a, `calc(clamp(60px, min(12vh, 10vw), 124px) * ${worldScaleOf(a.id)})`)}
+                    {animalImg(a, `${Math.round(placedBase * worldScaleOf(a.id))}px`)}
                   </Box>
                 ))}
               </Box>
-            </HabitatPanorama>
+            </HabitatCard>
           )}
           renderItem={(a, { active: isActive }) => (
             <Box
@@ -350,7 +387,7 @@ const HvorBorDyretGame: React.FC = () => {
                 boxShadow: '0 -6px 18px rgba(60,40,10,0.18)',
                 borderTop: '3px solid rgba(255,255,255,0.7)',
                 [PHONE_LANDSCAPE]: { height: '96px' },
-                [PHONE_PORTRAIT]: { flexDirection: 'column', gap: '6px', justifyContent: 'center' },
+                [PHONE_PORTRAIT]: { flexDirection: 'column', gap: '6px', justifyContent: 'center', height: 'clamp(140px, 26vh, 220px)' },
                 transition: reduce ? 'opacity 0.2s' : 'opacity 0.35s ease',
                 opacity: leaving ? 0.4 : 1,
               }}

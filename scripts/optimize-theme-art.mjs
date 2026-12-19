@@ -868,31 +868,6 @@ const NATUR_REUSE = {
   // musling is NOT reused: the reward sticker is a spiral shell, and the game says a blue mussel sits on
   // the stones — its own render, art-src/natur/musling.webp (owner 2026-12-19).
 }
-// Shave `px` pixels off every keyed edge. chromaKeyMagenta's despill only touches pixels that are still
-// clearly magenta, so the anti-aliased blend of magenta + subject along a long, straight horizon survived
-// as a 1–2px pink line across the whole panorama (measured in WebKit on the farm roof and the sea, W4).
-// Clearing the ring next to transparency removes it; at 1600px wide 2px is invisible on the subject.
-async function defringeEdge({ data, info }, px) {
-  const { width: w, height: h, channels: c } = info
-  const out = Buffer.from(data)
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * c
-      if (data[i + 3] === 0) continue
-      let near = false
-      for (let dy = -px; dy <= px && !near; dy++) {
-        for (let dx = -px; dx <= px; dx++) {
-          const xx = x + dx, yy = y + dy
-          if (xx < 0 || yy < 0 || xx >= w || yy >= h) continue
-          if (data[(yy * w + xx) * c + 3] === 0) { near = true; break }
-        }
-      }
-      if (near) out[i + 3] = 0
-    }
-  }
-  return sharp(out, { raw: { width: w, height: h, channels: c } }).png().toBuffer()
-}
-
 async function optimizeNatur() {
   const srcDir = join(SRC_ROOT, 'natur')
   if (!existsSync(srcDir)) {
@@ -904,7 +879,6 @@ async function optimizeNatur() {
   const files = (await readdir(srcDir)).filter((f) => /\.(png|jpe?g|webp)$/i.test(f))
   for (const file of files) {
     const id = basename(file, extname(file)).toLowerCase()
-    if (id === 'sky') continue // opaque, handled below
     const override = NATUR_KEY_OVERRIDES[id]
     let outPath
     if (id === 'icon-door') outPath = join(ROOT, 'src', 'assets', 'themes', 'icons', 'natur.webp')
@@ -920,26 +894,6 @@ async function optimizeNatur() {
     const outPath = join(NATUR_OUT, `${id}.webp`)
     await retrimSprite(src, outPath, { size: NATUR_SIZE, fill: NATUR_FILL })
     console.log(`  ${id.padEnd(14)} → ${id}.webp  ${String(kb((await stat(outPath)).size)).padStart(4)} KB [re-trimmed from ${rel}]`)
-  }
-  // Batch J (owner, 2026-12-19): ONE shared sky (opaque) + six habitat GROUNDS on a MAGENTA screen (the
-  // forest/bog/farm greens would be eaten by a green one), keyed with the magenta path. The horizon sits
-  // 30% down each ground render — `NATUR_GROUND_HORIZON` in HabitatPanorama.tsx must match the prompt.
-  const groundDir = join(srcDir, 'grounds')
-  if (existsSync(groundDir)) {
-    await mkdir(join(NATUR_OUT, 'grounds'), { recursive: true })
-    for (const file of (await readdir(groundDir)).filter((f) => /\.(png|jpe?g|webp)$/i.test(f))) {
-      const id = basename(file, extname(file)).toLowerCase()
-      const outPath = join(NATUR_OUT, 'grounds', `${id}.webp`)
-      const keyed = await defringeEdge(await (await chromaKeyMagenta(join(groundDir, file))).raw().toBuffer({ resolveWithObject: true }), 2)
-      await sharp(keyed).resize({ width: 1600, withoutEnlargement: true }).webp({ quality: 86, effort: 6 }).toFile(outPath)
-      console.log(`  ground ${id.padEnd(11)} → grounds/${id}.webp  ${String(kb((await stat(outPath)).size)).padStart(4)} KB [magenta keyed]`)
-    }
-  }
-  const sky = (await readdir(srcDir)).find((f) => /^sky\.(png|jpe?g|webp)$/i.test(f))
-  if (sky) {
-    const outPath = join(NATUR_OUT, 'sky.webp')
-    await sharp(join(srcDir, sky)).resize({ width: 2048, withoutEnlargement: true }).webp({ quality: 84, effort: 6 }).toFile(outPath)
-    console.log(`  sky            → sky.webp  ${String(kb((await stat(outPath)).size)).padStart(4)} KB`)
   }
   // Panels: opaque scenery, kept at the render's own size (no upscale), plain WebP.
   for (const file of (await readdir(join(srcDir, 'panels'))).filter((f) => /\.(png|jpe?g|webp)$/i.test(f))) {

@@ -4,10 +4,6 @@
 // there is no glyph fallback, and `naturArt.test.ts` fails the build if a file goes missing.
 const animals = import.meta.glob('./*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 const panels = import.meta.glob('./panels/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
-// Batch J (owner, 2026-12-19): one shared sky + six keyed habitat grounds. ART-GATED: until all of them
-// exist the game keeps the six tall panels (`naturLayered` is false).
-const grounds = import.meta.glob('./grounds/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
-const skies = import.meta.glob('./sky.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
 
 const byStem = (mods: Record<string, string>): Record<string, string> =>
   Object.fromEntries(Object.entries(mods).map(([p, url]) => [p.split('/').pop()!.replace(/\.webp$/i, ''), url]))
@@ -16,7 +12,3 @@ const byStem = (mods: Record<string, string>): Record<string, string> =>
 export const naturAnimalArt: Record<string, string> = byStem(animals)
 /** habitat id → panel WebP URL */
 export const naturPanelArt: Record<string, string> = byStem(panels)
-/** habitat id → keyed ground WebP URL (Batch J) */
-export const naturGroundArt: Record<string, string> = byStem(grounds)
-/** The one shared sky (Batch J), or undefined until it lands. */
-export const naturSkyArt: string | undefined = Object.values(skies)[0]

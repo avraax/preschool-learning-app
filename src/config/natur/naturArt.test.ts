@@ -11,27 +11,18 @@ const stems = (rel: string, ext: string) =>
   readdirSync(dir(rel)).filter((f) => f.endsWith(ext)).map((f) => f.slice(0, -ext.length)).sort()
 
 test('every animal has its art, and no art is orphaned', () => {
-  // `sky.webp` is the one non-animal file in this folder (the shared sky, Batch J).
-  assert.deepEqual(stems('../../assets/games/natur/', '.webp').filter((s) => s !== 'sky'), [...ANIMAL_IDS].sort())
+  assert.deepEqual(stems('../../assets/games/natur/', '.webp'), [...ANIMAL_IDS].sort())
 })
 
-// Batch J: the layered panorama is ALL-OR-NOTHING (naturLayered.ts) — a sky without all six grounds, or
-// grounds without a sky, would silently fall back to the tall panels. So: all of them, or none.
-test('the shared sky and the six grounds ship together, and every ground has a measured horizon', async () => {
-  const { NATUR_GROUND_HORIZON, NATUR_HABITAT_IDS } = await import('../../components/natur/dyr/naturLayered.ts')
-  const grounds = stems('../../assets/games/natur/grounds/', '.webp')
-  const sky = stems('../../assets/games/natur/', '.webp').includes('sky')
-  assert.deepEqual(grounds, [...HABITAT_ORDER].sort())
-  assert.ok(sky, 'grounds without the shared sky')
-  assert.deepEqual([...NATUR_HABITAT_IDS].sort(), [...HABITAT_ORDER].sort())
-  for (const h of HABITAT_ORDER) {
-    const v = NATUR_GROUND_HORIZON[h]
-    assert.ok(v > 0.2 && v < 0.7, `${h}: horizon ${v} is not a plausible measured value`)
-  }
-})
-
-test('every habitat has its panel, and no panel is orphaned', () => {
+test('every habitat has its card picture, and no picture is orphaned', () => {
   assert.deepEqual(stems('../../assets/games/natur/panels/', '.webp'), [...HABITAT_ORDER].sort())
+})
+
+// The habitat cards stand on the app's own (themed) world; the panorama's sky and six grounds were
+// retired with it (owner chose framed cards, 2026-12-19) and must not ship as orphans.
+test('no retired panorama art (shared sky, grounds) still ships', () => {
+  assert.ok(!stems('../../assets/games/natur/', '.webp').includes('sky'), 'retired sky.webp still ships')
+  assert.throws(() => readdirSync(dir('../../assets/games/natur/grounds/')), 'retired grounds/ still ships')
 })
 
 test('every Natur sound has a shipped MP3 and a CC0 licence row, and no sound is orphaned', () => {
