@@ -34,6 +34,8 @@ import { useTaskRun } from '../../../hooks/useTaskRun'
 import { useDifficulty } from '../../../hooks/useDifficulty'
 import { useNeverFailHint } from '../../../hooks/useNeverFailHint'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
+import { TapBounce } from '../../common/TapBounce'
+import { playTapBounce } from '../../common/tapBounceMotion'
 import { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
 import { sfx, type SfxCue } from '../../../services/sfxClient'
 import { mascotBus } from '../../../services/mascotBus'
@@ -118,6 +120,10 @@ const HvorBorDyretGame: React.FC = () => {
   // EVERY tray animal can be dragged (owner, 2026-12-19). A TAP on one selects it (and asks about it), so a
   // tap on a habitat can place it — the tap alternative the drag-and-drop rules require.
   const [selectedId, setSelectedId] = useState<string | null>(null)
+  // Touch feedback (owner, 2026-12-19): the last tapped thing and a counter that replays its bounce.
+  const [tapPulse, setTapPulse] = useState<{ id: string; n: number }>({ id: '', n: 0 })
+  const pulse = (id: string) => setTapPulse((p) => ({ id, n: p.n + 1 }))
+  const pulseOf = (id: string) => (tapPulse.id === id ? tapPulse.n : 0)
 
   const speakQuestion = (a: Animal) => {
     lastNamed.current = a.id
@@ -292,7 +298,8 @@ const HvorBorDyretGame: React.FC = () => {
             px: 'max(20px, env(safe-area-inset-left))',
             [PHONE_LANDSCAPE]: { pt: '58px', pb: '8px' },
           }}
-          onItemTap={(a) => { interacted.current = true; setSelectedId(a.id); speakQuestion(a) }}
+          onItemTap={(a) => { interacted.current = true; pulse(`item:${a.id}`); setSelectedId(a.id); speakQuestion(a) }}
+          onZonePress={(z) => pulse(`zone:${z.id}`)}
           // A card tapped with no animal selected names its place: "Skoven" (owner, 2026-12-19).
           onZoneTap={(z) => {
             interacted.current = true
@@ -300,6 +307,7 @@ const HvorBorDyretGame: React.FC = () => {
             void audio.speak(habitatNameLine(z.id as Habitat)).catch(() => {})
           }}
           renderZone={(zone, { over }) => (
+            <TapBounce pulse={pulseOf(`zone:${zone.id}`)} kind="press" reduce={reduce} sx={{ flex: 1, display: 'flex', minWidth: 0 }}>
             <HabitatCard
               panel={naturPanelArt[zone.id]}
               name={zone.id}
@@ -334,6 +342,8 @@ const HvorBorDyretGame: React.FC = () => {
                     onPointerDown={(e) => e.stopPropagation()}
                     onClick={(e) => {
                       e.stopPropagation()
+                      // The bounce goes on the animal's own image layer, not this box (its hop owns it).
+                      playTapBounce(e.currentTarget.firstElementChild as HTMLElement | null, 'boing', reduce)
                       interacted.current = true
                       audio.updateUserInteraction()
                       void audio.speak(animalHomeLine(a, zone.id as Habitat)).catch(() => {})
@@ -357,6 +367,7 @@ const HvorBorDyretGame: React.FC = () => {
                 ))}
               </Box>
             </HabitatCard>
+            </TapBounce>
           )}
           renderItem={(a, { selected }) => (
             <Box
@@ -377,7 +388,9 @@ const HvorBorDyretGame: React.FC = () => {
                   : undefined,
               }}
             >
-              <Box sx={{ position: 'relative', zIndex: 1, width: '100%', height: '100%' }}>{animalImg(a, '100%')}</Box>
+              <TapBounce pulse={pulseOf(`item:${a.id}`)} kind="boing" reduce={reduce} sx={{ position: 'relative', zIndex: 1, width: '100%', height: '100%' }}>
+                {animalImg(a, '100%')}
+              </TapBounce>
             </Box>
           )}
           renderTray={(items) => (

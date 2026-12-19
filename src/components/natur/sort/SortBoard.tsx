@@ -33,6 +33,8 @@ export interface SortBoardProps<I extends SortItem> {
   selectedId: string | null
   /** A tap on a zone with NO item selected: nothing moves, the game names the place. */
   onZoneTap?: (zone: SortZone) => void
+  /** EVERY tap on a zone, before it resolves or names the place — for touch feedback only. */
+  onZonePress?: (zone: SortZone) => void
   renderZone: (zone: SortZone, ctx: { over: boolean }) => React.ReactNode
   renderItem: (item: I, ctx: { selected: boolean; lifted: boolean }) => React.ReactNode
   /** The zones container's layout (a flex row by default; Hvor bor dyret? makes it a card grid). */
@@ -47,7 +49,7 @@ const ZONE_PREFIX = 'zone:'
 const ITEM_PREFIX = 'item:'
 
 export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
-  const { run, state, enabled, onResolved, onPickUp, onItemTap, selectedId, onZoneTap, renderZone, renderItem, zonesSx, zonesRef, renderTray } = props
+  const { run, state, enabled, onResolved, onPickUp, onItemTap, selectedId, onZoneTap, onZonePress, renderZone, renderItem, zonesSx, zonesRef, renderTray } = props
   const sensors = useDragOnlySensors()
   const { activeId, overId, setActiveId, onDragOver, clearActive } = useDragActive()
   const items = unplaced(state)
@@ -116,7 +118,11 @@ export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
             <DroppableZone
               id={`${ZONE_PREFIX}${zone.id}`}
               overColor="transparent"
-              onActivate={() => (selectedId ? move(selectedId, zone.id) : onZoneTap?.(zone))}
+              onActivate={() => {
+                onZonePress?.(zone)
+                if (selectedId) move(selectedId, zone.id)
+                else onZoneTap?.(zone)
+              }}
               style={{ flex: 1, position: 'relative', display: 'flex' }}
             >
               {renderZone(zone, { over: overId === `${ZONE_PREFIX}${zone.id}` })}

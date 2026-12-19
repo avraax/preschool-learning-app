@@ -19,7 +19,7 @@ test('tap and drag reach the SAME resolve — exactly one call site in SortBoard
   // Both gestures go through move(): the drop handler and the zone's tap.
   // A drop moves the DRAGGED animal; a zone tap moves the SELECTED one (any animal can be either).
   assert.match(board, /if \(id\.startsWith\(ZONE_PREFIX\)\) move\(String\(e\.active\.id\)\.slice\(ITEM_PREFIX\.length\), id\.slice\(ZONE_PREFIX\.length\)\)/)
-  assert.match(board, /onActivate=\{\(\) => \(selectedId \? move\(selectedId, zone\.id\) : onZoneTap\?\.\(zone\)\)\}/)
+  assert.match(board, /if \(selectedId\) move\(selectedId, zone\.id\)\n\s*else onZoneTap\?\.\(zone\)/)
   // Owner, 2026-12-19: no "waiting" animals — every unplaced one is its own draggable.
   assert.match(board, /const nodes = items\.map\(\(item\) => \(\n\s*<DraggableItem/)
   assert.ok(!/\bresolve\(/.test(game), 'the game must not resolve moves itself')
@@ -69,9 +69,19 @@ test('a tray animal asks "Hvor bor …?"; a sitting animal says where it lives �
   assert.match(game, /void audio\.speak\(animalQuestionLine\(a\)\)/)
   const placed = game.slice(game.indexOf('data-placed={a.id}'), game.indexOf('cursor: \'pointer\''))
   assert.match(placed, /onPointerDown=\{\(e\) => e\.stopPropagation\(\)\}/, 'a tap on a sitting animal would reach the zone and place')
-  assert.match(placed, /e\.stopPropagation\(\)\n\s*interacted\.current = true/)
+  assert.match(placed, /e\.stopPropagation\(\)\n\s*playTapBounce\([^)]*\)[^\n]*\n\s*interacted\.current = true/)
   assert.match(placed, /animalHomeLine\(a, zone\.id as Habitat\)/)
-  assert.match(game, /onItemTap=\{\(a\) => \{ interacted\.current = true; setSelectedId\(a\.id\); speakQuestion\(a\) \}\}/)
+  assert.match(game, /onItemTap=\{\(a\) => \{ interacted\.current = true; pulse\(`item:\$\{a\.id\}`\); setSelectedId\(a\.id\); speakQuestion\(a\) \}\}/)
+})
+
+// Owner, 2026-12-19: every tap answers with a touch — an animal boings, a card presses in. Both on a
+// SIBLING layer (TapBounce), never the draggable's own node, whose transform belongs to the drag.
+test('a tap on an animal or a card gives touch feedback, on a layer the drag does not own', () => {
+  assert.match(board, /onActivate=\{\(\) => \{\n\s*onZonePress\?\.\(zone\)/, 'every zone tap must reach onZonePress first')
+  assert.match(game, /onZonePress=\{\(z\) => pulse\(`zone:\$\{z\.id\}`\)\}/)
+  assert.match(game, /<TapBounce pulse=\{pulseOf\(`zone:\$\{zone\.id\}`\)\} kind="press"/)
+  assert.match(game, /<TapBounce pulse=\{pulseOf\(`item:\$\{a\.id\}`\)\} kind="boing"/)
+  assert.ok(!/<DraggableItem[^>]*TapBounce/.test(board), 'the bounce must never sit on the draggable node')
 })
 
 // Owner, 2026-12-19: Hør igen always repeats the game's own question; and the card grid is measured
