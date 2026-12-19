@@ -589,3 +589,43 @@ The vertical-slice sign-off is this rung.
 > is the one change that can damage real children's settings, so test it first. Re-break every guard in §7
 > with `/re-break`, name the verification rung behind every claim, and stop at W4 and W5 for the owner's
 > sign-offs.
+
+---
+
+## 10. Progress log (hand-off, 2026-12-19 — read this before W6)
+
+**Done and pushed: W0–W5, plus a series of owner decisions that CHANGE this PRD** (they win over §2–§6):
+
+- **The door is THIRD on home** (between Tal and Engelsk), not last (D1 changed). 5-door arc seats it in
+  the centre; Engelsk sits at 70 so the wide centre label clears it.
+- **New-stars:** the whole Natur section sparkles (`NEW_SECTIONS = ['natur']` in newThisRelease.ts — every
+  present and future Natur game, and the door). Fyld Båden's stars are OFF (so Tal no longer sparkles);
+  Farver og Krea unchanged.
+- **Habitats are FRAMED PICTURE CARDS, not a panorama** (owner tried the stitched panorama and a shared-sky
+  layered version; both rejected). `HabitatCard` crops the panels' flat edge bands by zooming;
+  `cardGrid.ts` (pure) picks the grid with the largest shortest side and no orphan row (Let 3×1, Normal
+  2×2, Svær 3×2 on a landscape iPad; stacked on phones). The board shows the skin's own world under a
+  ~90% wash of that skin's background colour (calm, themed on all four skins). Batch J's sky/grounds and
+  batch K were generated; the grounds and sky are RETIRED (not shipped), the whole swan + seal are in.
+- **Tray:** every animal one size (as large as the band allows), the active one marked by a spotlight.
+- **Narration:** arrival AND every Hør igen = "Hvor bor dyret? Træk dyret hen til det sted, hvor det bor."
+  (`HVOR_BOR_DYRET_INTRO`); a tap on a tray animal asks "Hvor bor grisen?"; a tap on a placed animal says
+  "Grisen bor på bondegården." (and never also places); the 2nd miss speaks the why line. The bare name
+  line ("En gris") is no longer spoken.
+- **Animals: 35** — + ulv, myre, kylling, haj (reused art). Musling is a new blue-mussel render; svane and
+  sæl are new whole-body renders (the stickers were cut at a waterline). In the landscape each animal has
+  a compressed real-world scale (`WORLD_SCALE`, 0.7–1.3); the tray ignores it.
+- **Sounds:** `scripts/fetch-natur-sfx.mjs` (Freesound API, CC0 filter, key in `.env.local`) + a local CLAP
+  scorer + a TITLE CHECK (the model alone picked a creaking tree for the woodpecker and a torch button for
+  the dolphin). Strandskade uses the beach sound (no CC0 call found). Owner confirms by ear in
+  `Downloads/sfx-natur/picker.html` (re-apply with `--apply <picks.json>`). Weakest picks: delfin, sæl, ræv.
+- **Bugs found by probes and fixed:** a release inside the tray scored a miss (tray-aware collision); the
+  welcome's late follow-up cut the why line; the next animal's question landed on the animal sound; white
+  name pill on a light scene (ProfileChip honours `lightScene` now — also fixes Krea on dark skins).
+
+**Still owed:**
+- Owner sign-off (b) on the iPad (rung 3): drag feel, sound levels, the Danish (vandsalamander,
+  strandskade, grævling), whether it is fun.
+- **W6:** the XP-pace measurement (§7) — `HVOR_BOR_DYRET_TASKS` is still the starting 8; a full layout
+  sweep of the card board on every skin × viewport × level; reduced motion; dark skins.
+- **W7:** `games-natur.md` (≤ 4 KB), `docs/ui-reference/` shots, `context:check`.
