@@ -357,3 +357,49 @@ guards and its drag/tap probes on `/natur/dyr` after the change.
 > `scene-assets.md` and `games-natur.md`. Start with W0, because the owner must strike ambiguous items and generate art before
 > any game can be wired. Then W1. The ring-accept rule (§4.3) and the municipality rule (§4.1) are the two places a "working"
 > game teaches something wrong, so test those first. Re-break every guard in §7 and name the rung behind every claim.
+
+## 10. Progress log (read before W2)
+
+**2026-12-19 — W0 (9b65936) and W1 (b31dbc1) done and pushed.** All unit-level (rung 0: `node --test`);
+nothing renders yet, so no rung 1–3 claim exists.
+
+Deviations from §2–§7, each with its reason (they win over the sections above):
+- **No battery.** VEJ 9793/2022 makes batteries their OWN fraction with their own red pictogram
+  (restaffald's list: "Batterier (som batterier)"), so "Batteriet skal i farligt affald" contradicts the
+  child's own bin. `et batteri` → `en neglelak` ("Neglelak og neglelaksfjerner" is listed under farligt).
+  Every item in `affald.ts` carries its fraction's TILLADT wording (`listed`). The red #E10F1E is the
+  vejledning's colour for BOTH batterier and farligt affald.
+- **The solsikke closer said bare "frø"** (§3.3's own text broke §3.3's homonym rule) → "solsikkefrø".
+- **Lines follow PRD-01 §10's owner pattern**, not §2.1's bare name line: a tray-item tap asks a
+  question ("Hvor skal bananskrællen hen?", "Hvornår hører snemanden til?", "Hvornår kommer
+  haletudsen?"), a placed-item tap gives the home line, a zone tap names the bin/season, 2nd miss = why.
+  The bare name line is enumerated too, so W2 can choose. The question guard allows material compounds
+  ("plastposen") — that is the item's real name; naming the BIN is what is forbidden.
+- **Layout: cards on the skin's world** (PRD-01 §10), not three painted scenes — flagged to the owner in
+  the W0 brief part 1d; no answer yet. Season trees = 4 opaque cards (reuse `HabitatCard`).
+- **Pictograms are vector, drawn by us** (exact official colour, white motif); Gemini paints the 7 bins
+  with an EMPTY white label. Motif ids live in `FRACTIONS[*].motif` and a guard keeps them out of the pool.
+  Look at the official set (affaldspiktogrammer.dk) before drawing: if our motif matches an item, the
+  item goes (likely candidates: avis, æbleskrog).
+- **§3.3's open question, decided:** cycles come from `makeCycleDealer` (a bag of cycles, window n−1);
+  Let's 6-task pass just repeats — the round constant normalises XP, it is not a length.
+- **Life cycles run one sort-run per cycle** (`createRun` with `slotZones(n, prePlaced)`), because the
+  slot count changes per cycle (høne 3, others 4) and a run's zones are fixed. Let's slot 0 is not a
+  zone at all, so a drop there is `ignored`, not a miss.
+- **`HINT_LINES` entries are NOT in yet**: `hintLines.test.ts` requires a component that names the
+  gameId. The builders are ready (`affaldWhyLine`, `seasonWhyLine`, `stageWhyLine`) — add the three
+  entries with the components in W2–W4.
+
+Done in W1: `affald.ts`, `seasons.ts`, `lifeCycles.ts` (+tests), `lineAccepts`/`ringAccepts`/
+`ringSlotPoint` (`sortModelOrder.test.ts`, every first placement on 3- and 4-rings enumerated),
+`NATUR_AFFALD/AARSTID/LIVET` + `TUNING` + `TILE_AXIS_EXEMPT`, 310 lines prebaked + `audit:approve-all`
+(**approved-but-unheard**), 3 intros in `WELCOME_TITLES` + `GAME_WELCOME_MESSAGES`, usage routes +
+`TASK_EVENTS`. 20 re-breaks, all red; one was vacuous at first (the enumeration check walked the same
+list it checked) and now builds its lines independently from the level tables.
+
+**Waiting on the owner:**
+- strikes (W0 brief part 1) — a struck item is a deletion in the data module + a re-prebake;
+- the art (W0 brief part 3, 19 messages → `Downloads\natur\04`);
+- sound picks: `Downloads\sfx-natur-02\picker.html` → `picks.json` →
+  `node --env-file=.env.local --import ./scripts/js-to-ts-resolve.mjs scripts/fetch-natur-sfx.mjs --set prd02 --apply <picks.json>`,
+  then wire the 12 cues into `sfxClient.ts` (`CUE_FILES`) from `AFFALD/AARSTID/LIVET_SOUND_CUES`.

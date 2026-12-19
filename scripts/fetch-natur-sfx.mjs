@@ -20,10 +20,18 @@ import { execFile, spawn } from 'node:child_process'
 import { promisify } from 'node:util'
 import ffmpegPath from 'ffmpeg-static'
 import { ANIMALS, HABITATS, NATUR_SOUND_CUES } from '../src/config/natur/habitats.ts'
+import { AFFALD_SOUND_CUES, FRACTIONS } from '../src/config/natur/affald.ts'
+import { AARSTID_SOUND_CUES, SEASONS } from '../src/config/natur/seasons.ts'
+import { LIVET_SOUND_CUES } from '../src/config/natur/lifeCycles.ts'
 
 const run = promisify(execFile)
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
-const AUDITION = path.join(process.env.USERPROFILE ?? ROOT, 'Downloads', 'sfx-natur')
+// `--set prd02`: Natur PRD-02's material / season / chime cues, in their OWN audition folder and their
+// own SOURCES.md block, so neither set's re-run can disturb the other's picks.
+const SET = (() => { const i = process.argv.indexOf('--set'); return i > 0 ? process.argv[i + 1] : 'prd01' })()
+if (SET !== 'prd01' && SET !== 'prd02') throw new Error(`--set must be prd01 or prd02, not ${SET}`)
+const AUDITION = path.join(process.env.USERPROFILE ?? ROOT, 'Downloads', SET === 'prd02' ? 'sfx-natur-02' : 'sfx-natur')
+const SOURCES_HEADING = SET === 'prd02' ? '**Natur PRD-02 — Sorter affaldet, Årstidstræet, Fra æg til frø**' : '**Natur PRD-01 — Hvor bor dyret?**'
 const SRC_OUT = path.join(ROOT, 'art-src', 'sfx', 'natur')
 const CUE_OUT = path.join(ROOT, 'public', 'sounds', 'ui')
 const SOURCES_MD = path.join(ROOT, 'art-src', 'sfx', 'SOURCES.md')
@@ -49,12 +57,24 @@ const QUERIES = {
   'habitat-skov': ['leaves rustle', 'forest footsteps leaves'], 'habitat-hav': ['underwater bubbles', 'bubbles water'],
   'habitat-strand': ['waves pebbles', 'small waves', 'beach waves', 'shore waves', 'waves lapping', 'gentle waves', 'sea shore'], 'habitat-soe': ['water plop', 'water splash'],
   'habitat-mose': ['mud bubbles', 'mud squelch', 'swamp', 'bog', 'boots mud', 'squelch'],
+  // Natur PRD-02 (§2.1): the material sound IS the verdict, one per bin; one sound per season; one chime.
+  'affald-mad': ['food plop', 'squish soft', 'wet plop', 'compost drop'], 'affald-papir': ['paper rustle', 'paper crumple', 'newspaper'],
+  'affald-plast': ['plastic crinkle', 'plastic bag', 'plastic bottle crush'], 'affald-glas': ['glass clink', 'bottle clink', 'glass jar'],
+  'affald-metal': ['tin can drop', 'metal clank', 'can drop'], 'affald-rest': ['bag thud', 'soft thud', 'trash bag drop'],
+  'affald-farligt': ['box latch click', 'lid click', 'latch close'],
+  'aarstid-foraar': ['birdsong spring', 'blackbird song', 'songbird'], 'aarstid-sommer': ['bee buzz', 'bees summer', 'bumblebee'],
+  'aarstid-efteraar': ['dry leaves rustle', 'autumn leaves', 'leaves crunch'], 'aarstid-vinter': ['winter wind soft', 'cold wind', 'wind howl soft'],
+  'livet-chime': ['chime ascending', 'magic chime', 'glockenspiel ascending', 'success chime'],
 }
 
-/** Every cue the game needs, derived from the animal table — a new animal can't silently lack one. */
-export const neededCues = () => [...NATUR_SOUND_CUES]
+/** Every cue the set needs, derived from its data tables — a new animal/bin/season can't silently lack one. */
+export const neededCues = () =>
+  SET === 'prd02' ? [...AFFALD_SOUND_CUES, ...AARSTID_SOUND_CUES, ...LIVET_SOUND_CUES] : [...NATUR_SOUND_CUES]
 
 const danishName = (cue) => {
+  if (cue.startsWith('affald-')) return `lyd: ${FRACTIONS[cue.slice(7)].name}`
+  if (cue.startsWith('aarstid-')) return `lyd: ${SEASONS[cue.slice(8)].name}`
+  if (cue === 'livet-chime') return 'lyd: livets ring (klokkespil)'
   if (cue.startsWith('habitat-')) return `lyd: ${HABITATS[cue.slice(8)].name}`
   const a = ANIMALS.find((x) => x.id === cue)
   return a ? `${a.article} ${a.name}` : cue
@@ -253,11 +273,15 @@ async function phase2(picksFile) {
     rows.push(`| \`public/sounds/ui/natur-${cue}.mp3\` | Freesound #${c.id} "${c.name.replace(/\|/g, '/')}" by ${c.user} — ${c.url} — source kept as \`art-src/sfx/natur/${cue}-src.mp3\` (HQ preview) | \`${c.name.replace(/\|/g, '/')}\` | CC0 (API licence field ${c.license}) |`)
   }
   if (rows.length) {
-    // Re-running REPLACES this block (it is always last in the file), so a re-pick never duplicates rows.
+    // Re-running REPLACES this set's block (up to the next Natur block or the end), so a re-pick never
+    // duplicates rows and never touches the other set's block.
     const md = await readFile(SOURCES_MD, 'utf8')
-    const at = md.indexOf('\n**Natur PRD-01 — Hvor bor dyret?**')
-    if (at >= 0) await writeFile(SOURCES_MD, md.slice(0, at).replace(/\s+$/, '') + '\n')
-    await appendFile(SOURCES_MD, `\n**Natur PRD-01 — Hvor bor dyret?** Found by \`scripts/fetch-natur-sfx.mjs\` (Freesound API, CC0 filter), shortlisted by a CLAP zero-shot score + a title check, picked (owner confirms by ear in \`picker.html\`), cut to the loudest ${CLIP_S} s and levelled to ${TARGET_LUFS} LUFS by the same script.\n\n| shipped file | source | original file | licence |\n|---|---|---|---|\n${rows.join('\n')}\n`)
+    const at = md.indexOf(`\n${SOURCES_HEADING}`)
+    if (at >= 0) {
+      const next = md.indexOf('\n**Natur PRD-', at + 1)
+      await writeFile(SOURCES_MD, md.slice(0, at).replace(/\s+$/, '') + '\n' + (next >= 0 ? md.slice(next) : ''))
+    }
+    await appendFile(SOURCES_MD, `\n${SOURCES_HEADING} Found by \`scripts/fetch-natur-sfx.mjs\` (Freesound API, CC0 filter), shortlisted by a CLAP zero-shot score + a title check, picked (owner confirms by ear in \`picker.html\`), cut to the loudest ${CLIP_S} s and levelled to ${TARGET_LUFS} LUFS by the same script.\n\n| shipped file | source | original file | licence |\n|---|---|---|---|\n${rows.join('\n')}\n`)
   }
   if (missing.length) console.log(`\nNo pick for: ${missing.join(', ')} — these stay without a sound for now.`)
 }
