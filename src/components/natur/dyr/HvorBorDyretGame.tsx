@@ -42,9 +42,6 @@ import { PHONE_LANDSCAPE, PHONE_PORTRAIT } from '../../../theme/phoneMedia'
 
 type AnimalItem = Animal & { homes: readonly Habitat[] }
 
-/** How long the 2nd-miss hint glow stays before it fades by itself. */
-const HINT_GLOW_MS = 6000
-
 /** How long the placed animals take to leave before the next tray slides in. */
 const TRAY_SWAP_MS = 650
 
@@ -169,8 +166,7 @@ const HvorBorDyretGame: React.FC = () => {
       if (result.hintNow) {
         setLitZones(acceptingZones(board, result.state, item.id).map((z) => z.id))
         litFor.current = item.id
-        // The glow is a pointer, not a state: it fades on its own (owner, 2026-12-19).
-        later(() => { if (litFor.current === item.id) { setLitZones(null); litFor.current = null } }, HINT_GLOW_MS)
+        // The glow fades on its own (useNeverFailHint, app-wide, HINT_FADE_MS).
         mascotBus.emit('hint')
         void audio.speak(naturDyrHintLine(item)).catch(() => {})
       }

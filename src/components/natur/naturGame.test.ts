@@ -85,6 +85,7 @@ test('Hør igen says the game intro; the grid is measured synchronously on mount
 
 // Owner, 2026-12-19: the hint glow fades by itself; a card tapped with nothing selected names its place.
 test('the hint glow times out, and a bare card tap says the place name', () => {
-  assert.match(game, /later\(\(\) => \{ if \(litFor\.current === item\.id\) \{ setLitZones\(null\); litFor\.current = null \} \}, HINT_GLOW_MS\)/)
+  // The fade is the shared hook's (app-wide) — no game keeps its own glow timer.
+  assert.ok(!/HINT_GLOW_MS|HINT_FADE_MS/.test(game), 'the game must not run its own hint-fade timer')
   assert.match(game, /onZoneTap=\{\(z\) => \{[\s\S]*?void audio\.speak\(habitatNameLine\(z\.id as Habitat\)\)/)
 })
