@@ -106,9 +106,9 @@ export const oceanThemeTokens: ThemeTokens = {
     homeAnchorsDoors5: [
       { section: 'alphabet', xPct: 13, yPct: 62, scale: 0.96, rotate: -3, depth: 0.3 },
       { section: 'math', xPct: 31, yPct: 58, scale: 1.02, rotate: 2, depth: 0.32 },
-      { section: 'english', xPct: 50, yPct: 56, scale: 1.04, rotate: -1, depth: 0.33 },
-      { section: 'colors', xPct: 68, yPct: 58, scale: 1.02, rotate: -2, depth: 0.32 },
-      { section: 'natur', xPct: 88, yPct: 62, scale: 0.96, rotate: 3, depth: 0.3 },
+      { section: 'natur', xPct: 50, yPct: 56, scale: 1.04, rotate: -1, depth: 0.33 },
+      { section: 'english', xPct: 68, yPct: 58, scale: 1.02, rotate: -2, depth: 0.32 },
+      { section: 'colors', xPct: 88, yPct: 62, scale: 0.96, rotate: 3, depth: 0.3 },
     ],
     sectionFocus: {
       alphabet: { xPct: 22, yPct: 55, zoom: 1.32 },

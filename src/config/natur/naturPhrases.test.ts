@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { ANIMALS, ANIMAL_IDS, HABITATS, HABITAT_ORDER, animalById } from './habitats.ts'
-import { HVOR_BOR_DYRET_TITLE, allNaturLines, animalNameLine, animalWhyLine } from './naturPhrases.ts'
+import { HVOR_BOR_DYRET_TITLE, allNaturLines, animalHomeLine, animalNameLine, animalQuestionLine, animalWhyLine } from './naturPhrases.ts'
 
 const a = (id: string) => animalById(id)!
 
@@ -12,6 +12,11 @@ test('exact name and why lines — one forest, one farm, one multi-home', () => 
   assert.equal(animalNameLine(a('egern')), 'Et egern')
   assert.equal(animalNameLine(a('raev')), 'En ræv')
   assert.equal(animalNameLine(a('salamander')), 'En vandsalamander')
+  assert.equal(animalQuestionLine(a('gris')), 'Hvor bor grisen?')
+  assert.equal(animalQuestionLine(a('egern')), 'Hvor bor egernet?')
+  assert.equal(animalQuestionLine(a('salamander')), 'Hvor bor vandsalamanderen?')
+  assert.equal(animalHomeLine(a('gris'), 'bondegaard'), 'Grisen bor på bondegården.')
+  assert.equal(animalHomeLine(a('sael'), 'strand'), 'Sælen bor på stranden.')
   assert.equal(animalWhyLine(a('raev')), 'Ræven bor i skoven. Den graver sin hule mellem træerne.')
   assert.equal(animalWhyLine(a('ko')), 'Koen bor på bondegården. Landmanden malker den og passer den.')
   assert.equal(
@@ -20,11 +25,11 @@ test('exact name and why lines — one forest, one farm, one multi-home', () => 
   )
 })
 
-test('every why line names EVERY true home, and no name line names a habitat', () => {
+test('every why line names EVERY true home, and no question names a habitat', () => {
   for (const x of ANIMALS) {
     const why = animalWhyLine(x)
     for (const h of x.homes) assert.ok(why.includes(HABITATS[h].prep), `${x.id}: why line omits ${h}`)
-    const name = animalNameLine(x).toLowerCase()
+    const name = animalQuestionLine(x).toLowerCase()
     for (const h of HABITAT_ORDER) assert.ok(!name.includes(HABITATS[h].name), `${x.id}: the name restates a home`)
   }
 })
@@ -47,7 +52,8 @@ test('every Natur line is enumerated for prebake and present in the prebaked man
   const clips = collectNarrationClips() as Array<{ text: string; key: string; group: string }>
   const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
   const lines = allNaturLines()
-  assert.equal(lines.length, ANIMALS.length * 2)
+  const homes = ANIMALS.reduce((n, x) => n + x.homes.length, 0)
+  assert.equal(lines.length, ANIMALS.length * 2 + homes)
   for (const line of lines) {
     const clip = clips.find((c) => c.text === line)
     assert.ok(clip, `"${line}" is not enumerated`)

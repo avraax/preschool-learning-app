@@ -2,8 +2,10 @@
 // bondegård · strand · hav. The sort IS the lesson (classification); the feedback says WHY.
 //
 // Rules that live here (the engine's are in `sort/sortModel.ts`):
-//   • One active animal at a time, its NAME spoken when it becomes active ("Et egern") — vocabulary,
-//     never the habitat. A tap on it, or Hør igen, repeats the name.
+//   • One active animal at a time, asked about when it becomes active ("Hvor bor grisen?" — it names
+//     the animal, never the habitat). A tap on ANY tray animal, or Hør igen, asks about it; a tap on an
+//     animal already sitting in its home says where it lives ("Grisen bor på bondegården.") — owner,
+//     2026-12-19: every tap on an animal is narrated, each line fitting where the animal is.
 //   • Right home → the animal comes alive there and makes ITS sound (one press, one sound: the animal
 //     call IS the verdict, no marimba). One animal = one task with live XP; the ceremony fires at the
 //     seam. Wrong → spring-back cue; the 2nd miss on the same animal speaks its why line and lights the
@@ -23,7 +25,7 @@ import { SortBoard } from '../sort/SortBoard'
 import { HabitatPanorama } from './HabitatPanorama'
 import { acceptingZones, createRun, dealTray, firstTry, type ResolveResult, type SortRun, type SortState } from '../sort/sortModel'
 import { ANIMALS, HABITATS, HVOR_BOR_DYRET_TASKS, soundCueOf, NATUR_SOUND_CUES, type Animal, type Habitat } from '../../../config/natur/habitats'
-import { animalNameLine } from '../../../config/natur/naturPhrases'
+import { animalHomeLine, animalQuestionLine } from '../../../config/natur/naturPhrases'
 import { naturDyrHintLine } from '../../../config/hintLines'
 import { NATUR_DYR } from '../../../config/difficulty'
 import { naturAnimalArt, naturPanelArt } from '../../../assets/games/natur'
@@ -35,12 +37,21 @@ import { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
 import { sfx, type SfxCue } from '../../../services/sfxClient'
 import { mascotBus } from '../../../services/mascotBus'
 import { DWELL_CORRECT, speechHoldMs } from '../../../theme/motion'
-import { PHONE_LANDSCAPE } from '../../../theme/phoneMedia'
+import { PHONE_LANDSCAPE, PHONE_PORTRAIT } from '../../../theme/phoneMedia'
 
 type AnimalItem = Animal & { homes: readonly Habitat[] }
 
 /** How long the placed animals take to leave before the next tray slides in. */
 const TRAY_SWAP_MS = 650
+
+// THE TRAY'S ANIMAL SIZE — one size for every animal in it (owner, 2026-12-19: "the same size and fill as
+// much as possible"). The active one is marked by a spotlight under it, not by being bigger. Bounded by
+// the tray's height (the band is 22vh, capped 190px) AND by its width shared among the tray's slots
+// (`--slots` = the tray size; 240px is the Hør igen pill + margins), so five fit on a portrait iPad.
+const TRAY_ANIMAL = 'min(calc(min(22vh, 190px) * 0.8), calc((100vw - 240px) / var(--slots) - 12px), 160px)'
+const TRAY_ANIMAL_PHONE = 'min(78px, calc((100vw - 200px) / var(--slots) - 8px))'
+// Phone portrait stacks the pill ABOVE the row, so the row gets the whole width.
+const TRAY_ANIMAL_PHONE_PORTRAIT = 'min(100px, calc((100vw - 24px) / var(--slots) - 8px))'
 
 const HvorBorDyretGame: React.FC = () => {
   useOccludeWorld() // the panorama covers the whole world — stop drawing it underneath
@@ -96,10 +107,10 @@ const HvorBorDyretGame: React.FC = () => {
 
   const active = state.active >= 0 ? state.tray[state.active] : null
 
-  const speakName = (a: Animal) => {
+  const speakQuestion = (a: Animal) => {
     lastNamed.current = a.id
     audio.updateUserInteraction()
-    void audio.speak(animalNameLine(a)).catch(() => {})
+    void audio.speak(animalQuestionLine(a)).catch(() => {})
   }
 
   // Welcome, then the first animal's name. The board is visible and answerable at once (game-dev rule
@@ -111,19 +122,13 @@ const HvorBorDyretGame: React.FC = () => {
     void (async () => {
       try { await audio.playGameWelcome('naturdyr') } catch { /* ignore */ }
       const a = active
-      if (mounted.current && a && !interacted.current && lastNamed.current === null) speakName(a)
+      if (mounted.current && a && !interacted.current && lastNamed.current === null) speakQuestion(a)
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [audio.isAudioReady])
 
-  // Every later active animal says its name when it becomes active (a new name cancels the last:
-  // one audio at a time, no queue).
-  useEffect(() => {
-    if (!active || !welcomeDone.current || lastNamed.current === active.id) return
-    if (lastNamed.current === null && !interacted.current) return // the welcome path names the very first one
-    speakName(active)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [active?.id])
+  // The NEXT animal is asked about after the come-alive dwell (thenContinue, below) and on a new tray —
+  // never from a state effect at the moment of the drop, where it landed on top of the animal's sound.
 
   const reactGuide = (r: GuideReaction) => { setGuideReaction(r); later(() => setGuideReaction(null), 1100) }
 
@@ -137,7 +142,7 @@ const HvorBorDyretGame: React.FC = () => {
       setState(s)
       isAdvancing.current = false
       const a = s.tray[0]
-      if (a) speakName(a)
+      if (a) speakQuestion(a)
     }, reduce ? 200 : TRAY_SWAP_MS)
   }
 
@@ -182,7 +187,11 @@ const HvorBorDyretGame: React.FC = () => {
         if (!mounted.current) return
         resetHint()
         if (result.state.trayDone) nextTray()
-        else isAdvancing.current = false
+        else {
+          isAdvancing.current = false
+          const next = result.state.tray[result.state.active]
+          if (next) speakQuestion(next)
+        }
       })
     }
     later(() => advance(false), DWELL_CORRECT())
@@ -219,7 +228,7 @@ const HvorBorDyretGame: React.FC = () => {
           enabled={gameReady && !leaving}
           onResolved={onResolved}
           onPickUp={() => { audio.cancelCurrentAudio(); sfx.play('pick-up') }}
-          onItemTap={(a) => { interacted.current = true; speakName(a) }}
+          onItemTap={(a) => { interacted.current = true; speakQuestion(a) }}
           renderZone={(zone, { over }) => (
             <HabitatPanorama
               panel={naturPanelArt[zone.id]}
@@ -250,7 +259,17 @@ const HvorBorDyretGame: React.FC = () => {
                   <Box
                     key={a.id}
                     data-placed={a.id}
+                    // A tap on a sitting animal SAYS where it lives — and is consumed here, so it can never
+                    // also reach the zone underneath and place the active animal.
+                    onPointerDown={(e) => e.stopPropagation()}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      interacted.current = true
+                      audio.updateUserInteraction()
+                      void audio.speak(animalHomeLine(a, zone.id as Habitat)).catch(() => {})
+                    }}
                     sx={{
+                      cursor: 'pointer',
                       '@keyframes naturHop': {
                         '0%': { transform: 'translateY(0) scale(0.6)', opacity: 0 },
                         '45%': { transform: 'translateY(-22px) scale(1.06)', opacity: 1 },
@@ -268,12 +287,36 @@ const HvorBorDyretGame: React.FC = () => {
               </Box>
             </HabitatPanorama>
           )}
-          renderItem={(a, { active: isActive }) =>
-            animalImg(a, isActive ? 'clamp(84px, 17vh, 150px)' : 'clamp(44px, 8vh, 72px)')
-          }
+          renderItem={(a, { active: isActive }) => (
+            <Box
+              data-tray-slot={isActive ? 'active' : 'waiting'}
+              // A waiting animal asks about ITSELF on a tap (the active one's tap is the draggable's own
+              // `onActivate`, so it is not handled twice here).
+              onClick={isActive ? undefined : () => { interacted.current = true; speakQuestion(a) }}
+              sx={{
+                position: 'relative',
+                width: TRAY_ANIMAL,
+                height: TRAY_ANIMAL,
+                [PHONE_LANDSCAPE]: { width: TRAY_ANIMAL_PHONE, height: TRAY_ANIMAL_PHONE },
+                [PHONE_PORTRAIT]: { width: TRAY_ANIMAL_PHONE_PORTRAIT, height: TRAY_ANIMAL_PHONE_PORTRAIT },
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                opacity: isActive ? 1 : 0.72,
+                // The active animal's spotlight: a soft warm pool UNDER it (a sibling layer — never a
+                // transform on the draggable).
+                '&::before': isActive
+                  ? { content: '""', position: 'absolute', inset: '-6%', borderRadius: '50%', background: 'radial-gradient(closest-side, rgba(255,255,255,0.95), rgba(255,236,170,0.55) 55%, rgba(255,236,170,0) 100%)', zIndex: 0 }
+                  : undefined,
+              }}
+            >
+              <Box sx={{ position: 'relative', zIndex: 1, width: '100%', height: '100%' }}>{animalImg(a, '100%')}</Box>
+            </Box>
+          )}
           renderTray={(activeNode, waiting) => (
             <Box
               data-natur-tray
+              style={{ ['--slots' as string]: String(tuning.tray) }}
               sx={{
                 flex: '0 0 auto',
                 position: 'relative',
@@ -288,16 +331,18 @@ const HvorBorDyretGame: React.FC = () => {
                 boxShadow: '0 -6px 18px rgba(60,40,10,0.18)',
                 borderTop: '3px solid rgba(255,255,255,0.7)',
                 [PHONE_LANDSCAPE]: { height: '96px' },
+                [PHONE_PORTRAIT]: { flexDirection: 'column', gap: '6px', justifyContent: 'center' },
                 transition: reduce ? 'opacity 0.2s' : 'opacity 0.35s ease',
                 opacity: leaving ? 0.4 : 1,
               }}
             >
-              <Box sx={{ position: 'absolute', left: 'max(12px, env(safe-area-inset-left))', top: '50%', transform: 'translateY(-50%)' }}>
-                <NaturRepeatButton onClick={() => { interacted.current = true; if (active) speakName(active) }} disabled={!active} />
+              {/* In flow, not absolute: the animal row centres in what is LEFT, so it can never run under it. */}
+              <Box sx={{ flex: '0 0 auto' }}>
+                <NaturRepeatButton onClick={() => { interacted.current = true; if (active) speakQuestion(active) }} disabled={!active} />
               </Box>
-              <Box sx={{ display: 'flex', alignItems: 'flex-end', gap: { xs: 1.5, md: 3 } }}>
+              <Box sx={{ flex: '1 1 auto', minWidth: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', [PHONE_LANDSCAPE]: { gap: '8px' }, [PHONE_PORTRAIT]: { flex: '0 0 auto', width: '100%', gap: '8px' } }}>
                 {activeNode}
-                <Box sx={{ display: 'flex', gap: 1, opacity: 0.75 }}>{waiting}</Box>
+                {waiting}
               </Box>
             </Box>
           )}

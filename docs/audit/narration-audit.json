@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T18:13:02.904Z",
+  "updatedAt": "2026-12-19T19:59:34.284Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -34016,6 +34016,574 @@
       "text": "Vandsalamanderen bor i mosen og i søen. Den lægger sine æg i små vandhuller.",
       "group": "natur",
       "updatedAt": 1797703982904
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor egernet?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor egernet?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor pindsvinet?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor pindsvinet?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor rådyret?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor rådyret?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor ræven?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor ræven?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor grævlingen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor grævlingen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor uglen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor uglen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor spætten?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor spætten?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor koen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor koen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor grisen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor grisen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor fåret?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor fåret?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor hesten?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor hesten?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor hønen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor hønen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor geden?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor geden?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor hvalen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor hvalen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor delfinen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor delfinen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor torsken?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor torsken?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor vandmanden?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor vandmanden?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor blæksprutten?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor blæksprutten?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor sælen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor sælen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor søstjernen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor søstjernen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor krabben?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor krabben?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor muslingen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor muslingen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor mågen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor mågen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor strandskaden?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor strandskaden?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor svanen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor svanen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor gedden?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor gedden?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor haletudsen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor haletudsen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor frøen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor frøen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor guldsmeden?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor guldsmeden?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor tranen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor tranen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvor bor vandsalamanderen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor vandsalamanderen?",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Egernet bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Egernet bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Pindsvinet bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Pindsvinet bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Rådyret bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Rådyret bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Ræven bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ræven bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Grævlingen bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Grævlingen bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Uglen bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Uglen bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Spætten bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Spætten bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Koen bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Koen bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Grisen bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Grisen bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Fåret bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fåret bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hesten bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hesten bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hønen bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hønen bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Geden bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Geden bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvalen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvalen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Delfinen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Delfinen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Torsken bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Torsken bor i havet.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmanden bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmanden bor i havet.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Blæksprutten bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Blæksprutten bor i havet.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sælen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sælen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sælen bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sælen bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Søstjernen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Søstjernen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Søstjernen bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Søstjernen bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Krabben bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Krabben bor i havet.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Krabben bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Krabben bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Muslingen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Muslingen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Muslingen bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Muslingen bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Mågen bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mågen bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Mågen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mågen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Strandskaden bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Strandskaden bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Svanen bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Svanen bor i søen.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Gedden bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Gedden bor i søen.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Haletudsen bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Haletudsen bor i søen.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Haletudsen bor i mosen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Haletudsen bor i mosen.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Frøen bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Frøen bor i søen.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Frøen bor i mosen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Frøen bor i mosen.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Guldsmeden bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Guldsmeden bor i søen.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Guldsmeden bor i mosen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Guldsmeden bor i mosen.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Tranen bor i mosen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Tranen bor i mosen.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandsalamanderen bor i mosen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandsalamanderen bor i mosen.",
+      "group": "natur",
+      "updatedAt": 1797710374284
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandsalamanderen bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandsalamanderen bor i søen.",
+      "group": "natur",
+      "updatedAt": 1797710374284
     }
   }
 }

@@ -32,13 +32,13 @@ test('"har spillet" names doors with four doors on, deduped and in door order', 
 })
 
 // Natur PRD-01 §4.3: the 5th row exists exactly where the door is shown — production keeps four.
-test('the Natur og videnskab row appears last, and only when Natur is shown', () => {
+test('the Natur og videnskab row appears third (as on home), and only when Natur is shown', () => {
   assert.deepEqual(difficultyRows(true, true, false).map((r) => r.key), ['letters', 'math', 'english', 'colors'])
   const shown = difficultyRows(true, true, true)
-  assert.deepEqual(shown.map((r) => r.key), ['letters', 'math', 'english', 'colors', 'natur'])
-  assert.deepEqual(shown[4], { key: 'natur', label: 'Natur og videnskab', members: ['natur'] })
+  assert.deepEqual(shown.map((r) => r.key), ['letters', 'math', 'natur', 'english', 'colors'])
+  assert.deepEqual(shown[2], { key: 'natur', label: 'Natur og videnskab', members: ['natur'] })
 })
 
 test('"har spillet" names the Natur door once a child has played there', () => {
-  assert.deepEqual(playedLabels(['natur', 'math'], true), ['Tal', 'Natur og videnskab'])
+  assert.deepEqual(playedLabels(['natur', 'colors', 'math'], true), ['Tal', 'Natur og videnskab', 'Farver og Krea'])
 })

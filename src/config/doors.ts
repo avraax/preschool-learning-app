@@ -33,7 +33,7 @@ export interface Door {
   games: readonly string[]
 }
 
-/** The four doors, in home order left → right (D1). */
+/** The doors, in home order left → right (D1; Natur third since 2026-12-19). */
 export const DOORS: readonly Door[] = [
   {
     id: 'letters',
@@ -63,6 +63,16 @@ export const DOORS: readonly Door[] = [
       'math.memory',
     ],
   },
+  // Natur PRD-01 — THIRD on home (owner, 2026-12-19, moved from D1's "last"), between Tal and Engelsk. GATED: always in this list (so `doorOf('natur')`, back routes and
+  // the prebaked door name all resolve), but every DISPLAY reads `doorsFor(naturShown())` instead.
+  {
+    id: 'natur',
+    label: 'Natur og videnskab',
+    route: '/natur',
+    primary: 'natur',
+    members: ['natur'],
+    games: ['natur.dyr'],
+  },
   {
     id: 'english',
     label: 'Engelsk',
@@ -91,16 +101,6 @@ export const DOORS: readonly Door[] = [
       // Krea PRD-03, the 10th tile — released in 1.3.1.
       'krea.blocks',
     ],
-  },
-  // Natur PRD-01 D1 — LAST on home. GATED: always in this list (so `doorOf('natur')`, back routes and
-  // the prebaked door name all resolve), but every DISPLAY reads `doorsFor(naturShown())` instead.
-  {
-    id: 'natur',
-    label: 'Natur og videnskab',
-    route: '/natur',
-    primary: 'natur',
-    members: ['natur'],
-    games: ['natur.dyr'],
   },
 ]
 

@@ -13,14 +13,15 @@
 //
 // Pure, no runtime imports beyond the door map, so a plain-Node test can read it.
 
-import { DOORS, type DoorId } from './doors.ts'
+import { DOORS, sectionOfGame, type DoorId } from './doors.ts'
+import type { SectionId } from './progressSchema.ts'
 
 /** The release whose additions glow. The guard pins it to package.json's major.minor. */
 export const NEW_RELEASE = '1.3'
 
-/** The games 1.3 added, as full gameIds. */
+/** The games 1.3 added, as full gameIds. Fyld Båden's stars are off (owner, 2026-12-19), so Tal no
+ *  longer sparkles; the Krea games keep theirs. */
 export const NEW_GAME_IDS: readonly string[] = [
-  'math.boat',
   'krea.draw',
   'krea.guide',
   'krea.color',
@@ -29,8 +30,16 @@ export const NEW_GAME_IDS: readonly string[] = [
   'krea.blocks',
 ]
 
+/**
+ * Whole SECTIONS that are new: every game in them sparkles, including ones added later (owner,
+ * 2026-12-19: Natur og videnskab and all its games are new and need highlighting). Natur is gated, so
+ * on production nothing changes until its release.
+ */
+export const NEW_SECTIONS: readonly SectionId[] = ['natur']
+
 /** Does this game glow? */
-export const isNewGame = (gameId: string): boolean => NEW_GAME_IDS.includes(gameId)
+export const isNewGame = (gameId: string): boolean =>
+  NEW_GAME_IDS.includes(gameId) || NEW_SECTIONS.includes(sectionOfGame(gameId))
 
 /** Does this door hold at least one new game? (Tal and Farver og Krea in 1.3.) */
 export const isNewDoor = (doorId: DoorId): boolean =>

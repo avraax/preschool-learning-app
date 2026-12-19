@@ -97,9 +97,9 @@ export const spaceThemeTokens: ThemeTokens = {
     homeAnchorsDoors5: [
       { section: 'alphabet', xPct: 13, yPct: 45, scale: 1, rotate: -3, depth: 0.3 },
       { section: 'math', xPct: 31, yPct: 38, scale: 1, rotate: 2, depth: 0.32 },
-      { section: 'english', xPct: 50, yPct: 36, scale: 1, rotate: -1, depth: 0.33 },
-      { section: 'colors', xPct: 68, yPct: 38, scale: 1, rotate: -2, depth: 0.32 },
-      { section: 'natur', xPct: 88, yPct: 45, scale: 1, rotate: 3, depth: 0.3 },
+      { section: 'natur', xPct: 50, yPct: 36, scale: 1, rotate: -1, depth: 0.33 },
+      { section: 'english', xPct: 68, yPct: 38, scale: 1, rotate: -2, depth: 0.32 },
+      { section: 'colors', xPct: 88, yPct: 45, scale: 1, rotate: 3, depth: 0.3 },
     ],
     sectionFocus: {
       alphabet: { xPct: 24, yPct: 46, zoom: 1.32 },

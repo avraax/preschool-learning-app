@@ -56,3 +56,13 @@ test('one animal = one task through the seam, at the round constant, identical a
   assert.equal((game.match(/run\.thenContinue\(/g) ?? []).length, 1)
   assert.match(game, /useOccludeWorld\(\)/)
 })
+
+// Owner, 2026-12-19: every tap on an animal is narrated, each line fitting where the animal is.
+test('a tray animal asks "Hvor bor …?"; a sitting animal says where it lives — and never also places', () => {
+  assert.match(game, /void audio\.speak\(animalQuestionLine\(a\)\)/)
+  const placed = game.slice(game.indexOf('data-placed={a.id}'), game.indexOf('cursor: \'pointer\''))
+  assert.match(placed, /onPointerDown=\{\(e\) => e\.stopPropagation\(\)\}/, 'a tap on a sitting animal would reach the zone and place')
+  assert.match(placed, /e\.stopPropagation\(\)\n\s*interacted\.current = true/)
+  assert.match(placed, /animalHomeLine\(a, zone\.id as Habitat\)/)
+  assert.match(game, /onClick=\{isActive \? undefined : \(\) => \{ interacted\.current = true; speakQuestion\(a\) \}\}/)
+})
