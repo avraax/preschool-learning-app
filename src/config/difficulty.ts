@@ -18,6 +18,9 @@ import type { DifficultyLevel } from './progressSchema.ts'
 import type { ColorPool } from './colorContent.ts'
 import type { FormatShare } from './formatBag.ts'
 import type { Habitat } from './natur/habitats.ts'
+import type { Fraction } from './natur/affald.ts'
+import type { Season } from './natur/seasons.ts'
+import type { CycleId, CycleShape } from './natur/lifeCycles.ts'
 
 export type { DifficultyLevel }
 
@@ -627,6 +630,57 @@ export const NATUR_DYR: Record<DifficultyLevel, NaturDyrTuning> = {
   svaer: { habitats: ['skov', 'mose', 'soe', 'bondegaard', 'strand', 'hav'], tray: 5 },
 }
 
+/**
+ * Sorter affaldet (`natur.affald`, Natur PRD-02 §2.1). The axis is HOW MANY BINS — 3 → 5 → 7, always in
+ * `FRACTION_ORDER` — and with them the pool (an item is dealt only if its bin is shown). Pap, tekstil and
+ * kartoner never appear: they differ between municipalities (§4.1). XP stays per item
+ * (`SORTER_AFFALDET_TASKS`, one constant at every level).
+ */
+export interface NaturAffaldTuning {
+  bins: readonly Fraction[]
+  tray: number
+}
+export const NATUR_AFFALD: Record<DifficultyLevel, NaturAffaldTuning> = {
+  let: { bins: ['mad', 'papir', 'plast'], tray: 3 },
+  normal: { bins: ['mad', 'papir', 'plast', 'glas', 'metal'], tray: 4 },
+  svaer: { bins: ['mad', 'papir', 'plast', 'glas', 'metal', 'rest', 'farligt'], tray: 5 },
+}
+
+/**
+ * Årstidstræet (`natur.aarstid`, Natur PRD-02 E2, §2.1). Let shows only the sommer and vinter trees;
+ * Normal all four with the clear items; Svær adds the subtler signs of the season (`subtle`). A level
+ * differs by pool membership, which is a legal axis (`games-catalog.md`).
+ */
+export interface NaturAarstidTuning {
+  seasons: readonly Season[]
+  subtle: boolean
+  tray: number
+}
+export const NATUR_AARSTID: Record<DifficultyLevel, NaturAarstidTuning> = {
+  let: { seasons: ['sommer', 'vinter'], subtle: false, tray: 3 },
+  normal: { seasons: ['foraar', 'sommer', 'efteraar', 'vinter'], subtle: false, tray: 4 },
+  svaer: { seasons: ['foraar', 'sommer', 'efteraar', 'vinter'], subtle: true, tray: 4 },
+}
+
+/**
+ * Fra æg til frø (`natur.livet`, Natur PRD-02 E3, §3.3). Let: 3 stages on a path, the first already
+ * placed. Normal: the full cycles on a path, nothing placed. Svær: every cycle as a RING, where the grown
+ * animal lays the egg again (`ringAccepts` — any rotation, clockwise only). A pre-placed stage is not a
+ * task, so Let's shorter boards never cost XP per decision (`FRA_AEG_TIL_FROE_TASKS`, one constant).
+ */
+export interface NaturLivetTuning {
+  cycles: readonly CycleId[]
+  shape: CycleShape
+  prePlaced: number
+  /** true = each cycle's 3-stage Let list (`letStages`). */
+  short: boolean
+}
+export const NATUR_LIVET: Record<DifficultyLevel, NaturLivetTuning> = {
+  let: { cycles: ['froe', 'hoene', 'solsikke'], shape: 'line', prePlaced: 1, short: true },
+  normal: { cycles: ['froe', 'sommerfugl', 'hoene', 'solsikke'], shape: 'line', prePlaced: 0, short: false },
+  svaer: { cycles: ['froe', 'sommerfugl', 'hoene', 'solsikke', 'mariehoene'], shape: 'ring', prePlaced: 0, short: false },
+}
+
 // ================================================================================================
 // 4. The registry + the exempt list
 // ================================================================================================
@@ -660,6 +714,9 @@ export const TUNING: Record<string, Record<DifficultyLevel, object>> = {
   'krea.beads': KREA_BEADS,
   'krea.blocks': KREA_BLOCKS,
   'natur.dyr': NATUR_DYR,
+  'natur.affald': NATUR_AFFALD,
+  'natur.aarstid': NATUR_AARSTID,
+  'natur.livet': NATUR_LIVET,
 }
 
 /**
@@ -692,6 +749,9 @@ export const TILE_AXIS_EXEMPT: Record<string, string> = {
   'memory.letters': 'card board — the axis is pairs',
   'memory.numbers': 'card board — the axis is pairs',
   'natur.dyr': 'drag-into-a-world sort, no answer tiles — the axis is how many habitats are shown',
+  'natur.affald': 'drag-into-a-bin sort, no answer tiles — the axis is how many bins are shown',
+  'natur.aarstid': 'drag-under-a-tree sort, no answer tiles — the axis is trees shown + subtle items',
+  'natur.livet': 'sequencing board, no answer tiles — the axis is stage count, pre-placed stage and line vs ring',
 }
 
 /** Answer-tile counts per quiz, keyed by `gameId`. Læs Ordet keeps 6 at Svær (its tiles are pictures). */

@@ -141,6 +141,57 @@ export function resolve<I extends SortItem>(
 export const firstTry = <I extends SortItem>(state: SortState<I>, itemId: string): boolean =>
   (state.misses[itemId] ?? 0) === 0
 
+// ── Order-aware accepts (PRD-02 §4.3, Fra æg til frø) ─────────────────────────────────────────────
+// A life cycle's stages are dropped on numbered SLOTS. The slots carry no picture of their stage (§5),
+// only a position and an arrow, so the order itself is the thing the child decides.
+
+/** A stage: its place in its cycle's order (`index`) among `count` stages. */
+export interface OrderedItem extends SortItem {
+  index: number
+}
+
+export const slotId = (i: number): string => `slot-${i}`
+export const slotIndexOf = (zoneId: string): number => {
+  const m = /^slot-(\d+)$/.exec(zoneId)
+  return m ? Number(m[1]) : -1
+}
+/** Slots `from` … `n − 1` (Let's slot 0 is pre-placed and is NOT a zone, so it can't take a drop). */
+export const slotZones = (n: number, from = 0): SortZone[] =>
+  Array.from({ length: n - from }, (_, k) => ({ id: slotId(from + k) }))
+
+/** A LINE (Let, Normal): stage k belongs on slot k, and nowhere else. */
+export const lineAccepts =
+  <I extends OrderedItem>(): Accepts<I> =>
+  (item, zone) =>
+    item.index === slotIndexOf(zone.id)
+
+/**
+ * A RING (Svær) has no start, so ANY rotation is right (§4.3):
+ *   • nothing placed yet → any slot takes any stage;
+ *   • after that, stage k goes on slot s iff s ≡ s₀ + (k − k₀) (mod n), where (s₀, k₀) is the FIRST
+ *     placement. Slot numbers grow CLOCKWISE (`ringSlotPoint`), so the order always runs clockwise.
+ * `indexOf` maps a placed item's id back to its stage index (`placed` carries ids only).
+ */
+export const ringAccepts =
+  <I extends OrderedItem>(n: number, indexOf: (itemId: string) => number): Accepts<I> =>
+  (item, zone, placed) => {
+    const s = slotIndexOf(zone.id)
+    if (s < 0 || s >= n) return false
+    if (placed.length === 0) return true
+    const s0 = slotIndexOf(placed[0].zoneId)
+    const k0 = indexOf(placed[0].itemId)
+    return s === (((s0 + item.index - k0) % n) + n) % n
+  }
+
+/**
+ * Where ring slot `i` of `n` sits, as a unit vector in SCREEN coordinates (y grows downward): slot 0 at
+ * twelve o'clock, each next slot one step CLOCKWISE. The ring's arrows follow the same order.
+ */
+export const ringSlotPoint = (i: number, n: number): { x: number; y: number } => {
+  const a = (2 * Math.PI * i) / n
+  return { x: Math.sin(a), y: -Math.cos(a) }
+}
+
 /** The zones that would accept `itemId` now — what the hint lights. */
 export const acceptingZones = <I extends SortItem>(run: SortRun<I>, state: SortState<I>, itemId: string): SortZone[] => {
   const item = state.tray.find((t) => t.id === itemId)

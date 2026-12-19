@@ -61,6 +61,10 @@ export const WELCOME_TITLES = [
   'Lær Farver', 'Hvilken Farve?', 'Nuancer', 'Lyt og Find', 'Find det Engelske Ord',
   'Læs Ordet', 'Hvad Mangler?', 'Fri Tegning', 'Tegn med Mig', 'Farvelæg', 'Perleplade', 'Byggeklodser',
   'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.',
+  // Natur PRD-02 intros (= GAME_WELCOME_MESSAGES naturaffald/naturaarstid/naturlivet; naturPhrases.test.ts pins both sides).
+  'Sorter affaldet. Træk affaldet hen i den rigtige skraldespand.',
+  'Årstidstræet. Træk tingene hen til den årstid, de hører til.',
+  'Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.',
 ]
 
 /**

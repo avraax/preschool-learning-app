@@ -629,3 +629,38 @@ test('NATUR_DYR: the owner\'s habitats per level, land-to-sea, and every pool �
     [9, 7, 11],
   )
 })
+
+// Natur PRD-02 §7 guard 5 — the three sort games' levels, pinned literally (§2 E2/E3, §2.1), and each
+// level's pool at least the round constant.
+test('NATUR_AFFALD / NATUR_AARSTID / NATUR_LIVET: the PRD\'s levels, pinned, every pool ≥ the round constant', async () => {
+  const { NATUR_AFFALD, NATUR_AARSTID, NATUR_LIVET } = await import('./difficulty.ts')
+  const { SORTER_AFFALDET_TASKS, wastePool, FRACTION_ORDER } = await import('./natur/affald.ts')
+  const { AARSTIDSTRAEET_TASKS, seasonPool } = await import('./natur/seasons.ts')
+  assert.deepEqual(NATUR_AFFALD, {
+    let: { bins: ['mad', 'papir', 'plast'], tray: 3 },
+    normal: { bins: ['mad', 'papir', 'plast', 'glas', 'metal'], tray: 4 },
+    svaer: { bins: ['mad', 'papir', 'plast', 'glas', 'metal', 'rest', 'farligt'], tray: 5 },
+  })
+  assert.deepEqual(NATUR_AARSTID, {
+    let: { seasons: ['sommer', 'vinter'], subtle: false, tray: 3 },
+    normal: { seasons: ['foraar', 'sommer', 'efteraar', 'vinter'], subtle: false, tray: 4 },
+    svaer: { seasons: ['foraar', 'sommer', 'efteraar', 'vinter'], subtle: true, tray: 4 },
+  })
+  assert.deepEqual(NATUR_LIVET, {
+    let: { cycles: ['froe', 'hoene', 'solsikke'], shape: 'line', prePlaced: 1, short: true },
+    normal: { cycles: ['froe', 'sommerfugl', 'hoene', 'solsikke'], shape: 'line', prePlaced: 0, short: false },
+    svaer: { cycles: ['froe', 'sommerfugl', 'hoene', 'solsikke', 'mariehoene'], shape: 'ring', prePlaced: 0, short: false },
+  })
+  for (const [level, t] of Object.entries(NATUR_AFFALD)) {
+    const order = t.bins.map((b) => FRACTION_ORDER.indexOf(b))
+    assert.deepEqual(order, [...order].sort((x, y) => x - y), `${level}: bins out of order`)
+    const pool = wastePool(t.bins)
+    assert.ok(pool.length >= SORTER_AFFALDET_TASKS, `affald ${level}: pool ${pool.length} < ${SORTER_AFFALDET_TASKS}`)
+    for (const b of t.bins) assert.ok(pool.some((i) => i.homes[0] === b), `affald ${level}: bin ${b} receives nothing`)
+  }
+  for (const [level, t] of Object.entries(NATUR_AARSTID)) {
+    const pool = seasonPool(t.seasons, t.subtle)
+    assert.ok(pool.length >= AARSTIDSTRAEET_TASKS, `aarstid ${level}: pool ${pool.length} < ${AARSTIDSTRAEET_TASKS}`)
+    for (const s of t.seasons) assert.ok(pool.some((i) => i.homes.includes(s)), `aarstid ${level}: tree ${s} receives nothing`)
+  }
+})

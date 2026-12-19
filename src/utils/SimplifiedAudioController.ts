@@ -409,7 +409,10 @@ export class SimplifiedAudioController {
       kreacolor: 'Farvelæg',
       kreabeads: 'Perleplade',
       kreablocks: 'Byggeklodser',
-      naturdyr: 'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.'
+      naturdyr: 'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.',
+      naturaffald: 'Sorter affaldet. Træk affaldet hen i den rigtige skraldespand.',
+      naturaarstid: 'Årstidstræet. Træk tingene hen til den årstid, de hører til.',
+      naturlivet: 'Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.'
     }
     
     const welcomeMessage = GAME_WELCOME_MESSAGES[gameType as keyof typeof GAME_WELCOME_MESSAGES]

@@ -4,7 +4,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { ANIMALS, ANIMAL_IDS, HABITATS, HABITAT_ORDER, animalById } from './habitats.ts'
-import { HVOR_BOR_DYRET_INTRO, allNaturLines, habitatNameLine, animalHomeLine, animalNameLine, animalQuestionLine, animalWhyLine } from './naturPhrases.ts'
+import { HVOR_BOR_DYRET_INTRO, allNatur02Lines, allNaturLines, habitatNameLine, animalHomeLine, animalNameLine, animalQuestionLine, animalWhyLine } from './naturPhrases.ts'
 
 const a = (id: string) => animalById(id)!
 
@@ -55,7 +55,7 @@ test('every Natur line is enumerated for prebake and present in the prebaked man
   const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
   const lines = allNaturLines()
   const homes = ANIMALS.reduce((n, x) => n + x.homes.length, 0)
-  assert.equal(lines.length, 6 + ANIMALS.length * 2 + homes)
+  assert.equal(lines.length, 6 + ANIMALS.length * 2 + homes + allNatur02Lines().length)
   for (const line of lines) {
     const clip = clips.find((c) => c.text === line)
     assert.ok(clip, `"${line}" is not enumerated`)
@@ -71,4 +71,98 @@ test('the arrival greeting and Hør igen are word for word the same intro', asyn
   assert.equal(HVOR_BOR_DYRET_INTRO, 'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.')
   const ctl = read(new URL('../../utils/SimplifiedAudioController.ts', import.meta.url), 'utf8')
   assert.ok(ctl.includes(`naturdyr: '${HVOR_BOR_DYRET_INTRO}'`), 'GAME_WELCOME_MESSAGES.naturdyr drifted from the intro')
+})
+
+// Natur PRD-02 §7 guard 6 — exact strings for one item per game, and the three intros registered in
+// BOTH hand-copied lists (WELCOME_TITLES for the prebake, GAME_WELCOME_MESSAGES for the player).
+test('PRD-02: exact lines — one waste item, one season item, one life stage per shape', async () => {
+  const p = await import('./naturPhrases.ts')
+  const { wasteItemById } = await import('./affald.ts')
+  const { seasonItemById } = await import('./seasons.ts')
+  const { cycleById, stagesFor } = await import('./lifeCycles.ts')
+  const banan = wasteItemById('bananskraell')!
+  assert.equal(p.wasteNameLine(banan), 'En bananskræl')
+  assert.equal(p.wasteQuestionLine(banan), 'Hvor skal bananskrællen hen?')
+  assert.equal(p.affaldWhyLine(banan), 'Bananskrællen skal i madaffald. Det bliver til biogas og ny jord.')
+  assert.equal(p.affaldWhyLine(wasteItemById('spraydaase')!), 'Spraydåsen skal i farligt affald. Det er farligt for naturen, så det skal afleveres for sig selv.')
+  assert.equal(p.fractionNameLine('farligt'), 'Farligt affald')
+  const sne = seasonItemById('snemand')!
+  assert.equal(p.seasonQuestionLine(sne), 'Hvornår hører snemanden til?')
+  assert.equal(p.seasonWhyLine(sne), 'Snemanden hører til om vinteren. Der skal sne til, og sne falder, når det er koldt.')
+  assert.equal(p.seasonWhyLine(seasonItemById('kastanjer')!), 'Kastanjerne hører til om efteråret. De falder ned fra træet, når de er modne.')
+  assert.equal(p.seasonWhyLine(seasonItemById('sommerfugl')!), 'Sommerfuglen hører til om foråret og om sommeren. Den flyver mellem blomsterne, når det er lunt.')
+  assert.equal(p.seasonHomeLine(seasonItemById('sommerfugl')!, 'sommer'), 'Sommerfuglen hører til om sommeren.')
+  assert.equal(p.seasonNameLine('foraar'), 'Foråret')
+  const froe = cycleById('froe')
+  const letList = stagesFor(froe, true)
+  assert.equal(p.stageWhyLine(froe, letList, 0, 'line'), 'Først er der frøæg.')
+  assert.equal(p.stageWhyLine(froe, letList, 1, 'line'), 'Haletudsen kommer efter frøæggene og før frøen.')
+  assert.equal(p.stageWhyLine(froe, letList, 2, 'line'), 'Frøen kommer efter haletudsen.')
+  assert.equal(p.stageWhyLine(froe, froe.stages, 1, 'line'), 'Haletudsen kommer efter frøæggene og før haletudsen med ben.')
+  assert.equal(p.stageWhyLine(froe, froe.stages, 3, 'ring'), 'Frøen lægger nye æg, og så begynder det forfra.')
+  assert.equal(p.stageQuestionLine(froe.stages[1]), 'Hvornår kommer haletudsen?')
+})
+
+test('PRD-02: no question line names its own answer (bin, season or neighbour)', async () => {
+  const p = await import('./naturPhrases.ts')
+  const { WASTE_ITEMS, FRACTIONS, FRACTION_ORDER } = await import('./affald.ts')
+  const { SEASON_ITEMS, SEASONS, SEASON_ORDER } = await import('./seasons.ts')
+  // Whole words only: a Danish compound that carries its material ("plastposen", "glasflasken") is the
+  // item's real name and the vocabulary itself; saying the BIN ("… i plast") is what's forbidden.
+  const word = (w: string) => new RegExp(`(?<!\\p{L})${w}(?!\\p{L})`, 'iu')
+  for (const i of WASTE_ITEMS) {
+    const q = p.wasteQuestionLine(i)
+    for (const f of FRACTION_ORDER) assert.doesNotMatch(q, word(FRACTIONS[f].name), `${i.id}: question names ${f}`)
+  }
+  for (const i of SEASON_ITEMS) {
+    const q = p.seasonQuestionLine(i).toLowerCase()
+    for (const s of SEASON_ORDER) assert.ok(!q.includes(SEASONS[s].name) && !q.includes(`om ${s}`), `${i.id}: question names ${s}`)
+  }
+})
+
+// Built INDEPENDENTLY of `allNatur02Lines` — from the level tables and the per-line builders the games
+// call — so dropping a loop from the enumerator can't pass by shrinking both sides at once (re-broken).
+test('PRD-02: every line a game can speak at every level is enumerated and prebaked', async () => {
+  const p = await import('./naturPhrases.ts')
+  const { WASTE_ITEMS, FRACTION_ORDER } = await import('./affald.ts')
+  const { SEASON_ITEMS, SEASON_ORDER } = await import('./seasons.ts')
+  const { cycleById, stagesFor } = await import('./lifeCycles.ts')
+  const { NATUR_LIVET, LEVELS } = await import('../difficulty.ts')
+  const { collectNarrationClips } = await import('../../../shared-narration-clips.js')
+  const clips = collectNarrationClips() as Array<{ text: string; key: string }>
+  const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
+  const spoken: string[] = [
+    ...FRACTION_ORDER.map(p.fractionNameLine),
+    ...WASTE_ITEMS.flatMap((i) => [p.wasteQuestionLine(i), p.wasteHomeLine(i), p.affaldWhyLine(i)]),
+    ...SEASON_ORDER.map(p.seasonNameLine),
+    ...SEASON_ITEMS.flatMap((i) => [p.seasonQuestionLine(i), p.seasonWhyLine(i), ...i.homes.map((h) => p.seasonHomeLine(i, h))]),
+  ]
+  for (const level of LEVELS) {
+    const t = NATUR_LIVET[level]
+    for (const id of t.cycles) {
+      const c = cycleById(id)
+      const list = stagesFor(c, t.short)
+      list.forEach((st, i) => spoken.push(p.stageQuestionLine(st), p.stageWhyLine(c, list, i, t.shape)))
+    }
+  }
+  const missing = spoken.filter((line) => {
+    const clip = clips.find((c) => c.text === line)
+    return !clip || !manifest.includes(clip.key)
+  })
+  assert.deepEqual(missing, [], 'spoken but not enumerated/prebaked — add it to allNatur02Lines and run npm run tts:prebake')
+})
+
+test('PRD-02: the three intros are enumerated AND are the player\'s welcome, word for word', async () => {
+  const p = await import('./naturPhrases.ts')
+  const { WELCOME_TITLES } = await import('../../../shared-narration-clips.js')
+  const { readFileSync: read } = await import('node:fs')
+  const ctl = read(new URL('../../utils/SimplifiedAudioController.ts', import.meta.url), 'utf8')
+  for (const [key, intro] of [
+    ['naturaffald', p.SORTER_AFFALDET_INTRO],
+    ['naturaarstid', p.AARSTIDSTRAEET_INTRO],
+    ['naturlivet', p.FRA_AEG_TIL_FROE_INTRO],
+  ] as const) {
+    assert.ok((WELCOME_TITLES as string[]).includes(intro), `${key}: intro not in WELCOME_TITLES`)
+    assert.ok(ctl.includes(`${key}: '${intro}'`), `GAME_WELCOME_MESSAGES.${key} drifted from the intro`)
+  }
 })

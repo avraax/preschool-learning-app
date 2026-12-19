@@ -247,6 +247,9 @@ export const TASK_EVENTS: Readonly<Record<string, { first: string; retry: string
     'english.listen',
     'english.word',
     'natur.dyr',
+    'natur.affald',
+    'natur.aarstid',
+    'natur.livet',
   ].map((id) => {
     const key = id.replace('.', '_')
     return [id, { first: `task:${key}:first`, retry: `task:${key}:retry` }]
@@ -374,6 +377,10 @@ export const ROUTE_EVENTS: Readonly<Record<string, string>> = {
   // A door born after the rename: no pre-door era, so no `PRE_DOOR_ROUTE_EVENTS` entry.
   '/natur': 'route:door_natur',
   '/natur/dyr': 'route:natur_dyr',
+  // Natur PRD-02 (same gate; allow-listed ahead of the games so the release counts from day one).
+  '/natur/affald': 'route:natur_affald',
+  '/natur/aarstider': 'route:natur_aarstid',
+  '/natur/livet': 'route:natur_livet',
 
   '/learning/memory/letters': 'route:memory_letters',
   '/learning/memory/numbers': 'route:memory_numbers',

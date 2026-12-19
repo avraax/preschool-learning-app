@@ -3,9 +3,9 @@
 > AUTO-GENERATED (by the `/audit` harness via the dev-server, or `npm run audit:approve-all`).
 > Do not hand-edit — source of truth is `narration-audit.json`.
 
-Last updated: 2026-12-19T21:17:22.911Z
+Last updated: 2026-12-19T21:59:28.037Z
 
-**4341 OK · 1 wrong · 0 unaudited** (of 4342 clips)
+**4648 OK · 1 wrong · 0 unaudited** (of 4649 clips)
 
 ## Bogstaver
 
@@ -478,7 +478,6 @@ Last updated: 2026-12-19T21:17:22.911Z
 | ✅ | elleve fisk | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | en | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | en | Bulk-approved (PRD-11 owner listen pass) |  |
-| ✅ | en fisk | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | enogfirs | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | enogfirs | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | enogfirs fisk | Bulk-approved (PRD-11 owner listen pass) |  |
@@ -1198,6 +1197,7 @@ Last updated: 2026-12-19T21:17:22.911Z
 | ✅ | Farver | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Find det Engelske Ord | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Flot! | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Fremragende! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Fri Tegning | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Fyld Båden | Bulk-approved (PRD-11 owner listen pass) |  |
@@ -1228,6 +1228,7 @@ Last updated: 2026-12-19T21:17:22.911Z
 | ✅ | Ram Farven | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Rigtig godt! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Sammenlign Tal | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Sorter affaldet. Træk affaldet hen i den rigtige skraldespand. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Stav Ordet | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Super! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Sådan! | Bulk-approved (PRD-11 owner listen pass) |  |
@@ -1235,6 +1236,7 @@ Last updated: 2026-12-19T21:17:22.911Z
 | ✅ | Tegn med Mig | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Vendespil | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Vildt godt! | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Årstidstræet. Træk tingene hen til den årstid, de hører til. | Bulk-approved (PRD-11 owner listen pass) |  |
 
 ## Farver
 
