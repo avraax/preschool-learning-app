@@ -313,3 +313,92 @@ Remember: a blue mussel, not a snail shell — and two separate image files, not
 
 *(Once keyed it replaces `src/assets/games/natur/musling.webp` in the game only — the Reward Book's
 "Musling" sticker keeps its current picture unless you also want that swapped.)*
+
+---
+
+## Batch J — ONE shared sky + six habitat GROUNDS (replaces the six tall panels, owner 2026-12-19)
+
+Why: six separate tall pictures squeezed side by side show only a sliver of each, and their skies,
+clouds and horizons can never line up. The new setup is ONE wide sky behind everything, and each habitat
+is only its GROUND, cut out along a straight horizon line that the app sets at exactly the same height
+for all six. Then the sky is truly continuous and every horizon lines up by construction.
+
+The grounds are on a **MAGENTA** screen (#FF00FF), not green — forest, bog and farm grass are green, and a
+green screen would eat them. Save everything into `C:\Users\AllanBrinkVraa\Downloads\natur\03`.
+
+**Attach these 2 files to every message:**
+- `C:\Source\preschool-learning-app\art-src\natur\panels\skov.webp`
+- `C:\Source\preschool-learning-app\art-src\natur\panels\bondegaard.webp`
+
+### J1 — the sky (one image)
+
+```
+Generate ONE single image (not a collage, not a grid) — a WIDE landscape picture in 16:9, at the HIGHEST resolution you can produce.
+
+Soft-3D claymation style, Pixar-lite, warm and child-safe, matching the softness and colours of the attached pictures. ONLY SKY: a soft pale-blue sky that gets lighter and a little warmer towards the bottom edge (a soft pale haze along the bottom), with seven or eight rounded white clay clouds spread evenly across the upper two thirds, all about the same size, none touching the edges. Soft morning light from the top-left. NOTHING ELSE: no ground, no horizon line, no hills, no trees, no sun disc, no birds, no rainbow, no text.
+```
+
+### J2 — three grounds: skov, mose, sø
+
+```
+I need THREE SEPARATE IMAGES — three individual image files, one per scene below. Do NOT combine them into one picture, grid or collage.
+
+Style for every image: soft-3D claymation style, Pixar-lite, rounded matte clay, warm and child-safe, soft morning light from the top-left, no text or letters. Match the painting style and colours of the attached pictures. Each image is a LANDSCAPE picture, 4:3 (wider than tall), highest resolution.
+
+These are three pieces of ONE long Danish landscape seen from the side at the same eye level, so they MUST share these rules exactly:
+- The TOP 30% of every image is flat solid #FF00FF magenta, edge to edge — NO sky, NO clouds, NO sun. Only tall things (tree crowns, reeds) may reach up into it.
+- The far edge of the land (the horizon) runs perfectly STRAIGHT and level across the whole width, exactly 30% down from the top.
+- The ground fills the bottom 70% right to both side edges, with no frame, no fade and no border.
+- All greens are soft, muted olive and moss greens — never a bright saturated green.
+- NO animals of any kind anywhere: no birds, no fish, no frogs, no insects, no ducks, no people. Keep the middle and lower part fairly open and calm — animals will be placed there.
+
+Image 1 — a Danish beech forest ("skoven"): smooth grey beech trunks with soft green crowns reaching up into the magenta, ferns and a mossy stump on a soft leafy forest floor.
+Image 2 — a wet Danish bog ("mosen"): tussocks, cotton-grass and reeds with a few dark still water patches between them, reaching flat to the horizon.
+Image 3 — a Danish lake ("søen"): a calm blue lake reaching all the way to the straight horizon, a few water lilies with white flowers and some reeds near the front.
+
+Remember: top 30% flat solid #FF00FF magenta (no sky), a perfectly straight level horizon at 30%, no animals — and three separate image files, not one picture containing three.
+```
+
+### J3 — three grounds: bondegård, strand, hav
+
+```
+I need THREE SEPARATE IMAGES — three individual image files, one per scene below. Do NOT combine them into one picture, grid or collage.
+
+Style for every image: soft-3D claymation style, Pixar-lite, rounded matte clay, warm and child-safe, soft morning light from the top-left, no text or letters. Match the painting style and colours of the attached pictures. Each image is a LANDSCAPE picture, 4:3 (wider than tall), highest resolution.
+
+These are three pieces of ONE long Danish landscape seen from the side at the same eye level, so they MUST share these rules exactly:
+- The TOP 30% of every image is flat solid #FF00FF magenta, edge to edge — NO sky, NO clouds, NO sun. Only tall things (a roof) may reach up into it.
+- The far edge of the land or sea (the horizon) runs perfectly STRAIGHT and level across the whole width, exactly 30% down from the top.
+- The ground fills the bottom 70% right to both side edges, with no frame, no fade and no border.
+- All greens are soft, muted olive and moss greens — never a bright saturated green.
+- NO animals of any kind anywhere: no cows, pigs, sheep, horses, hens, ducks, birds, seagulls, fish, seals, crabs, jellyfish or people. Keep the middle and lower part fairly open and calm — animals will be placed there.
+
+Image 1 — a Danish farm ("bondegården"): a small red farmhouse and red barn with white trim near the horizon in the CENTRE of the picture, a white wooden fence, one round hay bale, a calm field in front. No animals.
+Image 2 — a Danish beach ("stranden"): pale sand with soft dune grass and a few rounded stones and empty shells, a thin strip of calm sea along the straight horizon. No birds.
+Image 3 — the Danish sea ("havet"): calm blue sea with soft rounded waves reaching the straight horizon, and in the LOWER HALF a cut-away view UNDER the water surface with soft blue-green water, a sandy bottom, a few stones and some seaweed. No fish.
+
+Remember: top 30% flat solid #FF00FF magenta (no sky), a perfectly straight level horizon at 30%, no animals — and three separate image files, not one picture containing three.
+```
+
+---
+
+## Batch K — a swan and a seal, whole (REPLACES the reused stickers, which were cut at a waterline)
+
+Save into the same folder `natur\03`.
+
+**Attach these 2 files:**
+- `C:\Source\preschool-learning-app\art-src\natur\soestjerne.webp`
+- `C:\Source\preschool-learning-app\art-src\natur\strandskade.webp`
+
+```
+I need FOUR SEPARATE IMAGES — four individual image files, two takes of each subject below. Do NOT combine them into one picture. Do NOT make a grid, collage, panel or contact sheet.
+
+Style for every image: single centered subject on its OWN full background, soft-3D claymation style, Pixar-lite, rounded matte clay, soft top-left key light, gentle rim light, soft contact shadow, warm and child-safe, slight 3/4 top-down angle, no text or letters, flat solid #00FF00 background edge to edge, square 1:1, highest resolution. Match the exact clay style and friendly faces of the attached references.
+
+IMPORTANT: the WHOLE animal is visible, with nothing cut off — there is NO water line, NO water, NO pond and NO beach. Each animal floats on flat solid #00FF00 green.
+
+Image 1 and Image 2 (two takes): a white mute swan (Danish "knopsvane"), its WHOLE body visible including the rounded underside and its black webbed feet, standing calmly, long curved neck, an orange beak with a black knob, a friendly face. Soft warm-white clay with gentle grey shading so it reads against a cream background. Remember: flat solid #00FF00 behind it, NOT water.
+Image 3 and Image 4 (two takes): a Danish harbour seal (Danish "spættet sæl"), lying on its belly, its WHOLE body visible including both front flippers and the back flippers, soft grey with darker spots, big friendly dark eyes and whiskers. Remember: flat solid #00FF00 behind it, NOT water or rocks.
+
+Remember: whole animals, nothing cut off, no water — and four separate image files, not one picture containing four.
+```
