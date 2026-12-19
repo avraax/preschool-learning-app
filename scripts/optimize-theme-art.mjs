@@ -287,7 +287,7 @@ async function greenKeySprite(srcPath, outPath, opts) {
   // `keepAspect` (opt-in): output the trimmed subject at `size` px WIDE in its own aspect, instead of
   // contained in a transparent square — for wide strips and scene props whose
   // placement is measured against their real box.
-  const { size, fill, vivid = UI_VIVID, faint = UI_FAINT, despill = UI_DESPILL, quality = 90, darkScreenMax = -1, keepAspect = false } = opts
+  const { size, fill, vivid = UI_VIVID, faint = UI_FAINT, despill = UI_DESPILL, quality = 90, darkScreenMax = -1, keepAspect = false, keepParts = 0 } = opts
   const { data, info } = await sharp(srcPath).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const { width: w, height: h, channels: c } = info
   const px = Buffer.from(data)
@@ -361,8 +361,11 @@ async function greenKeySprite(srcPath, outPath, opts) {
     comps.push({ id, n })
   }
   const biggest = comps.reduce((a, b) => (b.n > a.n ? b : a), comps[0])
+  // `keepParts` (opt-in, a share of the biggest): a subject made of SEPARATE pieces (three flying geese,
+  // a ring of life stages) keeps every piece at least that big — the ✦ watermark stays far below it.
+  const kept = new Set(comps.filter((k) => k === biggest || (keepParts > 0 && k.n >= keepParts * biggest.n)).map((k) => k.id))
   for (let q = 0; q < w * h; q++) {
-    if (px[q * c + 3] !== 0 && owner[q] !== biggest.id) px[q * c + 3] = 0
+    if (px[q * c + 3] !== 0 && !kept.has(owner[q])) px[q * c + 3] = 0
   }
 
   // Despill, then trim + square-contain to the requested fill fraction.
@@ -758,6 +761,97 @@ async function optimizeNatur() {
   }
 }
 
+// Natur PRD-02 — Sorter affaldet, Årstidstræet, Fra æg til frø. art-src/natur02/<group>/<id>.webp
+// (green screen, the owner's Gemini renders of 2026-12-19, named by id), trees/ (opaque 2:3 season
+// cards, like PRD-01's panels) and icons/. Out to src/assets/games/natur/<group>/ — SUBDIRECTORIES, so
+// PRD-01's flat animal glob and its no-orphan guard never see them.
+const NATUR02_GROUPS = ['affald', 'aarstid', 'livet']
+// Measured green-excess histograms (2026-12-19, subject pixels = not screen, not darkened screen):
+// GREEN subjects sit at p50 ~30–55 / p95 ~40–95 against a screen at 240+, so grow and despill go
+// above them (the leaf/frog window), and `darkScreenMax` takes the darkened-screen contact shadow.
+// Everything else measured ≤ 7% "green" at p50 ~70–80 = edge halo and shadow spill → defaults; the
+// tin can and the clear tray reflect the screen (p50 ~25) and SHOULD despill to grey.
+const NATUR02_GREEN = { vivid: 150, faint: 72, despill: 80, darkScreenMax: 9 }
+const NATUR02_KEY_OVERRIDES = {
+  'bin-mad': { vivid: 150, faint: 88, despill: 88, darkScreenMax: 9 }, // p99 75: a deep green bin
+  'bin-glas': NATUR02_GREEN, // mint bin, p95 38
+  gulerodstop: NATUR02_GREEN,
+  tegneserie: NATUR02_GREEN, // green panels on the cover
+  paaskelilje: NATUR02_GREEN,
+  knopper: NATUR02_GREEN,
+  kornmark: NATUR02_GREEN,
+  vintergaek: NATUR02_GREEN,
+  'solsikke-spire': NATUR02_GREEN,
+  'solsikke-knop': NATUR02_GREEN,
+  'solsikke-solsikke': NATUR02_GREEN,
+  'icon-affald': NATUR02_GREEN,
+  'icon-livet': { ...NATUR02_GREEN, keepParts: 0.15 }, // stages + arrows are separate pieces
+  gaes: { keepParts: 0.3 }, // three geese, not touching
+}
+// Season items and life stages that already exist — the highest-resolution source of each. `key:` =
+// a green-screen original (art-src/rewards, keyed on the defaults exactly as the Reward Book keys it);
+// otherwise an already-keyed WebP, RE-TRIMMED, never re-keyed.
+const NATUR02_REUSE = {
+  aarstid: {
+    is: 'games/english/icecream', jordbaer: 'games/farver/strawberry',
+    sandslot: 'key:vejr-sandslot', svamp: 'key:natur-svamp', graeskar: 'key:vejr-graeskar', drage: 'key:vejr-drage',
+    snemand: 'key:vejr-snemand', sneskovl: 'key:vejr-sneskovl', vanter: 'key:toej-vante', sommerfugl: 'key:sk-sommerfugl',
+  },
+  livet: {
+    'froe-haletudse': 'games/natur/haletudse', 'froe-froe': 'games/natur/froe',
+    'sommerfugl-sommerfugl': 'key:sk-sommerfugl',
+    'hoene-aeg': 'games/english/egg', 'hoene-kylling': 'games/natur/kylling', 'hoene-hoene': 'games/natur/hoene',
+    'mariehoene-mariehoene': 'key:sk-mariehoene',
+  },
+}
+async function optimizeNatur02() {
+  const srcRoot = join(SRC_ROOT, 'natur02')
+  if (!existsSync(srcRoot)) {
+    console.error('! no art-src/natur02 — skipping')
+    return
+  }
+  console.log('\n=== natur02 ===')
+  const opts = (id) => ({ size: NATUR_SIZE, fill: NATUR_FILL, ...(NATUR02_KEY_OVERRIDES[id] ?? {}) })
+  for (const group of NATUR02_GROUPS) {
+    const out = join(NATUR_OUT, group)
+    await mkdir(out, { recursive: true })
+    const dir = join(srcRoot, group)
+    for (const file of existsSync(dir) ? (await readdir(dir)).filter((f) => /\.(png|jpe?g|webp)$/i.test(f)) : []) {
+      const id = basename(file, extname(file)).toLowerCase()
+      const outPath = join(out, `${id}.webp`)
+      await greenKeySprite(join(dir, file), outPath, opts(id))
+      console.log(`  ${group}/${id.padEnd(20)} ${String(kb((await stat(outPath)).size)).padStart(4)} KB${NATUR02_KEY_OVERRIDES[id] ? ' [override]' : ''}`)
+    }
+    for (const [id, rel] of Object.entries(NATUR02_REUSE[group] ?? {})) {
+      const outPath = join(out, `${id}.webp`)
+      if (rel.startsWith('key:')) {
+        const src = join(SRC_ROOT, 'rewards', `${rel.slice(4)}.jpg`)
+        if (!existsSync(src)) throw new Error(`natur02 reuse ${id}: missing art-src/rewards/${rel.slice(4)}.jpg`)
+        await greenKeySprite(src, outPath, opts(id))
+      } else {
+        const src = join(ROOT, 'src', 'assets', `${rel}.webp`)
+        if (!existsSync(src)) throw new Error(`natur02 reuse ${id}: missing ${rel}.webp`)
+        await retrimSprite(src, outPath, { size: NATUR_SIZE, fill: NATUR_FILL })
+      }
+      console.log(`  ${group}/${id.padEnd(20)} ${String(kb((await stat(outPath)).size)).padStart(4)} KB [reuse ${rel}]`)
+    }
+  }
+  // Season tree cards: opaque scenery at the render's own size (no upscale), plain WebP.
+  await mkdir(join(NATUR_OUT, 'trees'), { recursive: true })
+  for (const file of (await readdir(join(srcRoot, 'trees'))).filter((f) => /\.(png|jpe?g|webp)$/i.test(f))) {
+    const id = basename(file, extname(file)).toLowerCase()
+    const outPath = join(NATUR_OUT, 'trees', `${id}.webp`)
+    await sharp(join(srcRoot, 'trees', file)).webp({ quality: 84, effort: 6 }).toFile(outPath)
+    console.log(`  trees/${id.padEnd(16)} ${String(kb((await stat(outPath)).size)).padStart(4)} KB`)
+  }
+  // The three game tiles (`<section>.<tile id>`, gameIcons.test.ts). icon-livet-alt is a spare take.
+  for (const [id, key] of [['icon-affald', 'affald'], ['icon-aarstid', 'aarstid'], ['icon-livet', 'livet']]) {
+    const outPath = join(ROOT, 'src', 'assets', 'themes', 'icons', 'games', `natur.${key}.webp`)
+    await greenKeySprite(join(srcRoot, 'icons', `${id}.webp`), outPath, { size: 512, fill: UI_FILL, ...(NATUR02_KEY_OVERRIDES[id] ?? {}) })
+    console.log(`  icon natur.${key.padEnd(10)} ${String(kb((await stat(outPath)).size)).padStart(4)} KB`)
+  }
+}
+
 const args = process.argv.slice(2)
 const themes = args.length ? args : await readdir(SRC_ROOT)
 
@@ -792,6 +886,10 @@ for (const id of themes) {
   }
   if (id === 'natur') {
     await optimizeNatur()
+    continue
+  }
+  if (id === 'natur02') {
+    await optimizeNatur02()
     continue
   }
   if (!(await stat(join(SRC_ROOT, id)).then((s) => s.isDirectory()).catch(() => false))) continue
