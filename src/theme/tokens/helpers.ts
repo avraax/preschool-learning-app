@@ -211,12 +211,12 @@ export const defaultHomeAnchorsDoors = (): HomeAnchor[] => [
 
 // FIVE doors (Natur PRD-01 §4.4), Natur og videnskab THIRD (owner, 2026-12-19) — so it takes the arc's
 // centre seat. Keyed by door primaries in `doorsFor(true)` order; xPct is a share of the mascot-reserved
-// field (T4). The right pair sits 68/88 (16/84 overlapped the wide outer labels at 1024×768 in WebKit).
+// field (T4). Engelsk sits 70 (68 touched the centre label by 4–5px at 1024×768, WebKit), Farver 88.
 export const defaultHomeAnchorsDoors5 = (): HomeAnchor[] => [
   { section: 'alphabet', xPct: 13, yPct: 54, scale: 1, depth: 0.3 },
   { section: 'math', xPct: 31, yPct: 47, scale: 1, depth: 0.32 },
   { section: 'natur', xPct: 50, yPct: 44, scale: 1, depth: 0.34 },
-  { section: 'english', xPct: 68, yPct: 47, scale: 1, depth: 0.32 },
+  { section: 'english', xPct: 70, yPct: 47, scale: 1, depth: 0.32 },
   { section: 'colors', xPct: 88, yPct: 54, scale: 1, depth: 0.3 },
 ]
 

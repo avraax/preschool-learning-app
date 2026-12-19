@@ -182,7 +182,7 @@ export const kidThemeTokens: ThemeTokens = {
       { section: 'alphabet', xPct: 13, yPct: 65, scale: 0.94, rotate: -3, depth: 0.3 },
       { section: 'math', xPct: 31, yPct: 61, scale: 1.0, rotate: 2, depth: 0.32 },
       { section: 'natur', xPct: 50, yPct: 59, scale: 1.02, rotate: -1, depth: 0.33 },
-      { section: 'english', xPct: 68, yPct: 61, scale: 1.0, rotate: -2, depth: 0.32 },
+      { section: 'english', xPct: 70, yPct: 61, scale: 1.0, rotate: -2, depth: 0.32 },
       { section: 'colors', xPct: 88, yPct: 65, scale: 0.94, rotate: 3, depth: 0.3 },
     ],
     // Section framing (PRD-05 W4/W5): each section pushes into the region where its object sat,

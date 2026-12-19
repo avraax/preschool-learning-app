@@ -107,7 +107,7 @@ export const oceanThemeTokens: ThemeTokens = {
       { section: 'alphabet', xPct: 13, yPct: 62, scale: 0.96, rotate: -3, depth: 0.3 },
       { section: 'math', xPct: 31, yPct: 58, scale: 1.02, rotate: 2, depth: 0.32 },
       { section: 'natur', xPct: 50, yPct: 56, scale: 1.04, rotate: -1, depth: 0.33 },
-      { section: 'english', xPct: 68, yPct: 58, scale: 1.02, rotate: -2, depth: 0.32 },
+      { section: 'english', xPct: 70, yPct: 58, scale: 1.02, rotate: -2, depth: 0.32 },
       { section: 'colors', xPct: 88, yPct: 62, scale: 0.96, rotate: 3, depth: 0.3 },
     ],
     sectionFocus: {
