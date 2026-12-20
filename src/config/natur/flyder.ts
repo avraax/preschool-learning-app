@@ -137,11 +137,13 @@ export function nextFlyderItem(
 }
 
 /**
- * XP pace (PRD-01 §2.5): one object correctly shelved = one task. ONE constant, identical at every
- * level. Starting value 5 (§2.1: a guess, a test and a placement take longer than a quiz answer);
- * measured and re-set in W4.
+ * XP pace (PRD-01 §2.5): one object correctly shelved = one task. ONE constant, identical at every level.
+ * MEASURED in W4 (2026-12-20, rung 1, Chrome with audio, 2.5 s think before every child action, all
+ * first-try): a task takes 10.3 s (Let) / 10.7 s (Normal) against Plus Opgaver's 4.85 s at 8 per round
+ * (74 XP/min). Equal XP per minute needs tasksInRound = 8 × t_quiz / t_task (§2.5's formula is inverted)
+ * ≈ 3.7 → 4: 11 XP per object, ~63 XP/min, −15% — at or under a quiz, never faster (owner's D8).
  */
-export const FLYDER_TASKS = 5
+export const FLYDER_TASKS = 4
 
 /** The test's own sounds (one press = one sound) + the wrong guess's surprise (`naturSounds.ts`). */
 export const FLYDER_SOUND_CUES: readonly string[] = ['flyder-plop', 'flyder-bobler']

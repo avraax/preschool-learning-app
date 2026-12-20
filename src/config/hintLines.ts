@@ -32,7 +32,8 @@ import { LIFE_CYCLES, type CycleShape, type LifeCycle, type Stage } from './natu
 import { SEASON_ITEMS, type SeasonItem } from './natur/seasons.ts'
 import { WASTE_ITEMS, type WasteItem } from './natur/affald.ts'
 import { FLYDER_ITEMS, type FlyderItem } from './natur/flyder.ts'
-import { flyderWhyLine } from './natur/naturPhrases.ts'
+import { flyderWhyLine, vaegtPairLine, vaegtTrioWhyLine } from './natur/naturPhrases.ts'
+import { VAEGT_ITEMS, robustlyHeavier, type VaegtItem } from './natur/vaegt.ts'
 
 /** Which voice speaks a hint — Danish narration, or the en-US voice for the English section. */
 export type HintVoice = 'da' | 'en'
@@ -121,12 +122,30 @@ export const naturLivetHintLine = (c: LifeCycle, list: readonly Stage[], i: numb
  */
 export const naturFlyderHintLine = (i: FlyderItem): string => flyderWhyLine(i)
 
+/**
+ * Let eller tung (Natur PRD-03 §2.1): a PAIR (lightest first) → "Stenen er tungere end ballonen[, selvom den
+ * er mindre]." whichever object was moved; a TRIO → where object `k` belongs and why (the middle one names
+ * both neighbours), while its step glows.
+ */
+export const naturVaegtHintLine = (set: readonly VaegtItem[], k: number): string =>
+  set.length === 2 ? vaegtPairLine(set[1], set[0]) : vaegtTrioWhyLine(set, k)
+/** Every line it can speak: a superset over every robust pair and every robust chain of three. */
+const vaegtHintLines = (): string[] => {
+  const out: string[] = []
+  for (const h of VAEGT_ITEMS) for (const l of VAEGT_ITEMS) if (robustlyHeavier(h, l)) out.push(naturVaegtHintLine([l, h], 0))
+  for (const m of VAEGT_ITEMS)
+    for (const l of VAEGT_ITEMS)
+      for (const h of VAEGT_ITEMS) if (robustlyHeavier(m, l) && robustlyHeavier(h, m)) for (const k of [0, 1, 2]) out.push(naturVaegtHintLine([l, m, h], k))
+  return [...new Set(out)]
+}
+
 export const HINT_LINES: Record<string, HintSpec> = {
   'natur.dyr': { voice: 'da', lines: () => ANIMALS.map(naturDyrHintLine) },
   'natur.affald': { voice: 'da', lines: () => WASTE_ITEMS.map(naturAffaldHintLine) },
   'natur.aarstid': { voice: 'da', lines: () => SEASON_ITEMS.map(naturAarstidHintLine) },
   'natur.livet': { voice: 'da', lines: () => LIFE_CYCLES.flatMap(cycleWhyLines) },
   'natur.flyder': { voice: 'da', lines: () => FLYDER_ITEMS.map(naturFlyderHintLine) },
+  'natur.vaegt': { voice: 'da', lines: vaegtHintLines },
   'alphabet.quiz': {
     voice: 'da',
     lines: () =>

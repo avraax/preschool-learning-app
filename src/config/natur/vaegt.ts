@@ -160,10 +160,12 @@ export function seesawTilt(leftGrams: number, rightGrams: number): number {
 
 /**
  * XP pace (PRD-01 §2.5, §2.1): a pair resolved = one task (Let, Normal); each correctly filled order
- * slot = one task (Svær — a trio is 3 tasks, and takes about three pairs' time). ONE constant at every
- * level. Starting value 5; measured and re-set in W4.
+ * slot = one task (Svær). ONE constant at every level. MEASURED in W4 (same method as FLYDER_TASKS):
+ * a task takes 15.0 s (Let: seat, seat, pick) / 8.1 s (Normal: one guess) / 9.8 s (Svær, per step)
+ * against the quiz's 4.85 s. 4 → 11 XP per task: Normal +11%, Svær −9%, Let −40% of a quiz's XP/min —
+ * no level faster than a quiz beyond ±15%, and Let (three moves per pair) is the slow one, never fast.
  */
-export const VAEGT_TASKS = 5
+export const VAEGT_TASKS = 4
 
 /** The seesaw's own sounds (`naturSounds.ts`). */
 export const VAEGT_SOUND_CUES: readonly string[] = ['vaegt-knirk', 'vaegt-dunk']

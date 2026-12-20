@@ -21,6 +21,9 @@ test('the shared loop: an experiment step is taken BEFORE the one resolve, never
   assert.match(loop, /if \(spec\.itemTap\?\.\(item\)\) return\n\s*setSelectedId\(item\.id\)/, 'an item tap the game takes must not also select')
   assert.match(loop, /const trayDone = spec\.done \? spec\.done\(result\.state\) : result\.state\.trayDone/)
   assert.match(loop, /moveTo: \(itemId: string, zoneId: string\) => moveRef\.current\?\.\(itemId, zoneId\)/, 'a game-made placement goes through the board\'s own move')
+  // Re-break found these unpinned: the loop must READ a game's first-try and hint-zone overrides.
+  assert.match(loop, /const wasFirstTry = spec\.firstTry \? spec\.firstTry\(result\.state, item\.id\) : firstTry\(result\.state, item\.id\)/)
+  assert.match(loop, /placeOf: spec\.placeOf,/)
 })
 
 test('Synker eller flyder?: the shared loop and screen, and no loop of its own', () => {
@@ -76,4 +79,63 @@ test('Synker eller flyder?: nothing gives the guess away (§4.2), and the test r
 test('Synker eller flyder?: the water is STILL at rest (perf.mjs: a looping shimmer cost 25–72 ms/s)', () => {
   const loops = tub.match(/infinite/g) ?? []
   assert.equal(loops.length, 0, 'no infinite animation in the tub')
+})
+
+// ── Let eller tung ─────────────────────────────────────────────────────────────────────────────────────
+const vaegt = codeOf('./vaegt/LetTungGame.tsx')
+const seesaw = codeOf('./vaegt/Seesaw.tsx')
+
+test('Let eller tung: the shared loop and screen, and no loop of its own', () => {
+  assert.match(vaegt, /useSortGame<VaegtItem>\(\{\n\s*gameId: 'natur\.vaegt',\n\s*tasks: VAEGT_TASKS,/)
+  assert.match(vaegt, /<NaturSortScreen<VaegtItem>/)
+  for (const [what, re] of [
+    ['a resolve', /\bresolve\(/],
+    ['its own task run', /useTaskRun\(/],
+    ['a continuation', /thenContinue\(/],
+    ['a welcome', /playGameWelcome\(/],
+    ['its own hint state', /useNeverFailHint/],
+    ['its own board/shell', /<SortBoard|<GameShell|<NaturRepeatButton/],
+    ['a raw timer', /setTimeout\(/],
+    ['its own miss cue', /spring-back/],
+  ] as const) assert.ok(!re.test(vaegt), `LetTungGame has ${what} — it belongs in the shared sort/ files`)
+})
+
+test('Let eller tung: a pair is ONE task, and a miss on either object costs its first try', () => {
+  assert.match(vaegt, /done: trio \? undefined : \(st: SortState<VaegtItem>\) => st\.placed\.length >= 1,/)
+  assert.match(vaegt, /firstTry: trio \? undefined : \(st: SortState<VaegtItem>\) => Object\.values\(st\.misses\)\.every\(\(n\) => n === 0\),/)
+  assert.match(vaegt, /hintZones: trio \? undefined : \(\) => \[TUNG\],/, 'the pick\'s hint lights the tung plinth whichever object missed')
+  assert.match(vaegt, /dealAll: true,/, 'a pair\'s light object has no home and must still be dealt')
+  // The pick is the one resolve: the tung plinth accepts exactly the heavy one; step k the k-th lightest.
+  assert.match(vaegt, /accepts: trio \? \(i, z\) => slotOf\(z\.id\) === set\.indexOf\(i\) : \(i, z\) => z\.id === TUNG && i\.id === set\[set\.length - 1\]\.id,/)
+})
+
+test('Let eller tung: guess, seat and compare are steps; the pick and the order are the one resolve', () => {
+  const ic = vaegt.slice(vaegt.indexOf('intercept: (i, zone) => {'), vaegt.indexOf('const { reduce } = game'))
+  assert.match(ic, /if \(tiltingRef\.current\) return true/, 'nothing moves while the seesaw tips (§4.3)')
+  assert.match(ic, /if \(zone\.id === VIPPE\) \{ seatCompare\(i\); return true \}\n\s*return false/, 'Svær: the seesaw compares, a step resolves')
+  assert.match(ic, /if \(guessFirst && e\.phase === 'guess'\) \{ doGuess\(i\); return true \}\n\s*if \(e\.phase === 'place'\) return false/)
+  // A tap on an object after the test sends it through the SAME resolve.
+  assert.match(vaegt, /if \(e\.phase === 'place'\) \{ game\.moveTo\(i\.id, TUNG\); return true \}/)
+  assert.match(vaegt, /confirming\.current = TUNG\n\s*game\.later\(\(\) => game\.moveTo\(heavy\.id, TUNG\), 40\)/)
+})
+
+test('Let eller tung: a wrong guess is the surprise SOUND + attempt 1; comparing is FREE (§4.2)', () => {
+  const branch = vaegt.slice(vaegt.indexOf("if (r.verdict === 'surprise')"), vaegt.indexOf("} else if (r.verdict === 'correct')"))
+  assert.match(branch, /game\.sfxPlay\('natur-forsoeg-hov'\)\n\s*game\.markMiss\(i\.id\)/)
+  assert.ok(!/say\(/.test(branch), 'the reveal of a wrong guess must say nothing')
+  const cmp = vaegt.slice(vaegt.indexOf('const seatCompare = '), vaegt.indexOf('const unseat = '))
+  assert.ok(cmp.length > 300, 'seatCompare not found')
+  assert.ok(!/markMiss|moveTo|completeTask/.test(cmp), 'comparing must never score or cost')
+  assert.match(cmp, /setOrder\(\(o\) => compare\(o\)\)/)
+})
+
+test('Let eller tung: the seesaw agrees with the data, tilts the ART only, and is empty until the guess', () => {
+  assert.match(vaegt, /const deg = seesawTilt\(grams\(seats\.left\), grams\(seats\.right\)\)/)
+  assert.match(vaegt, /useState<Seats>\(\{ left: null, right: null \}\)/, 'Normal: empty and level until the guess')
+  // The transform sits on the plank IMAGE; riders follow computed seat points by left/top, never a transform.
+  assert.match(seesaw, /data-plank[\s\S]{0,400}transform: `rotate\(\$\{deg\}deg\)`/)
+  const rider = seesaw.slice(seesaw.indexOf('data-rider='), seesaw.indexOf('{r.node}'))
+  assert.match(rider, /left: `\$\{p\.x - size \/ 2\}px`, top: `\$\{p\.y - size \* 0\.96\}px`/)
+  assert.ok(!/transform/.test(rider), 'a rider\'s box must never carry a transform (WebKit drift)')
+  assert.equal((seesaw.match(/infinite/g) ?? []).length, 0, 'nothing loops at rest')
 })

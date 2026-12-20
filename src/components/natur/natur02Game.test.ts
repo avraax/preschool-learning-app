@@ -94,7 +94,8 @@ test('a miss: spring-back, shake, the place said — and the 2nd miss says WHY a
   assert.match(missBranch, /sfx\.play\('spring-back'\)/)
   assert.match(missBranch, /setShakeZone\(zone\.id\)/)
   const hint = missBranch.slice(missBranch.indexOf('if (result.hintNow) {'), missBranch.indexOf('} else {'))
-  assert.match(hint, /setLitZones\(acceptingZones\(board, result\.state, item\.id\)/, 'the hint must light the ACCEPTING zones (the computed ring slot)')
+  // PRD-03: a game may name the zones itself (a seesaw pair's light object has no home); otherwise the ACCEPTING ones.
+  assert.match(hint, /setLitZones\(spec\.hintZones\?\.\(item\) \?\? acceptingZones\(board, result\.state, item\.id\)/, 'the hint must light the ACCEPTING zones (the computed ring slot)')
   assert.match(hint, /say\(spec\.hint\(item\)\)/)
   assert.match(missBranch.slice(missBranch.indexOf('} else {')), /say\(spec\.place\(zone\.id\)\)/, 'a first miss must name the place pressed')
   assert.equal((loop.match(/spec\.hint\(/g) ?? []).length, 1, 'the why line has exactly one speaker')

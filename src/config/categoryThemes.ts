@@ -269,6 +269,12 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
         route: '/natur/flyder',
         gradient: 'linear-gradient(135deg, #4FC3F7 0%, #0277BD 100%)'
       },
+      {
+        id: 'vaegt',
+        title: 'Let eller tung',
+        route: '/natur/vaegt',
+        gradient: 'linear-gradient(135deg, #FFD54F 0%, #F57F17 100%)'
+      },
       // Natur PRD-02. Menu order (PRD-01 D1): dyr · livet · aarstid · … · affald LAST.
       {
         id: 'affald',

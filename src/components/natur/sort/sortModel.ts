@@ -74,12 +74,17 @@ export interface CreateRunOptions<I extends SortItem> {
   window: number
   rnd?: () => number
   accepts?: Accepts<I>
+  /**
+   * Deal the WHOLE pool, homeless items too (Natur PRD-03: a seesaw pair's light object is the distractor —
+   * no zone takes it, and it must still be on the board). Default: only items some zone accepts.
+   */
+  dealAll?: boolean
 }
 
 export function createRun<I extends SortItem>(opts: CreateRunOptions<I>): SortRun<I> {
   const accepts = opts.accepts ?? (homesAccept as Accepts<I>)
   // Dealability is judged on an EMPTY board: an item no zone could ever take is never dealt.
-  const dealable = opts.pool.filter((item) => opts.zones.some((z) => accepts(item, z, [])))
+  const dealable = opts.dealAll ? [...opts.pool] : opts.pool.filter((item) => opts.zones.some((z) => accepts(item, z, [])))
   if (dealable.length === 0) throw new Error('sortModel: nothing in the pool fits any shown zone')
   const traySize = Math.max(1, Math.min(opts.traySize, dealable.length))
   const bag = makePromptBag(dealable, { key: (i) => i.id, window: opts.window, rnd: opts.rnd })

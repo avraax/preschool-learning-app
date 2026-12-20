@@ -167,3 +167,13 @@ test('a tray never holds the same item twice, even with a window too small to pr
     }
   }
 })
+
+// Natur PRD-03: a seesaw pair's light object has no accepting zone and must still be dealt.
+test('dealAll deals a homeless item; the default still drops it', async () => {
+  const { createRun, dealTray } = await import('./sortModel.ts')
+  const pool = [{ id: 'heavy', homes: ['tung'] }, { id: 'light' }]
+  const zones = [{ id: 'vippe' }, { id: 'tung' }]
+  assert.deepEqual(createRun({ pool, zones, traySize: 2, window: 2 }).dealable.map((i) => i.id), ['heavy'])
+  const run = createRun({ pool, zones, traySize: 2, window: 2, dealAll: true })
+  assert.deepEqual(dealTray(run).tray.map((i) => i.id).sort(), ['heavy', 'light'])
+})

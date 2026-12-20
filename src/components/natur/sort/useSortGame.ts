@@ -71,6 +71,13 @@ export interface SortGameSpec<T extends SortItem> {
   done?: (state: SortState<T>) => boolean
   /** Where an unplaced item rides when not in the tray (the water after a test, a seat). */
   placeOf?: (item: T) => string | null
+  /**
+   * First-try for a hit, when it is not the moved item's own (Let eller tung's PAIR is one task: a miss on
+   * either object costs it — a wrong guess names the light one, the pick moves the heavy one).
+   */
+  firstTry?: (state: SortState<T>, itemId: string) => boolean
+  /** The zones the 2nd-miss hint lights when it is not the moved item's own home (the pair's pick plinth). */
+  hintZones?: (item: T) => string[]
 }
 
 export function useSortGame<T extends SortItem>(spec: SortGameSpec<T>) {
@@ -176,7 +183,7 @@ export function useSortGame<T extends SortItem>(spec: SortGameSpec<T>) {
       later(() => setShakeZone(null), SHAKE_HOLD_MS)
       reactGuide('think')
       if (result.hintNow) {
-        setLitZones(acceptingZones(board, result.state, item.id).map((z) => z.id))
+        setLitZones(spec.hintZones?.(item) ?? acceptingZones(board, result.state, item.id).map((z) => z.id))
         litFor.current = item.id
         mascotBus.emit('hint')
         say(spec.hint(item))
@@ -188,7 +195,7 @@ export function useSortGame<T extends SortItem>(spec: SortGameSpec<T>) {
     // Hit: the verdict, then the come-alive, then the line — synchronously; nothing awaited.
     isAdvancing.current = true
     const trayDone = spec.done ? spec.done(result.state) : result.state.trayDone
-    const wasFirstTry = firstTry(result.state, item.id)
+    const wasFirstTry = spec.firstTry ? spec.firstTry(result.state, item.id) : firstTry(result.state, item.id)
     setState(result.state)
     setLitZones(null)
     setSelectedId(null)

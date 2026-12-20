@@ -682,8 +682,9 @@ test('NATUR_FLYDER / NATUR_VAEGT: the PRD\'s levels, pinned, and every level dea
     svaer: { mode: 'trio', tricks: true, minRatio: 2 },
   })
   // XP never depends on the level: ONE constant per game (§5).
-  assert.equal(FLYDER_TASKS, 5)
-  assert.equal(VAEGT_TASKS, 5)
+  // Measured in W4 (flyder.ts / vaegt.ts carry the numbers).
+  assert.equal(FLYDER_TASKS, 4)
+  assert.equal(VAEGT_TASKS, 4)
   for (const [level, t] of Object.entries(NATUR_FLYDER)) {
     const pool = flyderPool(t.pool)
     assert.ok(pool.length >= FLYDER_TASKS, `flyder ${level}: pool ${pool.length}`)
