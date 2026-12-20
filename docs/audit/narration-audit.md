@@ -3,7 +3,7 @@
 > AUTO-GENERATED (by the `/audit` harness via the dev-server, or `npm run audit:approve-all`).
 > Do not hand-edit — source of truth is `narration-audit.json`.
 
-Last updated: 2026-12-20T15:20:02.313Z
+Last updated: 2026-12-20T16:26:22.361Z
 
 **4956 OK · 1 wrong · 0 unaudited** (of 4957 clips)
 
