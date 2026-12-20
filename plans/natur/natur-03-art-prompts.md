@@ -260,3 +260,29 @@ the pick; I'll do the same unless you say otherwise, and log each licence in `ar
 
 One press = one sound: the plop/bubbles and the creak are the test's own sound; a correct place after the
 test plays the house `correct`; the surprise replaces the spring-back only on a wrong guess.
+
+---
+
+## Part 6 — hand-back (2026-12-20): `Downloads\natur\05`, 28 files, all usable, nothing to redo
+
+Checked on a contact sheet (rung: my eyes on the renders, not yet keyed). Every file is 1024², flat
+#00FF00 (57–93% of the frame — all keyable). File (first 8 chars of the Gemini hash) → id:
+
+| file | id | file | id | file | id | file | id |
+|---|---|---|---|---|---|---|---|
+| d1dca56e | kork | 55ac148a | moent | ce7fd56f | lillesten | 54ed6bd3 | vippe-planke |
+| 36fc122d | traeklods | 2b794ffc | soem | d10cb344 | pude | 5c0f0666 | vippe-stativ |
+| e8bb123a | fjer | 19123fd5 | glaskugle | 9cee1ee4 | hammer | 40dbbd16 | plinth-tung |
+| 99b43b30 | isterning | 72662770 | skrue | 369f10fe | mursten | 7b07811f | plinth-orden |
+| cb1074b6 | plastboette | cb844d1c | kartoffel | f8b69bc1 | vandmelon | 2836537d | icon natur.flyder (take 1) |
+| 19d65e31 | badeand | 2ac2932a | traestamme | eacbfa38 | bowlingkugle | a5c96633 | icon natur.flyder (take 2) |
+| 55289c89 | sten | c5672c6c | appelsin | | | d1d577c1 / 1a71faa4 | icon natur.vaegt (take 1 / 2) |
+
+Notes for keying (W2):
+- **Green subjects need `FARVER_KEY_OVERRIDES`-style overrides**: vandmelon (dark-green rind), appelsin
+  (leaf), vaegt icon take 2 (a grass tuft at the base — use take 1, d1d577c1).
+- Icons: flyder take 1 (2836537d) and vægt take 1 (d1d577c1) are the picks — the same picture as take 2,
+  tighter framing, no grass.
+- The plank is ~18:1 and its seats are small pads; objects ride positioned layers above the seat points
+  (PRD §4.4), so the thin plank is fine. The icon shows a balloon on a string — fine for an icon; the
+  game's balloon is the reused `leg-ballon`.
