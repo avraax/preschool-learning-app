@@ -5,7 +5,9 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { flyderLayout } from './flyderLayout.ts'
-import { LANES, SUNK_MAX, SUNK_MIN, nextLane, poseTop, stageGeometry } from './waterGeometry.ts'
+import { IMPACT_AT, LANES, SPLASH_SFX_MS, SUNK_MAX, SUNK_MIN, TEST_MS, nextLane, poseTop, stageGeometry } from './waterGeometry.ts'
+import { spawnSync } from 'node:child_process'
+import ffmpeg from 'ffmpeg-static'
 
 // Zone fields (content box under the header, above the Hør igen band) for the matrix sizes.
 const FIELDS: Array<[string, number, number]> = [
@@ -55,6 +57,17 @@ for (const [name, w, h] of FIELDS) {
     assert.ok(g.lanes[0] - g.s / 2 >= 0 && g.lanes[LANES - 1] + g.s / 2 <= g.w, 'lanes stay inside the stage')
   })
 }
+
+// Owner 2026-12-20: "first the plop, then flyder". The result line is spoken when the fall ends, so the
+// splash (its length MEASURED from the shipped file, so a swapped sound can't drift) must be over by then.
+test('the splash is over before the voice: plop first, then the word', () => {
+  const r = spawnSync(ffmpeg as unknown as string, ['-i', new URL('../../../../public/sounds/ui/natur-flyder-plop.mp3', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'), '-f', 'null', '-'], { encoding: 'utf8' })
+  const [, mm, ss] = r.stderr.match(/Duration: \d+:(\d+):([\d.]+)/) ?? []
+  const ms = (Number(mm) * 60 + Number(ss)) * 1000
+  assert.ok(ms > 0, 'the plop was measured')
+  assert.ok(ms <= SPLASH_SFX_MS + 20, `the plop is ${ms} ms, longer than SPLASH_SFX_MS`)
+  assert.ok(TEST_MS * IMPACT_AT + SPLASH_SFX_MS <= TEST_MS, 'the voice (at the fall\'s end) must come after the plop ends')
+})
 
 test('a new object hangs over the lane used longest ago — the centre first, never the one just used', () => {
   assert.equal(nextLane([]), 1)

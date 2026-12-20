@@ -47,6 +47,7 @@ test('Synker eller flyder?: the shared loop and screen, and no loop of its own',
 
 // The one-tap flow (owner, 2026-12-20: "fewer clicks, phases").
 const answerFn = flyder.slice(flyder.indexOf('const answer = (i: FlyderItem, guess: Shelf) => {'), flyder.indexOf('const { ref: zonesRef'))
+const answerTap = answerFn.slice(0, answerFn.indexOf('const release = '))
 
 test('Synker eller flyder?: ONE tap answers; the stage only asks; only the game\'s own placement reaches the resolve', () => {
   const ic = flyder.slice(flyder.indexOf('intercept: (i, zone) => {'), flyder.indexOf('const { reduce } = game'))
@@ -69,7 +70,10 @@ test('Synker eller flyder?: the peg lets go on ANY answer, and the TRUE answer i
   const fallAt = answerFn.indexOf("p.key === cur.key ? { ...p, state: 'fell' }")
   assert.ok(fallAt > 0, 'the current piece falls')
   assert.ok(!/if \(right\)|if \(!right\) return|right &&/.test(answerFn.slice(0, fallAt)), 'nothing may gate the fall on the guess')
-  assert.match(answerFn, /game\.say\(shelfNameLine\(guess\)\)/, 'the press is said: the child hears what they chose')
+  // First the plop, then the voice (owner): the tap drops it at once and says nothing itself — the
+  // result line is the hit's, after the fall.
+  assert.match(answerTap, /release\(i, cur, right, reduce \? TEST_MS_REDUCED : TEST_MS\)/)
+  assert.ok(!/game\.say\(|later\(/.test(answerTap), 'nothing spoken or delayed on the tap itself')
   // The water's own sound at the moment it meets the water.
   assert.match(answerFn, /game\.later\(\(\) => game\.sfxPlay\(i\.floats \? 'natur-flyder-plop' : 'natur-flyder-bobler'\), reduce \? 0 : fall \* IMPACT_AT\)/)
   // A wrong guess: attempt 1, the true answer glows; then the game places the TRUE answer (never the guess).

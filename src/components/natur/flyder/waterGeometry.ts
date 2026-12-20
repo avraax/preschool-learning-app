@@ -17,6 +17,12 @@ export const TEST_MS = 1400
 export const TEST_MS_REDUCED = 400
 /** When the falling object meets the water (the float/sink keyframes' first segment). */
 export const IMPACT_AT = 0.34
+/**
+ * The splash sound's length (natur-flyder-plop.mp3, measured 910 ms; the bubbles go quiet at 300 ms). The
+ * owner's order (2026-12-20): FIRST the plop, THEN the voice — so the result line, spoken when the fall
+ * ends, must start after the plop has finished: TEST_MS ≥ impact + this (`flyderLayout.test.ts`).
+ */
+export const SPLASH_SFX_MS = 910
 /** The new object's entry: pegged on, a damped swing. */
 export const HANG_IN_MS = 700
 /** Objects side by side in the tub. */

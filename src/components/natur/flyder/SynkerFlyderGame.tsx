@@ -154,7 +154,14 @@ const SynkerFlyderGame: React.FC = () => {
     if (!cur || cur.state !== 'hang') return
     setChoice(guess)
     setFalling(true)
-    game.say(shelfNameLine(guess))
+    // The peg lets go AT ONCE. The tap's sound is the splash, and the voice comes after it (owner,
+    // 2026-12-20: "first the plop, then flyder") — the result line ("Korken flyder. …") is the hit's, when
+    // the fall ends. No echo of the pressed word: it sat on top of the splash (the SFX channel never
+    // cancels narration).
+    release(i, cur, right, reduce ? TEST_MS_REDUCED : TEST_MS)
+  }
+
+  const release = (i: FlyderItem, cur: Piece, right: boolean, fall: number) => {
     // The one it lands on (same lane, same layer) makes room as it lands.
     setPieces((ps) =>
       ps.map((p) =>
@@ -162,7 +169,6 @@ const SynkerFlyderGame: React.FC = () => {
       ),
     )
     setDrop((d) => ({ n: (d?.n ?? 0) + 1, lane: cur.lane, floats: i.floats }))
-    const fall = reduce ? TEST_MS_REDUCED : TEST_MS
     // The water's own sound, when it meets the water.
     game.later(() => game.sfxPlay(i.floats ? 'natur-flyder-plop' : 'natur-flyder-bobler'), reduce ? 0 : fall * IMPACT_AT)
     game.later(() => {
