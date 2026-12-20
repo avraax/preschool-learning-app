@@ -115,4 +115,14 @@
   <lexeme><grapheme>dør</grapheme><phoneme>ˈdœːʁ</phoneme></lexeme>
   <lexeme><grapheme>Dør</grapheme><phoneme>ˈdœːʁ</phoneme></lexeme>
 
+  <!-- "restaffald" was read with the "e" of English "rest"; Danish says it with the a of
+       "Rasteplads" - owner, 2026-12-20, Sorter affaldet. An ALIAS, not an IPA string, so "affald"
+       keeps the voice's own reading (it is [ˈɑwfalʔ], easy to get wrong by hand).
+       Measured before the entry existed (no ears: first-vowel spectrum distance, 2026-12-20):
+         default "Restaffald" vs "Rasteplads" 0.137; respelled "Rastaffald" vs "Rasteplads" 0.057;
+         forced IPA ˈʁɑsdafalʔ vs "Rasteplads" 0.036 - so the respelling carries the target vowel.
+       Both cases: "Restaffald" is the bin's name, "restaffald" sits inside the home/why lines. -->
+  <lexeme><grapheme>restaffald</grapheme><alias>rastaffald</alias></lexeme>
+  <lexeme><grapheme>Restaffald</grapheme><alias>Rastaffald</alias></lexeme>
+
 </lexicon>
