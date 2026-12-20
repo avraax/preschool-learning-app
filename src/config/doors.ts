@@ -62,8 +62,8 @@ export const DOORS: readonly Door[] = [
       'math.memory',
     ],
   },
-  // Natur PRD-01 — THIRD on home (owner, 2026-12-19, moved from D1's "last"), between Tal and Engelsk. GATED: always in this list (so `doorOf('natur')`, back routes and
-  // the prebaked door name all resolve), but every DISPLAY reads `doorsFor(naturShown())` instead.
+  // Natur PRD-01 — THIRD on home (owner, 2026-12-19, moved from D1's "last"), between Tal and Engelsk. Shown everywhere
+  // (owner, 2026-12-20: no gate).
   {
     id: 'natur',
     label: 'Natur og videnskab',
@@ -102,13 +102,6 @@ export const DOORS: readonly Door[] = [
     ],
   },
 ]
-
-/**
- * The doors to SHOW. `doorsFor(false)` is exactly the four production has shipped since 1.3 — the
- * natur door is filtered for display only, never deleted from `DOORS` (PRD §4.3).
- */
-export const doorsFor = (naturShown: boolean): readonly Door[] =>
-  naturShown ? DOORS : DOORS.filter((d) => d.id !== 'natur')
 
 /** Each section's OWN menu — the five-section world production still shows (and Krea's staging one). */
 export const SECTION_MENU_ROUTE: Record<SectionId, string> = {

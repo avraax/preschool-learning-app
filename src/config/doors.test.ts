@@ -5,7 +5,6 @@ import {
   SECTION_MENU_ROUTE,
   allDoorNameLines,
   doorAtRoute,
-  doorsFor,
   doorOf,
   menuRouteFor,
   paletteAliasFor,
@@ -157,17 +156,12 @@ test('every door name is enumerated for prebake and present in the prebaked mani
 
 // Natur PRD-01 §7 guard 4. Production shows exactly today's four; the gate filters for DISPLAY and
 // never deletes, so a natur game's back route and the palette alias resolve whatever the gate says.
-test('doorsFor(false) is exactly the four production doors; doorsFor(true) puts natur third', () => {
-  assert.deepEqual(
-    doorsFor(false).map((d) => d.id),
-    ['letters', 'math', 'english', 'colors'],
-  )
-  assert.deepEqual(doorsFor(false), DOORS.filter((d) => d.id !== 'natur'))
-  assert.deepEqual(doorsFor(true).map((d) => d.id), ['letters', 'math', 'natur', 'english', 'colors'])
-  assert.equal(doorsFor(true)[2].label, 'Natur og videnskab')
+test('the five doors in order, natur third', () => {
+  assert.deepEqual(DOORS.map((d) => d.id), ['letters', 'math', 'natur', 'english', 'colors'])
+  assert.equal(DOORS[2].label, 'Natur og videnskab')
 })
 
-test('doorOf(natur) and its menu route resolve while the door is hidden', () => {
+test('doorOf(natur) and its menu route resolve', () => {
   assert.equal(doorOf('natur').id, 'natur')
   assert.equal(menuRouteFor('natur', true), '/natur')
   assert.equal(menuRouteFor('natur', false), '/natur')

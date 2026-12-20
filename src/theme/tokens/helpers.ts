@@ -199,18 +199,8 @@ export const defaultHomeAnchors = (): HomeAnchor[] => [
   { section: 'english', xPct: 84, yPct: 54, scale: 1, depth: 0.3 },
 ]
 
-// The FOUR-DOOR arc (Category restructure PRD-01): Bogstaver og Ord · Tal · Engelsk · Farver og Krea,
-// keyed by each door's primary section. Same smile, same object sizes as the five (D11) — the space
-// two fewer objects free becomes air. xPct is a share of the mascot-reserved field (T4).
-export const defaultHomeAnchorsDoors = (): HomeAnchor[] => [
-  { section: 'alphabet', xPct: 13, yPct: 54, scale: 1, depth: 0.3 },
-  { section: 'math', xPct: 38, yPct: 47, scale: 1, depth: 0.32 },
-  { section: 'english', xPct: 62, yPct: 47, scale: 1, depth: 0.32 },
-  { section: 'colors', xPct: 87, yPct: 54, scale: 1, depth: 0.3 },
-]
-
 // FIVE doors (Natur PRD-01 §4.4), Natur og videnskab THIRD (owner, 2026-12-19) — so it takes the arc's
-// centre seat. Keyed by door primaries in `doorsFor(true)` order; xPct is a share of the mascot-reserved
+// centre seat. Keyed by door primaries in `DOORS` order; xPct is a share of the mascot-reserved
 // field (T4). Engelsk sits 70 (68 touched the centre label by 4–5px at 1024×768, WebKit), Farver 88.
 export const defaultHomeAnchorsDoors5 = (): HomeAnchor[] => [
   { section: 'alphabet', xPct: 13, yPct: 54, scale: 1, depth: 0.3 },
@@ -221,18 +211,14 @@ export const defaultHomeAnchorsDoors5 = (): HomeAnchor[] => [
 ]
 
 /**
- * The home arc to seat: the authored 5-object one while four doors are gated off (production, until
- * the v1.3 release — that arc must stay exactly as it was), the 4-door one once they are shown.
+ * The home arc to seat: the five doors, or the legacy 5-section arc when doors are off.
  */
 export const homeAnchorsFor = (
-  scene: { homeAnchors?: HomeAnchor[]; homeAnchorsDoors?: HomeAnchor[]; homeAnchorsDoors5?: HomeAnchor[] },
+  scene: { homeAnchors?: HomeAnchor[]; homeAnchorsDoors5?: HomeAnchor[] },
   fourDoors: boolean,
-  naturShown = false,
 ): HomeAnchor[] =>
   fourDoors
-    ? naturShown
-      ? (scene.homeAnchorsDoors5 ?? defaultHomeAnchorsDoors5())
-      : (scene.homeAnchorsDoors ?? defaultHomeAnchorsDoors())
+    ? (scene.homeAnchorsDoors5 ?? defaultHomeAnchorsDoors5())
     : (scene.homeAnchors ?? defaultHomeAnchors())
 
 // A neutral centred focus per section (no zoom-in) — themes override to frame their own locale.

@@ -6,7 +6,7 @@ paths:
 
 # Natur og videnskab — `natur.dyr` · `natur.livet` · `natur.aarstid` · `natur.affald`
 
-GATED (`naturShown()`: staging/dev/harness) until PRD-04's release. PRDs + hand-off logs:
+Shown everywhere, no gate (owner, 2026-12-20). PRDs + hand-off logs:
 `plans/natur/tmp-prd-natur-01-door-and-habitats.md` §10 and `tmp-prd-natur-02-sort-games.md` §10 —
 their §10 decisions override their earlier sections.
 

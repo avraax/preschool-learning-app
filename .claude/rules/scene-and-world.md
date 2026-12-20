@@ -32,8 +32,8 @@ Per-skin worlds are **multi-layer parallax** (far/mid/near `ParallaxLayer`s, ind
   re-order it**, or that object's label drops out of the row — ocean sank Farver below its neighbours to
   seat the palette on the reef, dino lifted it above to clear the volcano: opposite art reasons, same
   broken row.
-- **FOUR DOORS** (Category restructure PRD-01, gated with Krea until v1.3): home seats the doors of
-  `src/config/doors.ts` on `homeAnchorsDoors` (keyed by each door's primary section, same smile, sizes
+- **DOORS** (Category restructure PRD-01; five since Natur, ungated 2026-12-20): home seats the doors of
+  `src/config/doors.ts` on `homeAnchorsDoors5` (keyed by each door's primary section, same smile, sizes
   no bigger than the five — `homeArc.test.ts`). **Their `xPct` is a share of a field that starts past
   the mascot's column** (`HOME_MASCOT` in `HomePage`, one constant for mascot and reserve) — the
   viewport-percentage arc put the dino on a label at 958×714. Portrait/phones flow in `balancedRows`.

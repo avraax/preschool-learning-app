@@ -168,16 +168,8 @@ export const kidThemeTokens: ThemeTokens = {
       { section: 'ordleg', xPct: 67, yPct: 61, scale: 1.02, rotate: -2, depth: 0.32 },
       { section: 'english', xPct: 85, yPct: 65, scale: 0.94, rotate: 3, depth: 0.3 },
     ],
-    // The four doors (Category restructure PRD-01), same smile and sizes as the five above; xPct is a
-    // share of the mascot-reserved field. The 5-object arc above is untouched (production until v1.3).
-    homeAnchorsDoors: [
-      { section: 'alphabet', xPct: 13, yPct: 65, scale: 0.94, rotate: -3, depth: 0.3 },
-      { section: 'math', xPct: 38, yPct: 61, scale: 1.02, rotate: 2, depth: 0.32 },
-      { section: 'english', xPct: 62, yPct: 61, scale: 1.02, rotate: -2, depth: 0.32 },
-      { section: 'colors', xPct: 87, yPct: 65, scale: 0.94, rotate: 3, depth: 0.3 },
-    ],
-    // FIVE doors (Natur PRD-01 §4.4) — staging/dev only until the release; the 4-door arc above stays
-    // production's. Same smile and y-band; xPct is a share of the mascot-reserved field (T4).
+    // The FIVE doors (Natur PRD-01 §4.4): same smile and y-band as the five sections above; xPct is a
+    // share of the mascot-reserved field (T4).
     homeAnchorsDoors5: [
       { section: 'alphabet', xPct: 13, yPct: 65, scale: 0.94, rotate: -3, depth: 0.3 },
       { section: 'math', xPct: 31, yPct: 61, scale: 1.0, rotate: 2, depth: 0.32 },

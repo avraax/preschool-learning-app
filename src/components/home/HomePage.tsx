@@ -11,8 +11,7 @@ import { PHONE_ANY, PHONE_LANDSCAPE } from '../../theme/phoneMedia'
 import { doorIconImages, sectionIconImages } from '../../assets/themes/icons'
 import { homeAnchorsFor } from '../../theme/tokens/helpers'
 import { fourDoorsShown } from '../../utils/fourDoors'
-import { doorOf, doorsFor } from '../../config/doors'
-import { naturShown } from '../../utils/naturShown'
+import { DOORS, doorOf } from '../../config/doors'
 import { balancedRows } from '../../config/menuRows'
 import { isNewDoor, showsNewDoor } from '../../config/newThisRelease'
 import { newSeen } from '../../services/newSeen'
@@ -70,13 +69,11 @@ const homeCards = allHomeCards
 // the sections. Each door is keyed by its PRIMARY section, which is also its anchor's key and its
 // colour. Production (gate off) keeps the five section objects above, byte-identical, until v1.3.
 const FOUR_DOORS = fourDoorsShown()
-// The 5th door (Natur PRD-01): staging/dev/harness only until the release — production keeps four.
-const NATUR_SHOWN = naturShown()
 // `isNew`: the door holds a game new in this release (Tal + Farver og Krea in 1.3) → it glows for the
 // whole release (`newThisRelease.ts`). Only the four-door home carries it — that is the 1.3 front page.
 interface HomeItem { key: HomeCardId; route: string; label: string; art: string; isNew: boolean }
 const homeItems: HomeItem[] = FOUR_DOORS
-  ? doorsFor(NATUR_SHOWN).map((d) => ({ key: d.primary as HomeCardId, route: d.route, label: d.label, art: doorIconImages[d.id], isNew: isNewDoor(d.id) }))
+  ? DOORS.map((d) => ({ key: d.primary as HomeCardId, route: d.route, label: d.label, art: doorIconImages[d.id], isNew: isNewDoor(d.id) }))
   : homeCards.map((c) => ({ key: c.id, route: c.route, label: categoryThemes[c.id].name, art: sectionIconImages[c.id], isNew: false }))
 
 // The home mascot's footprint, ONE definition for both the mascot and the room reserved for it (PRD T4).
@@ -122,7 +119,7 @@ const HomePage: React.FC = () => {
 
   // The 5 section objects, built FROM the theme's home anchors so item ↔ anchor stay index-aligned
   // regardless of the authored order. Each is a tappable soft-3D object that lives in the world.
-  const anchors = homeAnchorsFor(theme.scene, FOUR_DOORS, NATUR_SHOWN)
+  const anchors = homeAnchorsFor(theme.scene, FOUR_DOORS)
   const sceneItems: SceneFieldItem[] = anchors.map((a) => {
     const cat = getCategoryTheme(a.section)
     const item = homeItems.find((h) => h.key === a.section)
@@ -136,7 +133,7 @@ const HomePage: React.FC = () => {
       // A door sparkles while it still holds a new game THIS child has not opened (`newSeen`).
       isNew: (item?.isNew ?? false) && showsNewDoor(doorOf(a.section).id, newSeen.opened()),
       // Five doors bring the longest label ("Natur og videnskab"): wrap, never cut (Natur PRD-01 §4.4).
-      labelWrap: NATUR_SHOWN,
+      labelWrap: FOUR_DOORS,
     }
   })
 

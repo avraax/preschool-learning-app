@@ -239,7 +239,7 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
       }
     ]
   },
-  // Natur PRD-01 — the 5th door, GATED (`naturShown()`) until PRD-04's release stage.
+  // Natur PRD-01 — the 5th door, shown everywhere.
   natur: {
     name: 'Natur og videnskab',
     description: 'Dyr, planter, vejr og små forsøg',

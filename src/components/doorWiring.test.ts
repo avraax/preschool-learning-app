@@ -58,7 +58,7 @@ test('the Ordleg and Krea menus redirect to their door when four doors are on', 
 // the pane writes only the first.
 test('the difficulty pane renders the door rows and fans a change out to every member', () => {
   const pane = codeOf('components/adult/panes/LaeringPane.tsx')
-  assert.match(pane, /const ROWS = difficultyRows\(fourDoorsShown\(\), true, naturShown\(\)\)/)
+  assert.match(pane, /const ROWS = difficultyRows\(fourDoorsShown\(\), true\)/)
   assert.match(pane, /for \(const section of row\.members\) setDifficulty\(\{ section, level \}\)/)
   assert.match(pane, /const value = rowLevel\(row, per\) \?\? ''/)
   assert.match(codeOf('components/adult/panes/konto/BoernSection.tsx'), /playedLabels\(played, fourDoorsShown\(\)\)/)
@@ -105,22 +105,22 @@ test('the door colour alias is registered at startup from the four-door gate', (
   assert.ok(main.indexOf('setCategoryPaletteAlias(') < main.indexOf('createRoot('), 'alias must be set before render')
 })
 
-// Natur PRD-01 §4.3/§4.4: every DISPLAY surface reads the gate, and five doors never orphan a row.
-test('home shows the Natur door only through the gate, seats it on the 5-arc, and flows five as 3+2', () => {
+// Natur PRD-01 §4.4 — shown everywhere, no gate (owner, 2026-12-20): home lists every door, seats them
+// on the 5-arc, and five doors never orphan a row.
+test('home shows all five doors, seats them on the 5-arc, and flows five as 3+2', () => {
   const home = codeOf('components/home/HomePage.tsx')
-  assert.match(home, /const NATUR_SHOWN = naturShown\(\)/)
-  assert.match(home, /\? doorsFor\(NATUR_SHOWN\)\.map\(/)
-  assert.doesNotMatch(home, /\bDOORS\.map\(/, 'home must not read the ungated door list')
-  assert.match(home, /homeAnchorsFor\(theme\.scene, FOUR_DOORS, NATUR_SHOWN\)/)
+  assert.match(home, /\? DOORS\.map\(/)
+  assert.match(home, /homeAnchorsFor\(theme\.scene, FOUR_DOORS\)/)
   assert.match(home, /balancedRows\(homeItems\.length, portrait \? \(homeItems\.length === 5 \? 3 : 2\) : 4\)/)
   // "Natur og videnskab" wraps to two lines instead of being cut on a phone (§4.4).
-  assert.match(home, /labelWrap: NATUR_SHOWN,/)
+  assert.match(home, /labelWrap: FOUR_DOORS,/)
 })
 
-test('the /natur menu and every /natur/* deep link redirect home when Natur is hidden', () => {
+test('the /natur menu and its games are routed unconditionally; an unknown /natur/* goes to the menu', () => {
   // `strip` would eat from the `/*` inside the route path "/natur/*" to the next comment's `*/`, so this
   // one strips only JSX comments — the only comment form between the routes.
   const app = readFileSync(path.join(SRC, 'App.tsx'), 'utf8').replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ')
-  assert.match(app, /<Route path="\/natur" element=\{naturShown\(\) \? <NaturSelection \/> : <Navigate to="\/" replace \/>\} \/>/)
-  assert.match(app, /<Route path="\/natur\/\*" element=\{<Navigate to=\{naturShown\(\) \? '\/natur' : '\/'\} replace \/>\} \/>/)
+  assert.match(app, /<Route path="\/natur" element=\{<NaturSelection \/>\} \/>/)
+  assert.match(app, /<Route path="\/natur\/dyr" element=\{<HvorBorDyretGame \/>\} \/>/)
+  assert.match(app, /<Route path="\/natur\/\*" element=\{<Navigate to="\/natur" replace \/>\} \/>/)
 })

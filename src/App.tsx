@@ -1,7 +1,6 @@
 import React, { useEffect, Suspense } from 'react'
 import { lazyWithReload as lazy } from './utils/lazyWithReload'
 import { Routes, Route, Navigate, useNavigate, useLocation } from 'react-router-dom'
-import { naturShown } from './utils/naturShown'
 import { fourDoorsShown } from './utils/fourDoors'
 import { logIOSIssue } from './utils/remoteConsole'
 import { deviceInfo } from './utils/deviceDetection'
@@ -342,15 +341,14 @@ function App() {
         {/* Byggeklodser (Krea PRD-03) — released in 1.3.1 (the staging gate `blocksGate.ts` is gone). */}
         <Route path="/krea/klodser" element={<ByggeklodserGame />} />
 
-        {/* Natur Routes (Natur PRD-01 §4.3) — GATED. On production the door menu and every /natur/* deep
-            link redirect home; the release stage (PRD-04) deletes the gate. A /natur/* link to a game
-            that isn't built yet falls back to the door menu. */}
-        <Route path="/natur" element={naturShown() ? <NaturSelection /> : <Navigate to="/" replace />} />
-        <Route path="/natur/dyr" element={naturShown() ? <HvorBorDyretGame /> : <Navigate to="/" replace />} />
-        <Route path="/natur/affald" element={naturShown() ? <SorterAffaldetGame /> : <Navigate to="/" replace />} />
-        <Route path="/natur/aarstider" element={naturShown() ? <AarstidstraeetGame /> : <Navigate to="/" replace />} />
-        <Route path="/natur/livet" element={naturShown() ? <FraAegTilFroeGame /> : <Navigate to="/" replace />} />
-        <Route path="/natur/*" element={<Navigate to={naturShown() ? '/natur' : '/'} replace />} />
+        {/* Natur Routes (Natur PRD-01) — shown everywhere (owner, 2026-12-20: no gate). A /natur/* link
+            to a game that isn't built yet falls back to the door menu. */}
+        <Route path="/natur" element={<NaturSelection />} />
+        <Route path="/natur/dyr" element={<HvorBorDyretGame />} />
+        <Route path="/natur/affald" element={<SorterAffaldetGame />} />
+        <Route path="/natur/aarstider" element={<AarstidstraeetGame />} />
+        <Route path="/natur/livet" element={<FraAegTilFroeGame />} />
+        <Route path="/natur/*" element={<Navigate to="/natur" replace />} />
 
         {/* Learning Routes */}
         {/* One route per memory TYPE — the board size is the difficulty level now, not the URL

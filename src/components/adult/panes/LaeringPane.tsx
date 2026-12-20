@@ -19,7 +19,6 @@ import type { DifficultyLevel } from '../../../services/progressStore'
 import { PHONE_ANY } from '../../../theme/phoneMedia'
 import { PaneSection } from './paneParts'
 import { fourDoorsShown } from '../../../utils/fourDoors'
-import { naturShown } from '../../../utils/naturShown'
 
 const LEVELS: { v: DifficultyLevel; label: string }[] = [
   { v: 'let', label: 'Let' },
@@ -45,8 +44,7 @@ const LEVEL_HELP: Record<DifficultyLevel, string> = {
 
 // One row per front-page DOOR when four doors are on (Category restructure PRD-01 D10) — a row writes
 // every section behind its door. Otherwise one per section, Krea's included (released in 1.3).
-// The 5th row (Natur og videnskab) only where the door is shown (Natur PRD-01 §4.3).
-const ROWS = difficultyRows(fourDoorsShown(), true, naturShown())
+const ROWS = difficultyRows(fourDoorsShown(), true)
 
 export interface LaeringPaneProps {
   /** The active child's name, so the pane can say WHOSE difficulty this is. */

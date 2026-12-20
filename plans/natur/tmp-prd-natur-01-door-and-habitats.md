@@ -626,6 +626,11 @@ The vertical-slice sign-off is this rung.
   welcome's late follow-up cut the why line; the next animal's question landed on the animal sound; white
   name pill on a light scene (ProfileChip honours `lightScene` now — also fixes Krea on dark skins).
 
+**2026-12-20 — THE GATE IS GONE (owner: "Just show it. no conditions on that. keep it simple").**
+`naturGate.ts`, `naturShown.ts` and `doorsFor()` are deleted; Natur shows on every tier, every build,
+via `DOORS` directly. §4.3 (the gate) and PRD-04's release stage are void. The unused 4-door home arc
+(`homeAnchorsDoors`) went with it — home always seats `homeAnchorsDoors5`.
+
 **Still owed:**
 - Owner sign-off (b) on the iPad (rung 3): drag feel, sound levels, the Danish (vandsalamander,
   strandskade, grævling), whether it is fun.

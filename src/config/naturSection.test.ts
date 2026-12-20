@@ -3,7 +3,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { sectionForGameId } from '../services/progressStore.ts'
 import { SECTION_IDS } from './progressSchema.ts'
-import { doorsFor } from './doors.ts'
+import { DOORS } from './doors.ts'
 import { kidThemeTokens } from '../theme/tokens/kidTheme.tokens.ts'
 import { dinoThemeTokens } from '../theme/tokens/dino.tokens.ts'
 import { oceanThemeTokens } from '../theme/tokens/ocean.tokens.ts'
@@ -43,7 +43,7 @@ test('the Natur accent reads as its own colour beside every other door, on every
   const skins = { kid: kidThemeTokens, dino: dinoThemeTokens, ocean: oceanThemeTokens, space: spaceThemeTokens, jungle: jungleThemeTokens, candy: candyThemeTokens }
   for (const [name, t] of Object.entries(skins)) {
     const natur = t.categories.natur.accent
-    for (const d of doorsFor(false)) {
+    for (const d of DOORS.filter((x) => x.id !== 'natur')) {
       const other = t.categories[d.primary as keyof typeof t.categories].accent
       const de = deltaE(natur, other)
       assert.ok(de >= MIN_DOOR_DELTA_E, `${name}: natur ${natur} vs ${d.id} ${other} — ΔE ${de.toFixed(1)}`)
