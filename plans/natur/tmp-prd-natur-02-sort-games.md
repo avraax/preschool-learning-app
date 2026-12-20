@@ -360,6 +360,12 @@ guards and its drag/tap probes on `/natur/dyr` after the change.
 
 ## 10. Progress log
 
+### 2026-12-20 — XP pace MEASURED (see PRD-03 §10 for the method and the full table)
+
+Sorter affaldet and Årstidstræet: 5.0 s per item at 8 → 72 XP/min, −3% of a quiz — they stay 8. Fra æg til
+frø: 6.1 s per stage (the life animation) → `FRA_AEG_TIL_FROE_TASKS` 8 → **7** (−7%). Placed items in all
+four sort games now FLY from where they were (shared `sort/flight.ts` + `PlacedItem`).
+
 ### 2026-12-20 — W2–W5 done and pushed (f4a2c56, da936a3, 753a61b + W5): all three games playable on staging
 
 Owner decisions this session: **keep every item** (no strikes, incl. drage / faldne blade / vintergæk);

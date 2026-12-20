@@ -56,6 +56,14 @@ Shown everywhere, no gate (owner, 2026-12-20). PRDs + hand-off logs:
   is STILL at rest (a looping shimmer cost 25–72 ms/s recalc). XP pace measured: `*_TASKS` = 4.
 - WebKit probe limit: a SYNTHETIC drag starting at x≈77 lost its pointerup; trusted Playwright input
   lands it — check with `page.mouse` before calling it an app bug.
+- UI/UX research (PRD-03 §10): answer cards never look like the test area; a hit says the CAUSE; ONE
+  spoken step at a time + the shared one-shot `StepCue` (every option, never the answer, never a loop).
+
+## Motion — film it (WebKit screenshots every ~80 ms) before calling it natural
+- Things REST by their measured ink (`experiment/inkBox.ts`, `scripts/measure-natur-ink.mjs`), never
+  their square — a flat object hovers otherwise. Land first, then react (seat → tip).
+- A placed item FLIES from where it was (`sort/flight.ts` + `PlacedItem`), never pops into its zone.
+- A delayed one-shot starts at opacity 0 (fill `both` shows the 0% frame during the delay).
 
 ## Art, sound, lines
 - Art keyed by `scripts/optimize-theme-art.mjs natur` / `natur02` / `natur03` into `assets/games/natur/`
