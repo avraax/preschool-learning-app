@@ -1,0 +1,47 @@
+---
+paths:
+  - "src/components/natur/**"
+  - "src/config/natur/**"
+---
+
+# Natur og videnskab — `natur.dyr` · `natur.livet` · `natur.aarstid` · `natur.affald`
+
+GATED (`naturShown()`: staging/dev/harness) until PRD-04's release. PRDs + hand-off logs:
+`plans/natur/tmp-prd-natur-01-door-and-habitats.md` §10 and `tmp-prd-natur-02-sort-games.md` §10 —
+their §10 decisions override their earlier sections.
+
+## One engine, four games
+- All four sit on `sort/SortBoard.tsx` + the pure `sort/sortModel.ts`: ONE `resolve(`, tap and drag
+  both, `kidCollision`, a release inside the tray is never a drop, the 2nd miss on one item speaks
+  its why line and lights the right zone(s) via the shared `useNeverFailHint`. Guards:
+  `naturGame.test.ts`, `natur02Game.test.ts` (source, comments stripped).
+- Every tray item is draggable; a tap SELECTS it and asks the question ("Hvor skal … hen?"); a tap
+  on a placed item names it and is consumed (`stopPropagation`) so it never also places.
+- One correct decision = one task through `run.thenContinue` (the seam); each game's `*_TASKS`
+  constant is identical at every level (XP never depends on difficulty).
+- **Skip the late welcome once the child has acted.** Audio unlocks on the first gesture, so the intro
+  started AFTER a correct first drop and the advance held for it, swallowing the next drops.
+
+## The traps each game owns
+- **Affald — real-world correctness is the whole point.** Every item is on its fraction's TILLADT list
+  in VEJ 9793/2022 (`listed`); colours are the official pictogram CMYK/hex, pinned by a test. No pant
+  item, no battery (its own national fraction). The bin art has an EMPTY label; our vector pictogram
+  sits on `BIN_LABEL`, re-derived from the WebPs by `binLayout.test.ts`. A motif may never be an item.
+- **Årstidstræet** — an item belongs to every true season (`homes`); the owner strikes ambiguous items
+  from the data, never hides them. Trees are portrait-capped cards (`cappedCardGrid`); the seasonal
+  puff is one-shot, never a loop.
+- **Fra æg til frø** — one sort run per cycle (slot counts differ). Line = `lineAccepts`; ring =
+  `ringAccepts` (any rotation, CLOCKWISE only; the hint lights the COMPUTED slot). Slots show a number,
+  never a stage picture. Let's pre-placed stage is NOT a zone. Absolutely-positioned slots measure from
+  the container's PADDING edge. The seam runs after the life animation. "Frø" is frog AND seed: the
+  sunflower always says "solsikkefrø".
+- **Hvor bor dyret?** — habitat cards, not a panorama; animals carry a compressed `WORLD_SCALE`.
+
+## Art, sound, lines
+- Art keyed by `scripts/optimize-theme-art.mjs natur` / `natur02` into `assets/games/natur/` (PRD-02's
+  in per-game SUBDIRECTORIES so PRD-01's flat glob never sees them); green subjects need overrides.
+  `naturArt.test.ts` / `natur02Art.test.ts`: no hole, no orphan.
+- Sounds: `scripts/fetch-natur-sfx.mjs [--set prd02]` (Freesound CC0 + title check), one list
+  `ALL_NATUR_SOUND_CUES`; the sound is the verdict (one press, one sound).
+- Every spoken line is built in `naturPhrases.ts` and enumerated by `allNaturLines()`; the
+  prebake check builds its list independently from the level tables.

@@ -358,7 +358,60 @@ guards and its drag/tap probes on `/natur/dyr` after the change.
 > any game can be wired. Then W1. The ring-accept rule (§4.3) and the municipality rule (§4.1) are the two places a "working"
 > game teaches something wrong, so test those first. Re-break every guard in §7 and name the rung behind every claim.
 
-## 10. Progress log (read before W2)
+## 10. Progress log
+
+### 2026-12-20 — W2–W5 done and pushed (f4a2c56, da936a3, 753a61b + W5): all three games playable on staging
+
+Owner decisions this session: **keep every item** (no strikes, incl. drage / faldne blade / vintergæk);
+**drikkeglas** instead of parfumeglas (that was the render made); the sounds and the two weak renders
+(kartoffelskræl, larve) are used as they are; the owner delegated the sound pick.
+
+What was built, beyond §3's table (each a deviation that wins over §2–§6):
+- **Cards on the skin's world, not painted scenes** (PRD-01 §10's pattern; the owner never objected).
+- **Affald come-alive = the item drops in + the bin gulps.** There is no separate lid art to flip.
+  The pictogram is our own vector drawing on the render's empty label (`AffaldPictogram`, `BIN_LABEL`).
+- **Bins take 1–3 rows** (`binRows`), so a landscape iPad usually shows 4 + 3. Every short row is
+  centred (`binRowStarts`).
+- **Trees: `cappedCardGrid`** picks the grid by the capped width. Plain `cardGrid` stacked Let's two
+  trees in portrait. `HabitatCard` gained `edge` (0 for the trees, which have no fade bands).
+- **Livet: one sort run per cycle; per-placement sound = the house `correct`**, and the chime only
+  with the life animation. Placed stages are tappable and say their name.
+- **The late-welcome bug, fixed in all FOUR Natur games incl. Hvor bor dyret?** Audio unlocks on the
+  first gesture, so the intro began AFTER a correct first drop, and `speechHoldMs` held the advance
+  through it. That silently swallowed the next drops, and only the ring probe exposed it. Once the
+  child has acted, the welcome is skipped (guarded in both game-test files).
+- All three games warm their level's pictures, so a new tray never shows an empty slot.
+
+Verification (rungs named):
+- **Rung 1 (Chrome):**
+  - 16 viewports × levels with 0 console errors, and `sweep --phase smoke/layout --only natur`
+    100/100 PASS (both engines).
+  - Per-game probe: put-back abort, wiggle-and-return, wrong ×2 → glow on the right zone, drag places,
+    tap places, XP 5 (+1 first try).
+  - Ring from first slots 0–3: the computed slot glows, every stage lands, the life animation plays,
+    and the next cycle differs.
+  - Ceremony at `?rewards=8`: opens IN GAME on the sticker beat, covers the board, the board holds
+    still underneath, and play resumes.
+  - `--audio-report`: the intro and the questions play from prebaked `/sounds/tts/`, and the SFX
+    decode and start.
+  - `perf.mjs` at 6× throttle: 0 ms/s recalc and 15–18% busy, the same as Hvor bor dyret?.
+- **Rung 2 (WebKit):** 5 sizes per game, plus dark + reduced motion at phone landscape; 0 errors.
+- `sweep --phase round/ceremony` can't drive sort games (it fails on Hvor bor dyret? too). That is
+  UNKNOWN, not FAIL; the custom probes above cover the same ground.
+- Every new guard re-broken (17 breaks across W2–W4, all red).
+
+**Still owed (rung 3, the owner's iPad):**
+- whether the bins and trees read for a child
+- whether any waste item is ever "wrong" against what the family does at home
+- the material and season sounds (weakest: `affald-mad`, `livet-chime`)
+- the Danish (approved-but-unheard)
+- the ring's feel
+- the XP pace against a quiz. Every `*_TASKS` constant is still the starting 8. Livet's life
+  animation adds ~2.5 s per cycle, so it runs a little SLOWER than a quiz, never faster.
+- whether it is fun
+- **Release**: everything stays behind `naturShown()` until PRD-04.
+
+### 2026-12-19 — W0 + W1 (read before W2)
 
 **2026-12-19 — W0 (9b65936) and W1 (b31dbc1) done and pushed.** All unit-level (rung 0: `node --test`);
 nothing renders yet, so no rung 1–3 claim exists.
