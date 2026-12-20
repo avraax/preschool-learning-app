@@ -125,4 +125,22 @@
   <lexeme><grapheme>restaffald</grapheme><alias>rastaffald</alias></lexeme>
   <lexeme><grapheme>Restaffald</grapheme><alias>Rastaffald</alias></lexeme>
 
+  <!-- v5 (owner, 2026-12-20, the Natur experiments). Measured without ears by
+       scripts/audition-synker-tung.mjs, in the contexts the app speaks ("Synker", "Nøglen synker."):
+       * "synker" was said like "synger" - the k was gone: the default has NO closure inside the word
+         (a 7 dB dip, 0 ms - the same as the reference "synger", 9.7 dB / 0 ms). ˈsøŋkʰɐ gives a real
+         stop (a 35 dB closure, 40 ms both bare and in the sentence; "synke" itself is 18.5 dB / 30 ms).
+         Rejected: ˈsøŋkɐ (same closure, unaspirated - the owner asked for PRESSURE on the k),
+         ˈsœŋkʰɐ (inconsistent 27/40 dB), alias "synkker" (only 21 dB in the sentence).
+       * "tungest" was said with an "u"; Danish "tung-" has the å-like [ɔ] of "tung". First-vowel
+         spectral distance to the voice's own "tung": default 1.17 (an [u] reference is 0.76 - the
+         default is further off than [u]); ˈtɔŋəsd 0.50 / 0.40 (capitalised); alias "tång" 0.68 / 0.45;
+         alias "tong" 0.88. "tungere"/"tungeste" measured inconclusive (~0.9 every candidate) - not
+         touched until an ear says they are wrong.
+       Both cases: "Synker" is the card's name and opens the title; "Tungest" is Svær's top step. -->
+  <lexeme><grapheme>synker</grapheme><phoneme>ˈsøŋkʰɐ</phoneme></lexeme>
+  <lexeme><grapheme>Synker</grapheme><phoneme>ˈsøŋkʰɐ</phoneme></lexeme>
+  <lexeme><grapheme>tungest</grapheme><phoneme>ˈtɔŋəsd</phoneme></lexeme>
+  <lexeme><grapheme>Tungest</grapheme><phoneme>ˈtɔŋəsd</phoneme></lexeme>
+
 </lexicon>
