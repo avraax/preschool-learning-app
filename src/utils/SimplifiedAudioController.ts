@@ -414,9 +414,7 @@ export class SimplifiedAudioController {
       naturaarstid: 'Årstidstræet. Træk tingene hen til den årstid, de hører til.',
       naturlivet: 'Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.',
       naturflyder: 'Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet.',
-      naturvaegt: 'Let eller tung? Sæt tingene på vippen, og find den tunge.',
-      naturvaegtgaet: 'Let eller tung? Gæt, hvilken der er tungest. Så prøver vi på vippen.',
-      naturvaegtorden: 'Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste.'
+      naturvaegt: 'Let eller tung? Tryk på den, du tror er tungest.'
     }
     
     const welcomeMessage = GAME_WELCOME_MESSAGES[gameType as keyof typeof GAME_WELCOME_MESSAGES]

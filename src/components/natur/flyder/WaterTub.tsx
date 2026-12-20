@@ -14,6 +14,7 @@
 import React from 'react'
 import { Box } from '@mui/material'
 import { ItemImg } from '../sort/NaturSortScreen'
+import { GardenBackdrop } from '../experiment/GardenBackdrop'
 import { ZoneHint } from '../sort/ZoneHint'
 import { OVER_RING, shakeSx } from '../sort/zoneFeedback'
 import { HANG_IN_MS, IMPACT_AT, TEST_MS, TEST_MS_REDUCED, hangPose, poseTop, type InkV, type Stage } from './waterGeometry'
@@ -106,6 +107,9 @@ export const WaterStage: React.FC<{
   const impact = TEST_MS * IMPACT_AT
   return (
     <Box data-tub data-stage sx={{ position: 'relative', width: `${w}px`, height: `${h}px`, m: 'auto' }}>
+      {/* The garden the tub stands in (shared with Let eller tung): the lawn meets the tub's foot. */}
+      <GardenBackdrop w={w} groundY={h - Math.max(10, h * 0.04)} />
+      <Box aria-hidden sx={{ position: 'absolute', left: '-2%', right: '-2%', top: `${h - 10}px`, height: '18px', borderRadius: '50%', background: 'rgba(60,90,40,0.28)', filter: 'blur(3px)' }} />
       {/* The clothesline: two wooden posts clamped to the tub's rim, a twisted rope slightly sagging
           between their knobs. All static: decoration that never moves never pulls the eye. */}
       {[0, 1].map((k) => (

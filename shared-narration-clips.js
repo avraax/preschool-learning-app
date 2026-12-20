@@ -65,12 +65,10 @@ export const WELCOME_TITLES = [
   'Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.',
   'Årstidstræet. Træk tingene hen til den årstid, de hører til.',
   'Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.',
-  // Natur PRD-03 intros (= GAME_WELCOME_MESSAGES naturflyder…naturvaegtorden; naturPhrases.test.ts pins both sides).
-  // Synker eller flyder? is one tap at every level since 2026-12-20, so it has one intro.
+  // Natur PRD-03 intros (= GAME_WELCOME_MESSAGES naturflyder/naturvaegt; naturPhrases.test.ts pins both sides).
+  // Both experiments are one tap at every level since 2026-12-20, so each has one intro.
   'Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet.',
-  'Let eller tung? Sæt tingene på vippen, og find den tunge.',
-  'Let eller tung? Gæt, hvilken der er tungest. Så prøver vi på vippen.',
-  'Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste.',
+  'Let eller tung? Tryk på den, du tror er tungest.',
 ]
 
 /**

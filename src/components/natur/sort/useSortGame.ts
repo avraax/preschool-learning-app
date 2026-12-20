@@ -284,6 +284,11 @@ export function useSortGame<T extends SortItem>(spec: SortGameSpec<T>) {
     markMiss: (itemId: string) => setState((st) => ({ ...st, misses: { ...st.misses, [itemId]: (st.misses[itemId] ?? 0) + 1 } })),
     /** PRD-03: select / clear the item a zone tap acts on. */
     select: (id: string | null) => setSelectedId(id),
+    /**
+     * PRD-03: a press the game takes on its OWN surface (Let eller tung's two sides): the child acted (so no
+     * late welcome lands over the experiment), and the line still speaking stops — its sounds come next.
+     */
+    act: () => { touch(); audio.cancelCurrentAudio() },
     /** PRD-03: send an item through the board's one resolve (a tap that means "this one goes there"). */
     moveTo: (itemId: string, zoneId: string) => moveRef.current?.(itemId, zoneId),
     say,

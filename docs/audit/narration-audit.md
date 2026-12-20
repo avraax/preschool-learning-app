@@ -3,9 +3,9 @@
 > AUTO-GENERATED (by the `/audit` harness via the dev-server, or `npm run audit:approve-all`).
 > Do not hand-edit — source of truth is `narration-audit.json`.
 
-Last updated: 2026-12-20T19:03:25.494Z
+Last updated: 2026-12-20T20:48:00.094Z
 
-**4957 OK · 1 wrong · 0 unaudited** (of 4958 clips)
+**4958 OK · 1 wrong · 0 unaudited** (of 4959 clips)
 
 ## Bogstaver
 
@@ -1212,6 +1212,7 @@ Last updated: 2026-12-20T19:03:25.494Z
 | ✅ | Kom så! Du er så tæt på! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Let eller tung? Gæt, hvilken der er tungest. Så prøver vi på vippen. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Let eller tung? Sæt tingene på vippen, og find den tunge. | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Let eller tung? Tryk på den, du tror er tungest. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lyt og Find | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lær Alfabetet | Bulk-approved (PRD-11 owner listen pass) |  |

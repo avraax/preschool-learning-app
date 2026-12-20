@@ -298,6 +298,38 @@ All of PRD-01 §4 still applies. Specific to these two:
 
 ## 10. Progress log (hand-off — newest first)
 
+### 2026-12-20 (night) — Let eller tung rebuilt as ONE tap per pair; both experiments in one garden
+
+**Decisions (owner, override §2.1/§3.2 for vægt):** the same principles as flyder's one-tap rebuild. Two
+objects sit on the seesaw; the child taps the side they think is heavier (either HALF of the stage is the
+target); the seesaw tips on ANY answer until its heavy end touches the ground; first the creak and the
+thunk, then the voice ("X er tungere end Y[, selvom den er mindre]."); the next pair comes by itself.
+Svær's three-object ordering is DROPPED (owner: yes) — Svær is now every pair ≥ 2× incl. the "big ≠ heavy"
+tricks (a trick in every 3); Let = pairs ≥ 30× apart, Normal = 3–30× (no overlap with Let).
+- **What held it level** went through three owner rounds in one evening: square blocks under the ends
+  ("weirdly placed"), slim posts under the seats ("these chunks get in the way of seeing the tip"), a pin
+  in the pivot (my own film: it read as a third object on the plank). Now nothing — the seesaw simply
+  waits level, as PEEP's playground seesaw does. Don't re-add a prop.
+- **The tip is physical**: the plank + objects turn as one group (nothing draggable any more) to the
+  CONTACT angle where the end meets the ground, ~15–20° (stand height tied to the plank: 0.16 × its
+  length — a taller stand tipped 24° in portrait). Real seesaws don't stop halfway; the old 7–18° by
+  log-ratio is gone (`tiltSide` keeps only the sign, pinned heavy-side-down).
+- **Visual review with research** (owner: "are you satisfied?" — no): sub-agent research (Fisher, Godwin &
+  Seltman 2014; Imuta & Scarf 2014; Kaminski & Sloutsky 2013; Tare et al. 2010; NN/G kids; PBS Kids sink-or-
+  float in a pool; PEEP Bunny Balance; Thinkrolls). Applied: a shared static `GardenBackdrop` (lawn to the
+  screen's edges, soft hills, a sandbox under the seesaw) — richness in the background, none on the judged
+  things; the red stand muted (it competed with the objects); a shorter plank so small objects aren't
+  lost; the seesaw sits low in portrait. Not applied (needs art): the seats are baked red/blue — research
+  says one colour so colour never hints; the owner's call whether to re-render the plank.
+- Film/scan bugs found and fixed on the way: a camel-cased data attribute (React warning); the voice 20 ms
+  before the thunk ended (now derived: `RESOLVE_MS` = tip start + contact + measured 550 ms thunk + 60);
+  the garden's lawn painted over flyder's FIRST answer button in portrait (stage drawn after it → zIndex);
+  block shadows left behind.
+- Lines: one intro ("Let eller tung? Tryk på den, du tror er tungest."), the question per pair, the pair
+  line. 80 clips pruned (old intros, step prompts, plinth words, trio lines, item names) — none spoken by
+  any other game (checked against every literal in src). Dead code removed: `experimentModel` (+ test), the
+  order steps, `plinth-orden.webp`.
+
 ### 2026-12-20 (latest) — Synker eller flyder? rebuilt as ONE tap per object (owner-approved design)
 
 **Decision (owner, overrides §2.1 / §4.3 for flyder):** the guess → drag into the tub → watch → shelve

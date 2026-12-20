@@ -44,26 +44,29 @@ Shown everywhere, no gate (owner, 2026-12-20). PRDs + hand-off logs:
 - **Hvor bor dyret?** — habitat cards, not a panorama; animals carry a compressed `WORLD_SCALE`.
 
 ## The experiments (PRD-03) — the SAME loop, extended, never copied
-- Steps that are not a verdict (guess, test, seat, compare) go through the loop's `intercept`/`itemTap`
-  BEFORE the one resolve; a placement after them IS the resolve (right shelf / tung plinth / step k
-  accepts). SortBoard's `placeOf` lets a draggable ride in a zone (the water, a seat); `moveTo` sends a
-  game-made placement through the SAME `move`. A wrong GUESS = surprise SFX + `markMiss`, no line.
-- **Synker eller flyder? is ONE tap** (owner 2026-12-20: fewer clicks, fewer phases): the object hangs
+- **Both are ONE tap** (owner 2026-12-20: fewer clicks, fewer phases): the tap is the GUESS, the
+  experiment runs on ANY answer (it is the lesson), then the GAME places the true answer through the one
+  resolve (`moveTo`, guarded by `intercept`); a wrong guess = `markMiss` first + the "Hov!" cue under
+  the same result line + one glow on the truth. Nothing draggable (`trayItems={false}`), no StepCue,
+  nothing spoken ON the tap: first the experiment's sounds, THEN the voice (guards measure the SFX files).
+  Levels differ only by content (pool / pair ratio band / tricks). Both stand in `experiment/GardenBackdrop`
+  (static lawn + hills, research: richness in the background only); zones drawn after it need `zIndex`.
+- **Synker eller flyder?**: the object hangs
   from a peg, a tap on flyder/synker drops it on ANY answer (the water is the lesson), the game places
   the TRUE answer via `moveTo`; nothing draggable (`trayItems={false}`). Calm: no StepCue, ≤ 4 resting
   objects, one glow (the true answer after a miss). Floaters ride as deep as their density (`sunk`).
   The peg clips each picture at its measured GRIP (`inkBox.ts` gripX/gripY), never its square's top.
   First the plop, THEN the voice: nothing is spoken on the tap (an echo sat on top of the splash).
-- A seesaw pair is ONE task: `done`, `firstTry` across both, `hintZones` (the plinth), `dealAll` (the
-  light object has no home). Svær comparing never scores. `natur03Game.test.ts` pins all of it.
+- **Let eller tung**: one pair = ONE task (`done`, `firstTry` across both, `dealAll`). A tap on either
+  HALF of the stage guesses; the plank + objects turn as one group to the CONTACT angle (the end meets the
+  ground, ~15–20°). Nothing holds it level visibly — blocks, posts and a pivot pin were each tried and
+  read as clutter or a third object. Let ≥ 30×, Normal 3–30×, Svær ≥ 2× incl. "big ≠ heavy" tricks.
 - **Physical truth is data with evidence**: `flyder.ts` material + density; `vaegt.ts` weight RANGES,
   a deal must be `robustlyHeavier`. Owner strikes → deletion + re-prebake, never hidden.
-- Tilt only the plank ART; riders follow `seatPoint` by left/top (heavy side DOWN, pinned). The water
-  is STILL at rest (a looping shimmer cost 25–72 ms/s recalc). XP pace measured: flyder 4, vaegt 5.
+- The water is STILL at rest (a looping shimmer cost 25–72 ms/s recalc). XP pace measured: flyder 4, vaegt 5.
 - WebKit probe limit: a SYNTHETIC drag starting at x≈77 lost its pointerup; trusted Playwright input
   lands it — check with `page.mouse` before calling it an app bug.
-- UI/UX research (PRD-03 §10): answer cards never look like the test area; a hit says the CAUSE; ONE
-  spoken step at a time + the shared one-shot `StepCue` (every option, never the answer, never a loop).
+- UI/UX research (PRD-03 §10): a hit says the CAUSE; a wrong guess is a curious "Hov!", never an error.
 
 ## Motion — film it (WebKit screenshots every ~80 ms) before calling it natural
 - Things REST by their measured ink (`experiment/inkBox.ts`, `scripts/measure-natur-ink.mjs`), never

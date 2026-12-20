@@ -75,9 +75,9 @@ test('EVERY hint line is already prebaked — a hint never reaches live Azure', 
   // Fyld Båden's 100 left with the game (2026-12-19).
   // Natur PRD-02: + 30 for Sorter affaldet (one why line per waste item), + 28 for Årstidstræet,
   // + 43 for Fra æg til frø (every stage's neighbour line in every level shape, 5 cycles).
-  // + 20: Synker eller flyder?'s why line per object; + 163: Let eller tung's pair + order lines over every
-  // robust pair/chain (Natur PRD-03).
-  assert.equal(checked, 35 + 59 + 100 + 218 + 74 + 74 + 29 + 22 + 30 + 28 + 43 + 20 + 163, `checked ${checked} hint lines`)
+  // + 20: Synker eller flyder?'s why line per object; + 61: Let eller tung's pair line over every robust
+  // pair (Natur PRD-03; was 163 with Svær's order lines, gone in the one-tap rebuild 2026-12-20).
+  assert.equal(checked, 35 + 59 + 100 + 218 + 74 + 74 + 29 + 22 + 30 + 28 + 43 + 20 + 61, `checked ${checked} hint lines`)
 })
 
 test('the lines are the SAME builders the app speaks, not lookalikes', () => {

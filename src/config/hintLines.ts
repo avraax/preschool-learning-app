@@ -32,7 +32,7 @@ import { LIFE_CYCLES, type CycleShape, type LifeCycle, type Stage } from './natu
 import { SEASON_ITEMS, type SeasonItem } from './natur/seasons.ts'
 import { WASTE_ITEMS, type WasteItem } from './natur/affald.ts'
 import { FLYDER_ITEMS, type FlyderItem } from './natur/flyder.ts'
-import { flyderWhyLine, vaegtPairLine, vaegtTrioWhyLine } from './natur/naturPhrases.ts'
+import { flyderWhyLine, vaegtPairLine } from './natur/naturPhrases.ts'
 import { VAEGT_ITEMS, robustlyHeavier, type VaegtItem } from './natur/vaegt.ts'
 
 /** Which voice speaks a hint — Danish narration, or the en-US voice for the English section. */
@@ -123,19 +123,14 @@ export const naturLivetHintLine = (c: LifeCycle, list: readonly Stage[], i: numb
 export const naturFlyderHintLine = (i: FlyderItem): string => flyderWhyLine(i)
 
 /**
- * Let eller tung (Natur PRD-03 §2.1): a PAIR (lightest first) → "Stenen er tungere end ballonen[, selvom den
- * er mindre]." whichever object was moved; a TRIO → where object `k` belongs and why (the middle one names
- * both neighbours), while its step glows.
+ * Let eller tung (one tap per pair, 2026-12-20): a PAIR (lightest first) → "Stenen er tungere end ballonen[,
+ * selvom den er mindre]." — the same sentence the result says.
  */
-export const naturVaegtHintLine = (set: readonly VaegtItem[], k: number): string =>
-  set.length === 2 ? vaegtPairLine(set[1], set[0]) : vaegtTrioWhyLine(set, k)
-/** Every line it can speak: a superset over every robust pair and every robust chain of three. */
+export const naturVaegtHintLine = (pair: readonly VaegtItem[]): string => vaegtPairLine(pair[1], pair[0])
+/** Every line it can speak: a superset over every robust pair. */
 const vaegtHintLines = (): string[] => {
   const out: string[] = []
-  for (const h of VAEGT_ITEMS) for (const l of VAEGT_ITEMS) if (robustlyHeavier(h, l)) out.push(naturVaegtHintLine([l, h], 0))
-  for (const m of VAEGT_ITEMS)
-    for (const l of VAEGT_ITEMS)
-      for (const h of VAEGT_ITEMS) if (robustlyHeavier(m, l) && robustlyHeavier(h, m)) for (const k of [0, 1, 2]) out.push(naturVaegtHintLine([l, m, h], k))
+  for (const h of VAEGT_ITEMS) for (const l of VAEGT_ITEMS) if (robustlyHeavier(h, l)) out.push(naturVaegtHintLine([l, h]))
   return [...new Set(out)]
 }
 

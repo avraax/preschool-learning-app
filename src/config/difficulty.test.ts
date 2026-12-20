@@ -670,16 +670,16 @@ test('NATUR_AFFALD / NATUR_AARSTID / NATUR_LIVET: the PRD\'s levels, pinned, eve
 test('NATUR_FLYDER / NATUR_VAEGT: the PRD\'s levels, pinned, and every level deals by sampling', async () => {
   const { NATUR_FLYDER, NATUR_VAEGT } = await import('./difficulty.ts')
   const { EASY_FLYDER_IDS, FLYDER_TASKS, flyderPool, nextFlyderItem } = await import('./natur/flyder.ts')
-  const { VAEGT_TASKS, dealablePairs, dealableTrios, isTrickPair, isTrickTrio, nextVaegtSet } = await import('./natur/vaegt.ts')
+  const { VAEGT_TASKS, dealablePairs, isTrickPair, isTrickSet, nextVaegtSet } = await import('./natur/vaegt.ts')
   assert.deepEqual(NATUR_FLYDER, {
     let: { pool: 'easy' },
     normal: { pool: 'plain' },
     svaer: { pool: 'plain+trick' },
   })
   assert.deepEqual(NATUR_VAEGT, {
-    let: { mode: 'pair', tricks: false, minRatio: 3 },
-    normal: { mode: 'pair-guess', tricks: false, minRatio: 3 },
-    svaer: { mode: 'trio', tricks: true, minRatio: 2 },
+    let: { minRatio: 30, maxRatio: Infinity, tricks: false },
+    normal: { minRatio: 3, maxRatio: 30, tricks: false },
+    svaer: { minRatio: 2, maxRatio: Infinity, tricks: true },
   })
   // XP never depends on the level: ONE constant per game (§5).
   // Measured in W4 (flyder.ts / vaegt.ts carry the numbers).
@@ -696,18 +696,19 @@ test('NATUR_FLYDER / NATUR_VAEGT: the PRD\'s levels, pinned, and every level dea
     // Every level is the same one-tap act, so the POOLS must differ (a level that deals the same is dead).
     if (level === 'let') assert.ok(pool.length < flyderPool('plain').length && pool.every((x) => EASY_FLYDER_IDS.includes(x.id)), 'flyder let: only the easy objects')
   }
+  // Every level is the same one-tap act, so the PAIRS must differ: Let only extreme ones, Normal only
+  // closer ones (no overlap), Svær deals the "big ≠ heavy" tricks; every pair is robust.
+  const ratio = ([l, h]: readonly [{ grams: number }, { grams: number }]) => h.grams / l.grams
   for (const [level, t] of Object.entries(NATUR_VAEGT)) {
+    const pairs = dealablePairs(t.minRatio, t.tricks, t.maxRatio)
+    assert.ok(pairs.length >= 10, `vaegt ${level}: only ${pairs.length} pairs`)
     const hist: string[] = []
-    if (t.mode === 'trio') {
-      const trios = dealableTrios(t.minRatio)
-      assert.ok(trios.length >= VAEGT_TASKS, `vaegt ${level}`)
-      const dealt = Array.from({ length: 30 }, () => { const s = nextVaegtSet(trios, hist, Math.random, { tricks: t.tricks }); hist.push(s.map((i) => i.id).sort().join('+')); return s })
-      assert.ok(dealt.some(isTrickTrio), `vaegt ${level}: no trick trio dealt`)
-    } else {
-      const pairs = dealablePairs(t.minRatio)
-      assert.ok(pairs.length >= VAEGT_TASKS, `vaegt ${level}`)
-      const dealt = Array.from({ length: 30 }, () => { const s = nextVaegtSet(pairs, hist); hist.push(s.map((i) => i.id).sort().join('+')); return s })
-      assert.ok(dealt.every(([light, heavy]) => !isTrickPair(heavy, light)), `vaegt ${level}: a trick at ${level}`)
-    }
+    const dealt = Array.from({ length: 40 }, () => { const s = nextVaegtSet(pairs, hist, Math.random, { tricks: t.tricks }); hist.push(s.map((i) => i.id).sort().join('+')); return s })
+    assert.ok(dealt.every((p) => ratio(p) >= t.minRatio && ratio(p) < t.maxRatio), `vaegt ${level}: a pair outside its ratio band`)
+    assert.equal(dealt.some(isTrickSet), t.tricks, `vaegt ${level}: tricks only at Svær`)
+    if (!t.tricks) assert.ok(dealt.every(([light, heavy]) => !isTrickPair(heavy, light)), `vaegt ${level}: a trick at ${level}`)
   }
+  const keys = (l: string) => new Set(dealablePairs(NATUR_VAEGT[l as 'let'].minRatio, NATUR_VAEGT[l as 'let'].tricks, NATUR_VAEGT[l as 'let'].maxRatio).map((p) => p.map((i) => i.id).join('<')))
+  const [letK, normalK] = [keys('let'), keys('normal')]
+  assert.ok([...letK].every((k) => !normalK.has(k)), 'vaegt: Let and Normal deal different pairs')
 })

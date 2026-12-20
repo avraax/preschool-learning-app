@@ -17,8 +17,8 @@ test('Let eller tung: one WebP per object, no orphan', () => {
   assert.deepEqual(stems('../../assets/games/natur/vaegt/'), VAEGT_ITEMS.map((i) => i.id).sort())
 })
 
-test('the seesaw in two parts, the two plinths, and both game icons', () => {
-  assert.deepEqual(stems('../../assets/games/natur/forsoeg/'), ['plinth-orden', 'plinth-tung', 'vippe-planke', 'vippe-stativ'])
+test('the seesaw in two parts, and both game icons', () => {
+  assert.deepEqual(stems('../../assets/games/natur/forsoeg/'), ['vippe-planke', 'vippe-stativ'])
   for (const id of ['natur.flyder', 'natur.vaegt']) {
     assert.ok(existsSync(new URL(`../../assets/themes/icons/games/${id}.webp`, import.meta.url)), `${id} icon`)
   }

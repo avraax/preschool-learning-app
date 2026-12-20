@@ -211,9 +211,11 @@ const SynkerFlyderGame: React.FC = () => {
         justifyContent: 'center',
         alignContent: 'center',
         gap: `${L.gap}px`,
-        '& > :nth-of-type(1)': { gridArea: 'f' },
-        '& > :nth-of-type(2)': { gridArea: 'k' },
-        '& > :nth-of-type(3)': { gridArea: 's' },
+        // The buttons sit ABOVE the stage: its garden bleeds out to the screen's edges, and the first button
+        // comes before it in the DOM (film 2026-12-20: the lawn painted over "flyder" in portrait).
+        '& > :nth-of-type(1)': { gridArea: 'f', zIndex: 1 },
+        '& > :nth-of-type(2)': { gridArea: 'k', zIndex: 0 },
+        '& > :nth-of-type(3)': { gridArea: 's', zIndex: 1 },
       }}
       ariaNames="Flyder · Vandet · Synker"
       renderZone={(zone, { over, shake }) => {

@@ -69,56 +69,39 @@ export const isTrickPair = (heavy: VaegtItem, light: VaegtItem): boolean => heav
 /** Heavier first. Typical weights never tie among dealable pairs (`robustlyHeavier` is strict). */
 export const byWeight = (a: VaegtItem, b: VaegtItem): [VaegtItem, VaegtItem] => (a.grams >= b.grams ? [a, b] : [b, a])
 
-/** Let/Normal: a pair whose typical weights differ ≥ `minRatio`, robustly, with the bigger one heavier. */
-export const pairDealable = (a: VaegtItem, b: VaegtItem, minRatio: number): boolean => {
+/**
+ * A pair whose typical weights differ ≥ `minRatio`, robustly (every real heavy one outweighs every real light
+ * one). Without `tricks` the bigger one is the heavier (Let, Normal); Svær lets the smaller one be the
+ * heavier — "big ≠ heavy" (one-tap rebuild 2026-12-20: Svær's three-object ordering became trick pairs).
+ */
+export const pairDealable = (a: VaegtItem, b: VaegtItem, minRatio: number, tricks = false, maxRatio = Infinity): boolean => {
   const [heavy, light] = byWeight(a, b)
-  return heavy.grams / light.grams >= minRatio && robustlyHeavier(heavy, light) && !isTrickPair(heavy, light)
+  const r = heavy.grams / light.grams
+  return r >= minRatio && r < maxRatio && robustlyHeavier(heavy, light) && (tricks || !isTrickPair(heavy, light))
 }
 
-/** Every Let/Normal pair, lighter first. */
-export const dealablePairs = (minRatio: number): Array<[VaegtItem, VaegtItem]> => {
+/** Every pair a level can deal, lighter first. */
+export const dealablePairs = (minRatio: number, tricks = false, maxRatio = Infinity): Array<[VaegtItem, VaegtItem]> => {
   const out: Array<[VaegtItem, VaegtItem]> = []
   for (let i = 0; i < VAEGT_ITEMS.length; i++)
     for (let j = i + 1; j < VAEGT_ITEMS.length; j++)
-      if (pairDealable(VAEGT_ITEMS[i], VAEGT_ITEMS[j], minRatio)) out.push(byWeight(VAEGT_ITEMS[i], VAEGT_ITEMS[j]).reverse() as [VaegtItem, VaegtItem])
+      if (pairDealable(VAEGT_ITEMS[i], VAEGT_ITEMS[j], minRatio, tricks, maxRatio)) out.push(byWeight(VAEGT_ITEMS[i], VAEGT_ITEMS[j]).reverse() as [VaegtItem, VaegtItem])
   return out
 }
 
-/** Svær: a trio, lightest first, whose NEIGHBOURS differ ≥ `minRatio` and robustly. */
-export const trioDealable = (trio: readonly VaegtItem[], minRatio: number): boolean => {
-  const s = [...trio].sort((a, b) => a.grams - b.grams)
-  for (let k = 1; k < s.length; k++) {
-    if (s[k].grams / s[k - 1].grams < minRatio || !robustlyHeavier(s[k], s[k - 1])) return false
-  }
-  return true
-}
+/** A set holds a trick when some lighter object in it is BIGGER than a heavier one. */
+export const isTrickSet = (set: readonly VaegtItem[]): boolean =>
+  set.some((a) => set.some((b) => a.grams > b.grams && isTrickPair(a, b)))
 
-/** A trio holds a trick when some lighter object in it is BIGGER than a heavier one. */
-export const isTrickTrio = (trio: readonly VaegtItem[]): boolean =>
-  trio.some((a) => trio.some((b) => a.grams > b.grams && isTrickPair(a, b)))
-
-/** Every Svær trio, lightest first. */
-export const dealableTrios = (minRatio: number): VaegtItem[][] => {
-  const out: VaegtItem[][] = []
-  const n = VAEGT_ITEMS.length
-  for (let i = 0; i < n; i++)
-    for (let j = i + 1; j < n; j++)
-      for (let k = j + 1; k < n; k++) {
-        const t = [VAEGT_ITEMS[i], VAEGT_ITEMS[j], VAEGT_ITEMS[k]].sort((a, b) => a.grams - b.grams)
-        if (trioDealable(t, minRatio)) out.push(t)
-      }
-  return out
-}
-
-/** At Svær, a trick trio at least once in this many trios (§3.2: "at least 1 in 3"). */
-export const TRICK_TRIO_EVERY = 3
+/** At Svær, a trick pair at least once in this many pairs. */
+export const TRICK_EVERY = 3
 
 const keyOf = (set: readonly VaegtItem[]): string => set.map((i) => i.id).sort().join('+')
 
 /**
- * The next pair/trio, given the previous ones (newest last, as `keyOf` strings). Pure.
- *   • never the same set back-to-back;
- *   • with `tricks`, a trick set when the last `TRICK_TRIO_EVERY − 1` had none.
+ * The next pair, given the previous ones (newest last, as `keyOf` strings). Pure.
+ *   • never the same pair back-to-back;
+ *   • with `tricks`, a trick pair when the last `TRICK_EVERY − 1` had none.
  */
 export function nextVaegtSet<T extends readonly VaegtItem[]>(
   sets: readonly T[],
@@ -127,43 +110,30 @@ export function nextVaegtSet<T extends readonly VaegtItem[]>(
   opts: { tricks?: boolean } = {},
 ): T {
   const last = history[history.length - 1]
-  const recent = history.slice(-(TRICK_TRIO_EVERY - 1)).map((k) => sets.find((s) => keyOf(s) === k))
+  const recent = history.slice(-(TRICK_EVERY - 1)).map((k) => sets.find((s) => keyOf(s) === k))
   const needTrick =
-    !!opts.tricks && recent.length === TRICK_TRIO_EVERY - 1 && recent.every((s) => !!s && !isTrickTrio(s))
-  const options = sets.filter((s) => keyOf(s) !== last && (!needTrick || isTrickTrio(s)))
-  if (!options.length) throw new Error('vaegt: no set satisfies the dealing rules')
+    !!opts.tricks && recent.length === TRICK_EVERY - 1 && recent.every((s) => !!s && !isTrickSet(s))
+  const options = sets.filter((s) => keyOf(s) !== last && (!needTrick || isTrickSet(s)))
+  if (!options.length) throw new Error('vaegt: no pair satisfies the dealing rules')
   return options[Math.floor(rnd() * options.length)]
 }
 export const vaegtSetKey = keyOf
 
-// ── The seesaw (§2.1: "the angle comes from the log of the weight ratio, clamped to ±18°") ────────────
-
-export const TILT_MAX_DEG = 18
-/** Even the closest dealable pair (2×) must visibly tip. */
-export const TILT_MIN_DEG = 7
-const TILT_PER_LN = 4.5
-
 /**
- * The plank's angle in degrees for these loads, in CSS terms: POSITIVE = clockwise = the RIGHT side
- * goes DOWN. sign(angle) = sign(ln(right / left)) for every pair (`vaegt.test.ts` pins it), magnitude
- * grows with |ln ratio| from `TILT_MIN_DEG`, clamped at `TILT_MAX_DEG`. An empty or equal seesaw is level.
+ * Which end goes DOWN, in CSS terms: +1 = the right side (clockwise), −1 the left, 0 level. A real seesaw
+ * doesn't stop halfway — it tips until its heavy end touches the ground (`seesawGeometry` → contactDeg),
+ * so only the SIGN comes from the data (`vaegt.test.ts` pins it: the heavy side goes down).
  */
-export function seesawTilt(leftGrams: number, rightGrams: number): number {
-  if (leftGrams <= 0 && rightGrams <= 0) return 0
+export function tiltSide(leftGrams: number, rightGrams: number): -1 | 0 | 1 {
   if (leftGrams === rightGrams) return 0
-  if (leftGrams <= 0) return TILT_MAX_DEG
-  if (rightGrams <= 0) return -TILT_MAX_DEG
-  const ln = Math.log(rightGrams / leftGrams)
-  const mag = Math.min(TILT_MAX_DEG, TILT_MIN_DEG + TILT_PER_LN * Math.abs(ln))
-  return Math.sign(ln) * mag
+  return rightGrams > leftGrams ? 1 : -1
 }
 
 /**
- * XP pace (PRD-01 §2.5, §2.1): a pair resolved = one task (Let, Normal); each correctly filled order
- * slot = one task (Svær). ONE constant at every level. MEASURED 2026-12-20 after the redesign (same method
- * as FLYDER_TASKS): a task takes 13.5 s (Let: seat, seat, pick) / 7.4 s (Normal: one guess) / 8.7 s (Svær,
- * per step) against the quiz's 4.87 s. 5 → 9 XP per task: Normal −1%, Svær −16%, Let −45%. At 4 Normal
- * ran +21% — faster than a quiz, which the owner's D8 rules out. Let (three moves per pair) stays slow.
+ * XP pace (PRD-01 §2.5): one pair = one task, ONE constant at every level. RE-MEASURED 2026-12-20 after the
+ * one-tap rebuild (rung 1, Chrome + audio, 2.5 s think before every tap, all first-try, ceremonies
+ * excluded, timed to the next pair level again): 6.88 / 6.93 / 7.14 s per pair (Let / Normal / Svær) at 9 XP
+ * per pair → 78.5 / 77.9 / 75.6 XP/min against the quiz's 73.9 — +6% / +5% / +2%, inside ±15%. Unchanged.
  */
 export const VAEGT_TASKS = 5
 

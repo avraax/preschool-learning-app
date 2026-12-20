@@ -189,16 +189,11 @@ test('PRD-03: exact lines — flyder (plain, size trick, et-word) and vægt (pai
   assert.equal(p.flyderWhyLine(f('aeg')), 'Ægget synker. Det er tungt for sin størrelse.')
   assert.equal(p.shelfNameLine('flyder'), 'Flyder')
   assert.equal(p.shelfNameLine('synker'), 'Synker')
-  assert.equal(p.vaegtNameLine(v('fjer')), 'En fjer')
   assert.equal(p.vaegtPairLine(v('bowlingkugle'), v('fjer')), 'Bowlingkuglen er tungere end fjeren.')
   assert.equal(p.vaegtPairLine(v('lillesten'), v('ballon')), 'Den lille sten er tungere end ballonen, selvom den er mindre.')
   assert.equal(p.vaegtPairLine(v('aeble'), v('ballon')), 'Æblet er tungere end ballonen, selvom det er mindre.')
-  const trio = [v('fjer'), v('bog'), v('mursten')]
-  assert.equal(p.vaegtTrioWhyLine(trio, 0), 'Fjeren er lettest.')
-  assert.equal(p.vaegtTrioWhyLine(trio, 1), 'Bogen er tungere end fjeren, men lettere end murstenen.')
-  assert.equal(p.vaegtTrioWhyLine(trio, 2), 'Murstenen er tungest.')
-  assert.equal(p.vaegtSlotLine(v('bog'), 1, 3), 'Bogen er i midten.')
-  assert.deepEqual([p.TUNG_PLINTH_LINE, ...p.ORDER_PLINTH_LINES], ['Tung', 'Lettest', 'I midten', 'Tungest'])
+  assert.equal(p.VAEGT_GUESS_LINE, 'Hvilken er tungest? Gæt!')
+  assert.equal(p.LET_TUNG_INTRO, 'Let eller tung? Tryk på den, du tror er tungest.')
 })
 
 test('PRD-03: no question names its answer; no flyder line says "svamp"', async () => {
@@ -216,23 +211,17 @@ test('PRD-03: no question names its answer; no flyder line says "svamp"', async 
 test('PRD-03: every line the experiments can speak at every level is enumerated and prebaked', async () => {
   const p = await import('./naturPhrases.ts')
   const { FLYDER_ITEMS, SHELVES, flyderPool } = await import('./flyder.ts')
-  const { dealablePairs, dealableTrios } = await import('./vaegt.ts')
+  const { dealablePairs } = await import('./vaegt.ts')
   const { NATUR_FLYDER, NATUR_VAEGT, LEVELS } = await import('../difficulty.ts')
   const { collectNarrationClips, WELCOME_TITLES } = await import('../../../shared-narration-clips.js')
   const clips = collectNarrationClips() as Array<{ text: string; key: string }>
   const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
   // The step prompts (UI/UX redesign) — built from the builders the games call, not the enumerator's list.
-  const spoken: string[] = [...SHELVES.map(p.shelfNameLine), p.TUNG_PLINTH_LINE, ...p.ORDER_PLINTH_LINES,
-    p.VAEGT_SEAT_LINE, p.VAEGT_GUESS_LINE, p.VAEGT_PICK_LINE, p.VAEGT_SURPRISE_LINE]
+  const spoken: string[] = [...SHELVES.map(p.shelfNameLine), p.VAEGT_GUESS_LINE]
   for (const level of LEVELS) {
     for (const i of flyderPool(NATUR_FLYDER[level].pool)) spoken.push(p.flyderNameLine(i), p.flyderQuestionLine(i), p.flyderHomeLine(i), p.flyderWhyLine(i))
     const t = NATUR_VAEGT[level]
-    if (t.mode === 'trio') {
-      for (const trio of dealableTrios(t.minRatio)) {
-        trio.forEach((x, k) => spoken.push(p.vaegtNameLine(x), p.vaegtSlotLine(x, k, 3), p.vaegtTrioWhyLine(trio, k)))
-        for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) spoken.push(p.vaegtPairLine(trio[b], trio[a]))
-      }
-    } else for (const [light, heavy] of dealablePairs(t.minRatio)) spoken.push(p.vaegtNameLine(light), p.vaegtNameLine(heavy), p.vaegtPairLine(heavy, light))
+    for (const [light, heavy] of dealablePairs(t.minRatio, t.tricks, t.maxRatio)) spoken.push(p.vaegtPairLine(heavy, light))
   }
   assert.ok(FLYDER_ITEMS.every((i) => spoken.includes(p.flyderWhyLine(i))), 'every object is reachable at some level')
   const missing = [...new Set(spoken)].filter((line) => {

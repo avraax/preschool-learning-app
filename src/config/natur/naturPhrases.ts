@@ -145,19 +145,13 @@ export const LET_TUNG_TITLE = 'Let eller tung'
 
 /** Every level (`GAME_WELCOME_MESSAGES.naturflyder`): tap a guess, and the object falls in. */
 export const SYNKER_FLYDER_INTRO = 'Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet.'
-/** Let (`naturvaegt`). */
-export const LET_TUNG_INTRO = 'Let eller tung? Sæt tingene på vippen, og find den tunge.'
-/** Normal (`naturvaegtgaet`). */
-export const LET_TUNG_GUESS_INTRO = 'Let eller tung? Gæt, hvilken der er tungest. Så prøver vi på vippen.'
-/** Svær (`naturvaegtorden`). */
-export const LET_TUNG_ORDER_INTRO = 'Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste.'
+/** Every level (`naturvaegt`): one tap on the side you think is heavier (one-tap rebuild 2026-12-20). */
+export const LET_TUNG_INTRO = 'Let eller tung? Tryk på den, du tror er tungest.'
 
 /** Every PRD-03 intro, keyed by its `GAME_WELCOME_MESSAGES` key (pinned on both sides by the test). */
 export const NATUR03_WELCOMES: Readonly<Record<string, string>> = {
   naturflyder: SYNKER_FLYDER_INTRO,
   naturvaegt: LET_TUNG_INTRO,
-  naturvaegtgaet: LET_TUNG_GUESS_INTRO,
-  naturvaegtorden: LET_TUNG_ORDER_INTRO,
 }
 
 const pron = (x: { article: 'en' | 'et' }): string => (x.article === 'et' ? 'det' : 'den')
@@ -184,63 +178,32 @@ export const flyderWhyLine = (i: FlyderItem): string => {
 /** "Flyder" / "Synker" — an answer button, said on the press (the child hears what they chose). */
 export const shelfNameLine = (s: Shelf): string => (s === 'flyder' ? 'Flyder' : 'Synker')
 
-// Let eller tung
-/** "En fjer" — said when an object is put on the seesaw or picked at Svær. */
-export const vaegtNameLine = (i: VaegtItem): string => cap(i.name)
+// Let eller tung (one tap per pair, 2026-12-20)
 /**
  * "Stenen er tungere end ballonen." When the heavy one is the SMALLER one, the same sentence goes on:
  * "…, selvom den er mindre." (§2.1 — one sentence rather than the PRD's separate "Selvom den er mindre.",
- * which is a fragment read on its own.)
+ * which is a fragment read on its own.) The result line, after the seesaw has tipped.
  */
 export const vaegtPairLine = (heavy: VaegtItem, light: VaegtItem): string =>
   `${heavy.definite} er tungere end ${lower(light.definite)}${isTrickPair(heavy, light) ? `, selvom ${pron(heavy)} er mindre` : ''}.`
-/** Svær's plinths, lightest first: the hit line for the object that lands there. */
-export const vaegtSlotLine = (i: VaegtItem, slot: number, of: number): string =>
-  slot === 0 ? `${i.definite} er lettest.` : slot === of - 1 ? `${i.definite} er tungest.` : `${i.definite} er i midten.`
-/** Svær's 2nd miss: where it belongs and why — the middle one names both neighbours. */
-export const vaegtTrioWhyLine = (trio: readonly VaegtItem[], slot: number): string => {
-  const i = trio[slot]
-  if (slot === 0 || slot === trio.length - 1) return vaegtSlotLine(i, slot, trio.length)
-  return `${i.definite} er tungere end ${lower(trio[slot - 1].definite)}, men lettere end ${lower(trio[slot + 1].definite)}.`
-}
-// ── The step prompts (UI/UX research, 2026-12-20: speak ONE step at a time, each with a visual cue —
-// Gathercole 2008; a wrong prediction is a curious "huh, look!", never an error — Theobald & Brod) ──
-/** Let: a new pair. */
-export const VAEGT_SEAT_LINE = 'Sæt tingene på vippen.'
-/** Normal: a new pair — the guess. */
+/** A new pair: the question (every pair but the first, whose question is the arrival intro's). */
 export const VAEGT_GUESS_LINE = 'Hvilken er tungest? Gæt!'
-/** Let, after the test: read the tilt aloud (children do not read it unaided), then the question. */
-export const VAEGT_PICK_LINE = 'Den tunge side går ned. Hvilken er tungest?'
-/** Normal, a wrong guess revealed. */
-export const VAEGT_SURPRISE_LINE = 'Hov! Den tunge side går ned.'
-export const NATUR03_STEP_LINES: readonly string[] = [
-  VAEGT_SEAT_LINE, VAEGT_GUESS_LINE, VAEGT_PICK_LINE, VAEGT_SURPRISE_LINE,
-]
-
-/** The plinths' words: "Tung" (Let/Normal), then Svær's three, lightest first. */
-export const TUNG_PLINTH_LINE = 'Tung'
-export const ORDER_PLINTH_LINES: readonly string[] = ['Lettest', 'I midten', 'Tungest']
+export const NATUR03_STEP_LINES: readonly string[] = [VAEGT_GUESS_LINE]
 
 /**
  * Every PRD-03 line, for the enumerator. Let eller tung is enumerated over a SUPERSET of what any level
- * can deal: every robust pair (both orders of speech are the same sentence) and every robust chain of
- * three — so a level-table change can never outrun the baked set.
+ * can deal — every robust pair (both orders of speech are the same sentence) — so a level-table change can
+ * never outrun the baked set.
  */
 export const allNatur03Lines = (): string[] => {
   const robustPairs: Array<[VaegtItem, VaegtItem]> = []
   for (const h of VAEGT_ITEMS) for (const l of VAEGT_ITEMS) if (robustlyHeavier(h, l)) robustPairs.push([h, l])
-  const chains: VaegtItem[][] = []
-  for (const [m, l] of robustPairs) for (const h of VAEGT_ITEMS) if (robustlyHeavier(h, m)) chains.push([l, m, h])
   return [
     ...Object.values(NATUR03_WELCOMES),
     ...NATUR03_STEP_LINES,
     ...SHELVES.map(shelfNameLine),
     ...FLYDER_ITEMS.flatMap((i) => [flyderNameLine(i), flyderQuestionLine(i), flyderHomeLine(i), flyderWhyLine(i)]),
-    TUNG_PLINTH_LINE,
-    ...ORDER_PLINTH_LINES,
-    ...VAEGT_ITEMS.flatMap((i) => [vaegtNameLine(i), vaegtSlotLine(i, 0, 3), vaegtSlotLine(i, 1, 3), vaegtSlotLine(i, 2, 3)]),
     ...robustPairs.map(([h, l]) => vaegtPairLine(h, l)),
-    ...chains.map((t) => vaegtTrioWhyLine(t, 1)),
   ]
 }
 

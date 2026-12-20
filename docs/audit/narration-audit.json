@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T19:03:25.494Z",
+  "updatedAt": "2026-12-20T20:48:00.094Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -39664,6 +39664,14 @@
       "text": "Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet.",
       "group": "phrases",
       "updatedAt": 1797793405491
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Let eller tung? Tryk på den, du tror er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Let eller tung? Tryk på den, du tror er tungest.",
+      "group": "phrases",
+      "updatedAt": 1797799680092
     }
   }
 }

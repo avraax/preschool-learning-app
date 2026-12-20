@@ -37,5 +37,5 @@ const forsoeg = import.meta.glob('./forsoeg/*.webp', { eager: true, query: '?url
 export const naturFlyderArt: Record<string, string> = byStem(flyder)
 /** vægt object id → WebP URL */
 export const naturVaegtArt: Record<string, string> = byStem(vaegt)
-/** vippe-planke, vippe-stativ, plinth-tung, plinth-orden → WebP URL */
+/** vippe-planke, vippe-stativ → WebP URL */
 export const naturForsoegArt: Record<string, string> = byStem(forsoeg)

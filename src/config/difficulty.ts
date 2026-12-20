@@ -699,21 +699,21 @@ export const NATUR_FLYDER: Record<DifficultyLevel, NaturFlyderTuning> = {
 }
 
 /**
- * Let eller tung (`natur.vaegt`, Natur PRD-03 F2, §2.1, §3.2). Let: seat two things, watch, pick the
- * heavy one. Normal: guess the heavy one first. Svær: three things in order, compared freely on the
- * seesaw, with "big ≠ heavy" tricks. `minRatio` is the typical-weight ratio a pair (Let/Normal) or two
- * NEIGHBOURS (Svær) must reach; every deal is also robust against real objects (`robustlyHeavier`). A
- * pair is one task, each order slot one task — a trio takes about three pairs' time (`VAEGT_TASKS`).
+ * Let eller tung (`natur.vaegt`, Natur PRD-03 F2; one-tap rebuild 2026-12-20, owner-approved). Every level
+ * is the same act — tap the side you think is heavier, the seesaw tips — so a level differs by its PAIRS:
+ * Let the extreme ones (≥ 30× apart: a feather against a book), Normal the closer ones (3–30×), Svær every
+ * pair ≥ 2× INCLUDING the "big ≠ heavy" tricks (a trick in every 3). Every deal is robust against real
+ * objects (`robustlyHeavier`). One pair = one task (`VAEGT_TASKS`). Audit by sampling `nextVaegtSet`.
  */
 export interface NaturVaegtTuning {
-  mode: 'pair' | 'pair-guess' | 'trio'
-  tricks: boolean
   minRatio: number
+  maxRatio: number
+  tricks: boolean
 }
 export const NATUR_VAEGT: Record<DifficultyLevel, NaturVaegtTuning> = {
-  let: { mode: 'pair', tricks: false, minRatio: 3 },
-  normal: { mode: 'pair-guess', tricks: false, minRatio: 3 },
-  svaer: { mode: 'trio', tricks: true, minRatio: 2 },
+  let: { minRatio: 30, maxRatio: Infinity, tricks: false },
+  normal: { minRatio: 3, maxRatio: 30, tricks: false },
+  svaer: { minRatio: 2, maxRatio: Infinity, tricks: true },
 }
 
 // ================================================================================================
