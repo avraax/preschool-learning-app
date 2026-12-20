@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T16:26:22.361Z",
+  "updatedAt": "2026-12-20T19:03:25.494Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -39656,6 +39656,14 @@
       "text": "Hov! Den tunge side går ned.",
       "group": "natur",
       "updatedAt": 1797780002313
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet.",
+      "group": "phrases",
+      "updatedAt": 1797793405491
     }
   }
 }

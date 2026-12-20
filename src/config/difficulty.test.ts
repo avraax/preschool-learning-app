@@ -669,12 +669,12 @@ test('NATUR_AFFALD / NATUR_AARSTID / NATUR_LIVET: the PRD\'s levels, pinned, eve
 // SAMPLING its dealer (a table that reads right can still deal nothing playable).
 test('NATUR_FLYDER / NATUR_VAEGT: the PRD\'s levels, pinned, and every level deals by sampling', async () => {
   const { NATUR_FLYDER, NATUR_VAEGT } = await import('./difficulty.ts')
-  const { FLYDER_TASKS, flyderPool, nextFlyderItem } = await import('./natur/flyder.ts')
+  const { EASY_FLYDER_IDS, FLYDER_TASKS, flyderPool, nextFlyderItem } = await import('./natur/flyder.ts')
   const { VAEGT_TASKS, dealablePairs, dealableTrios, isTrickPair, isTrickTrio, nextVaegtSet } = await import('./natur/vaegt.ts')
   assert.deepEqual(NATUR_FLYDER, {
-    let: { guessFirst: false, pool: 'plain' },
-    normal: { guessFirst: true, pool: 'plain' },
-    svaer: { guessFirst: true, pool: 'plain+trick' },
+    let: { pool: 'easy' },
+    normal: { pool: 'plain' },
+    svaer: { pool: 'plain+trick' },
   })
   assert.deepEqual(NATUR_VAEGT, {
     let: { mode: 'pair', tricks: false, minRatio: 3 },
@@ -693,6 +693,8 @@ test('NATUR_FLYDER / NATUR_VAEGT: the PRD\'s levels, pinned, and every level dea
     const dealt = hist.map((id) => pool.find((p) => p.id === id)!)
     assert.ok(dealt.some((x) => x.floats) && dealt.some((x) => !x.floats), `flyder ${level}: both results dealt`)
     assert.equal(dealt.some((x) => x.trick), t.pool === 'plain+trick', `flyder ${level}: tricks only at Svær`)
+    // Every level is the same one-tap act, so the POOLS must differ (a level that deals the same is dead).
+    if (level === 'let') assert.ok(pool.length < flyderPool('plain').length && pool.every((x) => EASY_FLYDER_IDS.includes(x.id)), 'flyder let: only the easy objects')
   }
   for (const [level, t] of Object.entries(NATUR_VAEGT)) {
     const hist: string[] = []

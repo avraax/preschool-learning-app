@@ -1,21 +1,96 @@
-// The tub's water geometry and the test's timing — pure, so `flyderLayout.test.ts` can hold the poses
-// against every layout (WaterTub.tsx draws from these numbers, never its own).
+// The stage's geometry (Synker eller flyder?, the 2026-12-20 flow rebuild) — pure, so `flyderLayout.test.ts`
+// can hold every pose against every layout (WaterTub.tsx draws from these numbers, never its own).
+//
+//   ─┬──────●──────┬─   the clothesline between two posts; the object hangs from a peg (●) over its lane
+//    │    [obj]    │
+//   ┌┴─────────────┴┐   the glass tub
+//   │~~~~~~~~~~~~~~~│   the surface: floaters rest IN it, never touching the hanging object
+//   │               │
+//   │▒▒▒▒▒▒▒▒▒▒▒▒▒▒▒│   the sand: sinkers rest ON it, never touching a floater
+//
+// The object stays where it lands, in its lane, so the tub itself becomes the sorted result (floaters on
+// top, sinkers on the bottom). LANES of them sit side by side; a new object hangs over the least recently
+// used lane, and the one it lands on in the same layer fades as it lands.
 
-/** Water surface and sand, as a share of the tub's height. */
-export const TUB_SURFACE = 0.34
-export const TUB_SAND = 0.1
-/** The test, in ms (§4.3: ~1.6 s, under the advance lock). Reduced motion: a fade to the final pose. */
-export const TEST_MS = 1600
+/** The fall, in ms (one-shot, under the board lock). Reduced motion: a fade to the final pose. */
+export const TEST_MS = 1400
 export const TEST_MS_REDUCED = 400
+/** When the falling object meets the water (the float/sink keyframes' first segment). */
+export const IMPACT_AT = 0.34
+/** The new object's entry: pegged on, a damped swing. */
+export const HANG_IN_MS = 700
+/** Objects side by side in the tub. */
+export const LANES = 3
 
 /** Where the ink sits in the square picture (inkBox.ts); the default is a typical subject. */
 export interface InkV { top: number; bottom: number }
 export const TYPICAL_INK: InkV = { top: 0.06, bottom: 0.94 }
 
+export interface Stage {
+  w: number
+  h: number
+  /** The object size. */
+  s: number
+  lineY: number
+  pegW: number
+  pegH: number
+  /** The hanging object's square top. */
+  hangTop: number
+  glassTop: number
+  surface: number
+  sandTop: number
+  /** Each lane's centre x. */
+  lanes: number[]
+}
+
+const MIN_OBJECT = 44
 /**
- * Where an object of size `s` rests in a tub of height `h`, by its MEASURED ink (2026-12-20 film: a flat
- * stone hovered over the sand by the empty band under it): floating = 45% of the ink under the surface;
+ * How much of a floater's ink sits UNDER the surface — its density relative to water (Archimedes: ice
+ * 0.92 rides mostly under, cork 0.2 mostly over; `flyder.ts` `sunk`), clamped to what still READS: below
+ * 0.3 a feather looks like it is lying on glass, above 0.8 an ice cube looks sunk.
+ */
+export const SUNK_MIN = 0.3
+export const SUNK_MAX = 0.8
+export const DEFAULT_SUNK = 0.45
+const clampSunk = (x: number) => Math.min(SUNK_MAX, Math.max(SUNK_MIN, x))
+
+export function stageGeometry(w: number, h: number): Stage {
+  // 4 objects tall (hang · floater · gap · sinker + the line and the sand); 3 lanes wide with air.
+  const s = Math.max(MIN_OBJECT, Math.floor(Math.min(h * 0.23, w / (LANES + 0.3))))
+  const lineY = Math.round(h * 0.05)
+  const pegH = Math.round(s * 0.34)
+  const pegW = Math.max(8, Math.round(s * 0.14))
+  const hangTop = lineY + pegH * 0.72
+  const hangBottom = hangTop + s
+  // A floater's top (worst: the whole square, the least sunk) reaches (1 − SUNK_MIN) s above the surface —
+  // keep it clear of the hanging object.
+  const surface = hangBottom + s * (1 - SUNK_MIN) + h * 0.015
+  const glassTop = hangBottom + h * 0.01
+  const sandTop = h - Math.max(8, h * 0.06)
+  const lanes = Array.from({ length: LANES }, (_, k) => (w * (k + 0.5)) / LANES)
+  return { w, h, s, lineY, pegW, pegH, hangTop, glassTop, surface, sandTop, lanes }
+}
+
+/**
+ * Where an object of the stage's size rests, by its MEASURED ink (2026-12-20 film: a flat stone hovered
+ * over the sand by the empty band under it): floating = its `sunk` share of the ink under the surface;
  * sinking = the ink's bottom ON the sand.
  */
-export const poseTop = (floats: boolean, h: number, s: number, ink: InkV = TYPICAL_INK): number =>
-  floats ? h * TUB_SURFACE - s * (ink.top + (ink.bottom - ink.top) * 0.55) : h * (1 - TUB_SAND) - s * ink.bottom
+export const poseTop = (floats: boolean, g: Stage, ink: InkV = TYPICAL_INK, sunk = DEFAULT_SUNK): number =>
+  floats
+    ? g.surface - g.s * (ink.top + (ink.bottom - ink.top) * (1 - clampSunk(sunk)))
+    : g.sandTop - g.s * ink.bottom
+
+/**
+ * Where the HANGING object's square sits: its ink top just inside the peg's jaws (by the measured ink, so
+ * a leaf with air above it doesn't dangle a gap under the peg). Never lower than `hangTop`, so the
+ * clearances the layout test holds for the square still hold.
+ */
+export const hangPoseTop = (g: Stage, ink: InkV = TYPICAL_INK): number => g.hangTop - g.s * ink.top - g.pegH * 0.08
+
+/** The lane a new object hangs over: the one used longest ago (lanes never used first, centre first). */
+export function nextLane(used: readonly number[], lanes = LANES): number {
+  const order = [Math.floor(lanes / 2), ...Array.from({ length: lanes }, (_, k) => k).filter((k) => k !== Math.floor(lanes / 2))]
+  const last = (k: number) => used.lastIndexOf(k)
+  return order.reduce((best, k) => (last(k) < last(best) ? k : best), order[0])
+}

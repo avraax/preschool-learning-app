@@ -137,16 +137,14 @@ export const allNatur02Lines = (): string[] => [
 // ── Natur PRD-03: Synker eller flyder?, Let eller tung ──────────────────────────────────────────────
 // The same kinds of line as the sort games (the owner's pattern): a tap on the object asks the question,
 // a tap on a shelf/plinth names it, a hit says the result, the 2nd miss says WHY — naming the material
-// or the air (flyder) or comparing the two (vægt). A wrong GUESS speaks nothing: its reveal is a
-// surprise sound (§2.1). The intro differs by level because the task does (Let tests; Normal guesses).
+// or the air (flyder) or comparing the two (vægt). Let eller tung's intro differs by level because the task
+// does; Synker eller flyder? is one tap at every level (2026-12-20), so it has one intro.
 
 export const SYNKER_FLYDER_TITLE = 'Synker eller flyder?'
 export const LET_TUNG_TITLE = 'Let eller tung'
 
-/** Let (`GAME_WELCOME_MESSAGES.naturflyder`): test, then shelve. */
-export const SYNKER_FLYDER_INTRO = 'Synker eller flyder? Prøv tingen i vandet, og læg den så på den rigtige hylde.'
-/** Normal/Svær (`naturflydergaet`): guess on a shelf first, then test. */
-export const SYNKER_FLYDER_GUESS_INTRO = 'Synker eller flyder? Gæt først, og læg tingen på en hylde. Prøv den så i vandet.'
+/** Every level (`GAME_WELCOME_MESSAGES.naturflyder`): tap a guess, and the object falls in. */
+export const SYNKER_FLYDER_INTRO = 'Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet.'
 /** Let (`naturvaegt`). */
 export const LET_TUNG_INTRO = 'Let eller tung? Sæt tingene på vippen, og find den tunge.'
 /** Normal (`naturvaegtgaet`). */
@@ -157,7 +155,6 @@ export const LET_TUNG_ORDER_INTRO = 'Let eller tung? Vej tingene på vippen, og 
 /** Every PRD-03 intro, keyed by its `GAME_WELCOME_MESSAGES` key (pinned on both sides by the test). */
 export const NATUR03_WELCOMES: Readonly<Record<string, string>> = {
   naturflyder: SYNKER_FLYDER_INTRO,
-  naturflydergaet: SYNKER_FLYDER_GUESS_INTRO,
   naturvaegt: LET_TUNG_INTRO,
   naturvaegtgaet: LET_TUNG_GUESS_INTRO,
   naturvaegtorden: LET_TUNG_ORDER_INTRO,
@@ -171,9 +168,9 @@ const sizeWord = (x: { article: 'en' | 'et' }, size: 'stor' | 'lille'): string =
 // Synker eller flyder?
 /** "En kork". */
 export const flyderNameLine = (i: FlyderItem): string => cap(i.name)
-/** "Flyder korken, eller synker den?" — on a tap on the object; both answers, so it never gives one. */
+/** "Flyder korken, eller synker den?" — when an object is pegged on; both answers, so it never gives one. */
 export const flyderQuestionLine = (i: FlyderItem): string => `Flyder ${lower(i.definite)}, eller synker ${pron(i)}?`
-/** "Korken flyder." — the hit, the Let reveal, a tap on the shelved object. */
+/** "Korken flyder." — enumerated (a short form of the why line); no press says it since the one-tap flow. */
 export const flyderHomeLine = (i: FlyderItem): string => `${i.definite} ${i.floats ? 'flyder' : 'synker'}.`
 /**
  * "Korken flyder. Kork er let og fuld af luft." / "Træstammen flyder, selvom den er stor. Træ flyder."
@@ -184,7 +181,7 @@ export const flyderWhyLine = (i: FlyderItem): string => {
   const despite = i.size ? `, selvom ${pron(i)} er ${sizeWord(i, i.size)}` : ''
   return `${i.definite} ${verb}${despite}. ${i.reason}`
 }
-/** "Flyder" / "Synker" — a shelf, said on a tap with nothing to place and on a first miss. */
+/** "Flyder" / "Synker" — an answer button, said on the press (the child hears what they chose). */
 export const shelfNameLine = (s: Shelf): string => (s === 'flyder' ? 'Flyder' : 'Synker')
 
 // Let eller tung
@@ -208,10 +205,6 @@ export const vaegtTrioWhyLine = (trio: readonly VaegtItem[], slot: number): stri
 }
 // ── The step prompts (UI/UX research, 2026-12-20: speak ONE step at a time, each with a visual cue —
 // Gathercole 2008; a wrong prediction is a curious "huh, look!", never an error — Theobald & Brod) ──
-/** Normal/Svær, after the guess: the next step. "Prøv den i vandet." / "Prøv det i vandet." */
-export const flyderTryLine = (i: { article: 'en' | 'et' }): string => `Prøv ${pron(i)} i vandet.`
-/** A wrong guess, revealed: curiosity, not an error (the why line waits for the 2nd miss). */
-export const FLYDER_SURPRISE_LINE = 'Hov! Se, hvad der skete.'
 /** Let: a new pair. */
 export const VAEGT_SEAT_LINE = 'Sæt tingene på vippen.'
 /** Normal: a new pair — the guess. */
@@ -221,7 +214,6 @@ export const VAEGT_PICK_LINE = 'Den tunge side går ned. Hvilken er tungest?'
 /** Normal, a wrong guess revealed. */
 export const VAEGT_SURPRISE_LINE = 'Hov! Den tunge side går ned.'
 export const NATUR03_STEP_LINES: readonly string[] = [
-  flyderTryLine({ article: 'en' }), flyderTryLine({ article: 'et' }), FLYDER_SURPRISE_LINE,
   VAEGT_SEAT_LINE, VAEGT_GUESS_LINE, VAEGT_PICK_LINE, VAEGT_SURPRISE_LINE,
 ]
 

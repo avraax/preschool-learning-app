@@ -3,9 +3,9 @@
 > AUTO-GENERATED (by the `/audit` harness via the dev-server, or `npm run audit:approve-all`).
 > Do not hand-edit — source of truth is `narration-audit.json`.
 
-Last updated: 2026-12-20T16:26:22.361Z
+Last updated: 2026-12-20T19:03:25.494Z
 
-**4956 OK · 1 wrong · 0 unaudited** (of 4957 clips)
+**4957 OK · 1 wrong · 0 unaudited** (of 4958 clips)
 
 ## Bogstaver
 
@@ -1237,6 +1237,7 @@ Last updated: 2026-12-20T16:26:22.361Z
 | ✅ | Super! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Synker eller flyder? Gæt først, og læg tingen på en hylde. Prøv den så i vandet. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Synker eller flyder? Prøv tingen i vandet, og læg den så på den rigtige hylde. | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Sådan! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Tal Quiz | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Tegn med Mig | Bulk-approved (PRD-11 owner listen pass) |  |

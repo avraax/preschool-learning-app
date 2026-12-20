@@ -223,7 +223,7 @@ test('PRD-03: every line the experiments can speak at every level is enumerated 
   const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
   // The step prompts (UI/UX redesign) — built from the builders the games call, not the enumerator's list.
   const spoken: string[] = [...SHELVES.map(p.shelfNameLine), p.TUNG_PLINTH_LINE, ...p.ORDER_PLINTH_LINES,
-    ...FLYDER_ITEMS.map(p.flyderTryLine), p.FLYDER_SURPRISE_LINE, p.VAEGT_SEAT_LINE, p.VAEGT_GUESS_LINE, p.VAEGT_PICK_LINE, p.VAEGT_SURPRISE_LINE]
+    p.VAEGT_SEAT_LINE, p.VAEGT_GUESS_LINE, p.VAEGT_PICK_LINE, p.VAEGT_SURPRISE_LINE]
   for (const level of LEVELS) {
     for (const i of flyderPool(NATUR_FLYDER[level].pool)) spoken.push(p.flyderNameLine(i), p.flyderQuestionLine(i), p.flyderHomeLine(i), p.flyderWhyLine(i))
     const t = NATUR_VAEGT[level]

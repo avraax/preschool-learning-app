@@ -130,10 +130,15 @@ export interface NaturSortScreenProps<T extends SortItem> {
   /** A layer drawn over the board under the zones (Livet's arrows), and the adult-only aria names. */
   overlay?: React.ReactNode
   ariaNames?: string
+  /**
+   * False when nothing ever waits in the tray (Synker eller flyder?: the object hangs on the stage and the
+   * answer is a tap): the band shrinks to Hør igen alone, and the zones get the room.
+   */
+  trayItems?: boolean
 }
 
 export function NaturSortScreen<T extends SortItem>(props: NaturSortScreenProps<T>) {
-  const { game, title, intro, slots, art, alt, zonesSx, zonesRef, renderZone, enabled = true, boardData, overlay, ariaNames } = props
+  const { game, title, intro, slots, art, alt, zonesSx, zonesRef, renderZone, enabled = true, boardData, overlay, ariaNames, trayItems = true } = props
   const { reduce, leaving, gameReady, guideReaction, celebration, litZones, shakeZone, pulseOf, boardProps } = game
   // The board stands on the app's OWN world, in the active skin, under a calm wash of that skin's own
   // background colour (~90%), so only a hint of the theme shows and the play carries the focus.
@@ -220,6 +225,14 @@ export function NaturSortScreen<T extends SortItem>(props: NaturSortScreenProps<
                 [PHONE_PORTRAIT]: { flexDirection: 'column', gap: '6px', justifyContent: 'center', height: 'clamp(140px, 26vh, 220px)' },
                 transition: reduce ? 'opacity 0.2s' : 'opacity 0.35s ease',
                 opacity: leaving ? 0.4 : 1,
+                ...(trayItems
+                  ? {}
+                  : {
+                      height: 'auto',
+                      py: '10px',
+                      [PHONE_LANDSCAPE]: { height: 'auto', py: '6px' },
+                      [PHONE_PORTRAIT]: { flexDirection: 'row', height: 'auto', py: '8px' },
+                    }),
               }}
             >
               {/* In flow, not absolute: the item row centres in what is LEFT, so it can never run under it. */}
@@ -228,9 +241,9 @@ export function NaturSortScreen<T extends SortItem>(props: NaturSortScreenProps<
                     per-item question belongs to a tap on the item itself. */}
                 <NaturRepeatButton onClick={() => game.sayIntro(intro)} disabled={false} />
               </Box>
-              <Box sx={{ flex: '1 1 auto', minWidth: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', [PHONE_LANDSCAPE]: { gap: '8px' }, [PHONE_PORTRAIT]: { flex: '0 0 auto', width: '100%', gap: '8px' } }}>
+              {trayItems && <Box sx={{ flex: '1 1 auto', minWidth: 0, display: 'flex', justifyContent: 'center', alignItems: 'center', gap: '12px', [PHONE_LANDSCAPE]: { gap: '8px' }, [PHONE_PORTRAIT]: { flex: '0 0 auto', width: '100%', gap: '8px' } }}>
                 {items}
-              </Box>
+              </Box>}
             </Box>
           )}
         />

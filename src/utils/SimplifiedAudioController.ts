@@ -413,8 +413,7 @@ export class SimplifiedAudioController {
       naturaffald: 'Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.',
       naturaarstid: 'Årstidstræet. Træk tingene hen til den årstid, de hører til.',
       naturlivet: 'Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.',
-      naturflyder: 'Synker eller flyder? Prøv tingen i vandet, og læg den så på den rigtige hylde.',
-      naturflydergaet: 'Synker eller flyder? Gæt først, og læg tingen på en hylde. Prøv den så i vandet.',
+      naturflyder: 'Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet.',
       naturvaegt: 'Let eller tung? Sæt tingene på vippen, og find den tunge.',
       naturvaegtgaet: 'Let eller tung? Gæt, hvilken der er tungest. Så prøver vi på vippen.',
       naturvaegtorden: 'Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste.'

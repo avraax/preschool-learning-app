@@ -684,19 +684,18 @@ export const NATUR_LIVET: Record<DifficultyLevel, NaturLivetTuning> = {
 }
 
 /**
- * Synker eller flyder? (`natur.flyder`, Natur PRD-03 F1, §2.1). Let TESTS first (drop it in, watch, then
- * shelve it); Normal GUESSES first (shelve it, then drop it in); Svær guesses with the trick objects added
- * (big but floats, fruit that sinks). A level differs by mechanic step and pool membership; one object is
- * one task at every level (`FLYDER_TASKS`). Audit a level by sampling `nextFlyderItem`, never this table.
+ * Synker eller flyder? (`natur.flyder`, Natur PRD-03 F1, §2.1; one-tap flow 2026-12-20). Every level is the
+ * same act — tap a guess, the object falls in — so a level differs by POOL: Let the objects whose answer
+ * shows (`EASY_FLYDER_IDS`), Normal every plain object, Svær adds the tricks (big but floats, fruit that
+ * sinks). One object is one task at every level (`FLYDER_TASKS`). Audit by sampling `nextFlyderItem`.
  */
 export interface NaturFlyderTuning {
-  guessFirst: boolean
-  pool: 'plain' | 'plain+trick'
+  pool: 'easy' | 'plain' | 'plain+trick'
 }
 export const NATUR_FLYDER: Record<DifficultyLevel, NaturFlyderTuning> = {
-  let: { guessFirst: false, pool: 'plain' },
-  normal: { guessFirst: true, pool: 'plain' },
-  svaer: { guessFirst: true, pool: 'plain+trick' },
+  let: { pool: 'easy' },
+  normal: { pool: 'plain' },
+  svaer: { pool: 'plain+trick' },
 }
 
 /**

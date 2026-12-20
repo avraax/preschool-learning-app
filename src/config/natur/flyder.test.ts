@@ -88,3 +88,13 @@ test('the size trick says its size: the big log', () => {
   const size = (id: string) => FLYDER_ITEMS.find((i) => i.id === id)?.size
   assert.equal(size('traestamme'), 'stor')
 })
+
+// The one-tap stage draws a floater as deep as its density (Archimedes) — the data must carry it.
+test('every floater carries how much of it rides under water (its density); every sinker 1', () => {
+  for (const i of FLYDER_ITEMS) {
+    if (i.floats) assert.ok(i.sunk > 0 && i.sunk < 1, `${i.id}: sunk ${i.sunk}`)
+    else assert.equal(i.sunk, 1, i.id)
+  }
+  const by = (id: string) => FLYDER_ITEMS.find((i) => i.id === id)!.sunk
+  assert.ok(by('isterning') > by('traeklods') && by('traeklods') > by('kork'), 'ice rides lowest, cork highest')
+})

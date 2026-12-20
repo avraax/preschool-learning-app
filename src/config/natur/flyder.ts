@@ -33,6 +33,11 @@ export interface FlyderItem {
   evidence: string
   /** The owner can check it at the kitchen sink. */
   kitchen: boolean
+  /**
+   * A floater: how much of it rides UNDER the surface — its density relative to water (Archimedes), from
+   * the evidence; the stage clamps it to what reads (0.3–0.8). Sinkers carry 1.
+   */
+  sunk: number
 }
 
 const it = (
@@ -45,6 +50,7 @@ const it = (
   evidence: string,
   kitchen: boolean,
   trick?: { size?: 'stor' | 'lille' },
+  sunk = floats ? 0.45 : 1,
 ): FlyderItem => ({
   id,
   name,
@@ -57,19 +63,20 @@ const it = (
   reason,
   evidence,
   kitchen,
+  sunk,
 })
 
 export const FLYDER_ITEMS: readonly FlyderItem[] = [
   // ── flyder ──
-  it('kork', 'en kork', 'Korken', true, 'kork', 'Kork er let og fuld af luft.', 'cork ≈ 0.2', true),
-  it('traeklods', 'en træklods', 'Træklodsen', true, 'træ', 'Den er lavet af træ, og træ flyder.', 'dry wood 0.4–0.8', true),
-  it('fjer', 'en fjer', 'Fjeren', true, 'fjer', 'Den er meget let.', 'rests on the surface', true),
-  it('blad', 'et blad', 'Bladet', true, 'blad', 'Det er tyndt og let.', 'a fresh leaf rests on the surface', true),
-  it('badebold', 'en badebold', 'Badebolden', true, 'luft', 'Den er fuld af luft.', 'an inflated ball', false),
-  it('aeble', 'et æble', 'Æblet', true, 'frugt', 'Der er luft inde i det.', 'about a quarter air, ≈ 0.8', true),
-  it('isterning', 'en isterning', 'Isterningen', true, 'is', 'Is er frossent vand, og is flyder.', 'ice 0.92', true),
-  it('plastboette', 'en plastbøtte med låg', 'Plastbøtten', true, 'luft', 'Den er fuld af luft, fordi låget er på.', 'sealed air; the lid is on in the picture', true),
-  it('badeand', 'en badeand', 'Badeanden', true, 'luft', 'Den er hul og fuld af luft.', 'a hollow rubber duck', true),
+  it('kork', 'en kork', 'Korken', true, 'kork', 'Kork er let og fuld af luft.', 'cork ≈ 0.2', true, undefined, 0.2),
+  it('traeklods', 'en træklods', 'Træklodsen', true, 'træ', 'Den er lavet af træ, og træ flyder.', 'dry wood 0.4–0.8', true, undefined, 0.6),
+  it('fjer', 'en fjer', 'Fjeren', true, 'fjer', 'Den er meget let.', 'rests on the surface', true, undefined, 0.1),
+  it('blad', 'et blad', 'Bladet', true, 'blad', 'Det er tyndt og let.', 'a fresh leaf rests on the surface', true, undefined, 0.1),
+  it('badebold', 'en badebold', 'Badebolden', true, 'luft', 'Den er fuld af luft.', 'an inflated ball', false, undefined, 0.1),
+  it('aeble', 'et æble', 'Æblet', true, 'frugt', 'Der er luft inde i det.', 'about a quarter air, ≈ 0.8', true, undefined, 0.8),
+  it('isterning', 'en isterning', 'Isterningen', true, 'is', 'Is er frossent vand, og is flyder.', 'ice 0.92', true, undefined, 0.92),
+  it('plastboette', 'en plastbøtte med låg', 'Plastbøtten', true, 'luft', 'Den er fuld af luft, fordi låget er på.', 'sealed air; the lid is on in the picture', true, undefined, 0.3),
+  it('badeand', 'en badeand', 'Badeanden', true, 'luft', 'Den er hul og fuld af luft.', 'a hollow rubber duck', true, undefined, 0.3),
   // ── synker ──
   it('sten', 'en sten', 'Stenen', false, 'sten', 'Den er lavet af sten, og sten er tung.', 'stone ≈ 2.6', true),
   it('moent', 'en mønt', 'Mønten', false, 'metal', 'Den er lavet af metal.', 'metal 8–9 (dropped, not laid on the surface skin)', true),
@@ -79,8 +86,8 @@ export const FLYDER_ITEMS: readonly FlyderItem[] = [
   it('glaskugle', 'en glaskugle', 'Glaskuglen', false, 'glas', 'Den er lavet af glas.', 'glass ≈ 2.5', true),
   it('skrue', 'en skrue', 'Skruen', false, 'metal', 'Den er lavet af metal.', 'steel ≈ 7.8', true),
   // ── Svær tricks ──
-  it('traestamme', 'en stor træstamme', 'Træstammen', true, 'træ', 'Træ flyder.', 'dry wood floats at any size', false, { size: 'stor' }),
-  it('appelsin', 'en appelsin', 'Appelsinen', true, 'frugt', 'Skrællen er fuld af luft.', 'unpeeled floats, peeled sinks (the classic demo)', true, {}),
+  it('traestamme', 'en stor træstamme', 'Træstammen', true, 'træ', 'Træ flyder.', 'dry wood floats at any size', false, { size: 'stor' }, 0.6),
+  it('appelsin', 'en appelsin', 'Appelsinen', true, 'frugt', 'Skrællen er fuld af luft.', 'unpeeled floats, peeled sinks (the classic demo)', true, {}, 0.85),
   it('aeg', 'et æg', 'Ægget', false, 'æg', 'Det er tungt for sin størrelse.', 'a fresh egg ≈ 1.03 sinks; a weeks-old egg can float — owner kept it 2026-12-20', true, {}),
   it('kartoffel', 'en kartoffel', 'Kartoflen', false, 'kartoffel', 'Den er tung for sin størrelse, og der er ingen luft i den.', 'potato ≈ 1.08', true, {}),
 ]
@@ -92,9 +99,17 @@ export const DENIED_FLYDER_IDS: readonly string[] = ['svamp', 'legoklods', 'gule
 
 export const flyderItemById = (id: string): FlyderItem | undefined => FLYDER_ITEMS.find((i) => i.id === id)
 
-/** A level's pool: the plain objects, plus the tricks at Svær (`NATUR_FLYDER.pool`). */
-export const flyderPool = (pool: 'plain' | 'plain+trick'): FlyderItem[] =>
-  FLYDER_ITEMS.filter((i) => !i.trick || pool === 'plain+trick')
+/**
+ * Let's objects: the ones whose answer a 5-year-old can SEE — light and airy, or metal and stone (2026-12-20
+ * flow rebuild: one tap per object left the levels differing only by pool). Normal adds the less obvious
+ * plain ones (a leaf, an apple, ice, a lidded tub, a marble); Svær adds the tricks.
+ */
+export const EASY_FLYDER_IDS: readonly string[] = ['kork', 'traeklods', 'fjer', 'badebold', 'badeand', 'sten', 'moent', 'noegle', 'ske', 'soem']
+
+/** A level's pool (`NATUR_FLYDER.pool`). */
+export type FlyderPool = 'easy' | 'plain' | 'plain+trick'
+export const flyderPool = (pool: FlyderPool): FlyderItem[] =>
+  FLYDER_ITEMS.filter((i) => (pool === 'easy' ? EASY_FLYDER_IDS.includes(i.id) : !i.trick || pool === 'plain+trick'))
 
 /** The shelf ids, left → right, and the shelf an object belongs on. */
 export type Shelf = 'flyder' | 'synker'

@@ -40,43 +40,61 @@ test('Synker eller flyder?: the shared loop and screen, and no loop of its own',
     ['its own miss cue', /spring-back/],
   ] as const) assert.ok(!re.test(flyder), `SynkerFlyderGame has ${what} — it belongs in the shared sort/ files`)
   assert.match(flyder, /hint: naturFlyderHintLine,/)
-  // UI/UX research 2026-12-20: a hit names the result AND its cause (Callaghan & Reich 2019).
-  assert.match(flyder, /hit: \(i\) => \(\{ cue: 'correct', say: flyderWhyLine\(i\) \}\),/)
+  // A hit names the result AND its cause (Callaghan & Reich 2019) — under the marimba for a right guess,
+  // under the curious "Hov!" when the water surprised (a wrong guess is never an error).
+  assert.match(flyder, /hit: \(i\) => \(\{ cue: missed\.current \? 'natur-forsoeg-hov' : 'correct', say: flyderWhyLine\(i\) \}\),/)
 })
 
-test('Synker eller flyder?: guess and test are steps; the placement after the test is the one resolve', () => {
+// The one-tap flow (owner, 2026-12-20: "fewer clicks, phases").
+const answerFn = flyder.slice(flyder.indexOf('const answer = (i: FlyderItem, guess: Shelf) => {'), flyder.indexOf('const { ref: zonesRef'))
+
+test('Synker eller flyder?: ONE tap answers; the stage only asks; only the game\'s own placement reaches the resolve', () => {
   const ic = flyder.slice(flyder.indexOf('intercept: (i, zone) => {'), flyder.indexOf('const { reduce } = game'))
-  assert.ok(ic.length > 400, 'intercept not found')
-  assert.match(ic, /if \(testing\) return true/, 'a drop during the test is ignored (§4.3)')
-  assert.match(ic, /if \(zone\.id === KAR\) \{\n\s*if \(e\.phase === 'test'\) runTest\(i\)/, 'the tub tests only in the test phase')
-  assert.match(ic, /if \(e\.phase === 'guess' \|\| \(e\.phase === 'test' && e\.guess !== null\)\) \{\n\s*const r = guess\(e, zone\.id\)/)
-  assert.match(ic, /return false\n\s*\},\n\s*\}\)/, 'after the test a shelf falls through to the resolve')
-  // The confirm of a right guess is placed by the game through the SAME resolve.
-  assert.match(flyder, /confirming\.current = shelfOf\(i\)\n\s*game\.later\(\(\) => game\.moveTo\(i\.id, shelfOf\(i\)\), 40\)/)
+  assert.ok(ic.length > 200, 'intercept not found')
+  assert.match(ic, /if \(confirming\.current\) \{\n\s*if \(zone\.id !== confirming\.current\) return true\n\s*confirming\.current = null\n\s*return false\n\s*\}/)
+  assert.match(ic, /if \(falling \|\| choice\) return true/, 'one answer per object; nothing during the fall')
+  assert.match(ic, /if \(!isShelf\(zone\.id\)\) \{ game\.say\(flyderQuestionLine\(i\)\); return true \}/)
+  assert.match(ic, /answer\(i, zone\.id\)\n\s*return true/)
+  assert.equal((ic.match(/return false/g) ?? []).length, 1, 'the confirm is the only way into the resolve')
+  assert.match(flyder, /enabled=\{!falling\}/)
+  // Nothing waits in a tray and nothing is dragged: the band is Hør igen alone, the stage ignores riders.
+  assert.match(flyder, /trayItems=\{false\}/)
+  assert.match(flyder, /placeOf: \(\) => KAR,/)
+  assert.match(flyder, /renderZone=\{\(zone, \{ over, shake \}\) => \{/)
 })
 
-test('Synker eller flyder?: a wrong guess is a curious "Hov!" + attempt 1 — never the why line (§2.1, research)', () => {
-  const branch = flyder.slice(flyder.indexOf("r.verdict === 'surprise'"), flyder.indexOf("r.verdict === 'correct'"))
-  assert.match(branch, /game\.sfxPlay\('natur-forsoeg-hov'\)\n\s*game\.say\(FLYDER_SURPRISE_LINE\)\n\s*cueOn\(\['flyder', 'synker'\]\)\n\s*game\.markMiss\(i\.id\)/)
-  assert.ok(!/WhyLine|HomeLine/.test(branch), 'the reveal of a wrong guess must not explain — that is attempt 2\'s')
-  // Every step is spoken AND shown: after the guess, "Prøv den i vandet." + the tub's cue.
-  assert.match(flyder, /game\.say\(flyderTryLine\(i\)\)\n\s*cueOn\(\[KAR\]\)/)
-  // The test's own sound is the press's sound (one press = one sound).
-  assert.match(flyder, /game\.sfxPlay\(i\.floats \? 'natur-flyder-plop' : 'natur-flyder-bobler'\)/)
+test('Synker eller flyder?: the peg lets go on ANY answer, and the TRUE answer is placed through the one resolve', () => {
+  assert.ok(answerFn.length > 400, 'answer() not found')
+  // The fall is not gated on the guess being right (a wrong guess that did nothing would make it a quiz).
+  const fallAt = answerFn.indexOf("p.key === cur.key ? { ...p, state: 'fell' }")
+  assert.ok(fallAt > 0, 'the current piece falls')
+  assert.ok(!/if \(right\)|if \(!right\) return|right &&/.test(answerFn.slice(0, fallAt)), 'nothing may gate the fall on the guess')
+  assert.match(answerFn, /game\.say\(shelfNameLine\(guess\)\)/, 'the press is said: the child hears what they chose')
+  // The water's own sound at the moment it meets the water.
+  assert.match(answerFn, /game\.later\(\(\) => game\.sfxPlay\(i\.floats \? 'natur-flyder-plop' : 'natur-flyder-bobler'\), reduce \? 0 : fall \* IMPACT_AT\)/)
+  // A wrong guess: attempt 1, the true answer glows; then the game places the TRUE answer (never the guess).
+  assert.match(answerFn, /if \(!right\) \{\n\s*missed\.current = true\n\s*game\.markMiss\(i\.id\)\n\s*setReveal\(shelfOf\(i\)\)\n\s*\}/)
+  assert.match(answerFn, /confirming\.current = shelfOf\(i\)\n\s*game\.later\(\(\) => game\.moveTo\(i\.id, shelfOf\(i\)\), 40\)/)
+  assert.ok(!/moveTo\(i\.id, guess\)/.test(answerFn))
 })
 
-test('Synker eller flyder?: nothing gives the guess away (§4.2), and the test runs under the lock (§4.3)', () => {
-  // The object only rides in the water AFTER the test, and its pose comes from the REVEALED result.
-  assert.match(flyder, /riders=\{where === KAR \? items : \[\]\}/)
-  assert.match(flyder, /riderFloats=\{exp\.revealed \? item\.floats : null\}/)
-  assert.match(tub, /\{riders\.length > 0 && riderFloats !== null && \(/)
-  // A marker never shows the active object: the shelf draws a plain shape when nothing stands on it.
-  assert.match(tub, /data-shelf-marker/)
-  assert.ok(!/src=\{/.test(tub.slice(tub.indexOf('data-shelf-marker') - 300, tub.indexOf('data-shelf-marker') + 300)), 'the marker must not be a picture')
-  assert.match(flyder, /enabled=\{!testing\}/)
-  // The fall is a SIBLING picture; the draggable is hidden under it and never transformed.
-  assert.match(tub, /visibility: test \? 'hidden' : 'visible'/)
-  assert.ok(!/animation[^\n]*\n?[^\n]*\{riders\}/.test(tub), 'no animation on the riders\' box')
+test('Synker eller flyder?: nothing gives the answer away while it hangs', () => {
+  // The hanging pose is the same for both answers; the result is drawn only once it has fallen.
+  assert.match(tub, /const hangTop = hangPoseTop\(g, p\.ink\)\n\s*const top = p\.state === 'hang' \? hangTop : restTop/)
+  assert.match(tub, /data-piece-result=\{p\.state === 'hang' \? undefined : p\.floats \? 'flyder' : 'synker'\}/)
+  assert.match(tub, /p\.state === 'hang'\n\s*\? 'none'/, 'a hanging object plays no float/sink motion')
+  // The answer buttons are concept pictures, never the active object.
+  const btn = tub.slice(tub.indexOf('export const AnswerButton'))
+  assert.ok(btn.length > 500 && !/src=\{/.test(btn), 'an answer button must not show a picture of the object')
+  // Calm by design (owner, 2026-12-20: as few elements calling for attention as possible): no pulse on the
+  // buttons; the only glow is the true answer after a wrong guess.
+  assert.ok(!/StepCue|cue=\{/.test(flyder + btn), 'no step cue on the answer buttons')
+  assert.match(flyder, /glowing=\{reveal === a\}/)
+})
+
+test('Synker eller flyder?: the tub keeps the result — it lands in its lane, the one under it in the same layer makes room', () => {
+  assert.match(answerFn, /p\.state === 'fell' && p\.lane === cur\.lane && p\.floats === cur\.floats \? \{ \.\.\.p, state: 'gone' \}/)
+  assert.match(flyder, /lane: nextLane\(kept\.map\(\(p\) => p\.lane\)\), state: 'hang'/)
 })
 
 test('Synker eller flyder?: the water is STILL at rest (perf.mjs: a looping shimmer cost 25–72 ms/s)', () => {
@@ -173,9 +191,8 @@ test('the step cue is ONE-SHOT (three pulses), never a loop — a looping cue at
 })
 
 test('objects REST on things by their measured ink, and delayed one-shots start invisible', () => {
-  assert.match(codeOf('./flyder/waterGeometry.ts'), /h \* \(1 - TUB_SAND\) - s \* ink\.bottom/)
-  assert.match(tubCode, /top: `\$\{poseTop\(riderFloats, h, s, riderInk\)\}px`/)
-  assert.match(tubCode, /top: `\$\{ledgeTop - s \* inkBottom \+ 2\}px`/)
+  assert.match(codeOf('./flyder/waterGeometry.ts'), /: g\.sandTop - g\.s \* ink\.bottom/)
+  assert.match(tubCode, /const restTop = poseTop\(p\.floats, g, p\.ink, p\.sunk\)/)
   // Fill 'both' shows the 0% frame during a delay: bubbles/drops/rings must be invisible at 0%.
   for (const kf of ['tubRipple', 'tubDrop', 'tubBubble']) {
     const at = tubCode.indexOf(`'@keyframes ${kf}'`)

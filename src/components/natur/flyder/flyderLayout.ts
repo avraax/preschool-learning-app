@@ -1,59 +1,57 @@
 // Synker eller flyder?'s board, sized from the room the zones REALLY have (useMeasuredField), never a
 // tuned percentage. Pure, Node-importable (`flyderLayout.test.ts` walks the device matrix).
 //
-//   wide  (landscape iPad, phones on their side, desktop):  [flyder] [  tub  ] [synker]
-//   tall  (portrait):                                         [      tub       ]
+//   wide  (landscape iPad, phones on their side, desktop):  [flyder] [ stage ] [synker]
+//   tall  (portrait):                                         [      stage       ]
 //                                                             [flyder] [synker]
 //
-// The tub is the stage, so it gets the most room; each shelf is a portrait card. The object is sized
-// for its place: a third of the tub, a good half of a shelf — and never below a 44 px touch target.
+// The stage (the clothesline over the tub) is where everything happens, so it gets the most room; the two
+// answer buttons are squares — big targets, never below 88 px (two thumbs' worth for a 5-year-old).
 
 export interface FlyderLayout {
   areas: string
   columns: string
   rows: string
   gap: number
-  tub: { w: number; h: number; s: number }
-  shelf: { w: number; h: number; s: number }
+  stage: { w: number; h: number }
+  button: number
   wide: boolean
 }
 
 export const FLYDER_GAP = 16
-const MIN_OBJECT = 44
+const MIN_BUTTON = 88
+const MAX_BUTTON = 230
 
-export function flyderLayout(w: number, h: number): FlyderLayout {
+export function flyderLayout(fw: number, fh: number): FlyderLayout {
+  // Before the first measure the field is 0 × 0: lay out a minimal board rather than negative sizes.
+  const w = Math.max(fw, 3 * MIN_BUTTON)
+  const h = Math.max(fh, 2 * MIN_BUTTON)
   const gap = Math.min(FLYDER_GAP, Math.max(6, Math.round(Math.min(w, h) * 0.03)))
   const wide = w >= h * 1.1
   if (wide) {
-    // shelf : tub : shelf = 1 : 1.6 : 1 across the width.
-    const u = Math.max(0, (w - 2 * gap) / 3.6)
-    const tubW = Math.floor(Math.min(1.6 * u, h / 0.78))
-    const tubH = Math.floor(Math.min(h, tubW * 0.95))
-    const shelfW = Math.floor(Math.min(u, (w - tubW - 2 * gap) / 2))
-    const shelfH = Math.floor(Math.min(h * 0.9, shelfW * 1.5))
+    const button = Math.floor(Math.max(MIN_BUTTON, Math.min(MAX_BUTTON, h * 0.48, w * 0.2)))
+    const stageW = Math.floor(Math.min(w - 2 * button - 2 * gap, h * 1.35))
     return {
       areas: '"f k s"',
-      columns: `${shelfW}px ${tubW}px ${shelfW}px`,
-      rows: `${Math.max(tubH, shelfH)}px`,
+      columns: `${button}px ${stageW}px ${button}px`,
+      rows: `${Math.floor(h)}px`,
       gap,
-      tub: { w: tubW, h: tubH, s: Math.max(MIN_OBJECT, Math.floor(Math.min(tubW * 0.34, tubH * 0.36))) },
-      shelf: { w: shelfW, h: shelfH, s: Math.max(MIN_OBJECT, Math.floor(Math.min(shelfW * 0.62, shelfH * 0.42))) },
+      stage: { w: stageW, h: Math.floor(h) },
+      button,
       wide,
     }
   }
-  // Tall: the tub over the two shelves.
-  const tubH = Math.floor((h - gap) * 0.56)
-  const tubW = Math.floor(Math.min(w, tubH / 0.7))
-  const rowH = Math.floor(h - gap - tubH)
-  const shelfW = Math.floor(Math.min((w - gap) / 2, rowH / 0.9))
-  const shelfH = rowH
+  // Tall: the stage over the two buttons.
+  const row = Math.floor(Math.max(MIN_BUTTON, Math.min(MAX_BUTTON, (h - gap) * 0.32, (w - gap) / 2)))
+  const stageH = Math.floor(h - gap - row)
+  const stageW = Math.floor(Math.min(w, stageH * 1.35))
   return {
     areas: '"k k" "f s"',
-    columns: `${shelfW}px ${shelfW}px`,
-    rows: `${tubH}px ${rowH}px`,
+    columns: `${Math.floor((stageW - gap) / 2)}px ${Math.floor((stageW - gap) / 2)}px`,
+    rows: `${stageH}px ${row}px`,
     gap,
-    tub: { w: Math.min(tubW, 2 * shelfW + gap), h: tubH, s: Math.max(MIN_OBJECT, Math.floor(Math.min(tubW * 0.3, tubH * 0.34))) },
-    shelf: { w: shelfW, h: shelfH, s: Math.max(MIN_OBJECT, Math.floor(Math.min(shelfW * 0.6, shelfH * 0.42))) },
+    stage: { w: stageW, h: stageH },
+    button: Math.min(row, Math.floor((stageW - gap) / 2)),
     wide,
   }
 }
