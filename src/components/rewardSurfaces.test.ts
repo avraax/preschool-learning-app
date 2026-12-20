@@ -179,6 +179,7 @@ const SEAM_GAMES = [
   'components/natur/dyr/HvorBorDyretGame.tsx',
   'components/natur/affald/SorterAffaldetGame.tsx',
   'components/natur/aarstid/AarstidstraeetGame.tsx',
+  'components/natur/livet/FraAegTilFroeGame.tsx',
 ]
 
 test('every game continues through the ceremony seam, exactly once (§W7.5)', () => {

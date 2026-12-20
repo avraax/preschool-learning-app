@@ -27,7 +27,8 @@ import { spellingWordsFor } from './ordlegWords.ts'
 import { quizObjectPool, spokenColor, type QuizObject } from './colorContent.ts'
 import { LEVELS, MATH_COUNTING } from './difficulty.ts'
 import { ANIMALS, type Animal } from './natur/habitats.ts'
-import { affaldWhyLine, animalWhyLine, seasonWhyLine } from './natur/naturPhrases.ts'
+import { affaldWhyLine, animalWhyLine, cycleWhyLines, seasonWhyLine, stageWhyLine } from './natur/naturPhrases.ts'
+import { LIFE_CYCLES, type CycleShape, type LifeCycle, type Stage } from './natur/lifeCycles.ts'
 import { SEASON_ITEMS, type SeasonItem } from './natur/seasons.ts'
 import { WASTE_ITEMS, type WasteItem } from './natur/affald.ts'
 
@@ -109,11 +110,14 @@ export const naturDyrHintLine = (a: Animal): string => animalWhyLine(a)
 export const naturAffaldHintLine = (i: WasteItem): string => affaldWhyLine(i)
 /** Årstidstræet: the season(s) it belongs to + why, while the right tree(s) glow. */
 export const naturAarstidHintLine = (i: SeasonItem): string => seasonWhyLine(i)
+/** Fra æg til frø: the stage's neighbours in THIS level's list ('Haletudsen kommer efter frøæggene og før frøen.'). */
+export const naturLivetHintLine = (c: LifeCycle, list: readonly Stage[], i: number, shape: CycleShape): string => stageWhyLine(c, list, i, shape)
 
 export const HINT_LINES: Record<string, HintSpec> = {
   'natur.dyr': { voice: 'da', lines: () => ANIMALS.map(naturDyrHintLine) },
   'natur.affald': { voice: 'da', lines: () => WASTE_ITEMS.map(naturAffaldHintLine) },
   'natur.aarstid': { voice: 'da', lines: () => SEASON_ITEMS.map(naturAarstidHintLine) },
+  'natur.livet': { voice: 'da', lines: () => LIFE_CYCLES.flatMap(cycleWhyLines) },
   'alphabet.quiz': {
     voice: 'da',
     lines: () =>

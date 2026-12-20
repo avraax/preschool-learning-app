@@ -54,6 +54,7 @@ const NaturSelection = lazy(() => import('./components/natur/NaturSelection'))
 const HvorBorDyretGame = lazy(() => import('./components/natur/dyr/HvorBorDyretGame'))
 const SorterAffaldetGame = lazy(() => import('./components/natur/affald/SorterAffaldetGame'))
 const AarstidstraeetGame = lazy(() => import('./components/natur/aarstid/AarstidstraeetGame'))
+const FraAegTilFroeGame = lazy(() => import('./components/natur/livet/FraAegTilFroeGame'))
 const MemoryGame = lazy(() => import('./components/learning/MemoryGame'))
 const StickerAlbum = lazy(() => import('./components/hub/StickerAlbum'))
 // The two public text pages (App Store PRD §3.5 / A2). Also mounted OUTSIDE the gate by AuthGate, so
@@ -348,6 +349,7 @@ function App() {
         <Route path="/natur/dyr" element={naturShown() ? <HvorBorDyretGame /> : <Navigate to="/" replace />} />
         <Route path="/natur/affald" element={naturShown() ? <SorterAffaldetGame /> : <Navigate to="/" replace />} />
         <Route path="/natur/aarstider" element={naturShown() ? <AarstidstraeetGame /> : <Navigate to="/" replace />} />
+        <Route path="/natur/livet" element={naturShown() ? <FraAegTilFroeGame /> : <Navigate to="/" replace />} />
         <Route path="/natur/*" element={<Navigate to={naturShown() ? '/natur' : '/'} replace />} />
 
         {/* Learning Routes */}

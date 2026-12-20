@@ -137,6 +137,9 @@ const HvorBorDyretGame: React.FC = () => {
     setGameReady(true)
     if (!audio.isAudioReady || welcomeDone.current) return
     welcomeDone.current = true
+    // A child who already acted (audio unlocks on that first gesture) gets no late intro: a correct drop
+    // would otherwise hold its advance for the whole line (Natur PRD-02 ring probe, 2026-12-20).
+    if (interacted.current) return
     void (async () => {
       try { await audio.playGameWelcome('naturdyr') } catch { /* ignore */ }
     })()

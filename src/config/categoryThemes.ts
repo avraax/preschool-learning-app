@@ -251,6 +251,12 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
         gradient: 'linear-gradient(135deg, #A1887F 0%, #795548 100%)'
       },
       {
+        id: 'livet',
+        title: 'Fra æg til frø',
+        route: '/natur/livet',
+        gradient: 'linear-gradient(135deg, #AED581 0%, #558B2F 100%)'
+      },
+      {
         id: 'aarstid',
         title: 'Årstidstræet',
         route: '/natur/aarstider',

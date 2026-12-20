@@ -36,6 +36,7 @@ import kreaBlocks from './krea.blocks.webp'
 import naturDyr from './natur.dyr.webp'
 import naturAffald from './natur.affald.webp'
 import naturAarstid from './natur.aarstid.webp'
+import naturLivet from './natur.livet.webp'
 
 // Keyed `<section>.<id>`; GameTileIcon builds the key and falls back to emoji for any missing key.
 export const gameIconImages: Record<string, string> = {
@@ -67,4 +68,5 @@ export const gameIconImages: Record<string, string> = {
   'natur.dyr': naturDyr,
   'natur.affald': naturAffald,
   'natur.aarstid': naturAarstid,
+  'natur.livet': naturLivet,
 }

@@ -82,6 +82,11 @@ const SorterAffaldetGame: React.FC = () => {
   const timers = useRef<Array<ReturnType<typeof setTimeout>>>([])
   const mounted = useRef(true)
   const welcomeDone = useRef(false)
+  // Set by ANY child action. Audio unlocks on the first gesture, so on a cold start the welcome would
+  // begin AFTER that gesture — and if it was a correct drop, the advance then held for the whole intro
+  // and swallowed the next drops (found by the ring probe, 2026-12-20). Once the child has acted, the
+  // welcome is skipped; Hør igen still says it.
+  const interacted = useRef(false)
   const litFor = useRef<string | null>(null)
   const later = (fn: () => void, ms: number) => { timers.current.push(setTimeout(() => { if (mounted.current) fn() }, ms)) }
 
@@ -111,6 +116,7 @@ const SorterAffaldetGame: React.FC = () => {
     setGameReady(true)
     if (!audio.isAudioReady || welcomeDone.current) return
     welcomeDone.current = true
+    if (interacted.current) return
     void (async () => {
       try { await audio.playGameWelcome('naturaffald') } catch { /* ignore */ }
     })()
@@ -131,6 +137,7 @@ const SorterAffaldetGame: React.FC = () => {
   }
 
   const onResolved = (result: ResolveResult<WasteItem>, item: WasteItem, zone: { id: string }) => {
+    interacted.current = true
     if (isAdvancing.current) return
     audio.updateUserInteraction()
     if (result.verdict === 'wrong') {
@@ -242,6 +249,7 @@ const SorterAffaldetGame: React.FC = () => {
           onResolved={onResolved}
           selectedId={selectedId}
           onPickUp={(i) => {
+            interacted.current = true
             audio.cancelCurrentAudio()
             sfx.play('pick-up')
             if (litFor.current && litFor.current !== i.id) { setLitZones(null); litFor.current = null }
@@ -265,6 +273,7 @@ const SorterAffaldetGame: React.FC = () => {
             [PHONE_LANDSCAPE]: { pt: '58px', pb: '6px' },
           }}
           onItemTap={(i) => {
+            interacted.current = true
             pulse(`item:${i.id}`)
             setSelectedId(i.id)
             audio.updateUserInteraction()

@@ -50,6 +50,7 @@ test('once opened, a game stops sparkling; a door stops only when all its new ga
   // Natur PRD-02: the door keeps sparkling until EVERY built Natur game has been opened.
   assert.equal(showsNewDoor('natur', new Set(['natur.dyr'])), true, 'Sorter affaldet still unopened')
   assert.equal(showsNewDoor('natur', new Set(['natur.dyr', 'natur.affald'])), true, 'Årstidstræet still unopened')
-  assert.equal(showsNewDoor('natur', new Set(['natur.dyr', 'natur.affald', 'natur.aarstid'])), false)
+  assert.equal(showsNewDoor('natur', new Set(['natur.dyr', 'natur.affald', 'natur.aarstid'])), true, 'Fra æg til frø still unopened')
+  assert.equal(showsNewDoor('natur', new Set(['natur.dyr', 'natur.affald', 'natur.aarstid', 'natur.livet'])), false)
   assert.equal(showsNewDoor('letters', none), false)
 })

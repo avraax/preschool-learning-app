@@ -92,6 +92,14 @@ for (const g of GAMES) {
     assert.ok(!/useOccludeWorld\(\)/.test(code), 'the board shows the themed world')
   })
 
+  // The ring probe, 2026-12-20: audio unlocks on the first gesture, so a late welcome after a correct
+  // first drop held the advance for the whole intro and swallowed the next drops.
+  test(`${g.gameId}: once the child has acted, the late welcome is skipped`, () => {
+    assert.match(code, /welcomeDone\.current = true\n\s*if \(interacted\.current\) return/)
+    const handler = code.slice(code.indexOf('const onResolved'), code.indexOf('if (isAdvancing.current) return', code.indexOf('const onResolved')))
+    assert.match(handler, /interacted\.current = true/, 'a drop must count as an action BEFORE the advance lock returns')
+  })
+
   test(`${g.gameId}: Hør igen says the intro; a tray tap asks the question; the hint fade is the shared hook's`, () => {
     const btn = code.slice(code.indexOf('<NaturRepeatButton'), code.indexOf('/>', code.indexOf('<NaturRepeatButton')))
     assert.match(btn, new RegExp(`void audio\\.speak\\(${g.intro}\\)`))
