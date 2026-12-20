@@ -410,7 +410,7 @@ export class SimplifiedAudioController {
       kreabeads: 'Perleplade',
       kreablocks: 'Byggeklodser',
       naturdyr: 'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.',
-      naturaffald: 'Sorter affaldet. Træk affaldet hen i den rigtige skraldespand.',
+      naturaffald: 'Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.',
       naturaarstid: 'Årstidstræet. Træk tingene hen til den årstid, de hører til.',
       naturlivet: 'Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.'
     }

@@ -25,8 +25,10 @@ their §10 decisions override their earlier sections.
 ## The traps each game owns
 - **Affald — real-world correctness is the whole point.** Every item is on its fraction's TILLADT list
   in VEJ 9793/2022 (`listed`); colours are the official pictogram CMYK/hex, pinned by a test. No pant
-  item, no battery (its own national fraction). The bin art has an EMPTY label; our vector pictogram
-  sits on `BIN_LABEL`, re-derived from the WebPs by `binLayout.test.ts`. A motif may never be an item.
+  item, no battery (its own national fraction). The bin art has an EMPTY plate; our vector pictogram
+  is PRINTED on it in perspective (`BIN_PLATES` + `plateTransform`, a measured quad per bin, re-derived
+  by `binLayout.test.ts`; `BinPlate` measures its own box). A motif may never be an item. "Restaffald"
+  is said "rast-" via the lexicon (v4 alias); spoken intro says "Sortér" (unaccented reads "sorder").
 - **Årstidstræet** — an item belongs to every true season (`homes`); the owner strikes ambiguous items
   from the data, never hides them. Trees are portrait-capped cards (`cappedCardGrid`); the seasonal
   puff is one-shot, never a loop.
@@ -43,6 +45,7 @@ their §10 decisions override their earlier sections.
   in per-game SUBDIRECTORIES so PRD-01's flat glob never sees them); green subjects need overrides.
   `naturArt.test.ts` / `natur02Art.test.ts`: no hole, no orphan.
 - Sounds: `scripts/fetch-natur-sfx.mjs [--set prd02]` (Freesound CC0 + title check), one list
-  `ALL_NATUR_SOUND_CUES`; the sound is the verdict (one press, one sound).
+  `ALL_NATUR_SOUND_CUES`. **Every press is SAID** (owner 2026-12-20): a hit or a first miss names the
+  place (bin/season/habitat; Livet: the stage on a hit, the slot number on a miss), the 2nd miss its why.
 - Every spoken line is built in `naturPhrases.ts` and enumerated by `allNaturLines()`; the
   prebake check builds its list independently from the level tables.

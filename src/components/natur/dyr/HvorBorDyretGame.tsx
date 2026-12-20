@@ -178,6 +178,9 @@ const HvorBorDyretGame: React.FC = () => {
         // The glow fades on its own (useNeverFailHint, app-wide, HINT_FADE_MS).
         mascotBus.emit('hint')
         void audio.speak(naturDyrHintLine(item)).catch(() => {})
+      } else {
+        // Owner 2026-12-20: what is pressed is always SAID — the chosen place is named on a miss too.
+        void audio.speak(habitatNameLine(zone.id as Habitat)).catch(() => {})
       }
       return
     }
@@ -190,6 +193,7 @@ const HvorBorDyretGame: React.FC = () => {
     setJustPlaced(item.id)
     audio.cancelCurrentAudio()
     sfx.play(`natur-${soundCueOf(item)}`)
+    void audio.speak(habitatNameLine(zone.id as Habitat)).catch(() => {}) // the home it went to, said
     reactGuide('cheer')
     const advance = (held: boolean) => {
       const hold = held ? 0 : speechHoldMs(audio)

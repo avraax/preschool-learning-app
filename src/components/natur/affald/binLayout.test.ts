@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
-import { BIN_LABEL, binRowStarts, binRows } from './binLayout.ts'
+import { BIN_LABEL, BIN_PLATES, binRowStarts, binRows, plateTransform, squareToQuad, type Quad } from './binLayout.ts'
 import { FRACTION_ORDER } from '../../../config/natur/affald.ts'
 
 test('BIN_LABEL matches the empty white label on EVERY bin render (±2% of the canvas)', async () => {
@@ -44,4 +44,52 @@ test('binRowStarts centres every short row: 4+3 starts the 3 at column 2, 3+2+2 
   assert.deepEqual(binRowStarts([4, 3]), [{ index: 5, column: 2 }])
   assert.deepEqual(binRowStarts([3, 2, 2]), [{ index: 4, column: 2 }, { index: 6, column: 2 }])
   assert.deepEqual(binRowStarts([3]), [])
+})
+
+// The plate each pictogram is printed on: edge lines fitted through the plate's straight middle (the
+// rounded corners would pull a bounding box in), intersected into four corners.
+async function measurePlate(f: string): Promise<Quad> {
+  const { data, info } = await sharp(new URL(`../../../assets/games/natur/affald/bin-${f}.webp`, import.meta.url).pathname.replace(/^\/([A-Z]:)/, '$1')).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
+  const W = info.width, H = info.height
+  const light = (x: number, y: number) => { const i = (y * W + x) * 4; const r = data[i], g = data[i + 1], b = data[i + 2]; return data[i + 3] > 200 && Math.min(r, g, b) > 185 && Math.max(r, g, b) - Math.min(r, g, b) < 45 }
+  const X0 = Math.round(0.22 * W), X1 = Math.round(0.56 * W), Y0 = Math.round(0.38 * H), Y1 = Math.round(0.75 * H)
+  const rows: number[][] = [], cols: number[][] = []
+  for (let y = Y0; y < Y1; y++) { let l = -1, r = -1; for (let x = X0; x < X1; x++) if (light(x, y)) { if (l < 0) l = x; r = x } if (l >= 0 && r - l > 20) rows.push([y, l, r]) }
+  for (let x = X0; x < X1; x++) { let t = -1, b = -1; for (let y = Y0; y < Y1; y++) if (light(x, y)) { if (t < 0) t = y; b = y } if (t >= 0 && b - t > 20) cols.push([x, t, b]) }
+  const mid = (a: number[][]) => a.slice(Math.floor(a.length * 0.25), Math.ceil(a.length * 0.75))
+  const fit = (pts: number[][]) => {
+    const n = pts.length, su = pts.reduce((s, p) => s + p[0], 0), sv = pts.reduce((s, p) => s + p[1], 0)
+    const suu = pts.reduce((s, p) => s + p[0] * p[0], 0), suv = pts.reduce((s, p) => s + p[0] * p[1], 0)
+    const b = (n * suv - su * sv) / (n * suu - su * su); return { a: (sv - b * su) / n, b }
+  }
+  const L = fit(mid(rows).map(([y, l]) => [y, l])), R = fit(mid(rows).map(([y, , r]) => [y, r]))
+  const T = fit(mid(cols).map(([x, t]) => [x, t])), B = fit(mid(cols).map(([x, , b]) => [x, b]))
+  const meet = (V: { a: number; b: number }, Hh: { a: number; b: number }): [number, number] => { const y = (Hh.a + Hh.b * V.a) / (1 - Hh.b * V.b); return [(V.a + V.b * y) / W, y / H] }
+  return [meet(L, T), meet(R, T), meet(R, B), meet(L, B)]
+}
+
+test('BIN_PLATES match the label plate on EVERY bin render (±1.5% per corner), and it is seen in perspective', async () => {
+  for (const f of FRACTION_ORDER) {
+    const got = await measurePlate(f)
+    got.forEach(([x, y], k) => {
+      const [ex, ey] = BIN_PLATES[f][k]
+      assert.ok(Math.abs(x - ex) < 0.015 && Math.abs(y - ey) < 0.015, `bin-${f} corner ${k}: measured ${x.toFixed(3)},${y.toFixed(3)} vs ${ex},${ey}`)
+    })
+    const [tl, tr] = BIN_PLATES[f]
+    assert.ok(tr[1] - tl[1] > 0.02, `bin-${f}: the plate's top edge must fall to the right (a flat square reads as a sticker)`)
+  }
+})
+
+test('squareToQuad / plateTransform put the pictogram square exactly on the plate corners', () => {
+  const q = BIN_PLATES.plast
+  const [a, b, c, d, e, f, g, h] = squareToQuad(q)
+  ;[[0, 0], [1, 0], [1, 1], [0, 1]].forEach(([u, v], k) => {
+    const w = g * u + h * v + 1
+    assert.ok(Math.abs((a * u + b * v + c) / w - q[k][0]) < 1e-9 && Math.abs((d * u + e * v + f) / w - q[k][1]) < 1e-9, `corner ${k}`)
+  })
+  // In px: the far corner of a 200px element lands on the plate's bottom-right in a 200px box.
+  const m = plateTransform(q, 200).slice(9, -1).split(',').map(Number)
+  const X = m[0] * 200 + m[4] * 200 + m[12], Y = m[1] * 200 + m[5] * 200 + m[13], Wh = m[3] * 200 + m[7] * 200 + m[15]
+  assert.ok(Math.abs(X / Wh - q[2][0] * 200) < 0.01 && Math.abs(Y / Wh - q[2][1] * 200) < 0.01)
+  assert.equal(plateTransform(q, 0), 'none')
 })

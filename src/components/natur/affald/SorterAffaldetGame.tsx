@@ -12,7 +12,7 @@
 //   • Never `await` narration in a drop handler: verdict → come-alive → sound → tracked fixed dwell →
 //     hold once for `speechHoldMs`.
 //   • The bins are drawn as clay renders with an EMPTY label, and our own vector pictogram is laid on
-//     the label at BIN_LABEL (measured from the renders, re-derived by a test).
+//     the label's measured plate (BIN_PLATES, perspective-mapped; re-derived by a test).
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Box } from '@mui/material'
 import { alpha, useTheme } from '@mui/material/styles'
@@ -23,7 +23,7 @@ import { NaturRepeatButton } from '../../common/RepeatButton'
 import { SortBoard } from '../sort/SortBoard'
 import { acceptingZones, createRun, dealTray, firstTry, type ResolveResult, type SortRun, type SortState } from '../sort/sortModel'
 import { AffaldPictogram } from './AffaldPictogram'
-import { BIN_LABEL, binRowStarts, binRows } from './binLayout'
+import { BIN_PLATES, binRowStarts, binRows, plateTransform } from './binLayout'
 import { AFFALD_SOUND_CUES, SORTER_AFFALDET_TASKS, WASTE_ITEMS, affaldCueOf, type Fraction, type WasteItem } from '../../../config/natur/affald'
 import { SORTER_AFFALDET_INTRO, SORTER_AFFALDET_TITLE, fractionNameLine, wasteQuestionLine } from '../../../config/natur/naturPhrases'
 import { naturAffaldHintLine } from '../../../config/hintLines'
@@ -47,6 +47,50 @@ const DROP_MS = 700
 
 // THE TRAY ITEM SIZE — one size for every item (the Hvor bor dyret? rule), bounded by the band's height
 // and by its width shared among the slots (`--slots`; 240px is the Hør igen pill + margins).
+/** The white plate's margin around the printed pictogram, as a share of the plate. */
+const PLATE_INSET = 0.1
+
+/**
+ * The pictogram printed on one bin's plate. It measures its own box, because the bin render is drawn
+ * `contain` (a square centred in a box that is not quite square — 247×243 measured) and the projective
+ * map is built for real px (`plateTransform`).
+ */
+const BinPlate: React.FC<{ fraction: Fraction }> = ({ fraction }) => {
+  const ref = useRef<HTMLDivElement | null>(null)
+  const [box, setBox] = useState({ w: 0, h: 0 })
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => setBox((b) => (b.w === el.clientWidth && b.h === el.clientHeight ? b : { w: el.clientWidth, h: el.clientHeight }))
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [])
+  const side = Math.min(box.w, box.h)
+  return (
+    <Box ref={ref} sx={{ position: 'absolute', inset: 0, pointerEvents: 'none' }}>
+      {side > 0 && (
+        <Box
+          data-plate={fraction}
+          sx={{
+            position: 'absolute',
+            left: `${(box.w - side) / 2}px`,
+            top: `${(box.h - side) / 2}px`,
+            width: `${side}px`,
+            height: `${side}px`,
+            p: `${side * PLATE_INSET}px`,
+            boxSizing: 'border-box',
+            transformOrigin: '0 0',
+            transform: plateTransform(BIN_PLATES[fraction], side),
+          }}
+        >
+          <AffaldPictogram fraction={fraction} />
+        </Box>
+      )}
+    </Box>
+  )
+}
 const TRAY_ITEM = 'min(calc(min(22vh, 190px) * 0.8), calc((100vw - 240px) / var(--slots) - 12px), 150px)'
 const TRAY_ITEM_PHONE = 'min(78px, calc((100vw - 200px) / var(--slots) - 8px))'
 const TRAY_ITEM_PHONE_PORTRAIT = 'min(100px, calc((100vw - 24px) / var(--slots) - 8px), calc(26vh - 74px))'
@@ -151,6 +195,9 @@ const SorterAffaldetGame: React.FC = () => {
         litFor.current = item.id
         mascotBus.emit('hint')
         void audio.speak(naturAffaldHintLine(item)).catch(() => {})
+      } else {
+        // Owner 2026-12-20: what is pressed is always SAID — the chosen place is named on a miss too.
+        void audio.speak(fractionNameLine(zone.id as Fraction)).catch(() => {})
       }
       return
     }
@@ -164,6 +211,7 @@ const SorterAffaldetGame: React.FC = () => {
     later(() => setDropping(null), reduce ? 300 : DROP_MS)
     audio.cancelCurrentAudio()
     sfx.play(`natur-${affaldCueOf(item.homes[0])}`)
+    void audio.speak(fractionNameLine(zone.id as Fraction)).catch(() => {}) // the bin it went in, said
     reactGuide('cheer')
     const advance = (held: boolean) => {
       const hold = held ? 0 : speechHoldMs(audio)
@@ -345,19 +393,9 @@ const SorterAffaldetGame: React.FC = () => {
                       draggable={false}
                       sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', pointerEvents: 'none', userSelect: 'none', filter: 'drop-shadow(0 8px 10px rgba(0,0,0,0.22))' }}
                     />
-                    {/* Our pictogram on the bin's empty label, inset so the white label frames it. */}
-                    <Box
-                      sx={{
-                        position: 'absolute',
-                        left: `${(BIN_LABEL.left + BIN_LABEL.width * 0.09) * 100}%`,
-                        width: `${BIN_LABEL.width * 0.82 * 100}%`,
-                        top: `${(BIN_LABEL.top + (BIN_LABEL.height - BIN_LABEL.width * 0.82) / 2) * 100}%`,
-                        aspectRatio: '1',
-                        pointerEvents: 'none',
-                      }}
-                    >
-                      <AffaldPictogram fraction={f} />
-                    </Box>
+                    {/* Our pictogram PRINTED on the bin's label: the whole bin-sized square mapped onto the
+                        measured plate (perspective), inset so the white plate frames it. */}
+                    <BinPlate fraction={f} />
                   </Box>
                   {/* The item falling into the bin (a sibling layer, never a transform on the draggable). */}
                   {isDropTarget && dropping && (

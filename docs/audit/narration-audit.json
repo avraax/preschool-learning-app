@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-19T23:02:07.985Z",
+  "updatedAt": "2026-12-20T10:12:21.396Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -37224,6 +37224,14 @@
       "text": "Drikkeglasset skal i glas. Det bliver smeltet og lavet til nye glas.",
       "group": "natur",
       "updatedAt": 1797721327985
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.",
+      "group": "natur",
+      "updatedAt": 1797761541395
     }
   }
 }

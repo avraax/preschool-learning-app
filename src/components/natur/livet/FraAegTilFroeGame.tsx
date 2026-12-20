@@ -213,6 +213,9 @@ const FraAegTilFroeGame: React.FC = () => {
         litFor.current = item.id
         mascotBus.emit('hint')
         void audio.speak(naturLivetHintLine(board.cycle, board.list, item.index, tuning.shape)).catch(() => {})
+      } else {
+        // Owner 2026-12-20: what is pressed is always SAID — the chosen place is named on a miss too.
+        void audio.speakNumber(slotIndexOf(zone.id) + 1).catch(() => {})
       }
       return
     }
@@ -224,6 +227,7 @@ const FraAegTilFroeGame: React.FC = () => {
     setJustPlaced(item.id)
     audio.cancelCurrentAudio()
     sfx.play('correct')
+    void audio.speak(stageNameLine(item)).catch(() => {}) // the stage that landed, said
     reactGuide('cheer')
     const advance = (held: boolean) => {
       const hold = held ? 0 : speechHoldMs(audio)
@@ -505,6 +509,12 @@ const FraAegTilFroeGame: React.FC = () => {
             void audio.speak(stageQuestionLine(s)).catch(() => {})
           }}
           onZonePress={(z) => pulse(`zone:${z.id}`)}
+          onZoneTap={(z) => {
+            // Nothing picked up: the slot says its own number (what is pressed is always said).
+            interacted.current = true
+            audio.updateUserInteraction()
+            void audio.speakNumber(slotIndexOf(z.id) + 1).catch(() => {})
+          }}
           renderZone={(zone, { over }) => (
             <TapBounce pulse={pulseOf(`zone:${zone.id}`)} kind="press" reduce={reduce} sx={{ flex: 1, display: 'flex', minWidth: 0 }}>
               {slotVisual(slotIndexOf(zone.id), { glowing: !!litZones?.includes(zone.id), over, shake: shakeZone === zone.id })}

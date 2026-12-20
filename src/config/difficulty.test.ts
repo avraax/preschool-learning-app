@@ -639,7 +639,7 @@ test('NATUR_AFFALD / NATUR_AARSTID / NATUR_LIVET: the PRD\'s levels, pinned, eve
   assert.deepEqual(NATUR_AFFALD, {
     let: { bins: ['mad', 'papir', 'plast'], tray: 3 },
     normal: { bins: ['mad', 'papir', 'plast', 'glas', 'metal'], tray: 4 },
-    svaer: { bins: ['mad', 'papir', 'plast', 'glas', 'metal', 'rest', 'farligt'], tray: 5 },
+    svaer: { bins: ['mad', 'papir', 'plast', 'glas', 'metal', 'rest', 'farligt'], tray: 4 },
   })
   assert.deepEqual(NATUR_AARSTID, {
     let: { seasons: ['sommer', 'vinter'], subtle: false, tray: 3 },

@@ -114,6 +114,33 @@ test('natur.affald: every fraction motif has a drawing, and the pictogram sits o
   const pict = codeOf('./affald/AffaldPictogram.tsx')
   for (const f of FRACTION_ORDER) assert.match(pict, new RegExp(`\\n  ${FRACTIONS[f].motif}: \\(`), `${f}: no drawing for ${FRACTIONS[f].motif}`)
   const game = codeOf('./affald/SorterAffaldetGame.tsx')
-  assert.match(game, /BIN_LABEL\.left/)
-  assert.match(game, /<AffaldPictogram fraction=\{f\} \/>/)
+  // Printed ON the plate in perspective (owner, 2026-12-20), not laid flat on top of the bin.
+  assert.match(game, /transform: plateTransform\(BIN_PLATES\[fraction\], side\)/)
+  assert.match(game, /<AffaldPictogram fraction=\{fraction\} \/>/)
+  assert.match(game, /<BinPlate fraction=\{f\} \/>/)
+})
+
+// Owner, 2026-12-20: "pronounce what's clicked on, always, in all games". A drop or tap on a place is
+// SAID — on a hit and on a first miss — so no press is ever only a sound effect. The 2nd miss keeps
+// the why line instead (one audio at a time; it names the right place anyway).
+test('all four Natur games say the pressed place on a hit AND on a miss; an empty Livet slot says its number', () => {
+  const said: Array<[string, RegExp, RegExp]> = [
+    ['./affald/SorterAffaldetGame.tsx', /void audio\.speak\(fractionNameLine\(zone\.id as Fraction\)\)/, /void audio\.speak\(fractionNameLine\(zone\.id as Fraction\)\)/],
+    ['./aarstid/AarstidstraeetGame.tsx', /void audio\.speak\(seasonNameLine\(zone\.id as Season\)\)/, /void audio\.speak\(seasonNameLine\(zone\.id as Season\)\)/],
+    ['./dyr/HvorBorDyretGame.tsx', /void audio\.speak\(habitatNameLine\(zone\.id as Habitat\)\)/, /void audio\.speak\(habitatNameLine\(zone\.id as Habitat\)\)/],
+    ['./livet/FraAegTilFroeGame.tsx', /void audio\.speakNumber\(slotIndexOf\(zone\.id\) \+ 1\)/, /void audio\.speak\(stageNameLine\(item\)\)/],
+  ]
+  for (const [file, onMiss, onHit] of said) {
+    const src = codeOf(file)
+    const handler = src.slice(src.indexOf('const onResolved'), src.indexOf("later(() => advance(false), DWELL_CORRECT())"))
+    assert.ok(handler.length > 300, `${file}: could not find onResolved`)
+    const wrong = handler.slice(0, handler.indexOf('isAdvancing.current = true'))
+    const miss = wrong.slice(wrong.indexOf('} else {'))
+    assert.ok(wrong.includes('} else {'), `${file}: a first miss (no hint) says nothing`)
+    assert.match(miss, onMiss, `${file}: a first miss must name the place that was pressed`)
+    const hit = handler.slice(handler.indexOf('isAdvancing.current = true'))
+    assert.match(hit, onHit, `${file}: a hit must name what was pressed`)
+    assert.ok(!/await\s/.test(handler), `${file}: onResolved must never await`)
+  }
+  assert.match(codeOf('./livet/FraAegTilFroeGame.tsx'), /onZoneTap=\{\(z\) => \{[\s\S]{0,120}void audio\.speakNumber\(slotIndexOf\(z\.id\) \+ 1\)/)
 })

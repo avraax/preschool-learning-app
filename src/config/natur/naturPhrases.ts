@@ -56,8 +56,13 @@ export const SORTER_AFFALDET_TITLE = 'Sorter affaldet'
 export const AARSTIDSTRAEET_TITLE = 'Årstidstræet'
 export const FRA_AEG_TIL_FROE_TITLE = 'Fra æg til frø'
 
-/** Arrival + every Hør igen (the Hvor bor dyret? pattern). `GAME_WELCOME_MESSAGES.naturaffald` holds it. */
-export const SORTER_AFFALDET_INTRO = 'Sorter affaldet. Træk affaldet hen i den rigtige skraldespand.'
+/**
+ * Arrival + every Hør igen (the Hvor bor dyret? pattern). `GAME_WELCOME_MESSAGES.naturaffald` holds it.
+ * SPOKEN "Sortér", not the title's "Sorter": unaccented, Christel stresses the first syllable and the t
+ * goes soft ("sorder", owner 2026-12-20). The accent moves the stress onto -tér, which keeps the t hard
+ * (measured: the word reads ~36ms longer; "Sortere" was the rejected alternative — a different verb form).
+ */
+export const SORTER_AFFALDET_INTRO = 'Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.'
 /** `GAME_WELCOME_MESSAGES.naturaarstid`. */
 export const AARSTIDSTRAEET_INTRO = 'Årstidstræet. Træk tingene hen til den årstid, de hører til.'
 /** `GAME_WELCOME_MESSAGES.naturlivet`. */

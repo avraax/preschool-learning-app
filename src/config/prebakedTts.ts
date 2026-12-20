@@ -1439,7 +1439,7 @@ export const PREBAKED_TTS: Record<string, string> = {
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sommerfuglen kommer efter puppen.": "808cf0b72db0cfb9.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sommerfuglen lægger nye æg, og så begynder det forfra.": "154dcb2aa708d036.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sommerfugleæg": "06dea454b9f26ecb.mp3",
-  "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sorter affaldet. Træk affaldet hen i den rigtige skraldespand.": "e9144beb44f7d294.mp3",
+  "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.": "bd95a193fcf86eab.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Spiren kommer efter solsikkefrøet og før knoppen.": "0b824813f6035caf.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Spiren kommer efter solsikkefrøet og før solsikken.": "62942ddc6a884c06.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Spraydåsen skal i farligt affald.": "bb74cdc5626b9e54.mp3",

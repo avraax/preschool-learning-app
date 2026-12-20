@@ -196,6 +196,9 @@ const AarstidstraeetGame: React.FC = () => {
         litFor.current = item.id
         mascotBus.emit('hint')
         void audio.speak(naturAarstidHintLine(item)).catch(() => {})
+      } else {
+        // Owner 2026-12-20: what is pressed is always SAID — the chosen place is named on a miss too.
+        void audio.speak(seasonNameLine(zone.id as Season)).catch(() => {})
       }
       return
     }
@@ -208,6 +211,7 @@ const AarstidstraeetGame: React.FC = () => {
     if (!reduce) setPuff((p) => ({ season: zone.id as Season, n: (p?.n ?? 0) + 1 }))
     audio.cancelCurrentAudio()
     sfx.play(`natur-${aarstidCueOf(zone.id as Season)}`)
+    void audio.speak(seasonNameLine(zone.id as Season)).catch(() => {}) // the season it went to, said
     reactGuide('cheer')
     const advance = (held: boolean) => {
       const hold = held ? 0 : speechHoldMs(audio)

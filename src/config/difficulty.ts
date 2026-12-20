@@ -643,7 +643,9 @@ export interface NaturAffaldTuning {
 export const NATUR_AFFALD: Record<DifficultyLevel, NaturAffaldTuning> = {
   let: { bins: ['mad', 'papir', 'plast'], tray: 3 },
   normal: { bins: ['mad', 'papir', 'plast', 'glas', 'metal'], tray: 4 },
-  svaer: { bins: ['mad', 'papir', 'plast', 'glas', 'metal', 'rest', 'farligt'], tray: 5 },
+  // Tray 4, not 5 (owner, 2026-12-20): seven bins are the real Danish system and ARE the Svær axis;
+  // five items beside them was too much to hold at once.
+  svaer: { bins: ['mad', 'papir', 'plast', 'glas', 'metal', 'rest', 'farligt'], tray: 4 },
 }
 
 /**

@@ -165,4 +165,7 @@ test('PRD-02: the three intros are enumerated AND are the player\'s welcome, wor
     assert.ok((WELCOME_TITLES as string[]).includes(intro), `${key}: intro not in WELCOME_TITLES`)
     assert.ok(ctl.includes(`${key}: '${intro}'`), `GAME_WELCOME_MESSAGES.${key} drifted from the intro`)
   }
+  // Spoken with the accent: unaccented "Sorter" reads "sorder" (owner, 2026-12-20). The visible title keeps it.
+  assert.equal(p.SORTER_AFFALDET_INTRO, 'Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.')
+  assert.equal(p.SORTER_AFFALDET_TITLE, 'Sorter affaldet')
 })
