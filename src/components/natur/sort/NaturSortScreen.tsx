@@ -3,7 +3,8 @@
 // wiring from `useSortGame`, the zones' common padding (clear of the floating header), the tray band with
 // Hør igen, the tray item frame (one size, the picked halo, the boing) and the placed-item tap. A game
 // passes its zones' layout, how a zone looks, and its pictures.
-import React from 'react'
+import React, { useLayoutEffect, useRef } from 'react'
+import { hasItemRect, takeItemRect } from './flight'
 import { Box } from '@mui/material'
 import { alpha, useTheme } from '@mui/material/styles'
 import GameShell from '../../common/GameShell'
@@ -50,8 +51,37 @@ export const PlacedItem: React.FC<{
   animation?: string
   sx?: object
   children: React.ReactNode
-}> = ({ id, justPlaced, reduce, onSay, animation, sx, children }) => (
+}> = ({ id, justPlaced, reduce, onSay, animation, sx, children }) => {
+  const ref = useRef<HTMLDivElement | null>(null)
+  // A just-placed item FLIES from where it was (FLIP, one-shot WAAPI on this non-draggable box, a small arc);
+  // with no recorded rect (a re-mount, a pre-placed stage) it keeps the settle. Read during render so the
+  // CSS settle stands down for a flight (two animations would fight over the transform).
+  const flies = justPlaced && !reduce && hasItemRect(id)
+  useLayoutEffect(() => {
+    if (!justPlaced) return
+    const from = takeItemRect(id)
+    const el = ref.current
+    if (!from || !el || reduce) return
+    const to = el.getBoundingClientRect()
+    if (!to.width || !to.height) return
+    const dx = from.left + from.width / 2 - (to.left + to.width / 2)
+    const dy = from.top + from.height / 2 - (to.top + to.height / 2)
+    const k = Math.max(0.4, Math.min(2.5, from.width / to.width))
+    if (Math.hypot(dx, dy) < 6) return
+    const lift = Math.min(80, Math.hypot(dx, dy) * 0.25)
+    el.animate(
+      [
+        { transform: `translate(${dx}px, ${dy}px) scale(${k})` },
+        { transform: `translate(${dx * 0.45}px, ${dy * 0.45 - lift}px) scale(${(k + 1) / 2})`, offset: 0.45 },
+        { transform: 'translate(0, 0) scale(1)' },
+      ],
+      { duration: 460, easing: 'cubic-bezier(0.33, 0, 0.25, 1)' },
+    )
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  return (
   <Box
+    ref={ref}
     data-placed={id}
     onPointerDown={(e) => e.stopPropagation()}
     onClick={(e) => {
@@ -69,14 +99,15 @@ export const PlacedItem: React.FC<{
           '100%': { transform: 'translateY(0) scale(1)', opacity: 1 },
         },
         '@keyframes naturFadeIn': { from: { opacity: 0 }, to: { opacity: 1 } },
-        animation: animation ?? (justPlaced ? (reduce ? 'naturFadeIn 0.3s ease-out' : 'naturSettle 0.8s ease-out') : 'none'),
+        animation: animation ?? (justPlaced && !flies ? (reduce ? 'naturFadeIn 0.3s ease-out' : 'naturSettle 0.8s ease-out') : 'none'),
       },
       sx ?? {},
     ]}
   >
     {children}
   </Box>
-)
+  )
+}
 
 export interface NaturSortScreenProps<T extends SortItem> {
   game: Game<T>
@@ -160,7 +191,7 @@ export function NaturSortScreen<T extends SortItem>(props: NaturSortScreenProps<
                 justifyContent: 'center',
                 // The SELECTED item's spotlight (after a tap): a soft warm pool UNDER it — never a
                 // transform on the draggable. Every item is equally movable otherwise.
-                '&::before': selected ? PICKED_HALO : undefined,
+                '&::before': selected && !riding ? PICKED_HALO : undefined,
               }}
             >
               <TapBounce pulse={pulseOf(`item:${item.id}`)} kind="boing" reduce={reduce} sx={{ position: 'relative', zIndex: 1, width: '100%', height: '100%' }}>

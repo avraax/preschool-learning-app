@@ -17,13 +17,15 @@ import { useSortGame } from '../sort/useSortGame'
 import { useMeasuredField } from '../sort/useMeasuredField'
 import { createRun, type SortRun, type SortState, type SortZone } from '../sort/sortModel'
 import { compare, guess, startExperiment, startOrder, test, type ExperimentState } from '../experiment/experimentModel'
-import { OrderStepZone, SeesawZone, TILT_MS, TungPlinthZone, type Rider } from './Seesaw'
+import { LAND_MS, OrderStepZone, SeesawZone, TILT_MS, TungPlinthZone, type Rider } from './Seesaw'
+import { INK } from '../experiment/inkBox'
 import { seesawGeometry, sizeScale, vaegtLayout } from './vaegtLayout'
 import {
   FORSOEG_SOUND_CUES, VAEGT_SOUND_CUES, VAEGT_TASKS, dealablePairs, dealableTrios, nextVaegtSet, seesawTilt, vaegtSetKey, type VaegtItem,
 } from '../../../config/natur/vaegt'
 import {
-  LET_TUNG_GUESS_INTRO, LET_TUNG_INTRO, LET_TUNG_ORDER_INTRO, LET_TUNG_TITLE, ORDER_PLINTH_LINES, TUNG_PLINTH_LINE, vaegtNameLine, vaegtPairLine, vaegtSlotLine,
+  LET_TUNG_GUESS_INTRO, LET_TUNG_INTRO, LET_TUNG_ORDER_INTRO, LET_TUNG_TITLE, ORDER_PLINTH_LINES, TUNG_PLINTH_LINE, VAEGT_GUESS_LINE, VAEGT_PICK_LINE,
+  VAEGT_SEAT_LINE, VAEGT_SURPRISE_LINE, vaegtNameLine, vaegtPairLine, vaegtSlotLine,
 } from '../../../config/natur/naturPhrases'
 import { naturVaegtHintLine } from '../../../config/hintLines'
 import { NATUR_VAEGT } from '../../../config/difficulty'
@@ -84,6 +86,12 @@ const LetTungGame: React.FC = () => {
   const [seats, setSeats] = useState<Seats>({ left: null, right: null })
   const seatsRef = useRef(seats)
   seatsRef.current = seats
+  /** What the PLANK weighs: it follows the seats only once an object has LANDED (land, then tip). */
+  const [tiltSeats, setTiltSeats] = useState<Seats>({ left: null, right: null })
+  /** The step cue: which zone the next move goes to, and its replay. */
+  const [cue, setCue] = useState<{ zones: string[]; n: number }>({ zones: [], n: 0 })
+  const cueOn = (z: string[]) => setCue((c) => ({ zones: z, n: c.n + 1 }))
+  const firstSet = useRef(true)
   /** Svær: which seated object came first (it is the one that hops off for a third). */
   const seatedOrder = useRef<string[]>([])
   const [exp, setExp] = useState<ExperimentState>(() => startExperiment(heavy.id, guessFirst))
@@ -95,7 +103,7 @@ const LetTungGame: React.FC = () => {
   const confirming = useRef<string | null>(null)
 
   const grams = (id: string | null) => (id ? set.find((i) => i.id === id)?.grams ?? 0 : 0)
-  const deg = seesawTilt(grams(seats.left), grams(seats.right))
+  const deg = seesawTilt(grams(tiltSeats.left), grams(tiltSeats.right))
 
   const game = useSortGame<VaegtItem>({
     gameId: 'natur.vaegt',
@@ -157,28 +165,50 @@ const LetTungGame: React.FC = () => {
   // A new set: everything off the seesaw, a fresh experiment and order board.
   useEffect(() => {
     setSeats({ left: null, right: null })
+    setTiltSeats({ left: null, right: null })
     seatedOrder.current = []
     setExp(startExperiment(set[set.length - 1].id, guessFirst))
     setOrder(startOrder(set.map((i) => i.id)))
     setTilting(false)
     tiltingRef.current = false
     confirming.current = null
+    // The first step for this set, spoken and shown (the first set's is the arrival intro's job).
+    if (!trio) cueOn(guessFirst ? [TUNG] : [VIPPE])
+    if (firstSet.current) firstSet.current = false
+    else if (!trio) game.say(guessFirst ? VAEGT_GUESS_LINE : VAEGT_SEAT_LINE)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [set, guessFirst])
 
   // Warm every picture of the level.
   useEffect(() => { for (const s of sets) for (const i of s) new Image().src = naturVaegtArt[i.id] }, [sets])
 
-  /** The seesaw moves: lock, the creak now, the thunk as it lands, then `after`. */
-  const tilt = (after?: () => void) => {
-    tiltingRef.current = true
-    setTilting(true)
-    game.sfxPlay('natur-vaegt-knirk')
+  /** The newest tilt — an older one that is still landing stands down (no double creak). */
+  const tiltToken = useRef(0)
+  /**
+   * The seesaw moves: the object LANDS; then the plank answers — creak, tip, thunk — then `after`. Only a
+   * TEST (`lock`) holds the board: a single seat must not block the child's next tap (film review — a
+   * quick second tap was swallowed by the first object's tip).
+   */
+  const tilt = (after?: () => void, lock = true) => {
+    const t = ++tiltToken.current
+    if (lock) {
+      tiltingRef.current = true
+      setTilting(true)
+    }
     game.later(() => {
-      tiltingRef.current = false
-      setTilting(false)
-      game.sfxPlay('natur-vaegt-dunk')
-      after?.()
-    }, reduce ? 250 : TILT_MS)
+      if (t !== tiltToken.current) return
+      setTiltSeats(seatsRef.current)
+      game.sfxPlay('natur-vaegt-knirk')
+      game.later(() => {
+        if (lock) {
+          tiltingRef.current = false
+          setTilting(false)
+        }
+        if (t !== tiltToken.current) return
+        game.sfxPlay('natur-vaegt-dunk')
+        after?.()
+      }, reduce ? 250 : TILT_MS)
+    }, reduce ? 0 : LAND_MS)
   }
 
   /** Let: put an object on the next free seat; the second one starts the test. */
@@ -195,9 +225,10 @@ const LetTungGame: React.FC = () => {
         const r = test(expRef.current)
         if (r.verdict === 'ignored') return
         setExp(r.state)
-        tilt()
+        // Read the tilt aloud (children don't read it unaided), then ask — with the plinth's cue.
+        tilt(() => { game.say(VAEGT_PICK_LINE); cueOn([TUNG]) })
       }, HOP_MS)
-    } else tilt()
+    } else tilt(undefined, false)
   }
 
   /** Normal: the guess — then both objects hop on together, and the seesaw answers. */
@@ -218,6 +249,8 @@ const LetTungGame: React.FC = () => {
           // A wrong guess (attempt 1): the seesaw answers, no narration. The guessed (light) one carries it,
           // so a second wrong pick — it can only be the light one again — is attempt 2.
           game.sfxPlay('natur-forsoeg-hov')
+          game.say(VAEGT_SURPRISE_LINE)
+          cueOn([TUNG])
           game.markMiss(i.id)
         } else if (r.verdict === 'correct') {
           confirming.current = TUNG
@@ -245,11 +278,12 @@ const LetTungGame: React.FC = () => {
     game.select(null)
     const pair = next.left && next.right ? [set.find((x) => x.id === next.left)!, set.find((x) => x.id === next.right)!] : null
     if (pair) setOrder((o) => compare(o))
+    // A comparison holds the board while the seesaw answers; a single object on it does not.
     tilt(() => {
       if (!pair) return
       const [h, l] = pair[0].grams > pair[1].grams ? pair : [pair[1], pair[0]]
       game.say(vaegtPairLine(h, l)) // comparing is the tool: the seesaw's answer, said
-    })
+    }, !!pair)
   }
 
   const unseat = (id: string) => {
@@ -257,6 +291,7 @@ const LetTungGame: React.FC = () => {
     const next = { left: s.left === id ? null : s.left, right: s.right === id ? null : s.right }
     seatedOrder.current = seatedOrder.current.filter((x) => x !== id)
     setSeats(next)
+    setTiltSeats(next)
     seatsRef.current = next
   }
 
@@ -316,21 +351,23 @@ const LetTungGame: React.FC = () => {
             rank: it.sizeRank,
             // The pick's hint lights the heavy OBJECT too — the plinth alone can't say which one.
             glowing: !trio && lit.includes(TUNG) && id === heavy.id,
+            inkBottom: (INK[`vaegt/${id}`] ?? { bottom: 0.94 }).bottom,
           } as Rider] : []
           })
-          return <SeesawZone g={g} deg={deg} riders={riders} over={over} shake={shake} reduce={reduce} />
+          return <SeesawZone g={g} deg={deg} riders={riders} over={over} shake={shake} reduce={reduce} cue={{ on: cue.zones.includes(VIPPE) && !tilting, n: cue.n }} />
         }
         const on = placedOn(zone.id)
         if (zone.id === TUNG) {
           return (
             <TungPlinthZone w={L.plinth.w} h={L.plinth.h} objMax={objMax} content={on ? placedNode(on, vaegtPairLine(heavy, set[0])) : null} contentSize={on ? sizeOf(on) : 0}
-              over={over} glowing={glowing} shake={shake} reduce={reduce} />
+              over={over} glowing={glowing} shake={shake} reduce={reduce} inkBottom={on ? INK[`vaegt/${on.id}`]?.bottom : undefined}
+              cue={{ on: cue.zones.includes(TUNG) && !on && !tilting, n: cue.n }} />
           )
         }
         const k = slotOf(zone.id) as 0 | 1 | 2
         return (
           <OrderStepZone k={k} w={L.plinth.w} h={L.plinth.h} objMax={objMax} content={on ? placedNode(on, vaegtSlotLine(on, k, set.length)) : null} contentSize={on ? sizeOf(on) : 0}
-            over={over} glowing={glowing} shake={shake} reduce={reduce} />
+            over={over} glowing={glowing} shake={shake} reduce={reduce} inkBottom={on ? INK[`vaegt/${on.id}`]?.bottom : undefined} />
         )
       }}
     />

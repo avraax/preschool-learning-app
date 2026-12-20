@@ -144,6 +144,10 @@ export const LIVET_SOUND_CUES: readonly string[] = ['livet-chime']
 
 /**
  * XP pace (PRD-01 §2.5): one stage placed = one task, one constant at every level. A pre-placed stage
- * is not a task. Re-set in W5.
+ * is not a task. MEASURED 2026-12-20 (rung 1, Chrome with audio, Normal unless named, 2.5 s think before every child
+ * move, all first-try, sticker ceremonies excluded): Plus Opgaver 4.87 s/task = 73.9 XP/min. Equal XP per
+ * minute needs tasksInRound = 8 × t_quiz / t_task (PRD-01 §2.5 prints it inverted).
+ * A stage takes 6.1 s (the life animation closes each cycle) → 7: 7 XP per stage, 69 XP/min, −7%.
+ * (dyr / affald / årstid: 5.0 s at 8 → 72 XP/min, −3% — they stay at 8.)
  */
-export const FRA_AEG_TIL_FROE_TASKS = 8
+export const FRA_AEG_TIL_FROE_TASKS = 7

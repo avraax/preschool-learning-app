@@ -8,6 +8,14 @@ export const TUB_SAND = 0.1
 export const TEST_MS = 1600
 export const TEST_MS_REDUCED = 400
 
-/** Where an object of size `s` rests in a tub of height `h`: floating (half under) or on the sand. */
-export const poseTop = (floats: boolean, h: number, s: number): number =>
-  floats ? h * TUB_SURFACE - s * 0.55 : h * (1 - TUB_SAND) - s * 0.92
+/** Where the ink sits in the square picture (inkBox.ts); the default is a typical subject. */
+export interface InkV { top: number; bottom: number }
+export const TYPICAL_INK: InkV = { top: 0.06, bottom: 0.94 }
+
+/**
+ * Where an object of size `s` rests in a tub of height `h`, by its MEASURED ink (2026-12-20 film: a flat
+ * stone hovered over the sand by the empty band under it): floating = 45% of the ink under the surface;
+ * sinking = the ink's bottom ON the sand.
+ */
+export const poseTop = (floats: boolean, h: number, s: number, ink: InkV = TYPICAL_INK): number =>
+  floats ? h * TUB_SURFACE - s * (ink.top + (ink.bottom - ink.top) * 0.55) : h * (1 - TUB_SAND) - s * ink.bottom

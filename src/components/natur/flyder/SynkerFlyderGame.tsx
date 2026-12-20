@@ -19,12 +19,14 @@ import { useMeasuredField } from '../sort/useMeasuredField'
 import { createRun, type SortRun, type SortZone } from '../sort/sortModel'
 import { guess, startExperiment, test, type ExperimentState } from '../experiment/experimentModel'
 import { ShelfCard, WaterTub, type TestAnim } from './WaterTub'
-import { TEST_MS, TEST_MS_REDUCED } from './waterGeometry'
+import { TEST_MS, TEST_MS_REDUCED, TYPICAL_INK } from './waterGeometry'
+import { INK } from '../experiment/inkBox'
 import { flyderLayout } from './flyderLayout'
 import { FLYDER_SOUND_CUES, FLYDER_TASKS, flyderPool, nextFlyderItem, shelfOf, type FlyderItem, type Shelf } from '../../../config/natur/flyder'
 import { FORSOEG_SOUND_CUES } from '../../../config/natur/vaegt'
 import {
-  SYNKER_FLYDER_GUESS_INTRO, SYNKER_FLYDER_INTRO, SYNKER_FLYDER_TITLE, flyderHomeLine, flyderQuestionLine, shelfNameLine,
+  FLYDER_SURPRISE_LINE, SYNKER_FLYDER_GUESS_INTRO, SYNKER_FLYDER_INTRO, SYNKER_FLYDER_TITLE, flyderHomeLine, flyderQuestionLine, flyderTryLine,
+  flyderWhyLine, shelfNameLine,
 } from '../../../config/natur/naturPhrases'
 import { naturFlyderHintLine } from '../../../config/hintLines'
 import { NATUR_FLYDER } from '../../../config/difficulty'
@@ -71,6 +73,10 @@ const SynkerFlyderGame: React.FC = () => {
   const [testing, setTesting] = useState<TestAnim | null>(null)
   /** A right guess confirmed by the test is placed by the game itself, through the one resolve. */
   const confirming = useRef<string | null>(null)
+  /** The step cue: which zones the next MOVE goes to (never which answer is right), and its replay. */
+  const [cue, setCue] = useState<{ zones: string[]; n: number }>({ zones: [], n: 0 })
+  const cueOn = (zones: string[]) => setCue((c) => ({ zones, n: c.n + 1 }))
+  const firstObject = useRef(true)
   const expRef = useRef(exp)
   expRef.current = exp
 
@@ -87,7 +93,9 @@ const SynkerFlyderGame: React.FC = () => {
     hint: naturFlyderHintLine,
     // The tub, said: the question again (the tub is where you find out).
     place: (z) => (isShelf(z) ? shelfNameLine(z) : flyderQuestionLine(item)),
-    hit: (i) => ({ cue: 'correct', say: flyderHomeLine(i) }),
+    // A hit names the result AND its CAUSE (UI/UX research 2026-12-20: feedback that names the specific
+    // thing beats bare praise — Callaghan & Reich 2019): "Korken flyder. Kork er let og fuld af luft."
+    hit: (i) => ({ cue: 'correct', say: flyderWhyLine(i) }),
     next: () => setItem(deal()),
     placeOf: () => where,
     intercept: (i, zone) => {
@@ -110,7 +118,9 @@ const SynkerFlyderGame: React.FC = () => {
         setExp(r.state)
         setWhere(zone.id)
         game.sfxPlay('pick-up')
-        game.say(shelfNameLine(zone.id as Shelf))
+        // The next step, ONE at a time, spoken and shown: "Prøv den i vandet." + the tub's cue.
+        game.say(flyderTryLine(i))
+        cueOn([KAR])
         return true
       }
       if (e.phase === 'test') {
@@ -122,6 +132,8 @@ const SynkerFlyderGame: React.FC = () => {
     },
   })
   const { reduce } = game
+  /** Where the picture's ink sits, so the object rests ON the sand / the ledge (not on its square). */
+  const inkOf = (id: string) => INK[`flyder/${id}`] ?? TYPICAL_INK
 
   // A new object: a fresh experiment, back in the tray, and selected (one object — a tap on the tub or a
   // shelf always acts on it).
@@ -131,6 +143,11 @@ const SynkerFlyderGame: React.FC = () => {
     setTesting(null)
     confirming.current = null
     game.select(item.id)
+    // The first step for this object: the question, and a cue on where it goes (the answer cards to
+    // guess on, or the tub at Let). The first object's question is the arrival intro's job.
+    cueOn(tuning.guessFirst ? ['flyder', 'synker'] : [KAR])
+    if (firstObject.current) firstObject.current = false
+    else game.say(flyderQuestionLine(item))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [item, tuning.guessFirst])
 
@@ -142,15 +159,20 @@ const SynkerFlyderGame: React.FC = () => {
     if (r.verdict === 'ignored') return
     setExp(r.state)
     setWhere(KAR)
-    setTesting((t) => ({ src: naturFlyderArt[i.id], floats: i.floats, n: (t?.n ?? 0) + 1 }))
+    setTesting((t) => ({ src: naturFlyderArt[i.id], floats: i.floats, ink: inkOf(i.id), n: (t?.n ?? 0) + 1 }))
     // The test's own sound IS the press's sound (one press = one sound).
     game.sfxPlay(i.floats ? 'natur-flyder-plop' : 'natur-flyder-bobler')
     game.later(() => {
       setTesting(null)
-      if (r.verdict === 'revealed') game.say(flyderHomeLine(i)) // Let: the result, named
-      else if (r.verdict === 'surprise') {
-        // A wrong guess (attempt 1): the world answers, no narration; the next wrong shelf is attempt 2.
+      if (r.verdict === 'revealed') {
+        // Let: the result, named — then the cards it can go on.
+        game.say(flyderHomeLine(i))
+        cueOn(['flyder', 'synker'])
+      } else if (r.verdict === 'surprise') {
+        // A wrong guess (attempt 1): a curious "Hov!", never an error; the why line waits for attempt 2.
         game.sfxPlay('natur-forsoeg-hov')
+        game.say(FLYDER_SURPRISE_LINE)
+        cueOn(['flyder', 'synker'])
         game.markMiss(i.id)
       } else if (r.verdict === 'correct') {
         // A right guess: the game places it on that shelf through the SAME resolve (a first-try task).
@@ -198,7 +220,9 @@ const SynkerFlyderGame: React.FC = () => {
               s={L.tub.s}
               riders={where === KAR ? items : []}
               riderFloats={exp.revealed ? item.floats : null}
+              riderInk={inkOf(item.id)}
               test={testing}
+              cue={{ on: cue.zones.includes(KAR) && !testing, n: cue.n }}
               over={over}
               glowing={glowing}
               shake={shake}
@@ -226,6 +250,8 @@ const SynkerFlyderGame: React.FC = () => {
             glowing={glowing}
             shake={shake}
             reduce={reduce}
+            cue={{ on: cue.zones.includes(zone.id) && !here && !testing, n: cue.n }}
+            inkBottom={inkOf(item.id).bottom}
           />
         )
       }}

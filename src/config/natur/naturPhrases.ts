@@ -206,6 +206,25 @@ export const vaegtTrioWhyLine = (trio: readonly VaegtItem[], slot: number): stri
   if (slot === 0 || slot === trio.length - 1) return vaegtSlotLine(i, slot, trio.length)
   return `${i.definite} er tungere end ${lower(trio[slot - 1].definite)}, men lettere end ${lower(trio[slot + 1].definite)}.`
 }
+// ── The step prompts (UI/UX research, 2026-12-20: speak ONE step at a time, each with a visual cue —
+// Gathercole 2008; a wrong prediction is a curious "huh, look!", never an error — Theobald & Brod) ──
+/** Normal/Svær, after the guess: the next step. "Prøv den i vandet." / "Prøv det i vandet." */
+export const flyderTryLine = (i: { article: 'en' | 'et' }): string => `Prøv ${pron(i)} i vandet.`
+/** A wrong guess, revealed: curiosity, not an error (the why line waits for the 2nd miss). */
+export const FLYDER_SURPRISE_LINE = 'Hov! Se, hvad der skete.'
+/** Let: a new pair. */
+export const VAEGT_SEAT_LINE = 'Sæt tingene på vippen.'
+/** Normal: a new pair — the guess. */
+export const VAEGT_GUESS_LINE = 'Hvilken er tungest? Gæt!'
+/** Let, after the test: read the tilt aloud (children do not read it unaided), then the question. */
+export const VAEGT_PICK_LINE = 'Den tunge side går ned. Hvilken er tungest?'
+/** Normal, a wrong guess revealed. */
+export const VAEGT_SURPRISE_LINE = 'Hov! Den tunge side går ned.'
+export const NATUR03_STEP_LINES: readonly string[] = [
+  flyderTryLine({ article: 'en' }), flyderTryLine({ article: 'et' }), FLYDER_SURPRISE_LINE,
+  VAEGT_SEAT_LINE, VAEGT_GUESS_LINE, VAEGT_PICK_LINE, VAEGT_SURPRISE_LINE,
+]
+
 /** The plinths' words: "Tung" (Let/Normal), then Svær's three, lightest first. */
 export const TUNG_PLINTH_LINE = 'Tung'
 export const ORDER_PLINTH_LINES: readonly string[] = ['Lettest', 'I midten', 'Tungest']
@@ -222,6 +241,7 @@ export const allNatur03Lines = (): string[] => {
   for (const [m, l] of robustPairs) for (const h of VAEGT_ITEMS) if (robustlyHeavier(h, m)) chains.push([l, m, h])
   return [
     ...Object.values(NATUR03_WELCOMES),
+    ...NATUR03_STEP_LINES,
     ...SHELVES.map(shelfNameLine),
     ...FLYDER_ITEMS.flatMap((i) => [flyderNameLine(i), flyderQuestionLine(i), flyderHomeLine(i), flyderWhyLine(i)]),
     TUNG_PLINTH_LINE,

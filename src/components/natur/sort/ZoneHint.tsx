@@ -1,7 +1,7 @@
 // The 2nd-miss hint, drawn the same way in every Natur game (tokens: zoneFeedback.ts).
 import React from 'react'
 import { Box } from '@mui/material'
-import { HINT_GOLD, HINT_RING, OVER_WHITE, pulseSx } from './zoneFeedback'
+import { CUE_GLOW, CUE_PULSE_MS, CUE_RING, HINT_GOLD, HINT_RING, OVER_WHITE, pulseSx } from './zoneFeedback'
 
 /** On a FRAMED zone (a card, a round slot): the gold ring + wash over its edge, pulsing on its own layer. */
 export const ZoneHint: React.FC<{ glowing: boolean; reduce: boolean; radius: string }> = ({ glowing, reduce, radius }) =>
@@ -43,5 +43,33 @@ export const ZoneHintSilhouette: React.FC<{ glowing: boolean; over?: boolean; re
         },
         pulseSx(glowing, reduce),
       ]}
+    />
+  ) : null
+
+/**
+ * THE STEP CUE (Natur PRD-03, UI/UX research 2026-12-20): every spoken step prompt ("Prøv den i vandet")
+ * comes with a visual on the place(s) it means — never audio alone (Google Designing for Families; NN/g).
+ * Neutral white-blue, NOT the gold hint: it marks where the next MOVE goes, never which answer is right
+ * (on a choice it rings every option). ONE-SHOT — three soft pulses, then still: a looping cue at rest
+ * cost ~40 ms/s of style recalc at 6× (perf.mjs). `n` replays it (a new step).
+ */
+export const StepCue: React.FC<{ on: boolean; n: number; reduce: boolean; radius: string }> = ({ on, n, reduce, radius }) =>
+  on ? (
+    <Box
+      key={n}
+      aria-hidden
+      data-step-cue
+      sx={{
+        position: 'absolute',
+        inset: '-6px',
+        borderRadius: radius,
+        pointerEvents: 'none',
+        zIndex: 3,
+        boxShadow: `0 0 0 4px ${CUE_RING}, 0 0 22px ${CUE_GLOW}`,
+        '@keyframes naturStepCue': { '0%, 100%': { opacity: 0 }, '50%': { opacity: 1 } },
+        opacity: 0,
+        animation: reduce ? 'none' : `naturStepCue ${CUE_PULSE_MS}ms ease-in-out 3`,
+        ...(reduce ? { opacity: 0.85 } : {}),
+      }}
     />
   ) : null

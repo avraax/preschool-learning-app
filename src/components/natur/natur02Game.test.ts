@@ -132,7 +132,8 @@ test('the screen: one board, the themed world under a wash, a placed item\'s tap
   assert.equal((screen.match(/<SortBoard</g) ?? []).length, 1)
   assert.ok(!/useOccludeWorld\(\)/.test(screen), 'the board shows the themed world')
   assert.match(screen, /onPointerDown=\{\(e\) => e\.stopPropagation\(\)\}\n\s*onClick=\{\(e\) => \{\n\s*e\.stopPropagation\(\)/, 'a tap on a placed item would reach the zone and place')
-  assert.match(screen, /'&::before': selected \? PICKED_HALO : undefined/)
+  // PRD-03: only in the tray — an object riding in the water / on a seat keeps no spotlight (film review).
+  assert.match(screen, /'&::before': selected && !riding \? PICKED_HALO : undefined/)
   assert.match(screen, /<TapBounce pulse=\{pulseOf\(`zone:\$\{zone\.id\}`\)\} kind="press"/)
   assert.match(screen, /<TapBounce pulse=\{pulseOf\(`item:\$\{item\.id\}`\)\} kind="boing"/)
 })

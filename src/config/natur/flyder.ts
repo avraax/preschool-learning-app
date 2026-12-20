@@ -138,12 +138,13 @@ export function nextFlyderItem(
 
 /**
  * XP pace (PRD-01 §2.5): one object correctly shelved = one task. ONE constant, identical at every level.
- * MEASURED in W4 (2026-12-20, rung 1, Chrome with audio, 2.5 s think before every child action, all
- * first-try): a task takes 10.3 s (Let) / 10.7 s (Normal) against Plus Opgaver's 4.85 s at 8 per round
- * (74 XP/min). Equal XP per minute needs tasksInRound = 8 × t_quiz / t_task (§2.5's formula is inverted)
- * ≈ 3.7 → 4: 11 XP per object, ~63 XP/min, −15% — at or under a quiz, never faster (owner's D8).
+ * MEASURED 2026-12-20 after the UI/UX redesign (rung 1, Chrome with audio, 2.5 s think before every child
+ * move, all first-try, sticker ceremonies excluded): an object takes 11.3 s (Let) / 11.7 s (Normal) — the
+ * why line on every hit and the step prompts made it slower — against Plus Opgaver's 4.87 s at 8 per round
+ * (73.9 XP/min). Equal XP per minute needs tasksInRound = 8 × t_quiz / t_task (PRD-01 §2.5 prints it
+ * inverted) ≈ 3.4 → 3: 15 XP per object, 80 / 77 XP/min, +8% / +4% — inside the ±15% band.
  */
-export const FLYDER_TASKS = 4
+export const FLYDER_TASKS = 3
 
 /** The test's own sounds (one press = one sound) + the wrong guess's surprise (`naturSounds.ts`). */
 export const FLYDER_SOUND_CUES: readonly string[] = ['flyder-plop', 'flyder-bobler']

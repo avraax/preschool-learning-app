@@ -18,6 +18,7 @@ import { kidCollision } from '../../common/dnd/kidCollision'
 import { DraggableItem } from '../../common/dnd/DraggableItem'
 import { DroppableZone } from '../../common/dnd/DroppableZone'
 import { useDragActive } from '../../common/dnd/useDragActive'
+import { recordItemRect } from './flight'
 import { resolve, unplaced, type ResolveResult, type SortItem, type SortRun, type SortState, type SortZone } from './sortModel'
 
 export interface SortBoardProps<I extends SortItem> {
@@ -87,6 +88,8 @@ export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
     if (intercept?.(item, zone)) return
     const result = resolve(run, state, item.id, zoneId)
     if (result.verdict === 'ignored') return
+    // Where it is NOW, so the placed copy flies from here rather than popping into the zone.
+    if (result.verdict === 'correct') recordItemRect(item.id)
     onResolved(result, item, zone)
   }
 

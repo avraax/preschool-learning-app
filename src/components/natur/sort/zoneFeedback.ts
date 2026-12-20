@@ -29,6 +29,10 @@ export const OVER_WHITE = 'rgba(255, 255, 255, 0.92)'
 export const OVER_RING = `0 0 0 4px ${OVER_WHITE}`
 
 export const HINT_PULSE_MS = 1100
+/** The step cue (where the next MOVE goes — never the answer): a neutral blue-white ring, three pulses. */
+export const CUE_RING = 'rgba(255, 255, 255, 0.95)'
+export const CUE_GLOW = 'rgba(79, 195, 247, 0.75)'
+export const CUE_PULSE_MS = 900
 export const SHAKE_MS = 420
 
 export const pulseSx = (on: boolean, reduce: boolean) => ({

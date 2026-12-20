@@ -40,7 +40,8 @@ test('Synker eller flyder?: the shared loop and screen, and no loop of its own',
     ['its own miss cue', /spring-back/],
   ] as const) assert.ok(!re.test(flyder), `SynkerFlyderGame has ${what} — it belongs in the shared sort/ files`)
   assert.match(flyder, /hint: naturFlyderHintLine,/)
-  assert.match(flyder, /hit: \(i\) => \(\{ cue: 'correct', say: flyderHomeLine\(i\) \}\),/)
+  // UI/UX research 2026-12-20: a hit names the result AND its cause (Callaghan & Reich 2019).
+  assert.match(flyder, /hit: \(i\) => \(\{ cue: 'correct', say: flyderWhyLine\(i\) \}\),/)
 })
 
 test('Synker eller flyder?: guess and test are steps; the placement after the test is the one resolve', () => {
@@ -54,10 +55,12 @@ test('Synker eller flyder?: guess and test are steps; the placement after the te
   assert.match(flyder, /confirming\.current = shelfOf\(i\)\n\s*game\.later\(\(\) => game\.moveTo\(i\.id, shelfOf\(i\)\), 40\)/)
 })
 
-test('Synker eller flyder?: a wrong guess is the surprise SOUND and attempt 1 — no narration (§2.1)', () => {
+test('Synker eller flyder?: a wrong guess is a curious "Hov!" + attempt 1 — never the why line (§2.1, research)', () => {
   const branch = flyder.slice(flyder.indexOf("r.verdict === 'surprise'"), flyder.indexOf("r.verdict === 'correct'"))
-  assert.match(branch, /game\.sfxPlay\('natur-forsoeg-hov'\)\n\s*game\.markMiss\(i\.id\)/)
-  assert.ok(!/say\(/.test(branch), 'the reveal of a wrong guess must say nothing')
+  assert.match(branch, /game\.sfxPlay\('natur-forsoeg-hov'\)\n\s*game\.say\(FLYDER_SURPRISE_LINE\)\n\s*cueOn\(\['flyder', 'synker'\]\)\n\s*game\.markMiss\(i\.id\)/)
+  assert.ok(!/WhyLine|HomeLine/.test(branch), 'the reveal of a wrong guess must not explain — that is attempt 2\'s')
+  // Every step is spoken AND shown: after the guess, "Prøv den i vandet." + the tub's cue.
+  assert.match(flyder, /game\.say\(flyderTryLine\(i\)\)\n\s*cueOn\(\[KAR\]\)/)
   // The test's own sound is the press's sound (one press = one sound).
   assert.match(flyder, /game\.sfxPlay\(i\.floats \? 'natur-flyder-plop' : 'natur-flyder-bobler'\)/)
 })
@@ -119,10 +122,12 @@ test('Let eller tung: guess, seat and compare are steps; the pick and the order 
   assert.match(vaegt, /confirming\.current = TUNG\n\s*game\.later\(\(\) => game\.moveTo\(heavy\.id, TUNG\), 40\)/)
 })
 
-test('Let eller tung: a wrong guess is the surprise SOUND + attempt 1; comparing is FREE (§4.2)', () => {
+test('Let eller tung: a wrong guess is a curious "Hov!" + attempt 1; comparing is FREE (§4.2)', () => {
   const branch = vaegt.slice(vaegt.indexOf("if (r.verdict === 'surprise')"), vaegt.indexOf("} else if (r.verdict === 'correct')"))
-  assert.match(branch, /game\.sfxPlay\('natur-forsoeg-hov'\)\n\s*game\.markMiss\(i\.id\)/)
-  assert.ok(!/say\(/.test(branch), 'the reveal of a wrong guess must say nothing')
+  assert.match(branch, /game\.sfxPlay\('natur-forsoeg-hov'\)\n\s*game\.say\(VAEGT_SURPRISE_LINE\)\n\s*cueOn\(\[TUNG\]\)\n\s*game\.markMiss\(i\.id\)/)
+  assert.ok(!/PairLine|SlotLine/.test(branch), 'the reveal of a wrong guess must not explain — that is attempt 2\'s')
+  // Let: the tilt is read aloud before the pick (children don't read it unaided).
+  assert.match(vaegt, /tilt\(\(\) => \{ game\.say\(VAEGT_PICK_LINE\); cueOn\(\[TUNG\]\) \}\)/)
   const cmp = vaegt.slice(vaegt.indexOf('const seatCompare = '), vaegt.indexOf('const unseat = '))
   assert.ok(cmp.length > 300, 'seatCompare not found')
   assert.ok(!/markMiss|moveTo|completeTask/.test(cmp), 'comparing must never score or cost')
@@ -130,12 +135,51 @@ test('Let eller tung: a wrong guess is the surprise SOUND + attempt 1; comparing
 })
 
 test('Let eller tung: the seesaw agrees with the data, tilts the ART only, and is empty until the guess', () => {
-  assert.match(vaegt, /const deg = seesawTilt\(grams\(seats\.left\), grams\(seats\.right\)\)/)
   assert.match(vaegt, /useState<Seats>\(\{ left: null, right: null \}\)/, 'Normal: empty and level until the guess')
   // The transform sits on the plank IMAGE; riders follow computed seat points by left/top, never a transform.
   assert.match(seesaw, /data-plank[\s\S]{0,400}transform: `rotate\(\$\{deg\}deg\)`/)
   const rider = seesaw.slice(seesaw.indexOf('data-rider='), seesaw.indexOf('{r.node}'))
-  assert.match(rider, /left: `\$\{p\.x - size \/ 2\}px`, top: `\$\{p\.y - size \* 0\.96\}px`/)
+  // It rests ON the seat by its measured ink (film review: a flat stone hovered over its pad).
+  assert.match(rider, /left: `\$\{p\.x - size \/ 2\}px`,\n\s*top: `\$\{p\.y - size \* r\.inkBottom\}px`/)
+  // It LANDS (margin-top, never a transform), and the plank tips only after it has landed.
+  assert.match(rider, /animation: reduce \? 'none' : `riderLand \$\{LAND_MS\}ms linear both`/)
+  assert.match(vaegt, /const deg = seesawTilt\(grams\(tiltSeats\.left\), grams\(tiltSeats\.right\)\)/)
+  assert.match(vaegt, /if \(t !== tiltToken\.current\) return\n\s*setTiltSeats\(seatsRef\.current\)\n\s*game\.sfxPlay\('natur-vaegt-knirk'\)/)
+  // Only a test / a comparison holds the board — a single seat never swallows the child's next tap.
+  assert.match(vaegt, /\} else tilt\(undefined, false\)/)
+  assert.match(vaegt, /\}, !!pair\)/)
   assert.ok(!/transform/.test(rider), 'a rider\'s box must never carry a transform (WebKit drift)')
   assert.equal((seesaw.match(/infinite/g) ?? []).length, 0, 'nothing loops at rest')
+})
+
+// ── Motion review (2026-12-20, filmed frame by frame in WebKit) ────────────────────────────────────────
+const board = codeOf('./sort/SortBoard.tsx')
+const screen = codeOf('./sort/NaturSortScreen.tsx')
+const hint = codeOf('./sort/ZoneHint.tsx')
+const tubCode = codeOf('./flyder/WaterTub.tsx')
+
+test('a placed object FLIES from where it was — it never pops into its zone', () => {
+  assert.match(board, /if \(result\.verdict === 'correct'\) recordItemRect\(item\.id\)\n\s*onResolved\(result, item, zone\)/)
+  assert.match(screen, /const flies = justPlaced && !reduce && hasItemRect\(id\)/)
+  assert.match(screen, /const from = takeItemRect\(id\)/)
+  assert.match(screen, /el\.animate\(/, 'the flight is a one-shot WAAPI on the placed (non-draggable) box')
+  assert.match(screen, /justPlaced && !flies \? \(reduce \? 'naturFadeIn/, 'the CSS settle stands down for a flight (two animations would fight)')
+})
+
+test('the step cue is ONE-SHOT (three pulses), never a loop — a looping cue at rest costs ~40 ms/s', () => {
+  const cueCode = hint.slice(hint.indexOf('export const StepCue'))
+  assert.match(cueCode, /animation: reduce \? 'none' : `naturStepCue \$\{CUE_PULSE_MS\}ms ease-in-out 3`/)
+  assert.ok(!/infinite/.test(cueCode))
+})
+
+test('objects REST on things by their measured ink, and delayed one-shots start invisible', () => {
+  assert.match(codeOf('./flyder/waterGeometry.ts'), /h \* \(1 - TUB_SAND\) - s \* ink\.bottom/)
+  assert.match(tubCode, /top: `\$\{poseTop\(riderFloats, h, s, riderInk\)\}px`/)
+  assert.match(tubCode, /top: `\$\{ledgeTop - s \* inkBottom \+ 2\}px`/)
+  // Fill 'both' shows the 0% frame during a delay: bubbles/drops/rings must be invisible at 0%.
+  for (const kf of ['tubRipple', 'tubDrop', 'tubBubble']) {
+    const at = tubCode.indexOf(`'@keyframes ${kf}'`)
+    assert.ok(at > 0, kf)
+    assert.match(tubCode.slice(at, at + 220), /'0%': \{ transform: [^}]*opacity: 0 \}/, `${kf} must start invisible`)
+  }
 })

@@ -9,13 +9,19 @@
 //   • Every object is drawn at its SIZE (sizeRank), so "big ≠ heavy" can be seen.
 import React from 'react'
 import { Box } from '@mui/material'
-import { ZoneHint } from '../sort/ZoneHint'
+import { StepCue, ZoneHint } from '../sort/ZoneHint'
 import { OVER_RING, shakeSx } from '../sort/zoneFeedback'
 import { PIVOT_Y, STEP_SPANS, orderStep, seatPoint, sizeScale, tungPlinth, type SeesawGeometry } from './vaegtLayout'
 import { naturForsoegArt } from '../../../assets/games/natur'
 
 /** The tilt's duration (§4.3: ~1.2 s, under the lock) and its curve: one small overshoot, then rest. */
 export const TILT_MS = 1200
+/**
+ * An object LANDS on its seat before the plank answers (film review 2026-12-20: it used to appear on the
+ * seat and the plank tipped in the same frame). A short drop with a soft bounce — animated on margin-top,
+ * never a transform (the rider box holds the draggable: WebKit drifts a drag under a transformed ancestor).
+ */
+export const LAND_MS = 380
 const TILT_EASE = 'cubic-bezier(0.34, 1.36, 0.64, 1)'
 
 export interface Rider {
@@ -25,6 +31,8 @@ export interface Rider {
   rank: number
   /** The 2nd-miss hint on THIS object (the heavy one, when the pick is the question). */
   glowing: boolean
+  /** The picture's measured ink bottom, so the object rests ON the seat. */
+  inkBottom: number
 }
 
 export const SeesawZone: React.FC<{
@@ -34,7 +42,9 @@ export const SeesawZone: React.FC<{
   over: boolean
   shake: boolean
   reduce: boolean
-}> = ({ g, deg, riders, over, shake, reduce }) => {
+  /** The step cue (where the next move goes). */
+  cue?: { on: boolean; n: number }
+}> = ({ g, deg, riders, over, shake, reduce, cue }) => {
   const motion = reduce ? 'none' : `transform ${TILT_MS}ms ${TILT_EASE}`
   const follow = reduce ? 'none' : `left ${TILT_MS}ms ${TILT_EASE}, top ${TILT_MS}ms ${TILT_EASE}`
   return (
@@ -61,12 +71,27 @@ export const SeesawZone: React.FC<{
         const p = seatPoint(g, r.side, deg)
         return (
           <Box key={r.id} data-rider={r.id} data-side={r.side}
-            sx={{ position: 'absolute', left: `${p.x - size / 2}px`, top: `${p.y - size * 0.96}px`, width: `${size}px`, height: `${size}px`, transition: follow, zIndex: 1 }}>
+            sx={{
+              position: 'absolute',
+              left: `${p.x - size / 2}px`,
+              top: `${p.y - size * r.inkBottom}px`,
+              width: `${size}px`,
+              height: `${size}px`,
+              transition: follow,
+              zIndex: 1,
+              '@keyframes riderLand': {
+                '0%': { marginTop: `${-size * 0.45}px`, opacity: 0.2, animationTimingFunction: 'cubic-bezier(0.55, 0, 1, 0.45)' },
+                '62%': { marginTop: `${size * 0.04}px`, opacity: 1, animationTimingFunction: 'cubic-bezier(0, 0.55, 0.45, 1)' },
+                '100%': { marginTop: '0px', opacity: 1 },
+              },
+              animation: reduce ? 'none' : `riderLand ${LAND_MS}ms linear both`,
+            }}>
             <ZoneHint glowing={r.glowing} reduce={reduce} radius="50%" />
             {r.node}
           </Box>
         )
       })}
+      {cue && <StepCue on={cue.on} n={cue.n} reduce={reduce} radius="26px" />}
     </Box>
   )
 }
@@ -89,7 +114,9 @@ export const TungPlinthZone: React.FC<{
   glowing: boolean
   shake: boolean
   reduce: boolean
-}> = ({ w, h, objMax, content, contentSize, over, glowing, shake, reduce }) => {
+  inkBottom?: number
+  cue?: { on: boolean; n: number }
+}> = ({ w, h, objMax, content, contentSize, over, glowing, shake, reduce, inkBottom = 0.94, cue }) => {
   const t = tungPlinth(w, h, objMax)
   return (
     <Box data-plinth="tung" data-glow={glowing ? 'on' : undefined} sx={[{ position: 'relative', width: `${w}px`, height: `${h}px`, m: 'auto' }, shakeSx(shake, reduce)]}>
@@ -99,9 +126,10 @@ export const TungPlinthZone: React.FC<{
           <DownArrow />
         </Box>
         <ZoneHint glowing={glowing} reduce={reduce} radius="12px" />
+        {cue && <StepCue on={cue.on} n={cue.n} reduce={reduce} radius="16px" />}
       </Box>
       {content && (
-        <Box data-plinth-object sx={{ position: 'absolute', left: `${(w - contentSize) / 2}px`, top: `${t.standY - contentSize * 0.96}px`, width: `${contentSize}px`, height: `${contentSize}px`, zIndex: 1 }}>
+        <Box data-plinth-object sx={{ position: 'absolute', left: `${(w - contentSize) / 2}px`, top: `${t.standY - contentSize * inkBottom}px`, width: `${contentSize}px`, height: `${contentSize}px`, zIndex: 1 }}>
           {content}
         </Box>
       )}
@@ -121,7 +149,8 @@ export const OrderStepZone: React.FC<{
   glowing: boolean
   shake: boolean
   reduce: boolean
-}> = ({ k, w, h, objMax, content, contentSize, over, glowing, shake, reduce }) => {
+  inkBottom?: number
+}> = ({ k, w, h, objMax, content, contentSize, over, glowing, shake, reduce, inkBottom = 0.94 }) => {
   const s = orderStep(k, w, h, objMax)
   const full = s.h * (738 / 415)
   const span = STEP_SPANS[k]
@@ -133,7 +162,7 @@ export const OrderStepZone: React.FC<{
         <ZoneHint glowing={glowing} reduce={reduce} radius="10px" />
       </Box>
       {content && (
-        <Box data-plinth-object sx={{ position: 'absolute', left: `${(w - contentSize) / 2}px`, top: `${s.standY - contentSize * 0.96}px`, width: `${contentSize}px`, height: `${contentSize}px`, zIndex: 1 }}>
+        <Box data-plinth-object sx={{ position: 'absolute', left: `${(w - contentSize) / 2}px`, top: `${s.standY - contentSize * inkBottom}px`, width: `${contentSize}px`, height: `${contentSize}px`, zIndex: 1 }}>
           {content}
         </Box>
       )}

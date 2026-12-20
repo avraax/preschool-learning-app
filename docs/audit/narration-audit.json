@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T12:13:24.687Z",
+  "updatedAt": "2026-12-20T15:20:02.313Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -39600,6 +39600,62 @@
       "text": "Hammeren er tungere end æblet, men lettere end bowlingkuglen.",
       "group": "natur",
       "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Prøv den i vandet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Prøv den i vandet.",
+      "group": "natur",
+      "updatedAt": 1797780002313
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Prøv det i vandet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Prøv det i vandet.",
+      "group": "natur",
+      "updatedAt": 1797780002313
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hov! Se, hvad der skete.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hov! Se, hvad der skete.",
+      "group": "natur",
+      "updatedAt": 1797780002313
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sæt tingene på vippen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sæt tingene på vippen.",
+      "group": "natur",
+      "updatedAt": 1797780002313
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvilken er tungest? Gæt!": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvilken er tungest? Gæt!",
+      "group": "natur",
+      "updatedAt": 1797780002313
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den tunge side går ned. Hvilken er tungest?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den tunge side går ned. Hvilken er tungest?",
+      "group": "natur",
+      "updatedAt": 1797780002313
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hov! Den tunge side går ned.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hov! Den tunge side går ned.",
+      "group": "natur",
+      "updatedAt": 1797780002313
     }
   }
 }
