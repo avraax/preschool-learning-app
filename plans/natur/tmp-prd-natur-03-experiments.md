@@ -295,3 +295,61 @@ All of PRD-01 §4 still applies. Specific to these two:
 > `audio-system.md` (8-step protocol), `scene-assets.md` and `games-natur.md`. Start with W0, because the owner must strike doubtful
 > physics and generate art first. Then W1. Physical truth (§4.1) and the hidden guess (§4.2) are where a working game teaches
 > wrong, so test those first. Re-break every guard in §7 and name the rung behind every claim.
+
+## 10. Progress log (hand-off — read this before W2)
+
+### 2026-12-20 — W0 (e0e4e55) and W1 (89feff9) done and pushed
+
+All unit-level (rung 0: `node --test`, 1450/1450 + tsc + lint + context:check). Nothing renders yet,
+so **no rung 1–3 claim exists**. No route, no menu tile, no `HINT_LINES` entry: each lands with its
+component (W2/W3). The PRD's gating steps are void (PRD-01 §10: the gate is deleted; master deploys).
+
+Deviations from §2–§7, each with its reason (they win over the sections above):
+- **No legoklods → en badeand.** ABS is ~1.05: a brick floats only while air is trapped under it and
+  sinks when it tips and fills — it does both (§4.1). Every flyder object now carries `material`,
+  `reason` (the why line's cause) and `evidence` (density or the classic demo) + `kitchen` (owner can
+  check it at the sink).
+- **Let eller tung weights are RANGES** (`min`–`max`), not one number: a pair/trio neighbour is dealt
+  only when `heavy.min > light.max` (`robustlyHeavier`), so a real teddy vs a real book can never
+  disagree with the screen. The PRD's ratios (≥3 pairs, ≥2 Svær neighbours, bigger-is-heavier at
+  Let/Normal) sit on top. Pude 300 → 400 g (a bed pillow). Result: 49 pairs, 92 trios, 39 trick trios;
+  græskar/vandmelon/bamse never meet a close neighbour.
+- **Dealing rules added beyond §3.2:** flyder never deals 3 same results in a row (a run is a pattern
+  to guess) and at Svær a trick at least every 3rd object; vægt Svær forces a trick trio when the last
+  two had none (so "≥ 1 in 3" holds per window, not just on average).
+- **Five intros, not two**: the task differs by level, so does what the intro says
+  (`NATUR03_WELCOMES`: naturflyder / naturflydergaet / naturvaegt / naturvaegtgaet / naturvaegtorden).
+  The game picks the key by level.
+- **"…, selvom den er mindre." is one sentence** with the pair line, not the PRD's separate fragment.
+  Svær lines: hit = "Fjeren er lettest." / "Bogen er i midten." / "… er tungest."; 2nd miss on the
+  middle = "Bogen er tungere end fjeren, men lettere end murstenen."
+- **Questions offer both answers** ("Flyder korken, eller synker den?"), so a tap never gives one away.
+  Bare name lines ("En kork") are enumerated too; W2/W3 choose.
+- **Enumeration is a superset**: every robust pair (61) and robust chain (92), so a level-table change
+  can't outrun the baked set; the test builds its list independently from the level tables + dealers.
+- **Seesaw**: `seesawTilt(left, right)` > 0 = clockwise = RIGHT side down; |angle| = 7° + 4.5·|ln r|,
+  clamped 18° (even a 2× pair visibly tips); pinned sign(angle) = sign(ln r) for every pair in play.
+- **Sounds** (`--set prd03`, CC0, picked by title — the owner delegated last time): plop (Freesound
+  #404829), bubbles (#539819), single wood creak (#506665), wooden thud (#449955), boing (#277290).
+  The first "surprise" searches returned English voices ("oh!"); the queries now ask for a boing.
+- **games-natur.md** grew an experiments section; its glob passed the 40-file ceiling → a reasoned
+  `GLOB_CEILING_OVERRIDES` entry (80).
+
+Done in W1: `experimentModel.ts` (+ order board), `flyder.ts`, `vaegt.ts`, `NATUR_FLYDER/VAEGT` + `TUNING`
++ `TILE_AXIS_EXEMPT`, `FLYDER_TASKS = VAEGT_TASKS = 5` (starting values; W4 measures), 296 lines
+prebaked + `audit:approve-all` (**approved-but-unheard**), welcome keys in both hand-copied lists,
+usage routes + `TASK_EVENTS`, 5 cues in `ALL_NATUR_SOUND_CUES`. **21 re-breaks, all red** (two guards
+were vacuous at first — the size-trick and the et-word "stort" — and were tightened).
+
+**Waiting on the owner (W0 brief `natur-03-art-prompts.md`):**
+- part 1 strikes — ⚠ en lille sten (flyder; same picture as en sten), et æg (a weeks-old egg floats).
+  A strike is a deletion in `flyder.ts`/`vaegt.ts` + a re-prebake (orphan clips prune themselves).
+- part 2 — cards on the skin's world + a drawn tub (default) vs painted scenes.
+- part 4 — 8 art batches → `Downloads\natur\05`.
+
+**Next (W2)**, per the red line: extend `useSortGame`/`NaturSortScreen` (shell, wash, Hør igen,
+zoneFeedback/ZoneHint, welcome/late-welcome skip, selection, miss, hint, seam) to an experiment loop
+rather than a copy; key art with `optimize-theme-art.mjs` into `assets/games/natur/flyder|vaegt/` + an
+art test (no hole, no orphan); add `HINT_LINES` + the per-component source-read guard (tap and drag
+reach the one resolve); route + tile only when playable end to end. `sweep --phase round/ceremony`
+can't drive these boards → custom probes (UNKNOWN, not FAIL).

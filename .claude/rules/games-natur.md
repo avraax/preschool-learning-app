@@ -4,7 +4,7 @@ paths:
   - "src/config/natur/**"
 ---
 
-# Natur og videnskab — `natur.dyr` · `natur.livet` · `natur.aarstid` · `natur.affald`
+# Natur og videnskab — `natur.dyr` · `natur.livet` · `natur.aarstid` · `natur.affald` (+ PRD-03)
 
 Shown everywhere, no gate (owner, 2026-12-20). PRDs + hand-off logs:
 `plans/natur/tmp-prd-natur-01-door-and-habitats.md` §10 and `tmp-prd-natur-02-sort-games.md` §10 —
@@ -44,11 +44,20 @@ their §10 decisions override their earlier sections.
   sunflower always says "solsikkefrø".
 - **Hvor bor dyret?** — habitat cards, not a panorama; animals carry a compressed `WORLD_SCALE`.
 
+## The experiments (PRD-03, `natur.flyder` · `natur.vaegt`) — W1 done, no component yet
+- One pure model, `experiment/experimentModel.ts`: guess → test → place; a wrong GUESS is attempt 1
+  (surprise SFX, no line), the next wrong place attempt 2 (why + glow); Svær order: compare is free.
+  Extend the sort loop/screen for the components; never copy it.
+- **Physical truth is data with evidence**: `flyder.ts` items carry material + density/kitchen test;
+  `vaegt.ts` weights are RANGES and a deal must be `robustlyHeavier` (min > other's max). The
+  owner strikes from `natur-03-art-prompts.md` part 1 → a deletion + re-prebake, never hidden.
+- Seesaw: `seesawTilt` > 0 = RIGHT side down (pinned to sign of ln ratio). Objects drawn by `sizeRank`.
+
 ## Art, sound, lines
 - Art keyed by `scripts/optimize-theme-art.mjs natur` / `natur02` into `assets/games/natur/` (PRD-02's
   in per-game SUBDIRECTORIES so PRD-01's flat glob never sees them); green subjects need overrides.
   `naturArt.test.ts` / `natur02Art.test.ts`: no hole, no orphan.
-- Sounds: `scripts/fetch-natur-sfx.mjs [--set prd02]` (Freesound CC0 + title check), one list
+- Sounds: `scripts/fetch-natur-sfx.mjs [--set prd02|prd03]` (Freesound CC0 + title check), one list
   `ALL_NATUR_SOUND_CUES`. **Every press is SAID** (owner 2026-12-20): a hit or a first miss names the
   place (bin/season/habitat; Livet: the stage on a hit, the slot number on a miss), the 2nd miss its why.
 - Every spoken line is built in `naturPhrases.ts` and enumerated by `allNaturLines()`; the

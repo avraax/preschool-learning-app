@@ -66,6 +66,7 @@ const GLOB_CEILING_OVERRIDES = {
   'scene-assets.md': { max: 720, reason: 'owns every art directory; those globs are asset trees, not code' },
   'auth.md': { max: 60, reason: 'src/components/auth/** IS the subject; the gate refactor split it into more, smaller files' },
   'games-krea.md': { max: 80, reason: 'src/components/krea/** IS the subject; Perleplade (PRD-02) took it to 41 files, Byggeklodser (PRD-03 W1, blocks/**) to 65' },
+  'games-natur.md': { max: 80, reason: 'src/components/natur/** + src/config/natur/** IS the subject; PRD-03 W1 (flyder, vægt, the experiment model) took it to 42 of 6 games\' files' },
   'env-and-secrets.md': { max: 60, reason: 'lib/** + api/** IS the subject — every serverless function reads env; it sat exactly on 40 and the usage-counter endpoint pushed it over' },
 }
 
