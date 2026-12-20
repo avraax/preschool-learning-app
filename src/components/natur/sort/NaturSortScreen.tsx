@@ -90,7 +90,8 @@ export interface NaturSortScreenProps<T extends SortItem> {
   /** The zones' layout — added to the shared padding. */
   zonesSx: object
   zonesRef: React.Ref<HTMLDivElement>
-  renderZone: (zone: SortZone, ctx: { over: boolean; glowing: boolean; shake: boolean }) => React.ReactNode
+  /** `items`: the draggables riding IN this zone (PRD-03: the object in the water, on a seat). */
+  renderZone: (zone: SortZone, ctx: { over: boolean; glowing: boolean; shake: boolean; items: React.ReactNode[] }) => React.ReactNode
   /** Extra board state (`false` keeps the board un-answerable, e.g. during Livet's life animation). */
   enabled?: boolean
   /** Data attributes on the board root (probes read them). */
@@ -135,20 +136,25 @@ export function NaturSortScreen<T extends SortItem>(props: NaturSortScreenProps<
           enabled={gameReady && !leaving && enabled}
           zonesRef={zonesRef}
           zonesSx={{ ...ZONES_PAD, ...zonesSx }}
-          renderZone={(zone, { over }) => (
+          renderZone={(zone, { over, items }) => (
             <TapBounce pulse={pulseOf(`zone:${zone.id}`)} kind="press" reduce={reduce} sx={{ flex: 1, display: 'flex', minWidth: 0 }}>
-              {renderZone(zone, { over, glowing: !!litZones?.includes(zone.id), shake: shakeZone === zone.id })}
+              {renderZone(zone, { over, glowing: !!litZones?.includes(zone.id), shake: shakeZone === zone.id, items })}
             </TapBounce>
           )}
-          renderItem={(item, { selected }) => (
+          renderItem={(item, { selected, riding }) => (
             <Box
-              data-tray-slot={selected ? 'selected' : 'idle'}
+              data-tray-slot={riding ? 'riding' : selected ? 'selected' : 'idle'}
               sx={{
                 position: 'relative',
-                width: TRAY_ITEM,
-                height: TRAY_ITEM,
-                [PHONE_LANDSCAPE]: { width: TRAY_ITEM_PHONE, height: TRAY_ITEM_PHONE },
-                [PHONE_PORTRAIT]: { width: TRAY_ITEM_PHONE_PORTRAIT, height: TRAY_ITEM_PHONE_PORTRAIT },
+                // In the tray: the one shared size. Riding in a zone (PRD-03): the box the zone gives it.
+                ...(riding
+                  ? { width: '100%', height: '100%' }
+                  : {
+                      width: TRAY_ITEM,
+                      height: TRAY_ITEM,
+                      [PHONE_LANDSCAPE]: { width: TRAY_ITEM_PHONE, height: TRAY_ITEM_PHONE },
+                      [PHONE_PORTRAIT]: { width: TRAY_ITEM_PHONE_PORTRAIT, height: TRAY_ITEM_PHONE_PORTRAIT },
+                    }),
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',

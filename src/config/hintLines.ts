@@ -31,6 +31,8 @@ import { affaldWhyLine, animalWhyLine, cycleWhyLines, seasonWhyLine, stageWhyLin
 import { LIFE_CYCLES, type CycleShape, type LifeCycle, type Stage } from './natur/lifeCycles.ts'
 import { SEASON_ITEMS, type SeasonItem } from './natur/seasons.ts'
 import { WASTE_ITEMS, type WasteItem } from './natur/affald.ts'
+import { FLYDER_ITEMS, type FlyderItem } from './natur/flyder.ts'
+import { flyderWhyLine } from './natur/naturPhrases.ts'
 
 /** Which voice speaks a hint — Danish narration, or the en-US voice for the English section. */
 export type HintVoice = 'da' | 'en'
@@ -113,11 +115,18 @@ export const naturAarstidHintLine = (i: SeasonItem): string => seasonWhyLine(i)
 /** Fra æg til frø: the stage's neighbours in THIS level's list ('Haletudsen kommer efter frøæggene og før frøen.'). */
 export const naturLivetHintLine = (c: LifeCycle, list: readonly Stage[], i: number, shape: CycleShape): string => stageWhyLine(c, list, i, shape)
 
+/**
+ * Synker eller flyder? (Natur PRD-03 §2.1): on the 2nd miss — a wrong guess, then a wrong shelf — the result
+ * and its CAUSE ('Nøglen synker. Den er lavet af metal.'), while the right shelf glows.
+ */
+export const naturFlyderHintLine = (i: FlyderItem): string => flyderWhyLine(i)
+
 export const HINT_LINES: Record<string, HintSpec> = {
   'natur.dyr': { voice: 'da', lines: () => ANIMALS.map(naturDyrHintLine) },
   'natur.affald': { voice: 'da', lines: () => WASTE_ITEMS.map(naturAffaldHintLine) },
   'natur.aarstid': { voice: 'da', lines: () => SEASON_ITEMS.map(naturAarstidHintLine) },
   'natur.livet': { voice: 'da', lines: () => LIFE_CYCLES.flatMap(cycleWhyLines) },
+  'natur.flyder': { voice: 'da', lines: () => FLYDER_ITEMS.map(naturFlyderHintLine) },
   'alphabet.quiz': {
     voice: 'da',
     lines: () =>

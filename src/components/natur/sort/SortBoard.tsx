@@ -35,8 +35,21 @@ export interface SortBoardProps<I extends SortItem> {
   onZoneTap?: (zone: SortZone) => void
   /** EVERY tap on a zone, before it resolves or names the place — for touch feedback only. */
   onZonePress?: (zone: SortZone) => void
-  renderZone: (zone: SortZone, ctx: { over: boolean }) => React.ReactNode
-  renderItem: (item: I, ctx: { selected: boolean; lifted: boolean }) => React.ReactNode
+  renderZone: (zone: SortZone, ctx: { over: boolean; items: React.ReactNode[] }) => React.ReactNode
+  /**
+   * Natur PRD-03: where an UNPLACED item rides, if not in the tray — a zone id (the water after a test, a
+   * seesaw seat). It stays the same draggable there; the zone draws it via `ctx.items`.
+   */
+  placeOf?: (item: I) => string | null
+  /**
+   * Natur PRD-03: a step that is not a verdict (a guess, a test, a seat), taken BEFORE the one resolve.
+   * Return true when the game took the move; false lets it resolve as a placement.
+   */
+  intercept?: (item: I, zone: SortZone) => boolean
+  /** Natur PRD-03: filled with `move`, so a game can send a tapped item through the SAME resolve. */
+  moveRef?: React.MutableRefObject<((itemId: string, zoneId: string) => void) | null>
+  /** `riding`: drawn in a zone (fills the box the zone gives it) rather than in the tray. */
+  renderItem: (item: I, ctx: { selected: boolean; lifted: boolean; riding: boolean }) => React.ReactNode
   /** The zones container's layout (a flex row by default; Hvor bor dyret? makes it a card grid). */
   zonesSx?: object
   /** The zones container, for a game that sizes its layout from the room it actually has. */
@@ -49,7 +62,7 @@ const ZONE_PREFIX = 'zone:'
 const ITEM_PREFIX = 'item:'
 
 export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
-  const { run, state, enabled, onResolved, onPickUp, onItemTap, selectedId, onZoneTap, onZonePress, renderZone, renderItem, zonesSx, zonesRef, renderTray } = props
+  const { run, state, enabled, onResolved, onPickUp, onItemTap, selectedId, onZoneTap, onZonePress, renderZone, renderItem, zonesSx, zonesRef, renderTray, placeOf, intercept, moveRef } = props
   const sensors = useDragOnlySensors()
   const { activeId, overId, setActiveId, onDragOver, clearActive } = useDragActive()
   const items = unplaced(state)
@@ -71,10 +84,13 @@ export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
     if (!enabled || !item) return
     const zone = run.zones.find((z) => z.id === zoneId)
     if (!zone) return
+    if (intercept?.(item, zone)) return
     const result = resolve(run, state, item.id, zoneId)
     if (result.verdict === 'ignored') return
     onResolved(result, item, zone)
   }
+
+  if (moveRef) moveRef.current = move
 
   const handleDragEnd = (e: DragEndEvent) => {
     clearActive()
@@ -85,18 +101,22 @@ export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
   }
 
   // EVERY unplaced item is draggable (owner, 2026-12-19: no "waiting" animals).
-  const nodes = items.map((item) => (
+  const where = (item: I) => placeOf?.(item) ?? null
+  const nodeOf = (item: I) => (
     <DraggableItem
       key={item.id}
       id={`${ITEM_PREFIX}${item.id}`}
       inline
+      fill={where(item) !== null}
       disabled={!enabled}
       lift={{ scale: 1.1, rotate: 4 }}
       onActivate={onItemTap ? () => onItemTap(item) : undefined}
     >
-      <Box data-sort-item={item.id}>{renderItem(item, { selected: selectedId === item.id, lifted: activeId === `${ITEM_PREFIX}${item.id}` })}</Box>
+      <Box data-sort-item={item.id} sx={where(item) !== null ? { width: '100%', height: '100%' } : undefined}>{renderItem(item, { selected: selectedId === item.id, lifted: activeId === `${ITEM_PREFIX}${item.id}`, riding: where(item) !== null })}</Box>
     </DraggableItem>
-  ))
+  )
+  const nodes = items.filter((item) => where(item) === null).map(nodeOf)
+  const ridersOf = (zoneId: string) => items.filter((item) => where(item) === zoneId).map(nodeOf)
 
   return (
     <DndContext
@@ -125,7 +145,7 @@ export function SortBoard<I extends SortItem>(props: SortBoardProps<I>) {
               }}
               style={{ flex: 1, position: 'relative', display: 'flex' }}
             >
-              {renderZone(zone, { over: overId === `${ZONE_PREFIX}${zone.id}` })}
+              {renderZone(zone, { over: overId === `${ZONE_PREFIX}${zone.id}`, items: ridersOf(zone.id) })}
             </DroppableZone>
           </Box>
         ))}

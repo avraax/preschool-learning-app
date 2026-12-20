@@ -262,6 +262,13 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
         route: '/natur/aarstider',
         gradient: 'linear-gradient(135deg, #FFB74D 0%, #E65100 100%)'
       },
+      // Natur PRD-03 — the experiments, before affald (PRD-03 §3 menu order).
+      {
+        id: 'flyder',
+        title: 'Synker eller flyder?',
+        route: '/natur/flyder',
+        gradient: 'linear-gradient(135deg, #4FC3F7 0%, #0277BD 100%)'
+      },
       // Natur PRD-02. Menu order (PRD-01 D1): dyr · livet · aarstid · … · affald LAST.
       {
         id: 'affald',

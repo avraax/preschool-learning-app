@@ -23,6 +23,18 @@ t('Normal/Svær require the guess: no test and no place before it', () => {
   assert.equal(test(s).state.revealed, false)
 })
 
+t('the guess may change until the test runs — a change of mind is no miss; after the test it is ignored', () => {
+  const g = guess(startExperiment('flyder', true), 'synker')
+  const g2 = guess(g.state, 'flyder')
+  assert.equal(g2.verdict, 'guessed')
+  assert.equal(g2.state.guess, 'flyder')
+  assert.equal(g2.state.misses, 0)
+  const r = test(g2.state)
+  assert.equal(r.verdict, 'correct')
+  assert.equal(guess(r.state, 'synker').verdict, 'ignored')
+  assert.equal(guess(startExperiment('flyder', false), 'flyder').verdict, 'ignored', 'Let never guesses')
+})
+
 t('a correct guess, confirmed by the test, is a first-try task', () => {
   const g = guess(startExperiment('flyder', true), 'flyder')
   assert.equal(g.verdict, 'guessed')

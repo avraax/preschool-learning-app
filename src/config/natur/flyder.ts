@@ -8,7 +8,7 @@
 // owner can check it at the kitchen sink. Ambiguous objects go to the owner's strike list
 // (`plans/natur/natur-03-art-prompts.md` part 1a) and are DELETED here when struck, never hidden.
 //
-// One change from the PRD's §3.1 table, for that rule (W0 brief, part 1a):
+// Changes from the PRD's §3.1 table (W0 brief, part 1a; owner 2026-12-20: strike lille sten, keep æg):
 //   • NO LEGOKLODS. ABS plastic is ~1.05: a brick floats only while air is trapped under it, and sinks
 //     when it tips and fills — it does both. Swapped for a rubber bath duck (hollow, always floats).
 // Never "svamp" (sponge AND mushroom) — `flyder.test.ts` pins it out.
@@ -81,13 +81,14 @@ export const FLYDER_ITEMS: readonly FlyderItem[] = [
   // ── Svær tricks ──
   it('traestamme', 'en stor træstamme', 'Træstammen', true, 'træ', 'Træ flyder.', 'dry wood floats at any size', false, { size: 'stor' }),
   it('appelsin', 'en appelsin', 'Appelsinen', true, 'frugt', 'Skrællen er fuld af luft.', 'unpeeled floats, peeled sinks (the classic demo)', true, {}),
-  it('lillesten', 'en lille sten', 'Den lille sten', false, 'sten', 'Sten synker.', 'stone ≈ 2.6', true, { size: 'lille' }),
-  it('aeg', 'et æg', 'Ægget', false, 'æg', 'Det er tungt for sin størrelse.', 'a fresh egg ≈ 1.03 sinks; a weeks-old egg can float (owner: strike?)', true, {}),
+  it('aeg', 'et æg', 'Ægget', false, 'æg', 'Det er tungt for sin størrelse.', 'a fresh egg ≈ 1.03 sinks; a weeks-old egg can float — owner kept it 2026-12-20', true, {}),
   it('kartoffel', 'en kartoffel', 'Kartoflen', false, 'kartoffel', 'Den er tung for sin størrelse, og der er ingen luft i den.', 'potato ≈ 1.08', true, {}),
 ]
 
 /** Ids that may never exist: a homonym (§4.1) or an object that does both. */
-export const DENIED_FLYDER_IDS: readonly string[] = ['svamp', 'legoklods', 'gulerod', 'plastflaske']
+// 'lillesten': struck by the owner 2026-12-20 — the same lesson and nearly the same picture as 'sten'
+// (Let eller tung keeps it: there "ballon vs lille sten" IS the trick, and size is drawn).
+export const DENIED_FLYDER_IDS: readonly string[] = ['svamp', 'legoklods', 'gulerod', 'plastflaske', 'lillesten']
 
 export const flyderItemById = (id: string): FlyderItem | undefined => FLYDER_ITEMS.find((i) => i.id === id)
 

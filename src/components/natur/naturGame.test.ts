@@ -21,7 +21,12 @@ test('tap and drag reach the SAME resolve — exactly one call site in SortBoard
   assert.match(board, /if \(id\.startsWith\(ZONE_PREFIX\)\) move\(String\(e\.active\.id\)\.slice\(ITEM_PREFIX\.length\), id\.slice\(ZONE_PREFIX\.length\)\)/)
   assert.match(board, /if \(selectedId\) move\(selectedId, zone\.id\)\n\s*else onZoneTap\?\.\(zone\)/)
   // Owner, 2026-12-19: no "waiting" animals — every unplaced one is its own draggable.
-  assert.match(board, /const nodes = items\.map\(\(item\) => \(\n\s*<DraggableItem/)
+  // PRD-03: an item may ride in a zone (the water, a seat) — it is the SAME draggable, drawn there.
+  assert.match(board, /const nodeOf = \(item: I\) => \(\n\s*<DraggableItem/)
+  assert.match(board, /const nodes = items\.filter\(\(item\) => where\(item\) === null\)\.map\(nodeOf\)/)
+  assert.match(board, /const ridersOf = \(zoneId: string\) => items\.filter\(\(item\) => where\(item\) === zoneId\)\.map\(nodeOf\)/)
+  // A step that is not a verdict (guess, test, seat) is taken BEFORE the one resolve, never instead of it.
+  assert.match(board, /if \(intercept\?\.\(item, zone\)\) return\n\s*const result = resolve\(run, state, item\.id, zoneId\)/)
   assert.ok(!/\bresolve\(/.test(game), 'the game must not resolve moves itself')
 })
 

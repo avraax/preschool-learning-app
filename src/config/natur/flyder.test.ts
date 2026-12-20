@@ -30,7 +30,7 @@ test('physical truth: the objects whose result is textbook-fixed say so (re-brea
   const r = (id: string) => FLYDER_ITEMS.find((i) => i.id === id)!.floats
   // Densities below 1 float, above 1 sink — these are not opinions.
   for (const id of ['kork', 'traeklods', 'isterning', 'aeble', 'appelsin', 'traestamme', 'badeand']) assert.equal(r(id), true, `${id} floats`)
-  for (const id of ['sten', 'moent', 'noegle', 'ske', 'soem', 'glaskugle', 'skrue', 'kartoffel', 'aeg', 'lillesten']) assert.equal(r(id), false, `${id} sinks`)
+  for (const id of ['sten', 'moent', 'noegle', 'ske', 'soem', 'glaskugle', 'skrue', 'kartoffel', 'aeg']) assert.equal(r(id), false, `${id} sinks`)
   // Every metal and stone object sinks; every air-filled one floats — the material IS the cause.
   for (const i of FLYDER_ITEMS) {
     if (i.material === 'metal' || i.material === 'sten' || i.material === 'glas') assert.equal(i.floats, false, `${i.id}: ${i.material} sinks`)
@@ -84,8 +84,7 @@ test('dealing over many seeds: no back-to-back repeat, never 3 same results in a
 
 // Re-break found the size test vacuous (it only checked "a sized item is a trick"): pin that the two
 // SIZE tricks keep their size, so dropping one silently loses its "selvom" (§2.1).
-test('the size tricks say their size: the big log, the little stone', () => {
+test('the size trick says its size: the big log', () => {
   const size = (id: string) => FLYDER_ITEMS.find((i) => i.id === id)?.size
   assert.equal(size('traestamme'), 'stor')
-  assert.equal(size('lillesten'), 'lille')
 })

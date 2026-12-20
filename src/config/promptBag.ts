@@ -223,6 +223,8 @@ export const PROMPT_DRAW_EXEMPT: Record<string, string> = {
  * reason. Anything else has to be converted, or argued for here.
  */
 export const NON_POOL_RANDOM_EXEMPT: Record<string, string> = {
+  'natur/flyder/SynkerFlyderGame.tsx':
+    'the rnd handed to nextFlyderItem — a dealer with rules a bag cannot hold (never 3 same results in a row, a Svær trick every 3rd, a no-repeat window), sampled over 200 seeds in flyder.test.ts',
   'farver/FarvejagtGame.tsx':
     'scatter POSITIONS on the board (x/y percentages) — geometry, not content; the target colour is a bag draw',
   'farver/RamFarvenGame.tsx':

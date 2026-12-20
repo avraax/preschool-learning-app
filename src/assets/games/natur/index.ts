@@ -27,3 +27,15 @@ export const naturAarstidArt: Record<string, string> = byStem(aarstid)
 export const naturLivetArt: Record<string, string> = byStem(livet)
 /** season id → opaque 2:3 tree card WebP URL */
 export const naturTreeArt: Record<string, string> = byStem(trees)
+
+// Natur PRD-03 (`scripts/optimize-theme-art.mjs natur03`): the two experiments' objects, and the seesaw +
+// plinth parts in their own aspect under `forsoeg/`. Coverage: `src/config/natur/natur03Art.test.ts`.
+const flyder = import.meta.glob('./flyder/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const vaegt = import.meta.glob('./vaegt/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+const forsoeg = import.meta.glob('./forsoeg/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>
+/** flyder object id → WebP URL */
+export const naturFlyderArt: Record<string, string> = byStem(flyder)
+/** vægt object id → WebP URL */
+export const naturVaegtArt: Record<string, string> = byStem(vaegt)
+/** vippe-planke, vippe-stativ, plinth-tung, plinth-orden → WebP URL */
+export const naturForsoegArt: Record<string, string> = byStem(forsoeg)

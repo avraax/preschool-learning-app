@@ -29,7 +29,7 @@ const codeOf = (rel: string): string =>
     .replace(/(^|[^:])\/\/.*$/gm, '$1')
 
 // Natur's games live one level down (`natur/dyr/…`), beside the shared sort engine.
-const SECTIONS = ['alphabet', 'math', 'farver', 'english', 'ordleg', 'krea', 'natur', 'natur/dyr', 'natur/affald', 'natur/aarstid', 'natur/livet']
+const SECTIONS = ['alphabet', 'math', 'farver', 'english', 'ordleg', 'krea', 'natur', 'natur/dyr', 'natur/affald', 'natur/aarstid', 'natur/livet', 'natur/flyder']
 const sectionFiles = (): string[] =>
   SECTIONS.flatMap((dir) =>
     readdirSync(path.join(SRC, 'components', dir))
@@ -75,7 +75,8 @@ test('EVERY hint line is already prebaked — a hint never reaches live Azure', 
   // Fyld Båden's 100 left with the game (2026-12-19).
   // Natur PRD-02: + 30 for Sorter affaldet (one why line per waste item), + 28 for Årstidstræet,
   // + 43 for Fra æg til frø (every stage's neighbour line in every level shape, 5 cycles).
-  assert.equal(checked, 35 + 59 + 100 + 218 + 74 + 74 + 29 + 22 + 30 + 28 + 43, `checked ${checked} hint lines`)
+  // + 20: Synker eller flyder?'s why line per object (Natur PRD-03).
+  assert.equal(checked, 35 + 59 + 100 + 218 + 74 + 74 + 29 + 22 + 30 + 28 + 43 + 20, `checked ${checked} hint lines`)
 })
 
 test('the lines are the SAME builders the app speaks, not lookalikes', () => {

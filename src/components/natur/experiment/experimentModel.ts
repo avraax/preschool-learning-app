@@ -63,9 +63,13 @@ export const startExperiment = (truth: string, guessFirst: boolean): ExperimentS
 
 const ignored = (state: ExperimentState): ExperimentResult => ({ verdict: 'ignored', state, hintNow: false })
 
-/** The child's guess (Normal/Svær): a shelf, or the object they think is heavy. */
+/**
+ * The child's guess (Normal/Svær): a shelf, or the object they think is heavy. Until the test runs the
+ * child may change it (move the object to the other shelf) — a change of mind is not a miss.
+ */
 export function guess(state: ExperimentState, answer: string): ExperimentResult {
-  if (state.phase !== 'guess') return ignored(state)
+  const reguess = state.phase === 'test' && state.guess !== null && !state.revealed
+  if (state.phase !== 'guess' && !reguess) return ignored(state)
   return { verdict: 'guessed', state: { ...state, guess: answer, phase: 'test' }, hintNow: false }
 }
 

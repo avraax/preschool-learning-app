@@ -622,9 +622,21 @@ const optimizeAvatars = () => optimizeGreenBatch('avatars', AVATAR_OUT, { size: 
 
 // Re-trim an ALREADY-KEYED WebP (real alpha, no green screen) onto the standard transparent square.
 // Used for the 29 reused game subjects — same output shape as greenKeySprite, none of the keying.
-async function retrimSprite(srcPath, outPath, { size, fill, quality = 90 }) {
+//
+// `degreen` (opt-in, Natur PRD-03): a reused render with a green-screen SHADOW baked under it (the English
+// apple's contact shadow, measured green-excess p50 90 vs its leaf ≤ 50). Below `fromY` (a fraction of
+// the height) clear every pixel greener than `clearAbove` and despill the rest above `despillAbove`.
+async function retrimSprite(srcPath, outPath, { size, fill, quality = 90, degreen = null }) {
   const { data, info } = await sharp(srcPath).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const { width: w, height: h, channels: c } = info
+  if (degreen) {
+    for (let q = Math.floor(h * degreen.fromY) * w; q < w * h; q++) {
+      const i = q * c
+      const e = data[i + 1] - Math.max(data[i], data[i + 2])
+      if (e > degreen.clearAbove) data[i + 3] = 0
+      else if (e > degreen.despillAbove) data[i + 1] = Math.max(data[i], data[i + 2])
+    }
+  }
   let minX = w, minY = h, maxX = -1, maxY = -1
   for (let q = 0; q < w * h; q++) {
     if (data[q * c + 3] <= 24) continue
@@ -852,6 +864,80 @@ async function optimizeNatur02() {
   }
 }
 
+// Natur PRD-03 — Synker eller flyder?, Let eller tung. art-src/natur03/<game>/<id>.webp (green screen,
+// the owner's renders of 2026-12-20, `natur-03-art-prompts.md` part 6), parts/ (the seesaw in two
+// pieces + the plinths, kept in their OWN aspect — a plank in a square would be 28 px tall) and icons/.
+// Out to src/assets/games/natur/<game>/ and natur/forsoeg/ — subdirectories (PRD-01's flat glob).
+const NATUR03_GAMES = ['flyder', 'vaegt']
+// Green subjects (W0 brief part 6): the melon's rind and the orange's leaf sit in the leaf window.
+const NATUR03_KEY_OVERRIDES = {
+  vandmelon: NATUR02_GREEN,
+  appelsin: NATUR02_GREEN,
+  // The Reward Book's own leaf override (the default key turns this leaf into a black streak).
+  blad: REWARD_KEY_OVERRIDES['natur-blad'],
+}
+// Reused renders with a baked green shadow (see retrimSprite's `degreen`).
+// clearAbove 8: the despilled shadow EDGE (excess ~10–50) left a dark arc under the apple at 55; the
+// apple's own lower half is red (excess < 0), so nothing of the subject sits in that band.
+const NATUR03_DEGREEN = { aeble: { fromY: 0.6, clearAbove: 8, despillAbove: 4 } }
+const NATUR03_REUSE = {
+  flyder: {
+    blad: 'key:natur-blad', badebold: 'games/natur/aarstid/badebold', aeble: 'games/english/apple',
+    noegle: 'games/english/key', ske: 'key:hj-ske', aeg: 'games/english/egg',
+  },
+  vaegt: {
+    blad: 'key:natur-blad', badebold: 'games/natur/aarstid/badebold', aeble: 'games/english/apple',
+    ballon: 'rewards/leg-ballon', bamse: 'key:leg-bamse', bog: 'games/ordleg/bog', graeskar: 'games/natur/aarstid/graeskar',
+  },
+}
+async function optimizeNatur03() {
+  const srcRoot = join(SRC_ROOT, 'natur03')
+  if (!existsSync(srcRoot)) {
+    console.error('! no art-src/natur03 — skipping')
+    return
+  }
+  console.log('\n=== natur03 ===')
+  const opts = (id) => ({ size: NATUR_SIZE, fill: NATUR_FILL, ...(NATUR03_KEY_OVERRIDES[id] ?? {}) })
+  for (const game of NATUR03_GAMES) {
+    const out = join(NATUR_OUT, game)
+    await mkdir(out, { recursive: true })
+    const dir = join(srcRoot, game)
+    for (const file of (await readdir(dir)).filter((f) => /\.(png|jpe?g|webp)$/i.test(f))) {
+      const id = basename(file, extname(file)).toLowerCase()
+      const outPath = join(out, `${id}.webp`)
+      await greenKeySprite(join(dir, file), outPath, opts(id))
+      console.log(`  ${game}/${id.padEnd(16)} ${String(kb((await stat(outPath)).size)).padStart(4)} KB${NATUR03_KEY_OVERRIDES[id] ? ' [override]' : ''}`)
+    }
+    for (const [id, rel] of Object.entries(NATUR03_REUSE[game])) {
+      const outPath = join(out, `${id}.webp`)
+      if (rel.startsWith('key:')) {
+        const src = join(SRC_ROOT, 'rewards', `${rel.slice(4)}.jpg`)
+        if (!existsSync(src)) throw new Error(`natur03 reuse ${id}: missing art-src/rewards/${rel.slice(4)}.jpg`)
+        await greenKeySprite(src, outPath, opts(id))
+      } else {
+        const src = join(ROOT, 'src', 'assets', `${rel}.webp`)
+        if (!existsSync(src)) throw new Error(`natur03 reuse ${id}: missing ${rel}.webp`)
+        await retrimSprite(src, outPath, { size: NATUR_SIZE, fill: NATUR_FILL, degreen: NATUR03_DEGREEN[id] ?? null })
+      }
+      console.log(`  ${game}/${id.padEnd(16)} ${String(kb((await stat(outPath)).size)).padStart(4)} KB [reuse ${rel}]`)
+    }
+  }
+  const parts = join(NATUR_OUT, 'forsoeg')
+  await mkdir(parts, { recursive: true })
+  for (const file of (await readdir(join(srcRoot, 'parts'))).filter((f) => /\.webp$/i.test(f))) {
+    const id = basename(file, extname(file)).toLowerCase()
+    const outPath = join(parts, `${id}.webp`)
+    await greenKeySprite(join(srcRoot, 'parts', file), outPath, { size: 1024, fill: 1, keepAspect: true })
+    console.log(`  forsoeg/${id.padEnd(14)} ${String(kb((await stat(outPath)).size)).padStart(4)} KB [own aspect]`)
+  }
+  // The two game tiles (`<section>.<tile id>`). The -alt files are spare takes (W0 part 6: take 1 wins).
+  for (const [id, key] of [['icon-flyder', 'flyder'], ['icon-vaegt', 'vaegt']]) {
+    const outPath = join(ROOT, 'src', 'assets', 'themes', 'icons', 'games', `natur.${key}.webp`)
+    await greenKeySprite(join(srcRoot, 'icons', `${id}.webp`), outPath, { size: 512, fill: UI_FILL, keepParts: 0.15 })
+    console.log(`  icon natur.${key.padEnd(10)} ${String(kb((await stat(outPath)).size)).padStart(4)} KB`)
+  }
+}
+
 const args = process.argv.slice(2)
 const themes = args.length ? args : await readdir(SRC_ROOT)
 
@@ -890,6 +976,10 @@ for (const id of themes) {
   }
   if (id === 'natur02') {
     await optimizeNatur02()
+    continue
+  }
+  if (id === 'natur03') {
+    await optimizeNatur03()
     continue
   }
   if (!(await stat(join(SRC_ROOT, id)).then((s) => s.isDirectory()).catch(() => false))) continue

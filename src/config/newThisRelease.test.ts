@@ -51,6 +51,7 @@ test('once opened, a game stops sparkling; a door stops only when all its new ga
   assert.equal(showsNewDoor('natur', new Set(['natur.dyr'])), true, 'Sorter affaldet still unopened')
   assert.equal(showsNewDoor('natur', new Set(['natur.dyr', 'natur.affald'])), true, 'Årstidstræet still unopened')
   assert.equal(showsNewDoor('natur', new Set(['natur.dyr', 'natur.affald', 'natur.aarstid'])), true, 'Fra æg til frø still unopened')
-  assert.equal(showsNewDoor('natur', new Set(['natur.dyr', 'natur.affald', 'natur.aarstid', 'natur.livet'])), false)
+  assert.equal(showsNewDoor('natur', new Set(['natur.dyr', 'natur.affald', 'natur.aarstid', 'natur.livet'])), true, 'Synker eller flyder? still unopened')
+  assert.equal(showsNewDoor('natur', new Set(['natur.dyr', 'natur.affald', 'natur.aarstid', 'natur.livet', 'natur.flyder'])), false)
   assert.equal(showsNewDoor('letters', none), false)
 })
