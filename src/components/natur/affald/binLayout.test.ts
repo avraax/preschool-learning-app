@@ -2,7 +2,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import sharp from 'sharp'
-import { BIN_LABEL, BIN_PLATES, binRowStarts, binRows, plateTransform, squareToQuad, type Quad } from './binLayout.ts'
+import { BIN_LABEL, BIN_PLATES, binRowStarts, binRows, nameLines, plateTransform, squareToQuad, type Quad } from './binLayout.ts'
 import { FRACTION_ORDER } from '../../../config/natur/affald.ts'
 
 test('BIN_LABEL matches the empty white label on EVERY bin render (±2% of the canvas)', async () => {
@@ -38,6 +38,13 @@ test('binRows: one row on a wide short band, two (4 + 3) where height allows big
     const best = binRows(n, w, h, 8)
     for (const max of [1, 2, 3]) assert.ok(best.binW >= binRows(n, w, h, 8, max).binW - 0.5)
   }
+})
+
+test('nameLines: a bin name prints one word per line, and "…affald" breaks as Mad- / affald', () => {
+  assert.deepEqual(nameLines('Madaffald'), ['Mad-', 'affald'])
+  assert.deepEqual(nameLines('Restaffald'), ['Rest-', 'affald'])
+  assert.deepEqual(nameLines('Farligt affald'), ['Farligt', 'affald'])
+  assert.deepEqual(nameLines('Plast'), ['Plast'])
 })
 
 test('binRowStarts centres every short row: 4+3 starts the 3 at column 2, 3+2+2 starts both 2s at column 2', () => {

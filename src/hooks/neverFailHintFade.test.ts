@@ -25,14 +25,14 @@ test('every game with a hint uses the shared hook, and none runs its own fade', 
     for (const f of readdirSync(path.join(SRC, d))) {
       const rel = path.join(d, f)
       if (statSync(path.join(SRC, rel)).isDirectory()) walk(rel)
-      else if (f.endsWith('.tsx')) files.push(rel)
+      else if (f.endsWith('.tsx') || (f.endsWith('.ts') && !f.endsWith('.test.ts'))) files.push(rel)
     }
   }
   walk('components')
   // Most games pass a type argument (`useNeverFailHint<string>(…)`), so match the call with or without it.
   const users = files.filter((f) => /useNeverFailHint(<[^>]*>)?\(/.test(code(f)))
-  // + Sorter affaldet, Årstidstræet, Fra æg til frø (Natur PRD-02 W2–W4).
-  assert.equal(users.length, 12, `expected the 12 known hint games, found: ${users.join(', ')}`)
-  assert.ok(users.length >= 12, `only ${users.length} games use the shared hint hook — re-point this guard`)
+  // The four Natur sort games share ONE user: their game loop, natur/sort/useSortGame.ts (2026-12-20).
+  assert.equal(users.length, 9, `expected the 9 known hint users, found: ${users.join(', ')}`)
+  assert.ok(users.length >= 9, `only ${users.length} games use the shared hint hook — re-point this guard`)
   for (const f of users) assert.ok(!/HINT_FADE_MS|HINT_GLOW_MS/.test(code(f)), `${f} runs its own hint fade`)
 })

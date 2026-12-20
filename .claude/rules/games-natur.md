@@ -10,11 +10,14 @@ Shown everywhere, no gate (owner, 2026-12-20). PRDs + hand-off logs:
 `plans/natur/tmp-prd-natur-01-door-and-habitats.md` §10 and `tmp-prd-natur-02-sort-games.md` §10 —
 their §10 decisions override their earlier sections.
 
-## One engine, four games
-- All four sit on `sort/SortBoard.tsx` + the pure `sort/sortModel.ts`: ONE `resolve(`, tap and drag
-  both, `kidCollision`, a release inside the tray is never a drop, the 2nd miss on one item speaks
-  its why line and lights the right zone(s) via the shared `useNeverFailHint`. Guards:
-  `naturGame.test.ts`, `natur02Game.test.ts` (source, comments stripped).
+## One engine, one loop, one screen — four games (owner, 2026-12-20: "a red line in all of them")
+- Engine: `sort/SortBoard.tsx` + pure `sort/sortModel.ts` (ONE `resolve(`, tap + drag, `kidCollision`,
+  a release in the tray is never a drop). LOOP: `sort/useSortGame.ts` — welcome, selection, miss, hint,
+  hit, seam, tray swap. SCREEN: `sort/NaturSortScreen.tsx` — shell, wash, tray, Hør igen, item frame,
+  `PlacedItem`. FEEDBACK: `sort/zoneFeedback.ts` + `ZoneHint.tsx` (one gold hint, one over-ring, one
+  shake, one picked halo). A game passes only a `SortGameSpec` (board, lines, cues, art) + its zones.
+  **Never copy loop logic back into a game** — the copies drifted (the bins' hint was invisible).
+  `natur02Game.test.ts` pins the rules once and that no game keeps its own loop.
 - Every tray item is draggable; a tap SELECTS it and asks the question ("Hvor skal … hen?"); a tap
   on a placed item names it and is consumed (`stopPropagation`) so it never also places.
 - One correct decision = one task through `run.thenContinue` (the seam); each game's `*_TASKS`
@@ -27,7 +30,8 @@ their §10 decisions override their earlier sections.
   in VEJ 9793/2022 (`listed`); colours are the official pictogram CMYK/hex, pinned by a test. No pant
   item, no battery (its own national fraction). The bin art has an EMPTY plate; our vector pictogram
   is PRINTED on it in perspective (`BIN_PLATES` + `plateTransform`, a measured quad per bin, re-derived
-  by `binLayout.test.ts`; `BinPlate` measures its own box). A motif may never be an item. "Restaffald"
+  by `binLayout.test.ts`; `BinPlate` measures its own box). A motif may never be an item. Every bin is NAMED
+  under it (parents read along); `binRows` reserves the caption height. "Restaffald"
   is said "rast-" via the lexicon (v4 alias); spoken intro says "Sortér" (unaccented reads "sorder").
 - **Årstidstræet** — an item belongs to every true season (`homes`); the owner strikes ambiguous items
   from the data, never hides them. Trees are portrait-capped cards (`cappedCardGrid`); the seasonal

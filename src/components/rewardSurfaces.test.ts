@@ -176,10 +176,9 @@ const SEAM_GAMES = [
   'components/krea/TegnMedMigGame.tsx',
   'components/krea/FarvelaegGame.tsx',
   'components/krea/PerlepladeGame.tsx',
-  'components/natur/dyr/HvorBorDyretGame.tsx',
-  'components/natur/affald/SorterAffaldetGame.tsx',
-  'components/natur/aarstid/AarstidstraeetGame.tsx',
-  'components/natur/livet/FraAegTilFroeGame.tsx',
+  // The four Natur sort games run ONE shared loop (owner, 2026-12-20); its seam is theirs, and
+  // natur02Game.test.ts pins that no Natur game file has a continuation of its own.
+  'components/natur/sort/useSortGame.ts',
 ]
 
 test('every game continues through the ceremony seam, exactly once (§W7.5)', () => {

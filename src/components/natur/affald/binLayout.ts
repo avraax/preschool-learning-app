@@ -70,6 +70,11 @@ export function plateTransform(q: Quad, size: number): string {
   return `matrix3d(${m.map((n) => +n.toPrecision(9)).join(', ')})`
 }
 
+/** A bin name's printed lines: one per word, and a compound "…affald" breaks after its first part
+ * ("Mad-" / "affald"), so the long names print as large as "Farligt affald" does (owner, 2026-12-20). */
+export const nameLines = (name: string): string[] =>
+  name.split(' ').flatMap((w) => (/^.{3,}affald$/i.test(w) ? [`${w.slice(0, -6)}-`, w.slice(-6)] : [w]))
+
 export interface BinRows {
   /** Bins per row, top first (the top row holds the extra one). */
   rows: number[]
