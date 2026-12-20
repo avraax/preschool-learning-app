@@ -115,6 +115,8 @@ click `[aria-label="Tilbage"]` first).
 | `ordleg-spelling` | `/ordleg/spelling` | Stav Ordet (letter slots + tiles) |
 | `learning-memory-letters-10` | `/learning/memory/letters/10` | Memory 10-pair board |
 | `learning-memory-numbers-20` | `/learning/memory/numbers/20` | Memory 20-pair board |
+| `natur-flyder` | `/natur/flyder` | Synker eller flyder? (Natur PRD-03, 2026-12-20) — the drawn tub between the two picture shelves, the object dry in the tray |
+| `natur-vaegt` | `/natur/vaegt` | Let eller tung — at Normal after a wrong guess (the light one was tapped): both on the seesaw, the heavy side down; the tung plinth on the right |
 | `album` | `/album` | Min Bog (the Reward Book) — captured at `?rewards=12` so all three slot states show (collected / next silhouette / blank) |
 
 ## Not captured (needs live play — grab manually or extend the script later)

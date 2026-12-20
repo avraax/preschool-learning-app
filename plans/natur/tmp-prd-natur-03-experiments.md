@@ -296,7 +296,72 @@ All of PRD-01 §4 still applies. Specific to these two:
 > physics and generate art first. Then W1. Physical truth (§4.1) and the hidden guess (§4.2) are where a working game teaches
 > wrong, so test those first. Re-break every guard in §7 and name the rung behind every claim.
 
-## 10. Progress log (hand-off — read this before W2)
+## 10. Progress log (hand-off — newest first)
+
+### 2026-12-20 — W2, W3, W4 done and pushed (c8830d2, 868d164): both games LIVE in the Natur menu
+
+Owner decisions this session: **strike "en lille sten" from Synker eller flyder?** (Let eller tung keeps
+it: "ballon vs lille sten" IS that game's trick, and size is drawn there), **keep æg**, **cards on the
+skin's world** (W0 part 2), sounds picked by me as before. The PRD's gating is void (PRD-01 §10).
+
+What was built, beyond §3 (each wins over §2–§6):
+- **No new loop.** Both games run `useSortGame` + `NaturSortScreen` + `SortBoard`, extended by opt-ins the
+  four sort games don't use: SortBoard `placeOf` (a draggable rides in a zone — the water, a seat),
+  `intercept` (a non-verdict step BEFORE the one `resolve(`) and `moveRef`; useSortGame `intercept`,
+  `itemTap`, `done`, `firstTry`, `hintZones`, `placeOf` + `markMiss`/`select`/`moveTo`; sortModel
+  `dealAll`. Every placement — dragged, tapped, or made by the game after a right guess — is the one resolve.
+- **Synker eller flyder?** One object per run, zones [flyder shelf · tub · synker shelf]. The tub and the
+  shelves are OUR drawings (clear glass can't be keyed off green). The fall is a sibling picture; the
+  draggable is hidden under it and then rides in the water at its pose (never under a transform). The
+  water is STILL at rest: the PRD's looping shimmer measured 25–72 ms/s of recalc at 6× (an opacity-only
+  breath ~40), 0 without — §4.4 overruled by the A10X floor.
+- **Let eller tung.** Zones [seesaw · tung plinth] or [seesaw · 3 steps cropped from one render]. Only the
+  plank ART tilts; riders follow the computed seat points (`seatPoint`, measured from the renders) by
+  left/top on the same overshoot curve. A pair is ONE task (`done`), a first try needs no miss on either
+  object, the pick's hint lights the plinth AND the heavy object. Normal: the seesaw is empty and level
+  until the guess; both hop on together. Svær: up to two on the seesaw, a third replaces the one that sat
+  longest; each comparison says its pair line ("…, selvom den er mindre") and never scores.
+- **Art**: `optimize-theme-art.mjs natur03`; the reused leaf needs the Reward Book's green override, the
+  reused English apple had a baked green shadow → a bounded `degreen` on retrim.
+
+**XP pace (W4) — measured, rung 1 (Chrome with audio), 2.5 s think before every child action, all first-try:**
+
+| game · level | s per task | XP/min at 5 | at 4 (shipped) | vs quiz |
+|---|---|---|---|---|
+| Plus Opgaver (quiz, 8) | 4.85 | 74 | — | — |
+| flyder Let / Normal | 10.3 / 10.7 | 52 / 50 | 64 / 62 | −14% / −16% |
+| vægt Let / Normal / Svær | 15.0 / 8.1 / 9.8 | 36 / 67 / 46 | 44 / 82 / 67 | −40% / +11% / −9% |
+
+PRD-01 §2.5's formula is INVERTED (it gives 17 here): equal XP/min needs `tasksInRound = 8 × t_quiz /
+t_task`. `FLYDER_TASKS = VAEGT_TASKS = 4`; no level is faster than a quiz beyond the ±15% band. vægt Let
+(seat, seat, pick) is the slow one — never fast. **The four sort games' 8 was never measured either**;
+with ~2.5 s think + ~2.4 s seam they are likely close to a quiz, but say so only after measuring.
+
+**Verified (rungs named):**
+- Rung 1 (Chrome): Chrome 17 viewports per game (and per seesaw shape), no scroll / no overlap / ≥ 44 px;
+  flow probes at Let/Normal/Svær for both (abort, wiggle, drag, tap, wrong ×2 → glow on the RIGHT zone,
+  wrong guess → surprise with no glow, right guess placed by the game, Svær compare ×3 + order); XP 9 per
+  first try, 8 after a miss; ceremony at `?rewards=8` opens IN GAME, covers the board, holds it, resumes;
+  `--audio-report` OK (prebaked clips sounded, SFX decoded); `perf.mjs` 0 ms/s recalc at 6×.
+- Rung 2 (WebKit, iPad UA): 6 devices per game/shape, all three flows per game, dark skin + reduced
+  motion on phone landscape, 1:1 drag of a rider. **Probe limit found**: a SYNTHETIC PointerEvent drag
+  starting at x≈77 (the left seat) never delivered its pointerup to dnd-kit in WebKit; the same drag with
+  TRUSTED Playwright mouse input lands (`pw-drag` script, rung 2) — not an app defect.
+- `sweep.mjs` (selftest passed): `--phase smoke --only natur` 14/14 PASS and `--phase layout --only natur`
+  126/126 PASS, both engines. `--phase round/ceremony` can't drive these boards — UNKNOWN, covered above.
+- Production: `/api/version` = 868d164; the deployed bundle carries both routes, the game chunks, the
+  art and the sounds (curl).
+- 21 (W1) + 17 (W2) + 17 (W3/4) re-breaks, all red; 4 guards were vacuous at first and were tightened.
+
+**Still owed — rung 3, the owner's iPad:**
+- whether the tub reads as water and the shelves as "flyder"/"synker" without words;
+- whether the seesaw reads as real (the tilt, the overshoot), and whether a child gets "big ≠ heavy";
+- the Danish (all 296+ lines approved-but-unheard; listen for "glaskugle", "isterning", "badeand",
+  "bowlingkuglen", "selvom den er mindre");
+- the five sounds by ear (weakest by title: the boing as "surprise", the single creak);
+- the pace against a quiz with a real child (three minutes each at Normal);
+- whether it is fun. Release notes / What's New are not written (PRD-04 owns the release).
+
 
 ### 2026-12-20 — W0 (e0e4e55) and W1 (89feff9) done and pushed
 
