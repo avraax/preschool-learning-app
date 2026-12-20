@@ -24,6 +24,22 @@ for (const shape of ['line', 'ring'] as const) {
   })
 }
 
+test('a square field (phone portrait) folds the path into a snake; a wide one keeps one row', () => {
+  // ~375×667 and ~390×844 measured fields (rung 1, 2026-12-20): one row of 4 gave ~60px slots.
+  for (const [w, h] of [[355, 360], [370, 560]] as const) {
+    const g = slotGeometry('line', 4, w, h)
+    assert.ok(g.size >= 120, `line n=4 ${w}×${h}: slot ${g.size.toFixed(0)}px — the path did not fold`)
+    // Every next stage is ONE step from the last (a straight arrow), in reading order: row 1 → right, then down.
+    for (let i = 1; i < 4; i++) {
+      const d = Math.hypot(g.centres[i].x - g.centres[i - 1].x, g.centres[i].y - g.centres[i - 1].y)
+      assert.ok(Math.abs(d - g.size * 1.5) < 1, `${w}×${h}: stage ${i} is not one step from stage ${i - 1}`)
+    }
+    assert.ok(g.centres[1].x > g.centres[0].x && g.centres[2].y > g.centres[1].y, 'row 1 runs right, then the path goes DOWN')
+  }
+  const wide = slotGeometry('line', 4, 1000, 470) // iPad landscape: the straight path
+  assert.ok(wide.centres.every((c) => Math.abs(c.y - wide.centres[0].y) < 0.5), 'iPad landscape stays one row')
+})
+
 test('line runs left → right; ring starts at twelve o\'clock and turns clockwise', () => {
   const l = slotGeometry('line', 4, 1200, 500)
   for (let i = 1; i < 4; i++) assert.ok(l.centres[i].x > l.centres[i - 1].x)

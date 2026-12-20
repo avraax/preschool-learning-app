@@ -31,7 +31,8 @@ their §10 decisions override their earlier sections.
   from the data, never hides them. Trees are portrait-capped cards (`cappedCardGrid`); the seasonal
   puff is one-shot, never a loop.
 - **Fra æg til frø** — one sort run per cycle (slot counts differ). Line = `lineAccepts`; ring =
-  `ringAccepts` (any rotation, CLOCKWISE only; the hint lights the COMPUTED slot). Slots show a number,
+  `ringAccepts` (any rotation, CLOCKWISE only; the hint lights the COMPUTED slot). A line folds into
+  a snake when that grows the slots ×1.25 (phone portrait: ~60px → ~140px; `lifeLayout.ts`). Slots show a number,
   never a stage picture. Let's pre-placed stage is NOT a zone. Absolutely-positioned slots measure from
   the container's PADDING edge. The seam runs after the life animation. "Frø" is frog AND seed: the
   sunflower always says "solsikkefrø".
