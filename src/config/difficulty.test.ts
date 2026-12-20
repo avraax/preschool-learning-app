@@ -683,7 +683,7 @@ test('NATUR_FLYDER / NATUR_VAEGT: the PRD\'s levels, pinned, and every level dea
   })
   // XP never depends on the level: ONE constant per game (§5).
   // Measured in W4 (flyder.ts / vaegt.ts carry the numbers).
-  assert.equal(FLYDER_TASKS, 3)
+  assert.equal(FLYDER_TASKS, 4)
   assert.equal(VAEGT_TASKS, 5)
   for (const [level, t] of Object.entries(NATUR_FLYDER)) {
     const pool = flyderPool(t.pool)

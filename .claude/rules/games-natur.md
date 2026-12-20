@@ -48,12 +48,16 @@ Shown everywhere, no gate (owner, 2026-12-20). PRDs + hand-off logs:
   BEFORE the one resolve; a placement after them IS the resolve (right shelf / tung plinth / step k
   accepts). SortBoard's `placeOf` lets a draggable ride in a zone (the water, a seat); `moveTo` sends a
   game-made placement through the SAME `move`. A wrong GUESS = surprise SFX + `markMiss`, no line.
+- **Synker eller flyder? is ONE tap** (owner 2026-12-20: fewer clicks, fewer phases): the object hangs
+  from a peg, a tap on flyder/synker drops it on ANY answer (the water is the lesson), the game places
+  the TRUE answer via `moveTo`; nothing draggable (`trayItems={false}`). Calm: no StepCue, ≤ 4 resting
+  objects, one glow (the true answer after a miss). Floaters ride as deep as their density (`sunk`).
 - A seesaw pair is ONE task: `done`, `firstTry` across both, `hintZones` (the plinth), `dealAll` (the
   light object has no home). Svær comparing never scores. `natur03Game.test.ts` pins all of it.
 - **Physical truth is data with evidence**: `flyder.ts` material + density; `vaegt.ts` weight RANGES,
   a deal must be `robustlyHeavier`. Owner strikes → deletion + re-prebake, never hidden.
 - Tilt only the plank ART; riders follow `seatPoint` by left/top (heavy side DOWN, pinned). The water
-  is STILL at rest (a looping shimmer cost 25–72 ms/s recalc). XP pace measured: `*_TASKS` = 4.
+  is STILL at rest (a looping shimmer cost 25–72 ms/s recalc). XP pace measured: flyder 4, vaegt 5.
 - WebKit probe limit: a SYNTHETIC drag starting at x≈77 lost its pointerup; trusted Playwright input
   lands it — check with `page.mouse` before calling it an app bug.
 - UI/UX research (PRD-03 §10): answer cards never look like the test area; a hit says the CAUSE; ONE

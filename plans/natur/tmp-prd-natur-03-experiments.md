@@ -298,6 +298,32 @@ All of PRD-01 §4 still applies. Specific to these two:
 
 ## 10. Progress log (hand-off — newest first)
 
+### 2026-12-20 (latest) — Synker eller flyder? rebuilt as ONE tap per object (owner-approved design)
+
+**Decision (owner, overrides §2.1 / §4.3 for flyder):** the guess → drag into the tub → watch → shelve
+flow had too many clicks and phases for a 5-year-old. Now: the object **hangs from a peg on a clothesline
+over the tub**; the child taps a **flyder** or **synker** button; the peg **lets go on ANY answer** (owner
+proposed "drops only on the right answer" — rejected together: a wrong guess that does nothing makes it a
+quiz with a picture; the surprise in the water is the lesson, as in every sink-or-float demo); the object
+**stays in its lane** (floaters in the surface, sinkers on the sand), so the tub is the sorted result;
+the next object is pegged on by itself. Owner mid-build: "as few elements calling for attention as
+possible" → no StepCue on the buttons, ≤ 4 resting objects, the only glow is the true answer after a miss.
+- Wiring (still the shared loop/screen): the answer is an `intercept` step; after the fall the game places
+  the TRUE answer through the one resolve (`moveTo`). Wrong = `markMiss` first (not first-try: 14 vs 15 XP
+  at the old constant), the hit plays `natur-forsoeg-hov` instead of the marimba under the same why line.
+  `NaturSortScreen` gains `trayItems={false}` (Hør igen alone). The tap on a button says its name.
+- Floaters ride as deep as their density (`flyder.ts` `sunk`, clamped 0.3–0.8 for legibility): ice low,
+  cork high (the old fixed 45% put the ice cube mostly above water). The under-water tint was lightened
+  (0.4 → ~0.22) — the film showed the yellow duck turning green and the gold coin grey.
+- Levels differ by pool only (`EASY_FLYDER_IDS` / plain / plain+trick); one intro line. Retired and pruned:
+  the two old intros, "Prøv den/det i vandet.", "Hov! Se, hvad der skete." (manifest diff = exactly those 5).
+- XP pace re-measured (rung 1, Chrome + audio, 2.5 s think, timed to the next object hanging): 8.73 / 8.83 /
+  8.94 s per object → `FLYDER_TASKS` 3 → 4; confirmed 77 XP/min at Normal (+4% vs the quiz's 73.9).
+- Verified: rung 2 WebKit trusted-mouse flow (8 objects incl. wrong guesses, a second tap during the fall
+  ignored, the true button glows, next object arrives by itself, ≤ 5 pieces, 0 console errors) at
+  1024×768, 1366×1024, 844×390, 667×375, 390×844, 768×1024; filmed hang → fall → bob/settle. Re-break: 14
+  mutations, all red. Rung 3 (owner): the peg/clothesline reads as "it's about to go in"; the feel.
+
 ### 2026-12-20 (later) — UI/UX research → redesign; motion reviewed frame by frame
 
 Owner asked for real UI/UX research on both games (how 5–7-year-olds perceive them, how comparable apps
