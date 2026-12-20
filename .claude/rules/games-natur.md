@@ -52,6 +52,8 @@ Shown everywhere, no gate (owner, 2026-12-20). PRDs + hand-off logs:
   from a peg, a tap on flyder/synker drops it on ANY answer (the water is the lesson), the game places
   the TRUE answer via `moveTo`; nothing draggable (`trayItems={false}`). Calm: no StepCue, ≤ 4 resting
   objects, one glow (the true answer after a miss). Floaters ride as deep as their density (`sunk`).
+  The peg clips each picture at its measured GRIP (`inkBox.ts` gripX/gripY), never its square's top.
+  First the plop, THEN the voice: nothing is spoken on the tap (an echo sat on top of the splash).
 - A seesaw pair is ONE task: `done`, `firstTry` across both, `hintZones` (the plinth), `dealAll` (the
   light object has no home). Svær comparing never scores. `natur03Game.test.ts` pins all of it.
 - **Physical truth is data with evidence**: `flyder.ts` material + density; `vaegt.ts` weight RANGES,

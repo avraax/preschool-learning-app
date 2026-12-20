@@ -323,6 +323,16 @@ possible" → no StepCue on the buttons, ≤ 4 resting objects, the only glow is
   ignored, the true button glows, next object arrives by itself, ≤ 5 pieces, 0 console errors) at
   1024×768, 1366×1024, 844×390, 667×375, 390×844, 768×1024; filmed hang → fall → bob/settle. Re-break: 14
   mutations, all red. Rung 3 (owner): the peg/clothesline reads as "it's about to go in"; the feel.
+- Owner follow-ups the same evening: (1) the splash sat on top of the spoken "flyder" → owner: "first the
+  plop, then flyder": the tap echo is gone; the result line (hit, at the fall's end 1.44 s) comes after the
+  measured 910 ms plop (impact 0.48 s); Chrome + audio: voice sounding at 1.55–1.6 s. (2) "the pinch should
+  actually hold the item": `measure-natur-ink.mjs` now records each picture's GRIP (highest solid point in
+  the middle 40% of its ink width); the object hangs by it inside the jaws and straightens to its lane as
+  it falls. (3) "illustrations very simple — more entertaining without moving focus": a static art pass —
+  shaded side-view peg with a coiled spring, twisted rope, knobbed posts clamped to a lit glass rim, faint
+  still caustics, rippled sand with grains, one short glass sheen; richer answer icons (a ripple ring round
+  the floating ball, a shadow under the sunk one). Nothing moves at rest: perf.mjs 0 ms/s recalc. A
+  full-height glass reflection was tried and dropped — it read as a stick in the water.
 
 ### 2026-12-20 (later) — UI/UX research → redesign; motion reviewed frame by frame
 

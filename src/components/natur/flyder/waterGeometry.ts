@@ -29,8 +29,8 @@ export const HANG_IN_MS = 700
 export const LANES = 3
 
 /** Where the ink sits in the square picture (inkBox.ts); the default is a typical subject. */
-export interface InkV { top: number; bottom: number }
-export const TYPICAL_INK: InkV = { top: 0.06, bottom: 0.94 }
+export interface InkV { top: number; bottom: number; gripX?: number; gripY?: number }
+export const TYPICAL_INK: InkV = { top: 0.06, bottom: 0.94, gripX: 0.5, gripY: 0.06 }
 
 export interface Stage {
   w: number
@@ -64,8 +64,8 @@ export function stageGeometry(w: number, h: number): Stage {
   // 4 objects tall (hang · floater · gap · sinker + the line and the sand); 3 lanes wide with air.
   const s = Math.max(MIN_OBJECT, Math.floor(Math.min(h * 0.23, w / (LANES + 0.3))))
   const lineY = Math.round(h * 0.05)
-  const pegH = Math.round(s * 0.34)
-  const pegW = Math.max(8, Math.round(s * 0.14))
+  const pegH = Math.round(s * 0.42)
+  const pegW = Math.max(10, Math.round(s * 0.17))
   const hangTop = lineY + pegH * 0.72
   const hangBottom = hangTop + s
   // A floater's top (worst: the whole square, the least sunk) reaches (1 − SUNK_MIN) s above the surface —
@@ -87,12 +87,19 @@ export const poseTop = (floats: boolean, g: Stage, ink: InkV = TYPICAL_INK, sunk
     ? g.surface - g.s * (ink.top + (ink.bottom - ink.top) * (1 - clampSunk(sunk)))
     : g.sandTop - g.s * ink.bottom
 
+/** Where the peg's jaws close: a quarter of the peg's height up from its tip (the peg box starts 0.3 above the line). */
+export const jawY = (g: Stage): number => g.lineY + g.pegH * 0.45
 /**
- * Where the HANGING object's square sits: its ink top just inside the peg's jaws (by the measured ink, so
- * a leaf with air above it doesn't dangle a gap under the peg). Never lower than `hangTop`, so the
- * clearances the layout test holds for the square still hold.
+ * Where the HANGING object's square sits: its measured GRIP point (the highest solid point near the middle
+ * of its width, `inkBox.ts`) inside the peg's jaws (owner 2026-12-20: "make it look like the pinch actually
+ * holds the item" — pegging the square's top-centre left a tilted log hanging under empty air).
+ * `dx`: how far the square sits right of the lane centre, so the grip point is under the peg. Its ink never
+ * reaches below `hangTop + s` (jawY < hangTop), so the layout test's clearances still hold.
  */
-export const hangPoseTop = (g: Stage, ink: InkV = TYPICAL_INK): number => g.hangTop - g.s * ink.top - g.pegH * 0.08
+export const hangPose = (g: Stage, ink: InkV = TYPICAL_INK): { top: number; dx: number } => ({
+  top: jawY(g) - g.s * (ink.gripY ?? ink.top),
+  dx: g.s * (0.5 - (ink.gripX ?? 0.5)),
+})
 
 /** The lane a new object hangs over: the one used longest ago (lanes never used first, centre first). */
 export function nextLane(used: readonly number[], lanes = LANES): number {

@@ -5,7 +5,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { flyderLayout } from './flyderLayout.ts'
-import { IMPACT_AT, LANES, SPLASH_SFX_MS, SUNK_MAX, SUNK_MIN, TEST_MS, nextLane, poseTop, stageGeometry } from './waterGeometry.ts'
+import { INK } from '../experiment/inkBox.ts'
+import { IMPACT_AT, LANES, hangPose, jawY, SPLASH_SFX_MS, SUNK_MAX, SUNK_MIN, TEST_MS, nextLane, poseTop, stageGeometry } from './waterGeometry.ts'
 import { spawnSync } from 'node:child_process'
 import ffmpeg from 'ffmpeg-static'
 
@@ -44,6 +45,16 @@ for (const [name, w, h] of FIELDS) {
     const floaterBottom = poseTop(true, g, FULL, SUNK_MAX) + g.s
     const sinkerTop = poseTop(false, g, FULL)
     assert.ok(g.hangTop + g.s <= floaterTop + 0.5, 'the hanging object must clear a floater in its lane')
+    // Every real picture, hung by its grip: the grip point is IN the peg's jaws, under the peg, and its ink
+    // stays inside the hanging band (so the clearance above holds for the pictures, not just the square).
+    for (const [key, ink] of Object.entries(INK)) {
+      if (!key.startsWith('flyder/')) continue
+      const p = hangPose(g, ink)
+      assert.ok(Math.abs(p.top + g.s * ink.gripY - jawY(g)) < 0.01, `${key}: grip in the jaws`)
+      assert.ok(Math.abs(g.lanes[1] - g.s / 2 + p.dx + g.s * ink.gripX - g.lanes[1]) < 0.01, `${key}: grip under the peg`)
+      assert.ok(p.top + g.s * ink.bottom <= g.hangTop + g.s + 0.5, `${key}: hangs too low`)
+      assert.ok(p.top + g.s * ink.top >= g.lineY - g.pegH, `${key}: pokes far above the line`)
+    }
     assert.ok(floaterBottom <= sinkerTop + 0.5, 'a floater must clear a sinker in its lane')
     assert.ok(sinkerTop > g.surface, 'a sinker rests fully under the surface')
     assert.ok(sinkerTop + g.s <= g.sandTop + 0.5, 'a sinker rests ON the sand')

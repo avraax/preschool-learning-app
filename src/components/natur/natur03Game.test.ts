@@ -84,7 +84,9 @@ test('Synker eller flyder?: the peg lets go on ANY answer, and the TRUE answer i
 
 test('Synker eller flyder?: nothing gives the answer away while it hangs', () => {
   // The hanging pose is the same for both answers; the result is drawn only once it has fallen.
-  assert.match(tub, /const hangTop = hangPoseTop\(g, p\.ink\)\n\s*const top = p\.state === 'hang' \? hangTop : restTop/)
+  assert.match(tub, /const hang = hangPose\(g, p\.ink\)\n\s*const hangTop = hang\.top\n\s*const top = p\.state === 'hang' \? hangTop : restTop/)
+  // The peg HOLDS it: hanging, the measured grip point sits under the peg (owner 2026-12-20).
+  assert.match(tub, /const left = cx - s \/ 2 \+ \(p\.state === 'hang' \? hang\.dx : 0\)/)
   assert.match(tub, /data-piece-result=\{p\.state === 'hang' \? undefined : p\.floats \? 'flyder' : 'synker'\}/)
   assert.match(tub, /p\.state === 'hang'\n\s*\? 'none'/, 'a hanging object plays no float/sink motion')
   // The answer buttons are concept pictures, never the active object.
