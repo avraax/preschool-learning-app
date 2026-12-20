@@ -55,7 +55,8 @@ test('every Natur line is enumerated for prebake and present in the prebaked man
   const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
   const lines = allNaturLines()
   const homes = ANIMALS.reduce((n, x) => n + x.homes.length, 0)
-  assert.equal(lines.length, 6 + ANIMALS.length * 2 + homes + allNatur02Lines().length)
+  const { allNatur03Lines } = await import('./naturPhrases.ts')
+  assert.equal(lines.length, 6 + ANIMALS.length * 2 + homes + allNatur02Lines().length + allNatur03Lines().length)
   for (const line of lines) {
     const clip = clips.find((c) => c.text === line)
     assert.ok(clip, `"${line}" is not enumerated`)
@@ -168,4 +169,86 @@ test('PRD-02: the three intros are enumerated AND are the player\'s welcome, wor
   // Spoken with the accent: unaccented "Sorter" reads "sorder" (owner, 2026-12-20). The visible title keeps it.
   assert.equal(p.SORTER_AFFALDET_INTRO, 'Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.')
   assert.equal(p.SORTER_AFFALDET_TITLE, 'Sorter affaldet')
+})
+
+// Natur PRD-03 §7 guard 4 — exact strings for both experiments, incl. the "selvom" branches.
+test('PRD-03: exact lines — flyder (plain, size trick, et-word) and vægt (pair, trick pair, trio)', async () => {
+  const p = await import('./naturPhrases.ts')
+  const { flyderItemById } = await import('./flyder.ts')
+  const { vaegtItemById } = await import('./vaegt.ts')
+  const f = (id: string) => flyderItemById(id)!
+  const v = (id: string) => vaegtItemById(id)!
+  assert.equal(p.flyderNameLine(f('kork')), 'En kork')
+  assert.equal(p.flyderQuestionLine(f('kork')), 'Flyder korken, eller synker den?')
+  assert.equal(p.flyderQuestionLine(f('aeg')), 'Flyder ægget, eller synker det?')
+  assert.equal(p.flyderQuestionLine(f('lillesten')), 'Flyder den lille sten, eller synker den?')
+  assert.equal(p.flyderHomeLine(f('noegle')), 'Nøglen synker.')
+  assert.equal(p.flyderWhyLine(f('kork')), 'Korken flyder. Kork er let og fuld af luft.')
+  assert.equal(p.flyderWhyLine(f('noegle')), 'Nøglen synker. Den er lavet af metal.')
+  assert.equal(p.flyderWhyLine(f('traestamme')), 'Træstammen flyder, selvom den er stor. Træ flyder.')
+  assert.equal(p.flyderWhyLine(f('lillesten')), 'Den lille sten synker, selvom den er lille. Sten synker.')
+  assert.equal(p.shelfNameLine('flyder'), 'Flyder')
+  assert.equal(p.shelfNameLine('synker'), 'Synker')
+  assert.equal(p.vaegtNameLine(v('fjer')), 'En fjer')
+  assert.equal(p.vaegtPairLine(v('bowlingkugle'), v('fjer')), 'Bowlingkuglen er tungere end fjeren.')
+  assert.equal(p.vaegtPairLine(v('lillesten'), v('ballon')), 'Den lille sten er tungere end ballonen, selvom den er mindre.')
+  assert.equal(p.vaegtPairLine(v('aeble'), v('ballon')), 'Æblet er tungere end ballonen, selvom det er mindre.')
+  const trio = [v('fjer'), v('bog'), v('mursten')]
+  assert.equal(p.vaegtTrioWhyLine(trio, 0), 'Fjeren er lettest.')
+  assert.equal(p.vaegtTrioWhyLine(trio, 1), 'Bogen er tungere end fjeren, men lettere end murstenen.')
+  assert.equal(p.vaegtTrioWhyLine(trio, 2), 'Murstenen er tungest.')
+  assert.equal(p.vaegtSlotLine(v('bog'), 1, 3), 'Bogen er i midten.')
+  assert.deepEqual([p.TUNG_PLINTH_LINE, ...p.ORDER_PLINTH_LINES], ['Tung', 'Lettest', 'I midten', 'Tungest'])
+})
+
+test('PRD-03: no question names its answer; no flyder line says "svamp"', async () => {
+  const p = await import('./naturPhrases.ts')
+  const { FLYDER_ITEMS } = await import('./flyder.ts')
+  for (const i of FLYDER_ITEMS) {
+    const q = p.flyderQuestionLine(i)
+    assert.ok(q.includes('Flyder') && q.includes('synker'), `${i.id}: the question must offer BOTH answers`)
+    assert.doesNotMatch(p.flyderWhyLine(i), /svamp/i)
+  }
+})
+
+// Built INDEPENDENTLY of `allNatur03Lines`: from the level tables, the dealers and the builders the games
+// call — so a level-table change that outruns the superset goes red here.
+test('PRD-03: every line the experiments can speak at every level is enumerated and prebaked', async () => {
+  const p = await import('./naturPhrases.ts')
+  const { FLYDER_ITEMS, SHELVES, flyderPool } = await import('./flyder.ts')
+  const { dealablePairs, dealableTrios } = await import('./vaegt.ts')
+  const { NATUR_FLYDER, NATUR_VAEGT, LEVELS } = await import('../difficulty.ts')
+  const { collectNarrationClips, WELCOME_TITLES } = await import('../../../shared-narration-clips.js')
+  const clips = collectNarrationClips() as Array<{ text: string; key: string }>
+  const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
+  const spoken: string[] = [...SHELVES.map(p.shelfNameLine), p.TUNG_PLINTH_LINE, ...p.ORDER_PLINTH_LINES]
+  for (const level of LEVELS) {
+    for (const i of flyderPool(NATUR_FLYDER[level].pool)) spoken.push(p.flyderNameLine(i), p.flyderQuestionLine(i), p.flyderHomeLine(i), p.flyderWhyLine(i))
+    const t = NATUR_VAEGT[level]
+    if (t.mode === 'trio') {
+      for (const trio of dealableTrios(t.minRatio)) {
+        trio.forEach((x, k) => spoken.push(p.vaegtNameLine(x), p.vaegtSlotLine(x, k, 3), p.vaegtTrioWhyLine(trio, k)))
+        for (let a = 0; a < 3; a++) for (let b = a + 1; b < 3; b++) spoken.push(p.vaegtPairLine(trio[b], trio[a]))
+      }
+    } else for (const [light, heavy] of dealablePairs(t.minRatio)) spoken.push(p.vaegtNameLine(light), p.vaegtNameLine(heavy), p.vaegtPairLine(heavy, light))
+  }
+  assert.ok(FLYDER_ITEMS.every((i) => spoken.includes(p.flyderWhyLine(i))), 'every object is reachable at some level')
+  const missing = [...new Set(spoken)].filter((line) => {
+    const clip = clips.find((c) => c.text === line)
+    return !clip || !manifest.includes(clip.key)
+  })
+  assert.deepEqual(missing, [], 'spoken but not enumerated/prebaked — add it to allNatur03Lines and run npm run tts:prebake')
+  const ctl = readFileSync(new URL('../../utils/SimplifiedAudioController.ts', import.meta.url), 'utf8')
+  for (const [key, intro] of Object.entries(p.NATUR03_WELCOMES)) {
+    assert.ok((WELCOME_TITLES as string[]).includes(intro), `${key}: intro not in WELCOME_TITLES`)
+    assert.ok(ctl.includes(`${key}: '${intro}'`), `GAME_WELCOME_MESSAGES.${key} drifted from the intro`)
+  }
+})
+
+// Re-break found the et-word agreement untested (no et-word is "stor" today): pin it on a synthetic one.
+test('PRD-03: "stor" agrees with an et-word ("selvom det er stort")', async () => {
+  const p = await import('./naturPhrases.ts')
+  const { flyderItemById } = await import('./flyder.ts')
+  const et = { ...flyderItemById('traestamme')!, article: 'et' as const, definite: 'Træet' }
+  assert.equal(p.flyderWhyLine(et), 'Træet flyder, selvom det er stort. Træ flyder.')
 })

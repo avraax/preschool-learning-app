@@ -3,9 +3,9 @@
 > AUTO-GENERATED (by the `/audit` harness via the dev-server, or `npm run audit:approve-all`).
 > Do not hand-edit — source of truth is `narration-audit.json`.
 
-Last updated: 2026-12-20T10:12:21.396Z
+Last updated: 2026-12-20T12:13:24.687Z
 
-**4653 OK · 1 wrong · 0 unaudited** (of 4654 clips)
+**4949 OK · 1 wrong · 0 unaudited** (of 4950 clips)
 
 ## Bogstaver
 
@@ -1210,6 +1210,9 @@ Last updated: 2026-12-20T10:12:21.396Z
 | ✅ | Hvor bor dyret? | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Hvor bor dyret? Træk dyret hen til det sted, hvor det bor. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Kom så! Du er så tæt på! | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Let eller tung? Gæt, hvilken der er tungest. Så prøver vi på vippen. | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Let eller tung? Sæt tingene på vippen, og find den tunge. | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lyt og Find | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lær Alfabetet | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lær Farver | Bulk-approved (PRD-11 owner listen pass) |  |
@@ -1229,8 +1232,11 @@ Last updated: 2026-12-20T10:12:21.396Z
 | ✅ | Rigtig godt! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Sammenlign Tal | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Sorter affaldet. Træk affaldet hen i den rigtige skraldespand. | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Sortér affaldet. Træk affaldet hen i den rigtige skraldespand. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Stav Ordet | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Super! | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Synker eller flyder? Gæt først, og læg tingen på en hylde. Prøv den så i vandet. | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Synker eller flyder? Prøv tingen i vandet, og læg den så på den rigtige hylde. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Sådan! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Tal Quiz | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Tegn med Mig | Bulk-approved (PRD-11 owner listen pass) |  |

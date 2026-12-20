@@ -23,15 +23,17 @@ import { ANIMALS, HABITATS, NATUR_SOUND_CUES } from '../src/config/natur/habitat
 import { AFFALD_SOUND_CUES, FRACTIONS } from '../src/config/natur/affald.ts'
 import { AARSTID_SOUND_CUES, SEASONS } from '../src/config/natur/seasons.ts'
 import { LIVET_SOUND_CUES } from '../src/config/natur/lifeCycles.ts'
+import { FLYDER_SOUND_CUES } from '../src/config/natur/flyder.ts'
+import { FORSOEG_SOUND_CUES, VAEGT_SOUND_CUES } from '../src/config/natur/vaegt.ts'
 
 const run = promisify(execFile)
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..')
 // `--set prd02`: Natur PRD-02's material / season / chime cues, in their OWN audition folder and their
 // own SOURCES.md block, so neither set's re-run can disturb the other's picks.
 const SET = (() => { const i = process.argv.indexOf('--set'); return i > 0 ? process.argv[i + 1] : 'prd01' })()
-if (SET !== 'prd01' && SET !== 'prd02') throw new Error(`--set must be prd01 or prd02, not ${SET}`)
-const AUDITION = path.join(process.env.USERPROFILE ?? ROOT, 'Downloads', SET === 'prd02' ? 'sfx-natur-02' : 'sfx-natur')
-const SOURCES_HEADING = SET === 'prd02' ? '**Natur PRD-02 — Sorter affaldet, Årstidstræet, Fra æg til frø**' : '**Natur PRD-01 — Hvor bor dyret?**'
+if (!['prd01', 'prd02', 'prd03'].includes(SET)) throw new Error(`--set must be prd01, prd02 or prd03, not ${SET}`)
+const AUDITION = path.join(process.env.USERPROFILE ?? ROOT, 'Downloads', SET === 'prd02' ? 'sfx-natur-02' : SET === 'prd03' ? 'sfx-natur-03' : 'sfx-natur')
+const SOURCES_HEADING = SET === 'prd02' ? '**Natur PRD-02 — Sorter affaldet, Årstidstræet, Fra æg til frø**' : SET === 'prd03' ? '**Natur PRD-03 — Synker eller flyder?, Let eller tung**' : '**Natur PRD-01 — Hvor bor dyret?**'
 const SRC_OUT = path.join(ROOT, 'art-src', 'sfx', 'natur')
 const CUE_OUT = path.join(ROOT, 'public', 'sounds', 'ui')
 const SOURCES_MD = path.join(ROOT, 'art-src', 'sfx', 'SOURCES.md')
@@ -65,16 +67,25 @@ const QUERIES = {
   'aarstid-foraar': ['birdsong spring', 'blackbird song', 'songbird'], 'aarstid-sommer': ['bee buzz', 'bees summer', 'bumblebee'],
   'aarstid-efteraar': ['dry leaves rustle', 'autumn leaves', 'leaves crunch'], 'aarstid-vinter': ['winter wind soft', 'cold wind', 'wind howl soft'],
   'livet-chime': ['chime ascending', 'magic chime', 'glockenspiel ascending', 'success chime'],
+  // Natur PRD-03: the test's own sounds (one press = one sound) + the wrong guess's surprise (§4.3).
+  'flyder-plop': ['water plop', 'small splash', 'drop in water'], 'flyder-bobler': ['underwater bubbles', 'splash bubbles', 'sink bubbles'],
+  'vaegt-knirk': ['wood creak', 'seesaw creak', 'wooden creak short'], 'vaegt-dunk': ['wood thud', 'wooden knock', 'wood block drop'],
+  // Never a voice: "surprised oh" searches return English exclamations (2026-12-20).
+  'forsoeg-hov': ['boing', 'slide whistle', 'jaw harp boing', 'spring boing'],
 }
 
 /** Every cue the set needs, derived from its data tables — a new animal/bin/season can't silently lack one. */
 export const neededCues = () =>
-  SET === 'prd02' ? [...AFFALD_SOUND_CUES, ...AARSTID_SOUND_CUES, ...LIVET_SOUND_CUES] : [...NATUR_SOUND_CUES]
+  SET === 'prd02' ? [...AFFALD_SOUND_CUES, ...AARSTID_SOUND_CUES, ...LIVET_SOUND_CUES]
+  : SET === 'prd03' ? [...FLYDER_SOUND_CUES, ...VAEGT_SOUND_CUES, ...FORSOEG_SOUND_CUES]
+  : [...NATUR_SOUND_CUES]
 
 const danishName = (cue) => {
   if (cue.startsWith('affald-')) return `lyd: ${FRACTIONS[cue.slice(7)].name}`
   if (cue.startsWith('aarstid-')) return `lyd: ${SEASONS[cue.slice(8)].name}`
   if (cue === 'livet-chime') return 'lyd: livets ring (klokkespil)'
+  const prd03 = { 'flyder-plop': 'lyd: flyder (plop)', 'flyder-bobler': 'lyd: synker (bobler)', 'vaegt-knirk': 'lyd: vippen knirker', 'vaegt-dunk': 'lyd: vippen lander', 'forsoeg-hov': 'lyd: overraskelse (hov!)' }
+  if (prd03[cue]) return prd03[cue]
   if (cue.startsWith('habitat-')) return `lyd: ${HABITATS[cue.slice(8)].name}`
   const a = ANIMALS.find((x) => x.id === cue)
   return a ? `${a.article} ${a.name}` : cue

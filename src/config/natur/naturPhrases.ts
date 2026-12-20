@@ -12,6 +12,8 @@ import { ANIMALS, HABITATS, type Animal, type Habitat } from './habitats.ts'
 import { FRACTIONS, FRACTION_ORDER, WASTE_ITEMS, type Fraction, type WasteItem } from './affald.ts'
 import { SEASONS, SEASON_ITEMS, SEASON_ORDER, type Season, type SeasonItem } from './seasons.ts'
 import { ALL_STAGES, LIFE_CYCLES, stagesFor, type CycleShape, type LifeCycle, type Stage } from './lifeCycles.ts'
+import { FLYDER_ITEMS, SHELVES, type FlyderItem, type Shelf } from './flyder.ts'
+import { VAEGT_ITEMS, isTrickPair, robustlyHeavier, type VaegtItem } from './vaegt.ts'
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
 
@@ -132,6 +134,104 @@ export const allNatur02Lines = (): string[] => [
   ...LIFE_CYCLES.flatMap(cycleWhyLines),
 ]
 
+// ── Natur PRD-03: Synker eller flyder?, Let eller tung ──────────────────────────────────────────────
+// The same kinds of line as the sort games (the owner's pattern): a tap on the object asks the question,
+// a tap on a shelf/plinth names it, a hit says the result, the 2nd miss says WHY — naming the material
+// or the air (flyder) or comparing the two (vægt). A wrong GUESS speaks nothing: its reveal is a
+// surprise sound (§2.1). The intro differs by level because the task does (Let tests; Normal guesses).
+
+export const SYNKER_FLYDER_TITLE = 'Synker eller flyder?'
+export const LET_TUNG_TITLE = 'Let eller tung'
+
+/** Let (`GAME_WELCOME_MESSAGES.naturflyder`): test, then shelve. */
+export const SYNKER_FLYDER_INTRO = 'Synker eller flyder? Prøv tingen i vandet, og læg den så på den rigtige hylde.'
+/** Normal/Svær (`naturflydergaet`): guess on a shelf first, then test. */
+export const SYNKER_FLYDER_GUESS_INTRO = 'Synker eller flyder? Gæt først, og læg tingen på en hylde. Prøv den så i vandet.'
+/** Let (`naturvaegt`). */
+export const LET_TUNG_INTRO = 'Let eller tung? Sæt tingene på vippen, og find den tunge.'
+/** Normal (`naturvaegtgaet`). */
+export const LET_TUNG_GUESS_INTRO = 'Let eller tung? Gæt, hvilken der er tungest. Så prøver vi på vippen.'
+/** Svær (`naturvaegtorden`). */
+export const LET_TUNG_ORDER_INTRO = 'Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste.'
+
+/** Every PRD-03 intro, keyed by its `GAME_WELCOME_MESSAGES` key (pinned on both sides by the test). */
+export const NATUR03_WELCOMES: Readonly<Record<string, string>> = {
+  naturflyder: SYNKER_FLYDER_INTRO,
+  naturflydergaet: SYNKER_FLYDER_GUESS_INTRO,
+  naturvaegt: LET_TUNG_INTRO,
+  naturvaegtgaet: LET_TUNG_GUESS_INTRO,
+  naturvaegtorden: LET_TUNG_ORDER_INTRO,
+}
+
+const pron = (x: { article: 'en' | 'et' }): string => (x.article === 'et' ? 'det' : 'den')
+/** "stor" agrees with the noun ("selvom det er stort"); "lille" never changes. */
+const sizeWord = (x: { article: 'en' | 'et' }, size: 'stor' | 'lille'): string =>
+  size === 'stor' && x.article === 'et' ? 'stort' : size
+
+// Synker eller flyder?
+/** "En kork". */
+export const flyderNameLine = (i: FlyderItem): string => cap(i.name)
+/** "Flyder korken, eller synker den?" — on a tap on the object; both answers, so it never gives one. */
+export const flyderQuestionLine = (i: FlyderItem): string => `Flyder ${lower(i.definite)}, eller synker ${pron(i)}?`
+/** "Korken flyder." — the hit, the Let reveal, a tap on the shelved object. */
+export const flyderHomeLine = (i: FlyderItem): string => `${i.definite} ${i.floats ? 'flyder' : 'synker'}.`
+/**
+ * "Korken flyder. Kork er let og fuld af luft." / "Træstammen flyder, selvom den er stor. Træ flyder."
+ * — the result plus its CAUSE (the material or the air, §2.1); a size trick says "selvom".
+ */
+export const flyderWhyLine = (i: FlyderItem): string => {
+  const verb = i.floats ? 'flyder' : 'synker'
+  const despite = i.size ? `, selvom ${pron(i)} er ${sizeWord(i, i.size)}` : ''
+  return `${i.definite} ${verb}${despite}. ${i.reason}`
+}
+/** "Flyder" / "Synker" — a shelf, said on a tap with nothing to place and on a first miss. */
+export const shelfNameLine = (s: Shelf): string => (s === 'flyder' ? 'Flyder' : 'Synker')
+
+// Let eller tung
+/** "En fjer" — said when an object is put on the seesaw or picked at Svær. */
+export const vaegtNameLine = (i: VaegtItem): string => cap(i.name)
+/**
+ * "Stenen er tungere end ballonen." When the heavy one is the SMALLER one, the same sentence goes on:
+ * "…, selvom den er mindre." (§2.1 — one sentence rather than the PRD's separate "Selvom den er mindre.",
+ * which is a fragment read on its own.)
+ */
+export const vaegtPairLine = (heavy: VaegtItem, light: VaegtItem): string =>
+  `${heavy.definite} er tungere end ${lower(light.definite)}${isTrickPair(heavy, light) ? `, selvom ${pron(heavy)} er mindre` : ''}.`
+/** Svær's plinths, lightest first: the hit line for the object that lands there. */
+export const vaegtSlotLine = (i: VaegtItem, slot: number, of: number): string =>
+  slot === 0 ? `${i.definite} er lettest.` : slot === of - 1 ? `${i.definite} er tungest.` : `${i.definite} er i midten.`
+/** Svær's 2nd miss: where it belongs and why — the middle one names both neighbours. */
+export const vaegtTrioWhyLine = (trio: readonly VaegtItem[], slot: number): string => {
+  const i = trio[slot]
+  if (slot === 0 || slot === trio.length - 1) return vaegtSlotLine(i, slot, trio.length)
+  return `${i.definite} er tungere end ${lower(trio[slot - 1].definite)}, men lettere end ${lower(trio[slot + 1].definite)}.`
+}
+/** The plinths' words: "Tung" (Let/Normal), then Svær's three, lightest first. */
+export const TUNG_PLINTH_LINE = 'Tung'
+export const ORDER_PLINTH_LINES: readonly string[] = ['Lettest', 'I midten', 'Tungest']
+
+/**
+ * Every PRD-03 line, for the enumerator. Let eller tung is enumerated over a SUPERSET of what any level
+ * can deal: every robust pair (both orders of speech are the same sentence) and every robust chain of
+ * three — so a level-table change can never outrun the baked set.
+ */
+export const allNatur03Lines = (): string[] => {
+  const robustPairs: Array<[VaegtItem, VaegtItem]> = []
+  for (const h of VAEGT_ITEMS) for (const l of VAEGT_ITEMS) if (robustlyHeavier(h, l)) robustPairs.push([h, l])
+  const chains: VaegtItem[][] = []
+  for (const [m, l] of robustPairs) for (const h of VAEGT_ITEMS) if (robustlyHeavier(h, m)) chains.push([l, m, h])
+  return [
+    ...Object.values(NATUR03_WELCOMES),
+    ...SHELVES.map(shelfNameLine),
+    ...FLYDER_ITEMS.flatMap((i) => [flyderNameLine(i), flyderQuestionLine(i), flyderHomeLine(i), flyderWhyLine(i)]),
+    TUNG_PLINTH_LINE,
+    ...ORDER_PLINTH_LINES,
+    ...VAEGT_ITEMS.flatMap((i) => [vaegtNameLine(i), vaegtSlotLine(i, 0, 3), vaegtSlotLine(i, 1, 3), vaegtSlotLine(i, 2, 3)]),
+    ...robustPairs.map(([h, l]) => vaegtPairLine(h, l)),
+    ...chains.map((t) => vaegtTrioWhyLine(t, 1)),
+  ]
+}
+
 /** Every Natur line, for the enumerator. A superset is safe; a subset is not. */
 export const allNaturLines = (): string[] => [
   ...(Object.keys(HABITATS) as Habitat[]).map(habitatNameLine),
@@ -139,4 +239,5 @@ export const allNaturLines = (): string[] => [
   ...ANIMALS.flatMap((a) => a.homes.map((h) => animalHomeLine(a, h))),
   ...ANIMALS.map(animalWhyLine),
   ...allNatur02Lines(),
+  ...allNatur03Lines(),
 ]

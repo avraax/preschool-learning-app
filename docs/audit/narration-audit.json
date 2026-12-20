@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T10:12:21.396Z",
+  "updatedAt": "2026-12-20T12:13:24.687Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -37230,8 +37230,2376 @@
       "note": "Bulk-approved (PRD-11 owner listen pass)",
       "candidateIpa": "",
       "text": "Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.",
-      "group": "natur",
+      "group": "phrases",
       "updatedAt": 1797761541395
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Synker eller flyder? Prøv tingen i vandet, og læg den så på den rigtige hylde.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Synker eller flyder? Prøv tingen i vandet, og læg den så på den rigtige hylde.",
+      "group": "phrases",
+      "updatedAt": 1797768804686
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Synker eller flyder? Gæt først, og læg tingen på en hylde. Prøv den så i vandet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Synker eller flyder? Gæt først, og læg tingen på en hylde. Prøv den så i vandet.",
+      "group": "phrases",
+      "updatedAt": 1797768804686
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Let eller tung? Sæt tingene på vippen, og find den tunge.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Let eller tung? Sæt tingene på vippen, og find den tunge.",
+      "group": "phrases",
+      "updatedAt": 1797768804686
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Let eller tung? Gæt, hvilken der er tungest. Så prøver vi på vippen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Let eller tung? Gæt, hvilken der er tungest. Så prøver vi på vippen.",
+      "group": "phrases",
+      "updatedAt": 1797768804686
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste.",
+      "group": "phrases",
+      "updatedAt": 1797768804686
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Synker": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Synker",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En kork": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En kork",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder korken, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder korken, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Korken flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Korken flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Korken flyder. Kork er let og fuld af luft.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Korken flyder. Kork er let og fuld af luft.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En træklods": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En træklods",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder træklodsen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder træklodsen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Træklodsen flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Træklodsen flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Træklodsen flyder. Den er lavet af træ, og træ flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Træklodsen flyder. Den er lavet af træ, og træ flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En fjer": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En fjer",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder fjeren, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder fjeren, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Fjeren flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fjeren flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Fjeren flyder. Den er meget let.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fjeren flyder. Den er meget let.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Et blad": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et blad",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder bladet, eller synker det?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder bladet, eller synker det?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bladet flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bladet flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bladet flyder. Det er tyndt og let.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bladet flyder. Det er tyndt og let.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder badebolden, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder badebolden, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden flyder. Den er fuld af luft.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden flyder. Den er fuld af luft.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Et æble": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et æble",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder æblet, eller synker det?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder æblet, eller synker det?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet flyder. Der er luft inde i det.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet flyder. Der er luft inde i det.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En isterning": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En isterning",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder isterningen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder isterningen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Isterningen flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Isterningen flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Isterningen flyder. Is er frossent vand, og is flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Isterningen flyder. Is er frossent vand, og is flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En plastbøtte med låg": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En plastbøtte med låg",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder plastbøtten, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder plastbøtten, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Plastbøtten flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plastbøtten flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Plastbøtten flyder. Den er fuld af luft, fordi låget er på.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plastbøtten flyder. Den er fuld af luft, fordi låget er på.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En badeand": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En badeand",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder badeanden, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder badeanden, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badeanden flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badeanden flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badeanden flyder. Den er hul og fuld af luft.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badeanden flyder. Den er hul og fuld af luft.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En sten": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En sten",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder stenen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder stenen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Stenen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Stenen synker.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Stenen synker. Den er lavet af sten, og sten er tung.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Stenen synker. Den er lavet af sten, og sten er tung.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En mønt": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En mønt",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder mønten, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder mønten, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Mønten synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mønten synker.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Mønten synker. Den er lavet af metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mønten synker. Den er lavet af metal.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En nøgle": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En nøgle",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder nøglen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder nøglen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nøglen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nøglen synker.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nøglen synker. Den er lavet af metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nøglen synker. Den er lavet af metal.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En ske": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En ske",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder skeen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder skeen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Skeen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skeen synker.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Skeen synker. Den er lavet af metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skeen synker. Den er lavet af metal.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Et søm": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et søm",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder sømmet, eller synker det?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder sømmet, eller synker det?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sømmet synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sømmet synker.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sømmet synker. Det er lavet af metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sømmet synker. Det er lavet af metal.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En glaskugle": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En glaskugle",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder glaskuglen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder glaskuglen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Glaskuglen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Glaskuglen synker.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Glaskuglen synker. Den er lavet af glas.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Glaskuglen synker. Den er lavet af glas.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En skrue": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En skrue",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder skruen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder skruen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Skruen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skruen synker.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Skruen synker. Den er lavet af metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skruen synker. Den er lavet af metal.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En stor træstamme": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En stor træstamme",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder træstammen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder træstammen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Træstammen flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Træstammen flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Træstammen flyder, selvom den er stor. Træ flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Træstammen flyder, selvom den er stor. Træ flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En appelsin": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En appelsin",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder appelsinen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder appelsinen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Appelsinen flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Appelsinen flyder.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Appelsinen flyder. Skrællen er fuld af luft.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Appelsinen flyder. Skrællen er fuld af luft.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En lille sten": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En lille sten",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder den lille sten, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder den lille sten, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten synker.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten synker, selvom den er lille. Sten synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten synker, selvom den er lille. Sten synker.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder ægget, eller synker det?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder ægget, eller synker det?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Ægget synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ægget synker.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Ægget synker. Det er tungt for sin størrelse.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ægget synker. Det er tungt for sin størrelse.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En kartoffel": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En kartoffel",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Flyder kartoflen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder kartoflen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Kartoflen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kartoflen synker.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Kartoflen synker. Den er tung for sin størrelse, og der er ingen luft i den.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kartoflen synker. Den er tung for sin størrelse, og der er ingen luft i den.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Tung": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Tung",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Lettest": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Lettest",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|I midten": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "I midten",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Tungest": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Tungest",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Fjeren er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fjeren er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Fjeren er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fjeren er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Fjeren er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fjeren er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bladet er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bladet er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bladet er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bladet er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bladet er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bladet er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En ballon": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En ballon",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Ballonen er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ballonen er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Ballonen er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ballonen er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Ballonen er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ballonen er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En bamse": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En bamse",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En pude": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En pude",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En bog": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En bog",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En hammer": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En hammer",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En mursten": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En mursten",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Græskarret er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Græskarret er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Græskarret er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En vandmelon": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En vandmelon",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|En bowlingkugle": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En bowlingkugle",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er lettest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er lettest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er i midten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er i midten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungest.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end ballonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end ballonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end ballonen, selvom det er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end ballonen, selvom det er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end ballonen, selvom den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end ballonen, selvom den er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end ballonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end ballonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end ballonen, selvom den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end ballonen, selvom den er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end ballonen, selvom den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end ballonen, selvom den er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end ballonen, selvom den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end ballonen, selvom den er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end badebolden, selvom den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end badebolden, selvom den er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end æblet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end ballonen, selvom den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end ballonen, selvom den er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end badebolden, selvom den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end badebolden, selvom den er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end æblet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end bamsen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end bamsen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end puden, selvom den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end puden, selvom den er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end den lille sten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end den lille sten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end bogen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end bogen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Græskarret er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Græskarret er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Græskarret er tungere end ballonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end ballonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Græskarret er tungere end badebolden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end badebolden.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Græskarret er tungere end æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end æblet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Græskarret er tungere end bamsen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end bamsen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Græskarret er tungere end den lille sten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end den lille sten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Græskarret er tungere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er tungere end ballonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end ballonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er tungere end badebolden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end badebolden.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er tungere end æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end æblet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er tungere end bamsen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end bamsen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er tungere end puden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end puden.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er tungere end den lille sten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end den lille sten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er tungere end bogen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end bogen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vandmelonen er tungere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end ballonen, selvom den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end ballonen, selvom den er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end badebolden, selvom den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end badebolden, selvom den er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end æblet.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end bamsen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end bamsen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end puden, selvom den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end puden, selvom den er mindre.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end den lille sten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end den lille sten.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end bogen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end bogen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end fjeren, men lettere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end fjeren, men lettere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end fjeren, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end fjeren, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end fjeren, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end fjeren, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end fjeren, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end fjeren, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end fjeren, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end fjeren, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end bladet, men lettere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end bladet, men lettere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end bladet, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end bladet, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end bladet, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end bladet, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end bladet, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end bladet, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end bladet, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end bladet, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end ballonen, men lettere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end ballonen, men lettere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end ballonen, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end ballonen, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end ballonen, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end ballonen, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end ballonen, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end ballonen, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badebolden er tungere end ballonen, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end ballonen, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end fjeren, men lettere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end fjeren, men lettere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end fjeren, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end fjeren, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end fjeren, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end fjeren, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end fjeren, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end fjeren, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end fjeren, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end fjeren, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end bladet, men lettere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end bladet, men lettere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end bladet, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end bladet, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end bladet, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end bladet, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end bladet, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end bladet, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end bladet, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end bladet, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end ballonen, men lettere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end ballonen, men lettere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end ballonen, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end ballonen, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end ballonen, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end ballonen, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end ballonen, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end ballonen, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end ballonen, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end ballonen, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end fjeren, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end fjeren, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end fjeren, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end fjeren, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end fjeren, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end fjeren, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end fjeren, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end fjeren, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end bladet, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end bladet, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end bladet, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end bladet, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end bladet, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end bladet, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end bladet, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end bladet, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end ballonen, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end ballonen, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end ballonen, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end ballonen, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end ballonen, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end ballonen, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end ballonen, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end ballonen, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end fjeren, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end fjeren, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end fjeren, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end fjeren, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end fjeren, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end fjeren, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end bladet, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end bladet, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end bladet, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end bladet, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end bladet, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end bladet, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end ballonen, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end ballonen, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end ballonen, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end ballonen, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Puden er tungere end ballonen, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end ballonen, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end fjeren, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end fjeren, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end fjeren, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end fjeren, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end fjeren, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end fjeren, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end fjeren, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end fjeren, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end bladet, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end bladet, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end bladet, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end bladet, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end bladet, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end bladet, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end bladet, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end bladet, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end ballonen, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end ballonen, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end ballonen, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end ballonen, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end ballonen, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end ballonen, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end ballonen, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end ballonen, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end fjeren, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end fjeren, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end fjeren, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end fjeren, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end fjeren, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end fjeren, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end bladet, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end bladet, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end bladet, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end bladet, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end bladet, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end bladet, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end ballonen, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end ballonen, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end ballonen, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end ballonen, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end ballonen, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end ballonen, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end fjeren, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end fjeren, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end fjeren, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end fjeren, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end fjeren, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end fjeren, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end fjeren, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end fjeren, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end bladet, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end bladet, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end bladet, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end bladet, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end bladet, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end bladet, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end bladet, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end bladet, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end ballonen, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end ballonen, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end ballonen, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end ballonen, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end ballonen, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end ballonen, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end ballonen, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end ballonen, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end badebolden, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end badebolden, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end badebolden, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end badebolden, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end badebolden, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end badebolden, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end badebolden, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end badebolden, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end æblet, men lettere end murstenen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end æblet, men lettere end murstenen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end æblet, men lettere end græskarret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end æblet, men lettere end græskarret.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end æblet, men lettere end vandmelonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end æblet, men lettere end vandmelonen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end æblet, men lettere end bowlingkuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end æblet, men lettere end bowlingkuglen.",
+      "group": "natur",
+      "updatedAt": 1797768804687
     }
   }
 }

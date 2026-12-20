@@ -683,6 +683,40 @@ export const NATUR_LIVET: Record<DifficultyLevel, NaturLivetTuning> = {
   svaer: { cycles: ['froe', 'sommerfugl', 'hoene', 'solsikke', 'mariehoene'], shape: 'ring', prePlaced: 0, short: false },
 }
 
+/**
+ * Synker eller flyder? (`natur.flyder`, Natur PRD-03 F1, §2.1). Let TESTS first (drop it in, watch, then
+ * shelve it); Normal GUESSES first (shelve it, then drop it in); Svær guesses with the trick objects added
+ * (big but floats, fruit that sinks). A level differs by mechanic step and pool membership; one object is
+ * one task at every level (`FLYDER_TASKS`). Audit a level by sampling `nextFlyderItem`, never this table.
+ */
+export interface NaturFlyderTuning {
+  guessFirst: boolean
+  pool: 'plain' | 'plain+trick'
+}
+export const NATUR_FLYDER: Record<DifficultyLevel, NaturFlyderTuning> = {
+  let: { guessFirst: false, pool: 'plain' },
+  normal: { guessFirst: true, pool: 'plain' },
+  svaer: { guessFirst: true, pool: 'plain+trick' },
+}
+
+/**
+ * Let eller tung (`natur.vaegt`, Natur PRD-03 F2, §2.1, §3.2). Let: seat two things, watch, pick the
+ * heavy one. Normal: guess the heavy one first. Svær: three things in order, compared freely on the
+ * seesaw, with "big ≠ heavy" tricks. `minRatio` is the typical-weight ratio a pair (Let/Normal) or two
+ * NEIGHBOURS (Svær) must reach; every deal is also robust against real objects (`robustlyHeavier`). A
+ * pair is one task, each order slot one task — a trio takes about three pairs' time (`VAEGT_TASKS`).
+ */
+export interface NaturVaegtTuning {
+  mode: 'pair' | 'pair-guess' | 'trio'
+  tricks: boolean
+  minRatio: number
+}
+export const NATUR_VAEGT: Record<DifficultyLevel, NaturVaegtTuning> = {
+  let: { mode: 'pair', tricks: false, minRatio: 3 },
+  normal: { mode: 'pair-guess', tricks: false, minRatio: 3 },
+  svaer: { mode: 'trio', tricks: true, minRatio: 2 },
+}
+
 // ================================================================================================
 // 4. The registry + the exempt list
 // ================================================================================================
@@ -719,6 +753,8 @@ export const TUNING: Record<string, Record<DifficultyLevel, object>> = {
   'natur.affald': NATUR_AFFALD,
   'natur.aarstid': NATUR_AARSTID,
   'natur.livet': NATUR_LIVET,
+  'natur.flyder': NATUR_FLYDER,
+  'natur.vaegt': NATUR_VAEGT,
 }
 
 /**
@@ -754,6 +790,8 @@ export const TILE_AXIS_EXEMPT: Record<string, string> = {
   'natur.affald': 'drag-into-a-bin sort, no answer tiles — the axis is how many bins are shown',
   'natur.aarstid': 'drag-under-a-tree sort, no answer tiles — the axis is trees shown + subtle items',
   'natur.livet': 'sequencing board, no answer tiles — the axis is stage count, pre-placed stage and line vs ring',
+  'natur.flyder': 'guess-then-test experiment, two shelves — the axis is test-first vs guess-first + trick objects',
+  'natur.vaegt': 'seesaw experiment, no answer tiles — the axis is pair vs guess vs ordering a trio, + tricks',
 }
 
 /** Answer-tile counts per quiz, keyed by `gameId`. Læs Ordet keeps 6 at Svær (its tiles are pictures). */

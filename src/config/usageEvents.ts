@@ -250,6 +250,8 @@ export const TASK_EVENTS: Readonly<Record<string, { first: string; retry: string
     'natur.affald',
     'natur.aarstid',
     'natur.livet',
+    'natur.flyder',
+    'natur.vaegt',
   ].map((id) => {
     const key = id.replace('.', '_')
     return [id, { first: `task:${key}:first`, retry: `task:${key}:retry` }]
@@ -381,6 +383,9 @@ export const ROUTE_EVENTS: Readonly<Record<string, string>> = {
   '/natur/affald': 'route:natur_affald',
   '/natur/aarstider': 'route:natur_aarstid',
   '/natur/livet': 'route:natur_livet',
+  // Natur PRD-03 (allow-listed ahead of the games, so the first visit counts).
+  '/natur/flyder': 'route:natur_flyder',
+  '/natur/vaegt': 'route:natur_vaegt',
 
   '/learning/memory/letters': 'route:memory_letters',
   '/learning/memory/numbers': 'route:memory_numbers',

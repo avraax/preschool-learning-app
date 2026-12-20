@@ -412,7 +412,12 @@ export class SimplifiedAudioController {
       naturdyr: 'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.',
       naturaffald: 'Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.',
       naturaarstid: 'Årstidstræet. Træk tingene hen til den årstid, de hører til.',
-      naturlivet: 'Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.'
+      naturlivet: 'Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.',
+      naturflyder: 'Synker eller flyder? Prøv tingen i vandet, og læg den så på den rigtige hylde.',
+      naturflydergaet: 'Synker eller flyder? Gæt først, og læg tingen på en hylde. Prøv den så i vandet.',
+      naturvaegt: 'Let eller tung? Sæt tingene på vippen, og find den tunge.',
+      naturvaegtgaet: 'Let eller tung? Gæt, hvilken der er tungest. Så prøver vi på vippen.',
+      naturvaegtorden: 'Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste.'
     }
     
     const welcomeMessage = GAME_WELCOME_MESSAGES[gameType as keyof typeof GAME_WELCOME_MESSAGES]

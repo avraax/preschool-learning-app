@@ -65,6 +65,12 @@ export const WELCOME_TITLES = [
   'Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.',
   'Årstidstræet. Træk tingene hen til den årstid, de hører til.',
   'Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.',
+  // Natur PRD-03 intros, one per level task (= GAME_WELCOME_MESSAGES naturflyder…naturvaegtorden; naturPhrases.test.ts pins both sides).
+  'Synker eller flyder? Prøv tingen i vandet, og læg den så på den rigtige hylde.',
+  'Synker eller flyder? Gæt først, og læg tingen på en hylde. Prøv den så i vandet.',
+  'Let eller tung? Sæt tingene på vippen, og find den tunge.',
+  'Let eller tung? Gæt, hvilken der er tungest. Så prøver vi på vippen.',
+  'Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste.',
 ]
 
 /**
