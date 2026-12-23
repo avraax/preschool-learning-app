@@ -20,8 +20,11 @@ export type DoorId = 'letters' | 'math' | 'english' | 'colors' | 'natur'
 
 export interface Door {
   id: DoorId
-  /** The child-facing name — under the door's icon, as the menu title, and spoken on arrival (D9). */
+  /** The child-facing name — under the door's icon, as the menu title, and spoken on arrival (D9)
+   *  unless `spoken` says otherwise. */
   label: string
+  /** What the voice says on arrival, when the bare label does not survive being spoken alone. */
+  spoken?: string
   /** The door's menu. A merged door lives at its PRIMARY section's old menu route (A2). */
   route: string
   /** Whose accent, world framing and bloom slot the door wears (A3). */
@@ -47,6 +50,9 @@ export const DOORS: readonly Door[] = [
   {
     id: 'math',
     label: 'Tal',
+    // Alone, "Tal" is heard as the command "speak!" (owner, 2026-12-23). Not an IPA problem: forcing the
+    // noun's ˈtal gives the same audio. Rejected by the owner's ear: ˈtɑl, rate 0.9, and both together.
+    spoken: 'Tal og regning',
     route: '/math',
     primary: 'math',
     members: ['math'],
@@ -149,9 +155,9 @@ export const doorAtRoute = (route: string): Door | undefined => DOORS.find((d) =
 /**
  * The spoken door name (D9) — said once when the child arrives in a door's menu FROM HOME, never on the
  * way back from a game. It is the label itself, so what the child hears is what is printed under the
- * picture. Built here so the enumerator bakes exactly this string (audio-system.md protocol, step 1).
+ * picture — except where a door sets `spoken` (Tal). Built here so the enumerator bakes exactly this string (audio-system.md protocol, step 1).
  */
-export const doorNameLine = (door: Door): string => door.label
+export const doorNameLine = (door: Door): string => door.spoken ?? door.label
 
 /** Every door-name line — the enumerator walks this. */
 export const allDoorNameLines = (): string[] => DOORS.map(doorNameLine)

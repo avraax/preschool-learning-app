@@ -136,9 +136,9 @@ test('gameId helpers split on the FIRST dot only', () => {
   assert.equal(tileIdOfGame('ordleg.read'), 'read')
 })
 
-test('the spoken door names are the labels, one per door', () => {
+test('the spoken door names are the labels, one per door — except Tal, which alone sounds like "speak!"', () => {
   // The natur name is baked while gated (PRD §4.3): the enumerator walks the full DOORS on purpose.
-  assert.deepEqual(allDoorNameLines(), ['Bogstaver og Ord', 'Tal', 'Natur og videnskab', 'Engelsk', 'Farver og Krea'])
+  assert.deepEqual(allDoorNameLines(), ['Bogstaver og Ord', 'Tal og regning', 'Natur og videnskab', 'Engelsk', 'Farver og Krea'])
 })
 
 // audio-system.md protocol steps 3–5: the enumerator bakes exactly these strings, and each one ships

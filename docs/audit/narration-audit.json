@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T20:45:30.132Z",
+  "updatedAt": "2026-12-23T21:57:24.902Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -40776,6 +40776,14 @@
       "text": "Bowlingkuglen er tungere end hammeren.",
       "group": "natur",
       "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Tal og regning": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Tal og regning",
+      "group": "doors",
+      "updatedAt": 1798063044902
     }
   }
 }
