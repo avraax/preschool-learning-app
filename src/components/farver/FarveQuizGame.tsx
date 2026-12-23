@@ -342,7 +342,7 @@ const FarveQuizGame: React.FC = () => {
   return (
     <GameShell
       categoryId="colors"
-      title="Hvilken Farve?"
+      title="Hvilken farve?"
       dense
       guideReaction={guideReaction}
       celebration={{ show: showCelebration, intensity: celebrationIntensity, duration: celebrationDuration, onComplete: stopCelebration }}

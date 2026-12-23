@@ -494,7 +494,7 @@ const SpellingGame: React.FC = () => {
   return (
     <GameShell
       categoryId="ordleg"
-      title="Stav Ordet"
+      title="Stav ordet"
       dense
       guideReaction={guideReaction}
       celebration={{ show: showCelebration, intensity: celebrationIntensity, duration: celebrationDuration, onComplete: stopCelebration }}

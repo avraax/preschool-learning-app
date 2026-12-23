@@ -175,7 +175,7 @@ const HvadManglerGame: React.FC = () => {
       return shuffle(options)
     },
 
-    title: 'Hvad Mangler?',
+    title: 'Hvad mangler?',
     teacherCharacter: 'fox',
     theme: category,
 

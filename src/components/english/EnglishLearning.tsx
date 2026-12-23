@@ -79,7 +79,7 @@ const EnglishLearning: React.FC = () => {
   return (
     <GameShell
       categoryId="english"
-      title="Lær Engelsk"
+      title="Lær engelsk"
       dense
       guide={false}
       celebration={{ show: showCelebration, intensity: celebrationIntensity, duration: celebrationDuration, onComplete: stopCelebration }}

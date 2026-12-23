@@ -111,7 +111,7 @@ export interface UnifiedQuizConfig {
   generateOptions: (correctAnswer: QuizItem, optionCount: number) => QuizItem[]
 
   // Display configuration
-  title: string                // "Bogstav Quiz" or "Tal Quiz"
+  title: string                // "Bogstavquiz" or "Talquiz"
   // Legacy game-identity glyph — never rendered (kept optional only for back-compat; PRD-12 dropped
   // the emoji values). Do not add new usages.
   emoji?: string

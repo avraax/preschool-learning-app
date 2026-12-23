@@ -51,7 +51,7 @@ const EnglishListenGame: React.FC = () => {
       return pickWordsForLevel(correctWord, theme, optionCount).map(toPictureItem)
     },
 
-    title: 'Lyt og Find',
+    title: 'Lyt og find',
     teacherCharacter: 'owl',
     theme: getCategoryTheme('english'),
 

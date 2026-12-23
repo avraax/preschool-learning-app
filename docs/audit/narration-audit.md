@@ -3,9 +3,9 @@
 > AUTO-GENERATED (by the `/audit` harness via the dev-server, or `npm run audit:approve-all`).
 > Do not hand-edit — source of truth is `narration-audit.json`.
 
-Last updated: 2026-12-23T21:57:24.902Z
+Last updated: 2026-12-23T22:02:20.536Z
 
-**5097 OK · 1 wrong · 0 unaudited** (of 5098 clips)
+**5115 OK · 1 wrong · 0 unaudited** (of 5116 clips)
 
 ## Bogstaver
 
@@ -1180,6 +1180,7 @@ Last updated: 2026-12-23T21:57:24.902Z
 | ✅ | Bare rolig! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Bliv ved! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Bogstav Quiz | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Bogstavquiz | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Bravo! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Byggeklodser | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Dansk til Engelsk | Bulk-approved (PRD-11 owner listen pass) |  |
@@ -1196,10 +1197,12 @@ Last updated: 2026-12-23T21:57:24.902Z
 | ✅ | Farvelæg | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Farver | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Find det Engelske Ord | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Find det engelske ord | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Flot! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Fremragende! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Fri Tegning | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Fri tegning | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Fyld Båden | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Godt forsøg! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Godt forsøg! Du kan det! | Bulk-approved (PRD-11 owner listen pass) |  |
@@ -1207,6 +1210,7 @@ Last updated: 2026-12-23T21:57:24.902Z
 | ✅ | Hukommelsesspil | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Hvad Mangler? | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Hvilken Farve? | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Hvilken farve? | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Hvor bor dyret? | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Hvor bor dyret? Træk dyret hen til det sted, hvor det bor. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Kom så! Du er så tæt på! | Bulk-approved (PRD-11 owner listen pass) |  |
@@ -1215,26 +1219,36 @@ Last updated: 2026-12-23T21:57:24.902Z
 | ✅ | Let eller tung? Tryk på den, du tror er tungest. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Let eller tung? Vej tingene på vippen, og stil dem fra den letteste til den tungeste. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lyt og Find | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Lyt og find | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lær Alfabetet | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Lær alfabetet | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lær Farver | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Lær farver | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lær Tal | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Lær tal | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Læs Ordet | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Læs ordet | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Meget godt! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Minus Opgaver | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Minusopgaver | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Nuancer | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Næsten der! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Næsten der! Prøv igen! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Perfekt! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Perleplade | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Plus Opgaver | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Plusopgaver | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Prøv igen! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Prøv lige igen! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Ram Farven | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Ram farven | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Rigtig godt! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Sammenlign Tal | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Sammenlign tal | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Sorter affaldet. Træk affaldet hen i den rigtige skraldespand. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Sortér affaldet. Træk affaldet hen i den rigtige skraldespand. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Stav Ordet | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Stav ordet | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Super! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Synker eller flyder? Gæt først, og læg tingen på en hylde. Prøv den så i vandet. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Synker eller flyder? Prøv tingen i vandet, og læg den så på den rigtige hylde. | Bulk-approved (PRD-11 owner listen pass) |  |
@@ -1242,7 +1256,9 @@ Last updated: 2026-12-23T21:57:24.902Z
 | ✅ | Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Sådan! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Tal Quiz | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Talquiz | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Tegn med Mig | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Tegn med mig | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Vendespil | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Vildt godt! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Årstidstræet. Træk tingene hen til den årstid, de hører til. | Bulk-approved (PRD-11 owner listen pass) |  |

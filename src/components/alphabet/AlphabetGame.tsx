@@ -123,7 +123,7 @@ const AlphabetGame: React.FC = () => {
     },
     
     // Display configuration
-    title: 'Bogstav Quiz',
+    title: 'Bogstavquiz',
     teacherCharacter: 'owl',
     theme: categoryThemes.alphabet,
     

@@ -137,7 +137,7 @@ work touches visible UI or audio. **Every UI change is verified, unasked, on its
 ## Conventions
 
 - camelCase variables, PascalCase components; TypeScript strict mode; feature-based files; Comic Sans MS
-  for child-facing typography; Danish for all user-facing content; 44px minimum touch targets
+  for child-facing typography; Danish for all user-facing content, titles in Danish sentence case with joined compounds (Lær tal, Talquiz); 44px minimum touch targets
 - **No emoji ships in the UI** — baked art on child-facing surfaces, `lucide-react` on adult/dev ones.
   They render in the OS font, so they change shape between the 17.7 floor device and a newer one.
   `src/config/noEmoji.test.ts` enforces it and **its allowlist is empty**; add art plus a coverage test

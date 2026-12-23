@@ -67,7 +67,7 @@ const MathOperationGame: React.FC<MathOperationGameProps> = ({ operation }) => {
   const sensors = useDragOnlySensors()
   const { overId, setActiveId, onDragOver, clearActive } = useDragActive()
   const isAddition = operation === 'addition'
-  const title = isAddition ? 'Plus Opgaver' : 'Minus Opgaver'
+  const title = isAddition ? 'Plusopgaver' : 'Minusopgaver'
   const operator = isAddition ? '+' : '-'
   const gameId = isAddition ? 'math.addition' : 'math.subtraction'
 

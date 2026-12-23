@@ -265,8 +265,8 @@ const GameSelectionLayout: React.FC<GameSelectionLayoutProps> = ({ categoryId })
              leftover object parked in a corner.
              It must stay a SIBLING, never `position:absolute` as it originally was (`left:2%;top:54%`
              while the flow sized itself independently) — that overlapped the tiles as soon as the flow
-             got wide or wrapped (measured 106×46px into "Lær Tal" at 1254×872 and 79×116px into
-             "Sammenlign Tal" at 768×1024), and no set of percentages can fix that, because the flow's
+             got wide or wrapped (measured 106×46px into "Lær tal" at 1254×872 and 79×116px into
+             "Sammenlign tal" at 768×1024), and no set of percentages can fix that, because the flow's
              extent depends on game COUNT × viewport × orientation.
              The cost of the column is width: it takes ~1.8 tiles' worth, which is enough to wrap Tal og
              Regning's 7 tiles. `flowSize` is therefore a touch smaller here than the free-standing flow

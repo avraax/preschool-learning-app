@@ -40,7 +40,7 @@ export const KREA_COLORS = PALETTE_13
 export const KREA_RAINBOW_NAME = 'regnbue'
 
 /** The welcome titles = the tile titles (`categoryThemes.ts`). */
-export const KREA_WELCOME_TITLES = ['Fri Tegning', 'Tegn med Mig', 'Farvelæg', 'Perleplade', 'Byggeklodser'] as const
+export const KREA_WELCOME_TITLES = ['Fri tegning', 'Tegn med mig', 'Farvelæg', 'Perleplade', 'Byggeklodser'] as const
 
 /** The discard confirm, spoken because a 5-year-old can't read "Er du sikker?" (§2.1.4). */
 export const NEW_PAPER_TITLE = 'Nyt papir?'

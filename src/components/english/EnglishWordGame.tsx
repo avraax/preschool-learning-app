@@ -61,7 +61,7 @@ const EnglishWordGame: React.FC = () => {
       return pickWordsForLevel(correctWord, theme, optionCount).map(toWordItem)
     },
 
-    title: 'Find det Engelske Ord',
+    title: 'Find det engelske ord',
     teacherCharacter: 'owl',
     theme: getCategoryTheme('english'),
 

@@ -588,7 +588,7 @@ const RamFarvenGame: React.FC = () => {
   return (
     <GameShell
       categoryId="colors"
-      title="Ram Farven"
+      title="Ram farven"
       dense
       guideReaction={guideReaction}
       celebration={{ show: showCelebration, intensity: celebrationIntensity, duration: celebrationDuration, onComplete: stopCelebration }}

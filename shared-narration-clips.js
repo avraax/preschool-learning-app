@@ -56,10 +56,10 @@ export const NUMBER_BROWSE_RATE = NUMBER_RATE
 // Kept here so the harness and prebake share one list; keep aligned with that map if a game is
 // added/renamed.
 export const WELCOME_TITLES = [
-  'Bogstav Quiz', 'Lær Alfabetet', 'Tal Quiz', 'Lær Tal', 'Plus Opgaver', 'Minus Opgaver',
-  'Stav Ordet', 'Sammenlign Tal', 'Vendespil', 'Farver', 'Farvejagt', 'Ram Farven',
-  'Lær Farver', 'Hvilken Farve?', 'Nuancer', 'Lyt og Find', 'Find det Engelske Ord',
-  'Læs Ordet', 'Hvad Mangler?', 'Fri Tegning', 'Tegn med Mig', 'Farvelæg', 'Perleplade', 'Byggeklodser',
+  'Bogstavquiz', 'Lær alfabetet', 'Talquiz', 'Lær tal', 'Plusopgaver', 'Minusopgaver',
+  'Stav ordet', 'Sammenlign tal', 'Vendespil', 'Farver', 'Farvejagt', 'Ram farven',
+  'Lær farver', 'Hvilken farve?', 'Nuancer', 'Lyt og find', 'Find det engelske ord',
+  'Læs ordet', 'Hvad mangler?', 'Fri tegning', 'Tegn med mig', 'Farvelæg', 'Perleplade', 'Byggeklodser',
   'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.',
   // Natur PRD-02 intros (= GAME_WELCOME_MESSAGES naturaffald/naturaarstid/naturlivet; naturPhrases.test.ts pins both sides).
   'Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.',

@@ -11,7 +11,7 @@ import { DOORS, doorOf } from './doors.ts'
 
 export const SECTION_LABELS: Record<SectionId, string> = {
   alphabet: 'Alfabetet',
-  math: 'Tal',
+  math: 'Tal og regning',
   colors: 'Farver',
   english: 'Engelsk',
   ordleg: 'Ordleg',

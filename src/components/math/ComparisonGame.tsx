@@ -503,7 +503,7 @@ const ComparisonGame: React.FC = () => {
   return (
     <GameShell
       categoryId="math"
-      title="Sammenlign Tal"
+      title="Sammenlign tal"
       guideReaction={guideReaction}
       celebration={{ show: showCelebration, intensity: celebrationIntensity, duration: celebrationDuration, onComplete: stopCelebration }}
     >

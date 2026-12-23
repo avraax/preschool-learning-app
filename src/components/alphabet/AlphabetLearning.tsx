@@ -227,7 +227,7 @@ const AlphabetLearning: React.FC = () => {
   return (
     <GameShell
       categoryId="alphabet"
-      title="Lær Alfabetet"
+      title="Lær alfabetet"
       dense
       guide={false}
       celebration={{ show: showCelebration, intensity: celebrationIntensity, duration: celebrationDuration, onComplete: stopCelebration }}

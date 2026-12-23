@@ -94,7 +94,7 @@ const LaesOrdetGame: React.FC = () => {
       return shuffle(options)
     },
 
-    title: 'Læs Ordet',
+    title: 'Læs ordet',
     teacherCharacter: 'owl',
     // Live, skin-aware ordleg theme (§3.6) — the static `categoryThemes.ordleg` is bound to the kid
     // tokens and would show kid-skin colours on Havet/Rummet/Dino.

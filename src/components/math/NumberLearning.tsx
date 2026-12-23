@@ -205,7 +205,7 @@ const NumberLearning: React.FC = () => {
   return (
     <GameShell
       categoryId="math"
-      title="Lær Tal"
+      title="Lær tal"
       dense
       guide={false}
       celebration={{ show: showCelebration, intensity: celebrationIntensity, duration: celebrationDuration, onComplete: stopCelebration }}

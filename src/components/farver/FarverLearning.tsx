@@ -110,7 +110,7 @@ const FarverLearning: React.FC = () => {
   return (
     <GameShell
       categoryId="colors"
-      title="Lær Farver"
+      title="Lær farver"
       dense
       guide={false}
       celebration={{ show: showCelebration, intensity: celebrationIntensity, duration: celebrationDuration, onComplete: stopCelebration }}

@@ -227,7 +227,7 @@ const FriTegningGame: React.FC = () => {
   )
 
   return (
-    <GameShell categoryId="krea" title="Fri Tegning" dense guide={false} lightScene inlineTitle>
+    <GameShell categoryId="krea" title="Fri tegning" dense guide={false} lightScene inlineTitle>
       <StudioBackdrop />
       <Box
         data-krea-stage

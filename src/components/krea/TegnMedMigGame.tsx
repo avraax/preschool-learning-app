@@ -402,7 +402,7 @@ const TegnMedMigGame: React.FC = () => {
   // ----- render ------------------------------------------------------------------------------------
   if (!subject) {
     return (
-      <GameShell categoryId="krea" title="Tegn med Mig" dense guide={false} lightScene inlineTitle>
+      <GameShell categoryId="krea" title="Tegn med mig" dense guide={false} lightScene inlineTitle>
         <StudioBackdrop />
         <KreaPicker
           scrollKey={GAME_ID}
@@ -415,7 +415,7 @@ const TegnMedMigGame: React.FC = () => {
 
   const crayonInHand = tool === 'crayon' || tool === 'rainbow'
   return (
-    <GameShell categoryId="krea" title="Tegn med Mig" dense guide={false} lightScene inlineTitle onBackWithin={toPicker}>
+    <GameShell categoryId="krea" title="Tegn med mig" dense guide={false} lightScene inlineTitle onBackWithin={toPicker}>
       <StudioBackdrop />
       <PieceStudio
         landscape={landscape}

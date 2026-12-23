@@ -41,11 +41,11 @@ test('the four doors, their labels and their order are the owner\'s', () => {
   assert.deepEqual(
     DOORS.map((d) => [d.id, d.label, d.route]),
     [
-      ['letters', 'Bogstaver og Ord', '/alphabet'],
-      ['math', 'Tal', '/math'],
+      ['letters', 'Bogstaver og ord', '/alphabet'],
+      ['math', 'Tal og regning', '/math'],
       ['natur', 'Natur og videnskab', '/natur'],
       ['english', 'Engelsk', '/english'],
-      ['colors', 'Farver og Krea', '/farver'],
+      ['colors', 'Farver og krea', '/farver'],
     ],
   )
   assert.deepEqual(doorOf('alphabet').games, ['alphabet.learn', 'alphabet.quiz', 'alphabet.memory', 'ordleg.read', 'ordleg.spelling'])
@@ -136,9 +136,9 @@ test('gameId helpers split on the FIRST dot only', () => {
   assert.equal(tileIdOfGame('ordleg.read'), 'read')
 })
 
-test('the spoken door names are the labels, one per door — except Tal, which alone sounds like "speak!"', () => {
+test('the spoken door names are the labels, one per door', () => {
   // The natur name is baked while gated (PRD §4.3): the enumerator walks the full DOORS on purpose.
-  assert.deepEqual(allDoorNameLines(), ['Bogstaver og Ord', 'Tal og regning', 'Natur og videnskab', 'Engelsk', 'Farver og Krea'])
+  assert.deepEqual(allDoorNameLines(), ['Bogstaver og ord', 'Tal og regning', 'Natur og videnskab', 'Engelsk', 'Farver og krea'])
 })
 
 // audio-system.md protocol steps 3–5: the enumerator bakes exactly these strings, and each one ships

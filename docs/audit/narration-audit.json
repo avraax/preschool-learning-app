@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T21:57:24.902Z",
+  "updatedAt": "2026-12-23T22:02:20.536Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -40784,6 +40784,150 @@
       "text": "Tal og regning",
       "group": "doors",
       "updatedAt": 1798063044902
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogstavquiz": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogstavquiz",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Lær alfabetet": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Lær alfabetet",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Talquiz": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Talquiz",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Lær tal": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Lær tal",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Plusopgaver": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plusopgaver",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Minusopgaver": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Minusopgaver",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Stav ordet": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Stav ordet",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sammenlign tal": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sammenlign tal",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Ram farven": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ram farven",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Lær farver": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Lær farver",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvilken farve?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvilken farve?",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Lyt og find": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Lyt og find",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det engelske ord": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det engelske ord",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Læs ordet": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Læs ordet",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Fri tegning": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fri tegning",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Tegn med mig": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Tegn med mig",
+      "group": "phrases",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogstaver og ord": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogstaver og ord",
+      "group": "doors",
+      "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Farver og krea": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Farver og krea",
+      "group": "doors",
+      "updatedAt": 1798063340535
     }
   }
 }

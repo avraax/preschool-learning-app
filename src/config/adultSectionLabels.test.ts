@@ -5,7 +5,7 @@ import { difficultyRows, playedLabels, rowLevel } from './adultSectionLabels.ts'
 // Category restructure PRD-01 D10: the adult's rows follow what the child sees.
 test('doors → one difficulty row per door, named like the doors, each writing all its members', () => {
   const rows = difficultyRows(true, true)
-  assert.deepEqual(rows.map((r) => r.label), ['Bogstaver og Ord', 'Tal', 'Natur og videnskab', 'Engelsk', 'Farver og Krea'])
+  assert.deepEqual(rows.map((r) => r.label), ['Bogstaver og ord', 'Tal og regning', 'Natur og videnskab', 'Engelsk', 'Farver og krea'])
   assert.deepEqual(rows.find((r) => r.key === 'letters')!.members, ['alphabet', 'ordleg'])
   assert.deepEqual(rows.find((r) => r.key === 'colors')!.members, ['colors', 'krea'])
   assert.deepEqual([...rows.flatMap((r) => r.members)].sort(), ['alphabet', 'colors', 'english', 'krea', 'math', 'natur', 'ordleg'])
@@ -26,7 +26,7 @@ test('a door row shows the shared override, the primary\'s on a mismatch, and nu
 })
 
 test('"har spillet" names doors with four doors on, deduped and in door order', () => {
-  assert.deepEqual(playedLabels(['krea', 'ordleg', 'alphabet', 'colors'], true), ['Bogstaver og Ord', 'Farver og Krea'])
+  assert.deepEqual(playedLabels(['krea', 'ordleg', 'alphabet', 'colors'], true), ['Bogstaver og ord', 'Farver og krea'])
   assert.deepEqual(playedLabels(['krea', 'ordleg'], false), ['Krea', 'Ordleg'])
   assert.deepEqual(playedLabels([], true), [])
 })
@@ -39,5 +39,5 @@ test('the Natur og videnskab row appears third (as on home)', () => {
 })
 
 test('"har spillet" names the Natur door once a child has played there', () => {
-  assert.deepEqual(playedLabels(['natur', 'colors', 'math'], true), ['Tal', 'Natur og videnskab', 'Farver og Krea'])
+  assert.deepEqual(playedLabels(['natur', 'colors', 'math'], true), ['Tal og regning', 'Natur og videnskab', 'Farver og krea'])
 })

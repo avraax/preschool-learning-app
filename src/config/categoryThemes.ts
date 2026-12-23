@@ -52,13 +52,13 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
     games: [
       {
         id: 'learn',
-        title: 'Lær Alfabetet',
+        title: 'Lær alfabetet',
         route: '/alphabet/learn',
         gradient: 'linear-gradient(135deg, #64B5F6 0%, #42A5F5 100%)'
       },
       {
         id: 'quiz',
-        title: 'Bogstav Quiz',
+        title: 'Bogstavquiz',
         route: '/alphabet/quiz',
         gradient: 'linear-gradient(135deg, #2196F3 0%, #1976D2 100%)'
       },
@@ -74,43 +74,43 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
     ]
   },
   math: {
-    name: 'Tal og Regning',
+    name: 'Tal og regning',
     description: 'Lær tal, optælling og grundlæggende matematik på en sjov måde',
     games: [
       // The MENU order is `doors.ts`, not this list's order.
       {
         id: 'numbers',
-        title: 'Lær Tal',
+        title: 'Lær tal',
         route: '/math/numbers',
         gradient: 'linear-gradient(135deg, #CE93D8 0%, #BA68C8 100%)'
       },
       {
         id: 'counting',
-        title: 'Tal Quiz',
+        title: 'Talquiz',
         route: '/math/counting',
         gradient: 'linear-gradient(135deg, #AB47BC 0%, #9C27B0 100%)'
       },
       {
         id: 'addition',
-        title: 'Plus Opgaver',
+        title: 'Plusopgaver',
         route: '/math/addition',
         gradient: 'linear-gradient(135deg, #9C27B0 0%, #8E24AA 100%)'
       },
       {
         id: 'subtraction',
-        title: 'Minus Opgaver',
+        title: 'Minusopgaver',
         route: '/math/subtraction',
         gradient: 'linear-gradient(135deg, #9333EA 0%, #7E22CE 100%)'
       },
       {
         id: 'comparison',
-        title: 'Sammenlign Tal',
+        title: 'Sammenlign tal',
         route: '/math/comparison',
         gradient: 'linear-gradient(135deg, #8E24AA 0%, #7B1FA2 100%)'
       },
       {
         id: 'patterns',
-        title: 'Hvad Mangler?',
+        title: 'Hvad mangler?',
         route: '/math/patterns',
         gradient: 'linear-gradient(135deg, #7E57C2 0%, #5E35B1 100%)'
       },
@@ -129,7 +129,7 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
     games: [
       {
         id: 'laer',
-        title: 'Lær Farver',
+        title: 'Lær farver',
         route: '/farver/laer',
         gradient: 'linear-gradient(135deg, #FF6B6B 0%, #FDE047 35%, #3B82F6 70%, #A855F7 100%)'
       },
@@ -141,13 +141,13 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
       },
       {
         id: 'farvequiz',
-        title: 'Hvilken Farve?',
+        title: 'Hvilken farve?',
         route: '/farver/quiz',
         gradient: 'linear-gradient(135deg, #38BDF8 0%, #818CF8 50%, #F472B6 100%)'
       },
       {
         id: 'ram-farven',
-        title: 'Ram Farven',
+        title: 'Ram farven',
         route: '/farver/ram-farven',
         gradient: 'linear-gradient(135deg, #A855F7 0%, #F97316 50%, #10B981 100%)'
       },
@@ -165,19 +165,19 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
     games: [
       {
         id: 'listen',
-        title: 'Lyt og Find',
+        title: 'Lyt og find',
         route: '/english/listen',
         gradient: 'linear-gradient(135deg, #66BB6A 0%, #43A047 100%)'
       },
       {
         id: 'word',
-        title: 'Find det Engelske Ord',
+        title: 'Find det engelske ord',
         route: '/english/word',
         gradient: 'linear-gradient(135deg, #4CAF50 0%, #388E3C 100%)'
       },
       {
         id: 'learn',
-        title: 'Lær Engelsk',
+        title: 'Lær engelsk',
         route: '/english/learn',
         gradient: 'linear-gradient(135deg, #388E3C 0%, #1B5E20 100%)'
       }
@@ -189,13 +189,13 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
     games: [
       {
         id: 'read',
-        title: 'Læs Ordet',
+        title: 'Læs ordet',
         route: '/ordleg/read',
         gradient: 'linear-gradient(135deg, #4DB6AC 0%, #26A69A 100%)'
       },
       {
         id: 'spelling',
-        title: 'Stav Ordet',
+        title: 'Stav ordet',
         route: '/ordleg/spelling',
         gradient: 'linear-gradient(135deg, #26A69A 0%, #00897B 100%)'
       }
@@ -208,13 +208,13 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
     games: [
       {
         id: 'draw',
-        title: 'Fri Tegning',
+        title: 'Fri tegning',
         route: '/krea/tegn',
         gradient: 'linear-gradient(135deg, #F06292 0%, #D81B60 100%)'
       },
       {
         id: 'guide',
-        title: 'Tegn med Mig',
+        title: 'Tegn med mig',
         route: '/krea/tegnmedmig',
         gradient: 'linear-gradient(135deg, #BA68C8 0%, #8E24AA 100%)'
       },

@@ -79,7 +79,7 @@ const MathGame: React.FC = () => {
     renderHero: renderListenHero,
     
     // Display configuration
-    title: 'Tal Quiz',
+    title: 'Talquiz',
     teacherCharacter: 'fox',
     theme: categoryThemes.math,
     
