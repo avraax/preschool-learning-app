@@ -7,12 +7,12 @@
 export interface Ink { top: number; bottom: number; left: number; right: number; gripX: number; gripY: number }
 
 export const INK: Readonly<Record<string, Ink>> = {
-  'flyder/aeble': { top: 0.061, bottom: 0.941, left: 0.115, right: 0.887, gripX: 0.389, gripY: 0.061 },
+  'flyder/aeble': { top: 0.061, bottom: 0.941, left: 0.098, right: 0.902, gripX: 0.396, gripY: 0.061 },
   'flyder/aeg': { top: 0.061, bottom: 0.941, left: 0.17, right: 0.832, gripX: 0.5, gripY: 0.061 },
   'flyder/appelsin': { top: 0.061, bottom: 0.941, left: 0.111, right: 0.889, gripX: 0.379, gripY: 0.061 },
   'flyder/badeand': { top: 0.061, bottom: 0.941, left: 0.117, right: 0.885, gripX: 0.434, gripY: 0.061 },
   'flyder/badebold': { top: 0.063, bottom: 0.939, left: 0.061, right: 0.941, gripX: 0.5, gripY: 0.063 },
-  'flyder/blad': { top: 0.096, bottom: 0.906, left: 0.061, right: 0.941, gripX: 0.441, gripY: 0.096 },
+  'flyder/blad': { top: 0.109, bottom: 0.893, left: 0.061, right: 0.941, gripX: 0.438, gripY: 0.111 },
   'flyder/fjer': { top: 0.061, bottom: 0.941, left: 0.178, right: 0.824, gripX: 0.605, gripY: 0.09 },
   'flyder/glaskugle': { top: 0.061, bottom: 0.941, left: 0.061, right: 0.941, gripX: 0.502, gripY: 0.061 },
   'flyder/isterning': { top: 0.061, bottom: 0.941, left: 0.064, right: 0.938, gripX: 0.5, gripY: 0.061 },
@@ -27,11 +27,11 @@ export const INK: Readonly<Record<string, Ink>> = {
   'flyder/sten': { top: 0.18, bottom: 0.822, left: 0.061, right: 0.941, gripX: 0.549, gripY: 0.18 },
   'flyder/traeklods': { top: 0.066, bottom: 0.936, left: 0.061, right: 0.941, gripX: 0.5, gripY: 0.066 },
   'flyder/traestamme': { top: 0.154, bottom: 0.846, left: 0.061, right: 0.941, gripX: 0.676, gripY: 0.17 },
-  'vaegt/aeble': { top: 0.061, bottom: 0.941, left: 0.115, right: 0.887, gripX: 0.389, gripY: 0.061 },
+  'vaegt/aeble': { top: 0.061, bottom: 0.941, left: 0.098, right: 0.902, gripX: 0.396, gripY: 0.061 },
   'vaegt/badebold': { top: 0.063, bottom: 0.939, left: 0.061, right: 0.941, gripX: 0.5, gripY: 0.063 },
   'vaegt/ballon': { top: 0.061, bottom: 0.941, left: 0.213, right: 0.789, gripX: 0.5, gripY: 0.061 },
   'vaegt/bamse': { top: 0.061, bottom: 0.941, left: 0.148, right: 0.854, gripX: 0.592, gripY: 0.061 },
-  'vaegt/blad': { top: 0.096, bottom: 0.906, left: 0.061, right: 0.941, gripX: 0.441, gripY: 0.096 },
+  'vaegt/blad': { top: 0.109, bottom: 0.893, left: 0.061, right: 0.941, gripX: 0.438, gripY: 0.111 },
   'vaegt/bog': { top: 0.211, bottom: 0.791, left: 0.061, right: 0.941, gripX: 0.672, gripY: 0.211 },
   'vaegt/bowlingkugle': { top: 0.061, bottom: 0.939, left: 0.061, right: 0.941, gripX: 0.5, gripY: 0.061 },
   'vaegt/fjer': { top: 0.061, bottom: 0.941, left: 0.178, right: 0.824, gripX: 0.605, gripY: 0.09 },

@@ -139,6 +139,11 @@ source image, from a contact sheet, and from the full-colour render.
 bowl-plus-handle is unmistakable, while a recorder at 8% is an anonymous bar. Ask "would a 5-year-old
 know what this is from the shape alone?"
 
+**Judge a key SIDE BY SIDE WITH ITS SOURCE, never alone.** Eight rewards shipped with parts missing (the
+bicycle without handlebars or basket): an eaten part leaves a clean cut-out that looks finished. Pale
+subjects are the trap — the screen tints their underside past `faint` 18; use `KEY_PALE` / `KEY_PART` /
+`KEY_WEAK` + `shadowRatio` in `optimize-theme-art.mjs`.
+
 **A CLEAN KEY TELLS YOU NOTHING ABOUT THE SILHOUETTE — they are independent failures.** A sled and a
 wind turbine both keyed flawlessly (zero leftover green, every enclosed gap cut through) and were still
 rejected: at 24px the sled's slat gaps close up into an anonymous low blob, and the turbine's tower is a

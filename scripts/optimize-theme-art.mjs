@@ -71,9 +71,6 @@ const REWARD_FILL = 0.88
 // on a subject that is genuinely green. At the default 8 the leaf survived the fill and then came out
 // grey — measured rgb(51,104,52) → rgb(52,53,52). So a green subject's despill must sit ABOVE its own
 // green excess (the leaf's is ~52, tailing to ~80) and below the screen fringe's.
-//
-// `natur-regnbue` carries a green band too, but its arc keys and colours correctly on the defaults, so
-// it deliberately has no entry — verified, not assumed.
 // Farver objects (Game Depth PRD-01 W2) — art-src/farver/<art id>.{jpg,png} → src/assets/games/farver/.
 // Size/fill match the shipped set (long side ≈ 512 px on a ~640 canvas). Every subject here has a
 // green PART at least (stalks, leaves) or is green outright, so the UI defaults (faint 18 / despill 8)
@@ -81,7 +78,21 @@ const REWARD_FILL = 0.88
 const FARVER_OUT = join(ROOT, 'src', 'assets', 'games', 'farver')
 const FARVER_SIZE = 640
 const FARVER_FILL = 0.8
+// Bounce/part windows shared by the 2026-12-23 repair (see `shadowRatio` / `softDespill` in greenKeySprite).
+// PALE: no green in the subject, but the screen's light tints its underside (excess ~20..60), which the
+// shared `faint` 18 ate (the swan's belly, the seal's front). PART: a green leaf / stripe / scarf as well.
+// WEAK: the render's own screen is dull (excess ~100..120), so `vivid` must sit below it.
+const KEY_PALE = { vivid: 150, faint: 70, shadowRatio: 2.6, despill: 12, softDespill: true }
+const KEY_PART = { vivid: 150, faint: 70, shadowRatio: 2.6, despill: 60, softDespill: true }
+const KEY_WEAK = { vivid: 95, faint: 60, shadowRatio: 2.2, despill: 12, softDespill: true }
+
 const FARVER_KEY_OVERRIDES = {
+  // Re-keyed 2026-12-23 from the original renders: the defaults had eaten every leaf and stalk.
+  apple: KEY_PART,
+  orange_fruit: KEY_PART,
+  pumpkin: KEY_PART,
+  rose: KEY_PART,
+  strawberry: KEY_PART,
   // Measured 2026-10-05 (green-excess histograms): screen 200+, baked contact shadow ~80..180.
   // Small green PART (stalk / leaf / stems) at ~0..40:
   tomato: { vivid: 150, faint: 70, despill: 60 },
@@ -102,7 +113,18 @@ const FARVER_KEY_OVERRIDES = {
 }
 
 const REWARD_KEY_OVERRIDES = {
-  'natur-blad': { vivid: 150, faint: 110, despill: 90 },
+  'natur-blad': { vivid: 150, faint: 110, despill: 90, shadowRatio: 5, smoothEdge: 12 },
+  // The 2026-12-23 repair: each of these shipped with a hole or a missing part on the defaults (the
+  // bicycle lost its handlebars AND basket). Judge a key against its SOURCE, side by side — a missing
+  // part leaves a clean cut-out that looks finished on its own.
+  'natur-regnbue': KEY_PART,
+  'natur-svamp': KEY_PALE,
+  'hav-sael': KEY_PALE,
+  'sk-svane': KEY_PALE,
+  'kt-helikopter': KEY_WEAK,
+  'kt-cykel': KEY_WEAK,
+  'vejr-luftballon': { ...KEY_PART, faint: 125, despill: 125 },
+  'vejr-snemand': { ...KEY_PART, faint: 90, despill: 40 },
   // Reward Horizon chapters 6-8: the puzzle has a genuinely GREEN piece. Measured interior
   // green-excess maxes at 80 (6473 px above 60) against a screen at 201 — so the same window as the
   // leaf works. Without it the despill flattens g to max(r,b) on anything greener than ~8 and the
@@ -287,7 +309,15 @@ async function greenKeySprite(srcPath, outPath, opts) {
   // `keepAspect` (opt-in): output the trimmed subject at `size` px WIDE in its own aspect, instead of
   // contained in a transparent square — for wide strips and scene props whose
   // placement is measured against their real box.
-  const { size, fill, vivid = UI_VIVID, faint = UI_FAINT, despill = UI_DESPILL, quality = 90, darkScreenMax = -1, keepAspect = false, keepParts = 0 } = opts
+  // `shadowRatio` (opt-in): the general form of darkScreenMax. A contact shadow is the screen DARKENED, so
+  // its hue survives (g ≥ ~2.6 × max(r,b)) while green light bounced onto a pale subject barely tints it
+  // (g ≈ 1.2 ×). The two overlap in green-excess, so `faint` alone either eats a white belly or keeps a
+  // black shadow; the ratio tells them apart.
+  // `softDespill` (opt-in): cap the excess at `despill` instead of zeroing it, so a tinted pale surface
+  // gets no hard edge where the threshold is crossed.
+  // `smoothEdge` (opt-in, source px): rounds off the nibbled outline where a dark GREEN subject meets its own
+  // green shadow (the leaf) — no threshold separates those two cleanly along the JPEG's chroma blocks.
+  const { size, fill, vivid = UI_VIVID, faint = UI_FAINT, despill = UI_DESPILL, quality = 90, darkScreenMax = -1, keepAspect = false, keepParts = 0, shadowRatio = 0, softDespill = false, smoothEdge = 0 } = opts
   const { data, info } = await sharp(srcPath).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const { width: w, height: h, channels: c } = info
   const px = Buffer.from(data)
@@ -302,8 +332,10 @@ async function greenKeySprite(srcPath, outPath, opts) {
   const stack = []
   const darkScreen = (q) =>
     darkScreenMax >= 0 && excess[q] > 10 && Math.max(px[q * c], px[q * c + 2]) <= darkScreenMax
+  const shadow = (q) =>
+    shadowRatio > 0 && excess[q] > 10 && px[q * c + 1] >= shadowRatio * Math.max(px[q * c], px[q * c + 2])
   const push = (q) => {
-    if (!clear[q] && (excess[q] > faint || darkScreen(q))) {
+    if (!clear[q] && (excess[q] > faint || darkScreen(q) || shadow(q))) {
       clear[q] = 1
       stack.push(q)
     }
@@ -368,12 +400,19 @@ async function greenKeySprite(srcPath, outPath, opts) {
     if (px[q * c + 3] !== 0 && !kept.has(owner[q])) px[q * c + 3] = 0
   }
 
+  if (smoothEdge > 0) {
+    const mask = Buffer.alloc(w * h)
+    for (let q = 0; q < w * h; q++) mask[q] = px[q * c + 3]
+    const soft = await sharp(mask, { raw: { width: w, height: h, channels: 1 } }).blur(smoothEdge).extractChannel(0).raw().toBuffer()
+    for (let q = 0; q < w * h; q++) px[q * c + 3] = Math.max(0, Math.min(255, (soft[q] - 150) * 6))
+  }
+
   // Despill, then trim + square-contain to the requested fill fraction.
   for (let q = 0; q < w * h; q++) {
     const i = q * c
     if (px[i + 3] === 0) continue
     const base = Math.max(px[i], px[i + 2])
-    if (px[i + 1] - base > despill) px[i + 1] = base
+    if (px[i + 1] - base > despill) px[i + 1] = softDespill ? base + despill : base
   }
   let minX = w
   let minY = h
@@ -617,6 +656,24 @@ async function optimizeFarver() {
   }
 }
 
+// Single game pictures repaired 2026-12-23 from the owner's original renders (art-src/games/): the one-off
+// keys that made these folders had eaten a leaf, left a scrap above the car, or kept a green shadow. Each
+// lands on the canvas it already had, so nothing in a game changes size. The Math apple had no surviving
+// original, so it shares the Alphabet's.
+const GAMES_REPAIR = [
+  ['alphabet-AE.png', 'alphabet/AE', { size: 640, fill: 1 }],
+  ['alphabet-B.png', 'alphabet/B', { size: 640, fill: 1 }],
+  ['alphabet-AE.png', 'math/apple', { size: 582, fill: 0.88 }],
+  ['english-apple.jpg', 'english/apple', { size: 556, fill: 0.92 }],
+  ['english-green.jpg', 'english/green', { size: 556, fill: 0.92 }],
+]
+async function optimizeGames() {
+  for (const [src, rel, box] of GAMES_REPAIR) {
+    await greenKeySprite(join(SRC_ROOT, 'games', src), join(ROOT, 'src', 'assets', 'games', `${rel}.webp`), { ...KEY_PART, shadowRatio: 2.2, ...box })
+    console.log(`  ${src} → games/${rel}.webp`)
+  }
+}
+
 // The 12 child-profile avatar portraits.
 const optimizeAvatars = () => optimizeGreenBatch('avatars', AVATAR_OUT, { size: AVATAR_SIZE, fill: AVATAR_FILL })
 
@@ -801,7 +858,7 @@ const NATUR02_KEY_OVERRIDES = {
   gaes: { keepParts: 0.3 }, // three geese, not touching
 }
 // Season items and life stages that already exist — the highest-resolution source of each. `key:` =
-// a green-screen original (art-src/rewards, keyed on the defaults exactly as the Reward Book keys it);
+// a green-screen original (art-src/rewards, keyed with the Reward Book's own override);
 // otherwise an already-keyed WebP, RE-TRIMMED, never re-keyed.
 const NATUR02_REUSE = {
   aarstid: {
@@ -839,7 +896,7 @@ async function optimizeNatur02() {
       if (rel.startsWith('key:')) {
         const src = join(SRC_ROOT, 'rewards', `${rel.slice(4)}.jpg`)
         if (!existsSync(src)) throw new Error(`natur02 reuse ${id}: missing art-src/rewards/${rel.slice(4)}.jpg`)
-        await greenKeySprite(src, outPath, opts(id))
+        await greenKeySprite(src, outPath, { ...REWARD_KEY_OVERRIDES[rel.slice(4)], ...opts(id) })
       } else {
         const src = join(ROOT, 'src', 'assets', `${rel}.webp`)
         if (!existsSync(src)) throw new Error(`natur02 reuse ${id}: missing ${rel}.webp`)
@@ -876,10 +933,9 @@ const NATUR03_KEY_OVERRIDES = {
   // The Reward Book's own leaf override (the default key turns this leaf into a black streak).
   blad: REWARD_KEY_OVERRIDES['natur-blad'],
 }
-// Reused renders with a baked green shadow (see retrimSprite's `degreen`).
-// clearAbove 8: the despilled shadow EDGE (excess ~10–50) left a dark arc under the apple at 55; the
-// apple's own lower half is red (excess < 0), so nothing of the subject sits in that band.
-const NATUR03_DEGREEN = { aeble: { fromY: 0.6, clearAbove: 8, despillAbove: 4 } }
+// Reused renders with a baked green shadow (see retrimSprite's `degreen`). None now: the English apple,
+// the only one, was re-keyed without its shadow (2026-12-23).
+const NATUR03_DEGREEN = {}
 const NATUR03_REUSE = {
   flyder: {
     blad: 'key:natur-blad', badebold: 'games/natur/aarstid/badebold', aeble: 'games/english/apple',
@@ -956,6 +1012,10 @@ for (const id of themes) {
   }
   if (id === 'rewards') {
     await optimizeRewards()
+    continue
+  }
+  if (id === 'games') {
+    await optimizeGames()
     continue
   }
   if (id === 'farver') {
