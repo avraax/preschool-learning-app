@@ -40,6 +40,7 @@ test('Synker eller flyder?: the shared loop and screen, and no loop of its own',
     ['its own miss cue', /spring-back/],
   ] as const) assert.ok(!re.test(flyder), `SynkerFlyderGame has ${what} — it belongs in the shared sort/ files`)
   assert.match(flyder, /hint: naturFlyderHintLine,/)
+  assert.match(flyder, /rate: NATUR_FLYDER_RATE,/, 'every line at the game\'s own slower rate (owner 2026-12-23)')
   // A hit names the result AND its cause (Callaghan & Reich 2019) — under the marimba for a right guess,
   // under the curious "Hov!" when the water surprised (a wrong guess is never an error).
   assert.match(flyder, /hit: \(i\) => \(\{ cue: missed\.current \? 'natur-forsoeg-hov' : 'correct', say: flyderWhyLine\(i\) \}\),/)

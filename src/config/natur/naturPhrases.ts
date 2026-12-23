@@ -143,8 +143,13 @@ export const allNatur02Lines = (): string[] => [
 export const SYNKER_FLYDER_TITLE = 'Synker eller flyder?'
 export const LET_TUNG_TITLE = 'Let eller tung'
 
-/** Every level (`GAME_WELCOME_MESSAGES.naturflyder`): tap a guess, and the object falls in. */
-export const SYNKER_FLYDER_INTRO = 'Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet.'
+/** Every level (`GAME_WELCOME_MESSAGES.naturflyder`): two short sentences, one idea each (2026-12-23). */
+export const SYNKER_FLYDER_INTRO = 'Synker eller flyder? Tryk på det, du tror. Så ser vi, hvad der sker.'
+/**
+ * Synker eller flyder? speaks SLOWER than the app's default 1.05 (owner 2026-12-23; young children follow
+ * slower speech better). Part of the prebake key: the game and the enumerator read this ONE constant.
+ */
+export const NATUR_FLYDER_RATE = 0.95
 /** Every level (`naturvaegt`): one tap on the side you think is heavier (one-tap rebuild 2026-12-20). */
 export const LET_TUNG_INTRO = 'Let eller tung? Tryk på den, du tror er tungest.'
 
@@ -155,9 +160,6 @@ export const NATUR03_WELCOMES: Readonly<Record<string, string>> = {
 }
 
 const pron = (x: { article: 'en' | 'et' }): string => (x.article === 'et' ? 'det' : 'den')
-/** "stor" agrees with the noun ("selvom det er stort"); "lille" never changes. */
-const sizeWord = (x: { article: 'en' | 'et' }, size: 'stor' | 'lille'): string =>
-  size === 'stor' && x.article === 'et' ? 'stort' : size
 
 // Synker eller flyder?
 /** "En kork". */
@@ -167,13 +169,12 @@ export const flyderQuestionLine = (i: FlyderItem): string => `Flyder ${lower(i.d
 /** "Korken flyder." — enumerated (a short form of the why line); no press says it since the one-tap flow. */
 export const flyderHomeLine = (i: FlyderItem): string => `${i.definite} ${i.floats ? 'flyder' : 'synker'}.`
 /**
- * "Korken flyder. Kork er let og fuld af luft." / "Træstammen flyder, selvom den er stor. Træ flyder."
- * — the result plus its CAUSE (the material or the air, §2.1); a size trick says "selvom".
+ * "Korken flyder. Der er små luftbobler inde i kork." / "Mønten synker. Den er af metal, og metal synker."
+ * — the result, then its CAUSE in one short sentence (the material or the air; `FlyderItem.reason`).
  */
 export const flyderWhyLine = (i: FlyderItem): string => {
   const verb = i.floats ? 'flyder' : 'synker'
-  const despite = i.size ? `, selvom ${pron(i)} er ${sizeWord(i, i.size)}` : ''
-  return `${i.definite} ${verb}${despite}. ${i.reason}`
+  return `${i.definite} ${verb}. ${i.reason}`
 }
 /** "Flyder" / "Synker" — an answer button, said on the press (the child hears what they chose). */
 export const shelfNameLine = (s: Shelf): string => (s === 'flyder' ? 'Flyder' : 'Synker')
@@ -195,6 +196,13 @@ export const NATUR03_STEP_LINES: readonly string[] = [VAEGT_GUESS_LINE]
  * can deal — every robust pair (both orders of speech are the same sentence) — so a level-table change can
  * never outrun the baked set.
  */
+/** Every line Synker eller flyder? speaks — baked ALSO at `NATUR_FLYDER_RATE`, the rate it plays at. */
+export const allFlyderLines = (): string[] => [
+  SYNKER_FLYDER_INTRO,
+  ...SHELVES.map(shelfNameLine),
+  ...FLYDER_ITEMS.flatMap((i) => [flyderQuestionLine(i), flyderWhyLine(i)]),
+]
+
 export const allNatur03Lines = (): string[] => {
   const robustPairs: Array<[VaegtItem, VaegtItem]> = []
   for (const h of VAEGT_ITEMS) for (const l of VAEGT_ITEMS) if (robustlyHeavier(h, l)) robustPairs.push([h, l])

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-20T20:48:00.094Z",
+  "updatedAt": "2026-12-23T20:37:08.039Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -39672,6 +39672,510 @@
       "text": "Let eller tung? Tryk på den, du tror er tungest.",
       "group": "phrases",
       "updatedAt": 1797799680092
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Synker eller flyder? Tryk på det, du tror. Så ser vi, hvad der sker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Synker eller flyder? Tryk på det, du tror. Så ser vi, hvad der sker.",
+      "group": "phrases",
+      "updatedAt": 1798058228036
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Korken flyder. Der er små luftbobler inde i kork.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Korken flyder. Der er små luftbobler inde i kork.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Træklodsen flyder. Træ flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Træklodsen flyder. Træ flyder.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Fjeren flyder. Fjer flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fjeren flyder. Fjer flyder.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bladet flyder. Blade flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bladet flyder. Blade flyder.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet flyder. Der er luft inde i æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet flyder. Der er luft inde i æblet.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Isterningen flyder. Is flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Isterningen flyder. Is flyder.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Plastbøtten flyder. Den er fuld af luft.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plastbøtten flyder. Den er fuld af luft.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Badeanden flyder. Den er fuld af luft.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badeanden flyder. Den er fuld af luft.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Stenen synker. Sten synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Stenen synker. Sten synker.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Mønten synker. Den er af metal, og metal synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mønten synker. Den er af metal, og metal synker.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nøglen synker. Den er af metal, og metal synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nøglen synker. Den er af metal, og metal synker.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Skeen synker. Den er af metal, og metal synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skeen synker. Den er af metal, og metal synker.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Sømmet synker. Det er af metal, og metal synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sømmet synker. Det er af metal, og metal synker.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Glaskuglen synker. Den er af glas, og glas synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Glaskuglen synker. Den er af glas, og glas synker.",
+      "group": "natur",
+      "updatedAt": 1798058228038
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Skruen synker. Den er af metal, og metal synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skruen synker. Den er af metal, og metal synker.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Træstammen flyder. Den er stor, men træ flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Træstammen flyder. Den er stor, men træ flyder.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Appelsinen flyder. Der er luft i skrællen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Appelsinen flyder. Der er luft i skrællen.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Ægget synker. Æg synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ægget synker. Æg synker.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Kartoflen synker. Der er ingen luft i kartoflen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kartoflen synker. Der er ingen luft i kartoflen.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Synker eller flyder? Tryk på det, du tror. Så ser vi, hvad der sker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Synker eller flyder? Tryk på det, du tror. Så ser vi, hvad der sker.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Synker": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Synker",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder korken, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder korken, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Korken flyder. Der er små luftbobler inde i kork.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Korken flyder. Der er små luftbobler inde i kork.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder træklodsen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder træklodsen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Træklodsen flyder. Træ flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Træklodsen flyder. Træ flyder.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder fjeren, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder fjeren, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Fjeren flyder. Fjer flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fjeren flyder. Fjer flyder.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder bladet, eller synker det?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder bladet, eller synker det?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bladet flyder. Blade flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bladet flyder. Blade flyder.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder badebolden, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder badebolden, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Badebolden flyder. Den er fuld af luft.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden flyder. Den er fuld af luft.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder æblet, eller synker det?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder æblet, eller synker det?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Æblet flyder. Der er luft inde i æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet flyder. Der er luft inde i æblet.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder isterningen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder isterningen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Isterningen flyder. Is flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Isterningen flyder. Is flyder.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder plastbøtten, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder plastbøtten, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Plastbøtten flyder. Den er fuld af luft.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plastbøtten flyder. Den er fuld af luft.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder badeanden, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder badeanden, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Badeanden flyder. Den er fuld af luft.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badeanden flyder. Den er fuld af luft.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder stenen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder stenen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Stenen synker. Sten synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Stenen synker. Sten synker.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder mønten, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder mønten, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Mønten synker. Den er af metal, og metal synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mønten synker. Den er af metal, og metal synker.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder nøglen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder nøglen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Nøglen synker. Den er af metal, og metal synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nøglen synker. Den er af metal, og metal synker.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder skeen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder skeen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Skeen synker. Den er af metal, og metal synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skeen synker. Den er af metal, og metal synker.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder sømmet, eller synker det?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder sømmet, eller synker det?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sømmet synker. Det er af metal, og metal synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sømmet synker. Det er af metal, og metal synker.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder glaskuglen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder glaskuglen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Glaskuglen synker. Den er af glas, og glas synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Glaskuglen synker. Den er af glas, og glas synker.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder skruen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder skruen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Skruen synker. Den er af metal, og metal synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skruen synker. Den er af metal, og metal synker.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder træstammen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder træstammen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Træstammen flyder. Den er stor, men træ flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Træstammen flyder. Den er stor, men træ flyder.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder appelsinen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder appelsinen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Appelsinen flyder. Der er luft i skrællen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Appelsinen flyder. Der er luft i skrællen.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder ægget, eller synker det?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder ægget, eller synker det?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Ægget synker. Æg synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ægget synker. Æg synker.",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Flyder kartoflen, eller synker den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Flyder kartoflen, eller synker den?",
+      "group": "natur",
+      "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kartoflen synker. Der er ingen luft i kartoflen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kartoflen synker. Der er ingen luft i kartoflen.",
+      "group": "natur",
+      "updatedAt": 1798058228039
     }
   }
 }

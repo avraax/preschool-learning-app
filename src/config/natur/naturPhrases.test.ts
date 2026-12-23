@@ -183,10 +183,15 @@ test('PRD-03: exact lines — flyder (plain, size trick, et-word) and vægt (pai
   assert.equal(p.flyderQuestionLine(f('aeg')), 'Flyder ægget, eller synker det?')
   assert.equal(p.flyderQuestionLine(f('soem')), 'Flyder sømmet, eller synker det?')
   assert.equal(p.flyderHomeLine(f('noegle')), 'Nøglen synker.')
-  assert.equal(p.flyderWhyLine(f('kork')), 'Korken flyder. Kork er let og fuld af luft.')
-  assert.equal(p.flyderWhyLine(f('noegle')), 'Nøglen synker. Den er lavet af metal.')
-  assert.equal(p.flyderWhyLine(f('traestamme')), 'Træstammen flyder, selvom den er stor. Træ flyder.')
-  assert.equal(p.flyderWhyLine(f('aeg')), 'Ægget synker. Det er tungt for sin størrelse.')
+  // Re-calibrated for 5–7 (owner 2026-12-23, research in PRD-03 §10): material or air, one short sentence.
+  assert.equal(p.flyderWhyLine(f('kork')), 'Korken flyder. Der er små luftbobler inde i kork.')
+  assert.equal(p.flyderWhyLine(f('noegle')), 'Nøglen synker. Den er af metal, og metal synker.')
+  assert.equal(p.flyderWhyLine(f('soem')), 'Sømmet synker. Det er af metal, og metal synker.')
+  assert.equal(p.flyderWhyLine(f('traestamme')), 'Træstammen flyder. Den er stor, men træ flyder.')
+  assert.equal(p.flyderWhyLine(f('aeg')), 'Ægget synker. Æg synker.')
+  assert.equal(p.flyderWhyLine(f('kartoffel')), 'Kartoflen synker. Der er ingen luft i kartoflen.')
+  assert.equal(p.SYNKER_FLYDER_INTRO, 'Synker eller flyder? Tryk på det, du tror. Så ser vi, hvad der sker.')
+  assert.equal(p.NATUR_FLYDER_RATE, 0.95)
   assert.equal(p.shelfNameLine('flyder'), 'Flyder')
   assert.equal(p.shelfNameLine('synker'), 'Synker')
   assert.equal(p.vaegtPairLine(v('bowlingkugle'), v('fjer')), 'Bowlingkuglen er tungere end fjeren.')
@@ -237,9 +242,28 @@ test('PRD-03: every line the experiments can speak at every level is enumerated 
 })
 
 // Re-break found the et-word agreement untested (no et-word is "stor" today): pin it on a synthetic one.
-test('PRD-03: "stor" agrees with an et-word ("selvom det er stort")', async () => {
+// The calibration rules, over EVERY object (research 2026-12-23): no weight words (they feed "heavy sinks",
+// which the tricks contradict), no density ("for sin størrelse", understood at 8–9), no "selvom" (one of the
+// last connectives children learn), no "hul" (a child hears "hole"), one short cause sentence.
+test('Synker eller flyder?: every why line is calibrated for 5–7-year-olds', async () => {
   const p = await import('./naturPhrases.ts')
-  const { flyderItemById } = await import('./flyder.ts')
-  const et = { ...flyderItemById('traestamme')!, article: 'et' as const, definite: 'Træet' }
-  assert.equal(p.flyderWhyLine(et), 'Træet flyder, selvom det er stort. Træ flyder.')
+  const { FLYDER_ITEMS } = await import('./flyder.ts')
+  for (const i of FLYDER_ITEMS) {
+    const line = p.flyderWhyLine(i)
+    assert.doesNotMatch(line, /\b(let|lette|tung|tungt|tunge)\b/i, `${i.id}: a weight word — "${line}"`)
+    assert.doesNotMatch(line, /størrelse|selvom|fordi|\bhul\b|lavet af/i, `${i.id}: "${line}"`)
+    assert.ok(i.reason.split(/\s+/).length <= 7, `${i.id}: the cause is too long — "${i.reason}"`)
+    assert.equal((i.reason.match(/\./g) ?? []).length, 1, `${i.id}: one cause sentence`)
+  }
+})
+
+test('Synker eller flyder?: every line it says is prebaked at ITS rate', async () => {
+  const p = await import('./naturPhrases.ts')
+  const { FLYDER_ITEMS, SHELVES } = await import('./flyder.ts')
+  const { collectNarrationClips } = await import('../../../shared-narration-clips.js')
+  const clips = collectNarrationClips() as Array<{ text: string; key: string; rate: number }>
+  const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
+  const spoken = [p.SYNKER_FLYDER_INTRO, ...SHELVES.map(p.shelfNameLine), ...FLYDER_ITEMS.flatMap((i) => [p.flyderQuestionLine(i), p.flyderWhyLine(i)])]
+  const missing = spoken.filter((line) => { const c = clips.find((x) => x.text === line && x.rate === p.NATUR_FLYDER_RATE); return !c || !manifest.includes(c.key) })
+  assert.deepEqual(missing, [], 'not baked at NATUR_FLYDER_RATE — npm run tts:prebake')
 })

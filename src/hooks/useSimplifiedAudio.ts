@@ -30,7 +30,7 @@ export interface SimplifiedAudioHook {
   speakAdditionProblem: (num1: number, num2: number, voiceType?: 'primary' | 'backup' | 'male') => Promise<string>
   speakSubtractionProblem: (num1: number, num2: number, voiceType?: 'primary' | 'backup' | 'male') => Promise<string>
   announceScore: (score: number, voiceType?: 'primary' | 'backup' | 'male') => Promise<string>
-  playGameWelcome: (gameType: string, voiceType?: 'primary' | 'backup' | 'male') => Promise<string>
+  playGameWelcome: (gameType: string, voiceType?: 'primary' | 'backup' | 'male', customSpeed?: number) => Promise<string>
 
   // Audio management
   stopAll: () => void

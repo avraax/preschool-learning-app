@@ -376,7 +376,7 @@ export class SimplifiedAudioController {
   }
 
   // Centralized game welcome audio system
-  async playGameWelcome(gameType: string, voiceType: 'primary' | 'backup' | 'male' = 'primary'): Promise<string> {
+  async playGameWelcome(gameType: string, voiceType: 'primary' | 'backup' | 'male' = 'primary', customSpeed?: number): Promise<string> {
     // Playing game welcome
     
     this.updateUserInteraction()
@@ -413,7 +413,7 @@ export class SimplifiedAudioController {
       naturaffald: 'Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.',
       naturaarstid: 'Årstidstræet. Træk tingene hen til den årstid, de hører til.',
       naturlivet: 'Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.',
-      naturflyder: 'Synker eller flyder? Tryk på dit gæt, og se, hvad der sker i vandet.',
+      naturflyder: 'Synker eller flyder? Tryk på det, du tror. Så ser vi, hvad der sker.',
       naturvaegt: 'Let eller tung? Tryk på den, du tror er tungest.'
     }
     
@@ -430,7 +430,7 @@ export class SimplifiedAudioController {
       const leadToken = this.entry.claim()
       if (!(await this.entry.pause(WELCOME_LEAD_IN_MS, leadToken))) return ''
 
-      const result = await this.speak(welcomeMessage, voiceType, true)
+      const result = await this.speak(welcomeMessage, voiceType, true, customSpeed)
 
       // Settle: a breath before the caller voices the first prompt. `speak` took the channel (and so
       // bumped the token), so the tail re-claims it; callers all re-check their own interaction guard

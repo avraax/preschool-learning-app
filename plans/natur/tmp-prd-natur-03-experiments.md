@@ -298,6 +298,24 @@ All of PRD-01 §4 still applies. Specific to these two:
 
 ## 10. Progress log (hand-off — newest first)
 
+### 2026-12-23 — Synker eller flyder?'s sentences re-calibrated for 5–7; a slower voice
+
+Owner: "some of the explanations are weird or not calibrated for the target group". Research (sub-agent +
+review): children 5–7 hold "heavy sinks, light floats" (van Schaik et al. 2020; Kloos et al. 2010) — so
+"let"/"tung" causes FEED the misconception the tricks contradict; weight vs density separates only at 8–9
+(Smith, Carey & Wiser 1985) — "tung for sin størrelse" is too abstract; material predicts well at 4–7 with
+known examples (Hardy et al. 2020); "empty space/air inside" helps preschoolers (Baker, Kloos et al. 2011);
+short active sentences (Gathercole & Alloway); "selvom" is one of the last connectives learned (Cain & Nash
+2011). PBS / Experimentarium (0.–3. kl.) / LEGO preschool explain no density to the child; BBC, Sesame,
+Khan Kids UNKNOWN (unreachable). Applied: every why line = "X flyder/synker." + one cause by MATERIAL or AIR
+("Den er af metal, og metal synker.", "Der er ingen luft i kartoflen." — the apple/potato contrast); the
+tautology "lavet af sten", "hul" (a child hears "hole"; they believe holes sink), "fordi låget er på" and
+"selvom" are gone; the intro is two short sentences. Guarded over every object (no weight words, no
+density, ≤ 7 words, one sentence). Owner also chose a slower voice: `NATUR_FLYDER_RATE` 0.95 (app default
+1.05), carried by the shared loop's new `SortGameSpec.rate` (every line + the welcome) and baked at that
+rate — rung 1 audio report: every line played was an r0.95 clip. 6 re-breaks red. Let eller tung's pair line
+still says "selvom den er mindre" — the same research applies there; not changed (not asked).
+
 ### 2026-12-20 (night) — Let eller tung rebuilt as ONE tap per pair; both experiments in one garden
 
 **Decisions (owner, override §2.1/§3.2 for vægt):** the same principles as flyder's one-tap rebuild. Two

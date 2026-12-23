@@ -27,7 +27,12 @@ export interface FlyderItem {
   trick: boolean
   /** A trick that is one because of its size: "selvom den er stor/lille". */
   size?: 'stor' | 'lille'
-  /** The cause, as the why line's second sentence. */
+  /**
+   * The cause, as the why line's second sentence — ONE short active sentence, by MATERIAL ("Træ flyder.",
+   * "Den er af metal, og metal synker.") or AIR inside ("Den er fuld af luft."); never "let/tung" (it feeds
+   * "heavy sinks", the misconception the tricks contradict), never "for sin størrelse" (density is
+   * understood at 8–9), never "selvom". Research and the old lines: PRD-03 §10, 2026-12-23.
+   */
   reason: string
   /** The evidence (§4.1): density, or the classic demo it comes from. */
   evidence: string
@@ -68,28 +73,28 @@ const it = (
 
 export const FLYDER_ITEMS: readonly FlyderItem[] = [
   // ── flyder ──
-  it('kork', 'en kork', 'Korken', true, 'kork', 'Kork er let og fuld af luft.', 'cork ≈ 0.2', true, undefined, 0.2),
-  it('traeklods', 'en træklods', 'Træklodsen', true, 'træ', 'Den er lavet af træ, og træ flyder.', 'dry wood 0.4–0.8', true, undefined, 0.6),
-  it('fjer', 'en fjer', 'Fjeren', true, 'fjer', 'Den er meget let.', 'rests on the surface', true, undefined, 0.1),
-  it('blad', 'et blad', 'Bladet', true, 'blad', 'Det er tyndt og let.', 'a fresh leaf rests on the surface', true, undefined, 0.1),
+  it('kork', 'en kork', 'Korken', true, 'kork', 'Der er små luftbobler inde i kork.', 'cork ≈ 0.2', true, undefined, 0.2),
+  it('traeklods', 'en træklods', 'Træklodsen', true, 'træ', 'Træ flyder.', 'dry wood 0.4–0.8', true, undefined, 0.6),
+  it('fjer', 'en fjer', 'Fjeren', true, 'fjer', 'Fjer flyder.', 'rests on the surface', true, undefined, 0.1),
+  it('blad', 'et blad', 'Bladet', true, 'blad', 'Blade flyder.', 'a fresh leaf rests on the surface', true, undefined, 0.1),
   it('badebold', 'en badebold', 'Badebolden', true, 'luft', 'Den er fuld af luft.', 'an inflated ball', false, undefined, 0.1),
-  it('aeble', 'et æble', 'Æblet', true, 'frugt', 'Der er luft inde i det.', 'about a quarter air, ≈ 0.8', true, undefined, 0.8),
-  it('isterning', 'en isterning', 'Isterningen', true, 'is', 'Is er frossent vand, og is flyder.', 'ice 0.92', true, undefined, 0.92),
-  it('plastboette', 'en plastbøtte med låg', 'Plastbøtten', true, 'luft', 'Den er fuld af luft, fordi låget er på.', 'sealed air; the lid is on in the picture', true, undefined, 0.3),
-  it('badeand', 'en badeand', 'Badeanden', true, 'luft', 'Den er hul og fuld af luft.', 'a hollow rubber duck', true, undefined, 0.3),
+  it('aeble', 'et æble', 'Æblet', true, 'frugt', 'Der er luft inde i æblet.', 'about a quarter air, ≈ 0.8', true, undefined, 0.8),
+  it('isterning', 'en isterning', 'Isterningen', true, 'is', 'Is flyder.', 'ice 0.92', true, undefined, 0.92),
+  it('plastboette', 'en plastbøtte med låg', 'Plastbøtten', true, 'luft', 'Den er fuld af luft.', 'sealed air; the lid is on in the picture', true, undefined, 0.3),
+  it('badeand', 'en badeand', 'Badeanden', true, 'luft', 'Den er fuld af luft.', 'a hollow rubber duck', true, undefined, 0.3),
   // ── synker ──
-  it('sten', 'en sten', 'Stenen', false, 'sten', 'Den er lavet af sten, og sten er tung.', 'stone ≈ 2.6', true),
-  it('moent', 'en mønt', 'Mønten', false, 'metal', 'Den er lavet af metal.', 'metal 8–9 (dropped, not laid on the surface skin)', true),
-  it('noegle', 'en nøgle', 'Nøglen', false, 'metal', 'Den er lavet af metal.', 'brass ≈ 8.5', true),
-  it('ske', 'en ske', 'Skeen', false, 'metal', 'Den er lavet af metal.', 'steel ≈ 7.8 (the reused hj-ske is a metal spoon)', true),
-  it('soem', 'et søm', 'Sømmet', false, 'metal', 'Det er lavet af metal.', 'steel ≈ 7.8', true),
-  it('glaskugle', 'en glaskugle', 'Glaskuglen', false, 'glas', 'Den er lavet af glas.', 'glass ≈ 2.5', true),
-  it('skrue', 'en skrue', 'Skruen', false, 'metal', 'Den er lavet af metal.', 'steel ≈ 7.8', true),
+  it('sten', 'en sten', 'Stenen', false, 'sten', 'Sten synker.', 'stone ≈ 2.6', true),
+  it('moent', 'en mønt', 'Mønten', false, 'metal', 'Den er af metal, og metal synker.', 'metal 8–9 (dropped, not laid on the surface skin)', true),
+  it('noegle', 'en nøgle', 'Nøglen', false, 'metal', 'Den er af metal, og metal synker.', 'brass ≈ 8.5', true),
+  it('ske', 'en ske', 'Skeen', false, 'metal', 'Den er af metal, og metal synker.', 'steel ≈ 7.8 (the reused hj-ske is a metal spoon)', true),
+  it('soem', 'et søm', 'Sømmet', false, 'metal', 'Det er af metal, og metal synker.', 'steel ≈ 7.8', true),
+  it('glaskugle', 'en glaskugle', 'Glaskuglen', false, 'glas', 'Den er af glas, og glas synker.', 'glass ≈ 2.5', true),
+  it('skrue', 'en skrue', 'Skruen', false, 'metal', 'Den er af metal, og metal synker.', 'steel ≈ 7.8', true),
   // ── Svær tricks ──
-  it('traestamme', 'en stor træstamme', 'Træstammen', true, 'træ', 'Træ flyder.', 'dry wood floats at any size', false, { size: 'stor' }, 0.6),
-  it('appelsin', 'en appelsin', 'Appelsinen', true, 'frugt', 'Skrællen er fuld af luft.', 'unpeeled floats, peeled sinks (the classic demo)', true, {}, 0.85),
-  it('aeg', 'et æg', 'Ægget', false, 'æg', 'Det er tungt for sin størrelse.', 'a fresh egg ≈ 1.03 sinks; a weeks-old egg can float — owner kept it 2026-12-20', true, {}),
-  it('kartoffel', 'en kartoffel', 'Kartoflen', false, 'kartoffel', 'Den er tung for sin størrelse, og der er ingen luft i den.', 'potato ≈ 1.08', true, {}),
+  it('traestamme', 'en stor træstamme', 'Træstammen', true, 'træ', 'Den er stor, men træ flyder.', 'dry wood floats at any size', false, { size: 'stor' }, 0.6),
+  it('appelsin', 'en appelsin', 'Appelsinen', true, 'frugt', 'Der er luft i skrællen.', 'unpeeled floats, peeled sinks (the classic demo)', true, {}, 0.85),
+  it('aeg', 'et æg', 'Ægget', false, 'æg', 'Æg synker.', 'a fresh egg ≈ 1.03 sinks; a weeks-old egg can float — owner kept it 2026-12-20', true, {}),
+  it('kartoffel', 'en kartoffel', 'Kartoflen', false, 'kartoffel', 'Der er ingen luft i kartoflen.', 'potato ≈ 1.08', true, {}),
 ]
 
 /** Ids that may never exist: a homonym (§4.1) or an object that does both. */
