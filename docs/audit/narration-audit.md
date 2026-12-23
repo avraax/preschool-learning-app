@@ -3,9 +3,9 @@
 > AUTO-GENERATED (by the `/audit` harness via the dev-server, or `npm run audit:approve-all`).
 > Do not hand-edit — source of truth is `narration-audit.json`.
 
-Last updated: 2026-12-23T20:37:08.039Z
+Last updated: 2026-12-23T20:45:30.132Z
 
-**5021 OK · 1 wrong · 0 unaudited** (of 5022 clips)
+**5096 OK · 1 wrong · 0 unaudited** (of 5097 clips)
 
 ## Bogstaver
 

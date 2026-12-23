@@ -20,7 +20,7 @@ import { SeesawStage, type SeesawObject } from './Seesaw'
 import { INK } from '../experiment/inkBox'
 import { TIP_DELAY_MS, CONTACT_AT, RESOLVE_MS, TIP_MS, seesawGeometry, vaegtLayout } from './vaegtLayout'
 import { FORSOEG_SOUND_CUES, VAEGT_SOUND_CUES, VAEGT_TASKS, dealablePairs, nextVaegtSet, tiltSide, vaegtSetKey, type VaegtItem } from '../../../config/natur/vaegt'
-import { LET_TUNG_INTRO, LET_TUNG_TITLE, VAEGT_GUESS_LINE, vaegtPairLine } from '../../../config/natur/naturPhrases'
+import { NATUR_EXPERIMENT_RATE, LET_TUNG_INTRO, LET_TUNG_TITLE, VAEGT_GUESS_LINE, vaegtPairLine } from '../../../config/natur/naturPhrases'
 import { naturVaegtHintLine } from '../../../config/hintLines'
 import { NATUR_VAEGT } from '../../../config/difficulty'
 import { naturVaegtArt } from '../../../assets/games/natur'
@@ -73,6 +73,8 @@ const LetTungGame: React.FC = () => {
     gameId: 'natur.vaegt',
     tasks: VAEGT_TASKS,
     welcome: 'naturvaegt',
+    // Slower than the app's default — every line this game says (owner 2026-12-23).
+    rate: NATUR_EXPERIMENT_RATE,
     componentId: 'LetTungGame',
     run: board,
     swapMs: SWAP_MS,

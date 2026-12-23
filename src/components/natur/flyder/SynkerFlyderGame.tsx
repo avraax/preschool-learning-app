@@ -25,7 +25,7 @@ import { INK } from '../experiment/inkBox'
 import { flyderLayout } from './flyderLayout'
 import { FLYDER_SOUND_CUES, FLYDER_TASKS, flyderPool, nextFlyderItem, shelfOf, type FlyderItem, type Shelf } from '../../../config/natur/flyder'
 import { FORSOEG_SOUND_CUES } from '../../../config/natur/vaegt'
-import { NATUR_FLYDER_RATE, SYNKER_FLYDER_INTRO, SYNKER_FLYDER_TITLE, flyderQuestionLine, flyderWhyLine, shelfNameLine } from '../../../config/natur/naturPhrases'
+import { NATUR_EXPERIMENT_RATE, SYNKER_FLYDER_INTRO, SYNKER_FLYDER_TITLE, flyderQuestionLine, flyderWhyLine, shelfNameLine } from '../../../config/natur/naturPhrases'
 import { naturFlyderHintLine } from '../../../config/hintLines'
 import { NATUR_FLYDER } from '../../../config/difficulty'
 import { naturFlyderArt } from '../../../assets/games/natur'
@@ -92,7 +92,7 @@ const SynkerFlyderGame: React.FC = () => {
     tasks: FLYDER_TASKS,
     welcome: 'naturflyder',
     // Slower than the app's default — every line this game says (owner 2026-12-23).
-    rate: NATUR_FLYDER_RATE,
+    rate: NATUR_EXPERIMENT_RATE,
     componentId: 'SynkerFlyderGame',
     run: board,
     swapMs: SWAP_MS,

@@ -146,10 +146,10 @@ export const LET_TUNG_TITLE = 'Let eller tung'
 /** Every level (`GAME_WELCOME_MESSAGES.naturflyder`): two short sentences, one idea each (2026-12-23). */
 export const SYNKER_FLYDER_INTRO = 'Synker eller flyder? Tryk på det, du tror. Så ser vi, hvad der sker.'
 /**
- * Synker eller flyder? speaks SLOWER than the app's default 1.05 (owner 2026-12-23; young children follow
- * slower speech better). Part of the prebake key: the game and the enumerator read this ONE constant.
+ * Both experiments speak SLOWER than the app's default 1.05 (owner 2026-12-23; young children follow
+ * slower speech better). Part of the prebake key: the games and the enumerator read this ONE constant.
  */
-export const NATUR_FLYDER_RATE = 0.95
+export const NATUR_EXPERIMENT_RATE = 0.95
 /** Every level (`naturvaegt`): one tap on the side you think is heavier (one-tap rebuild 2026-12-20). */
 export const LET_TUNG_INTRO = 'Let eller tung? Tryk på den, du tror er tungest.'
 
@@ -182,11 +182,11 @@ export const shelfNameLine = (s: Shelf): string => (s === 'flyder' ? 'Flyder' : 
 // Let eller tung (one tap per pair, 2026-12-20)
 /**
  * "Stenen er tungere end ballonen." When the heavy one is the SMALLER one, the same sentence goes on:
- * "…, selvom den er mindre." (§2.1 — one sentence rather than the PRD's separate "Selvom den er mindre.",
- * which is a fragment read on its own.) The result line, after the seesaw has tipped.
+ * "…, men den er mindre." — "men", never "selvom" (owner 2026-12-23: "selvom" is one of the last
+ * connectives children learn, Cain & Nash 2011; "men" comes early). The result line, after the tip.
  */
 export const vaegtPairLine = (heavy: VaegtItem, light: VaegtItem): string =>
-  `${heavy.definite} er tungere end ${lower(light.definite)}${isTrickPair(heavy, light) ? `, selvom ${pron(heavy)} er mindre` : ''}.`
+  `${heavy.definite} er tungere end ${lower(light.definite)}${isTrickPair(heavy, light) ? `, men ${pron(heavy)} er mindre` : ''}.`
 /** A new pair: the question (every pair but the first, whose question is the arrival intro's). */
 export const VAEGT_GUESS_LINE = 'Hvilken er tungest? Gæt!'
 export const NATUR03_STEP_LINES: readonly string[] = [VAEGT_GUESS_LINE]
@@ -196,12 +196,19 @@ export const NATUR03_STEP_LINES: readonly string[] = [VAEGT_GUESS_LINE]
  * can deal — every robust pair (both orders of speech are the same sentence) — so a level-table change can
  * never outrun the baked set.
  */
-/** Every line Synker eller flyder? speaks — baked ALSO at `NATUR_FLYDER_RATE`, the rate it plays at. */
+/** Every line Synker eller flyder? speaks — baked ALSO at `NATUR_EXPERIMENT_RATE`, the rate it plays at. */
 export const allFlyderLines = (): string[] => [
   SYNKER_FLYDER_INTRO,
   ...SHELVES.map(shelfNameLine),
   ...FLYDER_ITEMS.flatMap((i) => [flyderQuestionLine(i), flyderWhyLine(i)]),
 ]
+
+/** Every line Let eller tung speaks — baked ALSO at `NATUR_EXPERIMENT_RATE`, over every robust pair. */
+export const allVaegtLines = (): string[] => {
+  const out: string[] = [LET_TUNG_INTRO, VAEGT_GUESS_LINE]
+  for (const h of VAEGT_ITEMS) for (const l of VAEGT_ITEMS) if (robustlyHeavier(h, l)) out.push(vaegtPairLine(h, l))
+  return out
+}
 
 export const allNatur03Lines = (): string[] => {
   const robustPairs: Array<[VaegtItem, VaegtItem]> = []

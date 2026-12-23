@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T20:37:08.039Z",
+  "updatedAt": "2026-12-23T20:45:30.132Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -40176,6 +40176,606 @@
       "text": "Kartoflen synker. Der er ingen luft i kartoflen.",
       "group": "natur",
       "updatedAt": 1798058228039
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Æblet er tungere end ballonen, men det er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end ballonen, men det er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730131
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bamsen er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730131
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den lille sten er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730131
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bogen er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730131
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730131
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hammeren er tungere end badebolden, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end badebolden, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730131
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730131
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end badebolden, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end badebolden, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730131
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Murstenen er tungere end puden, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end puden, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end badebolden, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end badebolden, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Bowlingkuglen er tungere end puden, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end puden, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Let eller tung? Tryk på den, du tror er tungest.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Let eller tung? Tryk på den, du tror er tungest.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvilken er tungest? Gæt!": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvilken er tungest? Gæt!",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Badebolden er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Badebolden er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Badebolden er tungere end ballonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden er tungere end ballonen.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Æblet er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Æblet er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Æblet er tungere end ballonen, men det er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet er tungere end ballonen, men det er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bamsen er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bamsen er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bamsen er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bamsen er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Puden er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Puden er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Puden er tungere end ballonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puden er tungere end ballonen.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Den lille sten er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Den lille sten er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Den lille sten er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den lille sten er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bogen er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bogen er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bogen er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bogen er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hammeren er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hammeren er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hammeren er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hammeren er tungere end badebolden, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end badebolden, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hammeren er tungere end æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hammeren er tungere end æblet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Murstenen er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Murstenen er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Murstenen er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Murstenen er tungere end badebolden, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end badebolden, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Murstenen er tungere end æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end æblet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Murstenen er tungere end bamsen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end bamsen.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Murstenen er tungere end puden, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end puden, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Murstenen er tungere end den lille sten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end den lille sten.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Murstenen er tungere end bogen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end bogen.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Murstenen er tungere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Murstenen er tungere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Græskarret er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Græskarret er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Græskarret er tungere end ballonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end ballonen.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Græskarret er tungere end badebolden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end badebolden.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Græskarret er tungere end æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end æblet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Græskarret er tungere end bamsen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end bamsen.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Græskarret er tungere end den lille sten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end den lille sten.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Græskarret er tungere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret er tungere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmelonen er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmelonen er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmelonen er tungere end ballonen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end ballonen.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmelonen er tungere end badebolden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end badebolden.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmelonen er tungere end æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end æblet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmelonen er tungere end bamsen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end bamsen.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmelonen er tungere end puden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end puden.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmelonen er tungere end den lille sten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end den lille sten.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmelonen er tungere end bogen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end bogen.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmelonen er tungere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmelonen er tungere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bowlingkuglen er tungere end fjeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end fjeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bowlingkuglen er tungere end bladet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end bladet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bowlingkuglen er tungere end ballonen, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end ballonen, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bowlingkuglen er tungere end badebolden, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end badebolden, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bowlingkuglen er tungere end æblet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end æblet.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bowlingkuglen er tungere end bamsen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end bamsen.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bowlingkuglen er tungere end puden, men den er mindre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end puden, men den er mindre.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bowlingkuglen er tungere end den lille sten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end den lille sten.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bowlingkuglen er tungere end bogen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end bogen.",
+      "group": "natur",
+      "updatedAt": 1798058730132
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bowlingkuglen er tungere end hammeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bowlingkuglen er tungere end hammeren.",
+      "group": "natur",
+      "updatedAt": 1798058730132
     }
   }
 }

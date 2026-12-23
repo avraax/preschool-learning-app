@@ -191,12 +191,12 @@ test('PRD-03: exact lines — flyder (plain, size trick, et-word) and vægt (pai
   assert.equal(p.flyderWhyLine(f('aeg')), 'Ægget synker. Æg synker.')
   assert.equal(p.flyderWhyLine(f('kartoffel')), 'Kartoflen synker. Der er ingen luft i kartoflen.')
   assert.equal(p.SYNKER_FLYDER_INTRO, 'Synker eller flyder? Tryk på det, du tror. Så ser vi, hvad der sker.')
-  assert.equal(p.NATUR_FLYDER_RATE, 0.95)
+  assert.equal(p.NATUR_EXPERIMENT_RATE, 0.95)
   assert.equal(p.shelfNameLine('flyder'), 'Flyder')
   assert.equal(p.shelfNameLine('synker'), 'Synker')
   assert.equal(p.vaegtPairLine(v('bowlingkugle'), v('fjer')), 'Bowlingkuglen er tungere end fjeren.')
-  assert.equal(p.vaegtPairLine(v('lillesten'), v('ballon')), 'Den lille sten er tungere end ballonen, selvom den er mindre.')
-  assert.equal(p.vaegtPairLine(v('aeble'), v('ballon')), 'Æblet er tungere end ballonen, selvom det er mindre.')
+  assert.equal(p.vaegtPairLine(v('lillesten'), v('ballon')), 'Den lille sten er tungere end ballonen, men den er mindre.')
+  assert.equal(p.vaegtPairLine(v('aeble'), v('ballon')), 'Æblet er tungere end ballonen, men det er mindre.')
   assert.equal(p.VAEGT_GUESS_LINE, 'Hvilken er tungest? Gæt!')
   assert.equal(p.LET_TUNG_INTRO, 'Let eller tung? Tryk på den, du tror er tungest.')
 })
@@ -257,6 +257,19 @@ test('Synker eller flyder?: every why line is calibrated for 5–7-year-olds', a
   }
 })
 
+test('Let eller tung: no "selvom", and every line it says is prebaked at the experiments\' rate', async () => {
+  const p = await import('./naturPhrases.ts')
+  const { VAEGT_ITEMS, robustlyHeavier } = await import('./vaegt.ts')
+  const { collectNarrationClips } = await import('../../../shared-narration-clips.js')
+  const clips = collectNarrationClips() as Array<{ text: string; key: string; rate: number }>
+  const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
+  const spoken = [p.LET_TUNG_INTRO, p.VAEGT_GUESS_LINE]
+  for (const h of VAEGT_ITEMS) for (const l of VAEGT_ITEMS) if (robustlyHeavier(h, l)) spoken.push(p.vaegtPairLine(h, l))
+  for (const line of spoken) assert.doesNotMatch(line, /selvom|fordi|størrelse/i, line)
+  const missing = spoken.filter((line) => { const c = clips.find((x) => x.text === line && x.rate === p.NATUR_EXPERIMENT_RATE); return !c || !manifest.includes(c.key) })
+  assert.deepEqual(missing, [], 'not baked at NATUR_EXPERIMENT_RATE — npm run tts:prebake')
+})
+
 test('Synker eller flyder?: every line it says is prebaked at ITS rate', async () => {
   const p = await import('./naturPhrases.ts')
   const { FLYDER_ITEMS, SHELVES } = await import('./flyder.ts')
@@ -264,6 +277,6 @@ test('Synker eller flyder?: every line it says is prebaked at ITS rate', async (
   const clips = collectNarrationClips() as Array<{ text: string; key: string; rate: number }>
   const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
   const spoken = [p.SYNKER_FLYDER_INTRO, ...SHELVES.map(p.shelfNameLine), ...FLYDER_ITEMS.flatMap((i) => [p.flyderQuestionLine(i), p.flyderWhyLine(i)])]
-  const missing = spoken.filter((line) => { const c = clips.find((x) => x.text === line && x.rate === p.NATUR_FLYDER_RATE); return !c || !manifest.includes(c.key) })
-  assert.deepEqual(missing, [], 'not baked at NATUR_FLYDER_RATE — npm run tts:prebake')
+  const missing = spoken.filter((line) => { const c = clips.find((x) => x.text === line && x.rate === p.NATUR_EXPERIMENT_RATE); return !c || !manifest.includes(c.key) })
+  assert.deepEqual(missing, [], 'not baked at NATUR_EXPERIMENT_RATE — npm run tts:prebake')
 })

@@ -313,8 +313,10 @@ tautology "lavet af sten", "hul" (a child hears "hole"; they believe holes sink)
 "selvom" are gone; the intro is two short sentences. Guarded over every object (no weight words, no
 density, ≤ 7 words, one sentence). Owner also chose a slower voice: `NATUR_FLYDER_RATE` 0.95 (app default
 1.05), carried by the shared loop's new `SortGameSpec.rate` (every line + the welcome) and baked at that
-rate — rung 1 audio report: every line played was an r0.95 clip. 6 re-breaks red. Let eller tung's pair line
-still says "selvom den er mindre" — the same research applies there; not changed (not asked).
+rate — rung 1 audio report: every line played was an r0.95 clip. 6 re-breaks red. Same day, owner: Let eller tung
+the same way — its trick line now says "…, men den er mindre." (12 "selvom" clips pruned) and it speaks at
+the same `NATUR_EXPERIMENT_RATE` (renamed from NATUR_FLYDER_RATE, one constant for both experiments); rung 1:
+every played line an r0.95 clip. 3 more re-breaks red.
 
 ### 2026-12-20 (night) — Let eller tung rebuilt as ONE tap per pair; both experiments in one garden
 

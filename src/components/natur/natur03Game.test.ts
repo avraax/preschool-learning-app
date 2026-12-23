@@ -40,7 +40,7 @@ test('Synker eller flyder?: the shared loop and screen, and no loop of its own',
     ['its own miss cue', /spring-back/],
   ] as const) assert.ok(!re.test(flyder), `SynkerFlyderGame has ${what} — it belongs in the shared sort/ files`)
   assert.match(flyder, /hint: naturFlyderHintLine,/)
-  assert.match(flyder, /rate: NATUR_FLYDER_RATE,/, 'every line at the game\'s own slower rate (owner 2026-12-23)')
+  assert.match(flyder, /rate: NATUR_EXPERIMENT_RATE,/, 'every line at the game\'s own slower rate (owner 2026-12-23)')
   // A hit names the result AND its cause (Callaghan & Reich 2019) — under the marimba for a right guess,
   // under the curious "Hov!" when the water surprised (a wrong guess is never an error).
   assert.match(flyder, /hit: \(i\) => \(\{ cue: missed\.current \? 'natur-forsoeg-hov' : 'correct', say: flyderWhyLine\(i\) \}\),/)
@@ -134,6 +134,7 @@ test('Let eller tung: a pair is ONE task, a miss on either object costs it, only
   assert.match(vaegt, /intercept: \(_i, zone\) => \{\n\s*if \(confirming\.current && zone\.id === confirming\.current\) \{ confirming\.current = null; return false \}\n\s*return true\n\s*\},/)
   assert.match(vaegt, /hit: \(\) => \(\{ cue: missed\.current \? 'natur-forsoeg-hov' : 'correct', say: vaegtPairLine\(heavy, light\) \}\),/)
   assert.match(vaegt, /trayItems=\{false\}/)
+  assert.match(vaegt, /rate: NATUR_EXPERIMENT_RATE,/, 'every line at the experiments\' slower rate (owner 2026-12-23)')
 })
 
 const vAnswer = vaegt.slice(vaegt.indexOf('const answer = (side: -1 | 1) => {'), vaegt.indexOf('const { ref: zonesRef'))

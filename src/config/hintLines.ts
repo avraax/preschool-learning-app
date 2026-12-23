@@ -124,7 +124,7 @@ export const naturFlyderHintLine = (i: FlyderItem): string => flyderWhyLine(i)
 
 /**
  * Let eller tung (one tap per pair, 2026-12-20): a PAIR (lightest first) → "Stenen er tungere end ballonen[,
- * selvom den er mindre]." — the same sentence the result says.
+ * men den er mindre]." — the same sentence the result says.
  */
 export const naturVaegtHintLine = (pair: readonly VaegtItem[]): string => vaegtPairLine(pair[1], pair[0])
 /** Every line it can speak: a superset over every robust pair. */
