@@ -23,6 +23,7 @@ import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
 import { sfx, type SfxCue } from '../../../services/sfxClient'
 import { mascotBus } from '../../../services/mascotBus'
+import { NATUR_RATE } from '../../../config/natur/naturPhrases'
 import { DWELL_CORRECT, speechHoldMs } from '../../../theme/motion'
 
 /** A spoken line: a prebaked sentence, or a number (a Livet slot) through `speakNumber`. */
@@ -38,8 +39,6 @@ export interface SortGameSpec<T extends SortItem> {
   tasks: number
   /** `GAME_WELCOME_MESSAGES` key — the arrival line. */
   welcome: string
-  /** A game's own speaking rate for EVERY line it says (Synker eller flyder?: slower); default the app's. */
-  rate?: number
   componentId: string
   /** The current board. A NEW run (a level change, Livet's next cycle) deals a fresh tray from it. */
   run: SortRun<T>
@@ -146,7 +145,7 @@ export function useSortGame<T extends SortItem>(spec: SortGameSpec<T>) {
     welcomeDone.current = true
     if (interacted.current) return
     void (async () => {
-      try { await audio.playGameWelcome(spec.welcome, 'primary', spec.rate) } catch { /* ignore */ }
+      try { await audio.playGameWelcome(spec.welcome, 'primary', NATUR_RATE) } catch { /* ignore */ }
     })()
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [audio.isAudioReady])
@@ -154,7 +153,7 @@ export function useSortGame<T extends SortItem>(spec: SortGameSpec<T>) {
   /** Mark that the child acted, and refresh the iOS interaction stamp. */
   const touch = () => { interacted.current = true; audio.updateUserInteraction() }
   const say = (line: Spoken) => {
-    if (typeof line === 'string') void (spec.rate ? audio.speak(line, 'primary', true, spec.rate) : audio.speak(line)).catch(() => {})
+    if (typeof line === 'string') void audio.speak(line, 'primary', true, NATUR_RATE).catch(() => {})
     else void audio.speakNumber(line.number).catch(() => {})
   }
   const pulse = (id: string) => setTapPulse((p) => ({ id, n: p.n + 1 }))

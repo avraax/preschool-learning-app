@@ -220,7 +220,7 @@ const GameShell: React.FC<GameShellProps> = ({
                 compact={phoneLandscape}
                 size={phoneLandscape ? 34 : 46}
                 onTap={() => navigateWithTransition('/album')}
-                ariaLabel="Min Bog"
+                ariaLabel="Min bog"
               />
             )}
             <ProfileChip

@@ -331,7 +331,7 @@ const HomePage: React.FC = () => {
               compact={phoneLandscape}
               size={phoneLandscape ? 36 : immersive ? 52 : 48}
               onTap={() => navigateWithTransition('/album')}
-              ariaLabel={`Min Bog — ${rewardsOwned} klistermærker`}
+              ariaLabel={`Min bog — ${rewardsOwned} klistermærker`}
             />
             {/* WHO IS PLAYING, OUTERMOST — past the ring, in the corner (owner, 2026-09-05). It shares
                 this ONE entrance animation rather than owning motion of its own: the chip is static by

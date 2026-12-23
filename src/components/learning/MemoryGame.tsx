@@ -76,7 +76,7 @@ const MemoryGame: React.FC = () => {
       return audio.speakLetter(letter)
     },
     
-    title: 'Vendespil - Bogstaver',
+    title: 'Vendespil – bogstaver',
     instructions: MEMORY_LETTERS_INSTRUCTION,
     theme: categoryThemes.alphabet,
 
@@ -114,7 +114,7 @@ const MemoryGame: React.FC = () => {
       return audio.speakNumber(parseInt(number))
     },
     
-    title: 'Vendespil - Tal',
+    title: 'Vendespil – tal',
     instructions: MEMORY_NUMBERS_INSTRUCTION,
     theme: categoryThemes.math,
 

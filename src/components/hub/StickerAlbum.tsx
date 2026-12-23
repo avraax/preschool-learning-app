@@ -206,7 +206,7 @@ const StickerAlbum: React.FC = () => {
               [PHONE_LANDSCAPE]: { width: '1.1rem', height: '1.1rem', mr: 0.5 },
             }}
           />
-          Min Bog
+          Min bog
         </Typography>
 
         {/* Chapter chips — ICON ONLY. The old text tabs were measured to *just* fit one landscape row

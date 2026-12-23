@@ -231,7 +231,7 @@ const GameSelectionLayout: React.FC<GameSelectionLayoutProps> = ({ categoryId })
             <RewardRing
               size={44}
               onTap={() => navigateWithTransition('/album')}
-              ariaLabel={`Min Bog — ${rewardCount} klistermærker`}
+              ariaLabel={`Min bog — ${rewardCount} klistermærker`}
             />
             {/* WHO IS PLAYING, OUTERMOST — past the ring, in the corner. */}
             <ProfileChip />

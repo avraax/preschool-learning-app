@@ -41,7 +41,7 @@ import { spokenOrdlegWords } from './src/config/ordlegWords.ts'
 import { NUMBER_BROWSE_RATE as NUMBER_RATE } from './src/config/numberAutoplay.ts'
 import { allKreaLines } from './src/config/kreaPhrases.ts'
 import { allDoorNameLines } from './src/config/doors.ts'
-import { NATUR_EXPERIMENT_RATE, allFlyderLines, allNaturLines, allVaegtLines } from './src/config/natur/naturPhrases.ts'
+import { NATUR_RATE, allNaturLines } from './src/config/natur/naturPhrases.ts'
 
 // Danish narration + English section voices, straight from the single source of voice truth.
 const DA = TTS_CONFIG.voices.primary // da-DK-ChristelNeural / da-DK
@@ -250,9 +250,8 @@ export function collectNarrationClips() {
 
   // Natur og videnskab (Natur PRD-01): Hvor bor dyret?'s animal names and why lines, from the
   // module the game calls.
-  for (const t of allNaturLines()) da('natur', t)
-  // Both experiments play at their own, slower rate (the rate is part of the key).
-  for (const t of [...allFlyderLines(), ...allVaegtLines()]) da('natur', t, NATUR_EXPERIMENT_RATE)
+  // The whole section plays at its own, slower rate (the rate is part of the key).
+  for (const t of allNaturLines()) da('natur', t, NATUR_RATE)
 
   // English words — spoken via the en-US voice, no lexicon.
   for (const w of allEnglishWords) en('english', w.en)

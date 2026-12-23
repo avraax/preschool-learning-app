@@ -56,7 +56,8 @@ test('every Natur line is enumerated for prebake and present in the prebaked man
   const lines = allNaturLines()
   const homes = ANIMALS.reduce((n, x) => n + x.homes.length, 0)
   const { allNatur03Lines } = await import('./naturPhrases.ts')
-  assert.equal(lines.length, 6 + ANIMALS.length * 2 + homes + allNatur02Lines().length + allNatur03Lines().length)
+  // 1 = the first game's own intro (the later games' intros sit in their PRD lists), 6 = the habitat names.
+  assert.equal(lines.length, 1 + 6 + ANIMALS.length * 2 + homes + allNatur02Lines().length + allNatur03Lines().length)
   for (const line of lines) {
     const clip = clips.find((c) => c.text === line)
     assert.ok(clip, `"${line}" is not enumerated`)
@@ -191,7 +192,7 @@ test('PRD-03: exact lines — flyder (plain, size trick, et-word) and vægt (pai
   assert.equal(p.flyderWhyLine(f('aeg')), 'Ægget synker. Æg synker.')
   assert.equal(p.flyderWhyLine(f('kartoffel')), 'Kartoflen synker. Der er ingen luft i kartoflen.')
   assert.equal(p.SYNKER_FLYDER_INTRO, 'Synker eller flyder? Tryk på det, du tror. Så ser vi, hvad der sker.')
-  assert.equal(p.NATUR_EXPERIMENT_RATE, 0.95)
+  assert.equal(p.NATUR_RATE, 0.95)
   assert.equal(p.shelfNameLine('flyder'), 'Flyder')
   assert.equal(p.shelfNameLine('synker'), 'Synker')
   assert.equal(p.vaegtPairLine(v('bowlingkugle'), v('fjer')), 'Bowlingkuglen er tungere end fjeren.')
@@ -266,8 +267,20 @@ test('Let eller tung: no "selvom", and every line it says is prebaked at the exp
   const spoken = [p.LET_TUNG_INTRO, p.VAEGT_GUESS_LINE]
   for (const h of VAEGT_ITEMS) for (const l of VAEGT_ITEMS) if (robustlyHeavier(h, l)) spoken.push(p.vaegtPairLine(h, l))
   for (const line of spoken) assert.doesNotMatch(line, /selvom|fordi|størrelse/i, line)
-  const missing = spoken.filter((line) => { const c = clips.find((x) => x.text === line && x.rate === p.NATUR_EXPERIMENT_RATE); return !c || !manifest.includes(c.key) })
-  assert.deepEqual(missing, [], 'not baked at NATUR_EXPERIMENT_RATE — npm run tts:prebake')
+  const missing = spoken.filter((line) => { const c = clips.find((x) => x.text === line && x.rate === p.NATUR_RATE); return !c || !manifest.includes(c.key) })
+  assert.deepEqual(missing, [], 'not baked at NATUR_RATE — npm run tts:prebake')
+})
+
+// The loop speaks every sentence at NATUR_RATE; a line baked only at the default rate would go to live Azure.
+test('every Natur line is prebaked at the section\'s own rate, and at no other', async () => {
+  const p = await import('./naturPhrases.ts')
+  const { collectNarrationClips } = await import('../../../shared-narration-clips.js')
+  const clips = collectNarrationClips() as Array<{ text: string; key: string; rate: number; group: string }>
+  const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
+  const intros = [p.HVOR_BOR_DYRET_INTRO, p.SORTER_AFFALDET_INTRO, p.AARSTIDSTRAEET_INTRO, p.FRA_AEG_TIL_FROE_INTRO, p.SYNKER_FLYDER_INTRO, p.LET_TUNG_INTRO]
+  const missing = [...intros, ...p.allNaturLines()].filter((line) => { const c = clips.find((x) => x.text === line && x.rate === p.NATUR_RATE); return !c || !manifest.includes(c.key) })
+  assert.deepEqual(missing, [], 'not baked at NATUR_RATE — npm run tts:prebake')
+  assert.deepEqual(clips.filter((c) => c.group === 'natur' && c.rate !== p.NATUR_RATE).map((c) => c.text), [])
 })
 
 test('Synker eller flyder?: every line it says is prebaked at ITS rate', async () => {
@@ -277,6 +290,6 @@ test('Synker eller flyder?: every line it says is prebaked at ITS rate', async (
   const clips = collectNarrationClips() as Array<{ text: string; key: string; rate: number }>
   const manifest = readFileSync(new URL('../prebakedTts.ts', import.meta.url), 'utf8')
   const spoken = [p.SYNKER_FLYDER_INTRO, ...SHELVES.map(p.shelfNameLine), ...FLYDER_ITEMS.flatMap((i) => [p.flyderQuestionLine(i), p.flyderWhyLine(i)])]
-  const missing = spoken.filter((line) => { const c = clips.find((x) => x.text === line && x.rate === p.NATUR_EXPERIMENT_RATE); return !c || !manifest.includes(c.key) })
-  assert.deepEqual(missing, [], 'not baked at NATUR_EXPERIMENT_RATE — npm run tts:prebake')
+  const missing = spoken.filter((line) => { const c = clips.find((x) => x.text === line && x.rate === p.NATUR_RATE); return !c || !manifest.includes(c.key) })
+  assert.deepEqual(missing, [], 'not baked at NATUR_RATE — npm run tts:prebake')
 })

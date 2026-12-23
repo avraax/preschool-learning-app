@@ -116,9 +116,9 @@ test('what is pressed is always SAID: a tray tap asks, a bare zone tap names the
   assert.match(loop, /onZoneTap: \(z: SortZone\) => \{ touch\(\); say\(spec\.place\(z\.id\)\) \}/)
   assert.match(screen, /<NaturRepeatButton onClick=\{\(\) => game\.sayIntro\(intro\)\}/)
   // A number (a Livet slot) is spoken through speakNumber, a sentence through speak — both prebaked.
-  // (A game's own rate — Synker eller flyder?'s slower voice — reaches every line, the welcome too.)
-  assert.match(loop, /if \(typeof line === 'string'\) void \(spec\.rate \? audio\.speak\(line, 'primary', true, spec\.rate\) : audio\.speak\(line\)\)[\s\S]*?else void audio\.speakNumber\(line\.number\)/)
-  assert.match(loop, /audio\.playGameWelcome\(spec\.welcome, 'primary', spec\.rate\)/)
+  // (The section's slower voice, NATUR_RATE, reaches every line, the welcome too.)
+  assert.match(loop, /if \(typeof line === 'string'\) void audio\.speak\(line, 'primary', true, NATUR_RATE\)[\s\S]*?else void audio\.speakNumber\(line\.number\)/)
+  assert.match(loop, /audio\.playGameWelcome\(spec\.welcome, 'primary', NATUR_RATE\)/)
 })
 
 // The ring probe, 2026-12-20: audio unlocks on the first gesture, so a late welcome after a correct

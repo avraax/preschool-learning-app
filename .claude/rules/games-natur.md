@@ -58,7 +58,7 @@ Shown everywhere, no gate (owner, 2026-12-20). PRDs + hand-off logs:
   The peg clips each picture at its measured GRIP (`inkBox.ts` gripX/gripY), never its square's top.
   First the plop, THEN the voice: nothing is spoken on the tap (an echo sat on top of the splash).
   Why lines = material or air in ONE short sentence — never let/tung, "for sin størrelse", "selvom",
-  "hul" (guarded); both games speak at `NATUR_EXPERIMENT_RATE` 0.95 (SortGameSpec `rate`, baked at that rate too).
+  "hul" (guarded). All six Natur games speak at `NATUR_RATE` 0.95 (in the shared loop; baked at that rate only).
 - **Let eller tung**: one pair = ONE task (`done`, `firstTry` across both, `dealAll`). A tap on either
   HALF of the stage guesses; the plank + objects turn as one group to the CONTACT angle (the end meets the
   ground, ~15–20°). Nothing holds it level visibly — blocks, posts and a pivot pin were each tried and

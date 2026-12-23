@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-23T22:02:20.536Z",
+  "updatedAt": "2026-12-23T22:27:18.946Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -40928,6 +40928,3766 @@
       "text": "Farver og krea",
       "group": "doors",
       "updatedAt": 1798063340535
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Skoven": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skoven",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Mosen": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mosen",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Søen": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Søen",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bondegården": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bondegården",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Stranden": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Stranden",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Havet": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Havet",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor egernet?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor egernet?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor pindsvinet?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor pindsvinet?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor rådyret?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor rådyret?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor ræven?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor ræven?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor grævlingen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor grævlingen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor uglen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor uglen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor ulven?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor ulven?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor myren?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor myren?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor spætten?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor spætten?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor koen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor koen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor grisen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor grisen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor fåret?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor fåret?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor hesten?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor hesten?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor hønen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor hønen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor kyllingen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor kyllingen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor geden?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor geden?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor hvalen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor hvalen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor delfinen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor delfinen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor hajen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor hajen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor torsken?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor torsken?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor vandmanden?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor vandmanden?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor blæksprutten?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor blæksprutten?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor sælen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor sælen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor søstjernen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor søstjernen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor krabben?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor krabben?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor muslingen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor muslingen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor mågen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor mågen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor strandskaden?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor strandskaden?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor svanen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor svanen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor gedden?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor gedden?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor haletudsen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor haletudsen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor frøen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor frøen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor guldsmeden?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor guldsmeden?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor tranen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor tranen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor vandsalamanderen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor vandsalamanderen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Egernet bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Egernet bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Pindsvinet bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Pindsvinet bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Rådyret bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Rådyret bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Ræven bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ræven bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Grævlingen bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Grævlingen bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Uglen bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Uglen bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Ulven bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ulven bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Myren bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Myren bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Spætten bor i skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Spætten bor i skoven.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Koen bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Koen bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Grisen bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Grisen bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Fåret bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fåret bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hesten bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hesten bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hønen bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hønen bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kyllingen bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kyllingen bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Geden bor på bondegården.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Geden bor på bondegården.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvalen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvalen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Delfinen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Delfinen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hajen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hajen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Torsken bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Torsken bor i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmanden bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmanden bor i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Blæksprutten bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Blæksprutten bor i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sælen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sælen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sælen bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sælen bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Søstjernen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Søstjernen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Søstjernen bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Søstjernen bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Krabben bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Krabben bor i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Krabben bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Krabben bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Muslingen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Muslingen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Muslingen bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Muslingen bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Mågen bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mågen bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Mågen bor i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mågen bor i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Strandskaden bor på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Strandskaden bor på stranden.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Svanen bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Svanen bor i søen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Gedden bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Gedden bor i søen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Haletudsen bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Haletudsen bor i søen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Haletudsen bor i mosen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Haletudsen bor i mosen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Frøen bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Frøen bor i søen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Frøen bor i mosen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Frøen bor i mosen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Guldsmeden bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Guldsmeden bor i søen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Guldsmeden bor i mosen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Guldsmeden bor i mosen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Tranen bor i mosen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Tranen bor i mosen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandsalamanderen bor i mosen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandsalamanderen bor i mosen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandsalamanderen bor i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandsalamanderen bor i søen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Egernet bor i skoven. Det klatrer i træerne og gemmer nødder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Egernet bor i skoven. Det klatrer i træerne og gemmer nødder.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Pindsvinet bor i skoven. Det sover i bladene under buskene.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Pindsvinet bor i skoven. Det sover i bladene under buskene.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Rådyret bor i skoven. Det gemmer sig mellem træerne.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Rådyret bor i skoven. Det gemmer sig mellem træerne.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Ræven bor i skoven. Den graver sin hule mellem træerne.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ræven bor i skoven. Den graver sin hule mellem træerne.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Grævlingen bor i skoven. Den graver lange gange under skoven.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Grævlingen bor i skoven. Den graver lange gange under skoven.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Uglen bor i skoven. Den sidder i træerne og jager om natten.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Uglen bor i skoven. Den sidder i træerne og jager om natten.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Ulven bor i skoven. Den lever i de store skove og løber i flok.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ulven bor i skoven. Den lever i de store skove og løber i flok.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Myren bor i skoven. Den bygger en stor myretue af nåle og blade.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Myren bor i skoven. Den bygger en stor myretue af nåle og blade.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Spætten bor i skoven. Den hakker huller i træerne.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Spætten bor i skoven. Den hakker huller i træerne.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Koen bor på bondegården. Landmanden malker den og passer den.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Koen bor på bondegården. Landmanden malker den og passer den.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Grisen bor på bondegården. Landmanden giver den mad i stalden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Grisen bor på bondegården. Landmanden giver den mad i stalden.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Fåret bor på bondegården. Landmanden klipper dets uld.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fåret bor på bondegården. Landmanden klipper dets uld.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hesten bor på bondegården. Den står i stalden, og landmanden passer den.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hesten bor på bondegården. Den står i stalden, og landmanden passer den.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hønen bor på bondegården. Den lægger æg i hønsehuset.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hønen bor på bondegården. Den lægger æg i hønsehuset.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kyllingen bor på bondegården. Den kommer ud af et æg i hønsehuset.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kyllingen bor på bondegården. Den kommer ud af et æg i hønsehuset.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Geden bor på bondegården. Den bor i en fold, og landmanden passer den.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Geden bor på bondegården. Den bor i en fold, og landmanden passer den.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvalen bor i havet. Den er så stor, at den kun kan svømme i havet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvalen bor i havet. Den er så stor, at den kun kan svømme i havet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Delfinen bor i havet. Den svømmer hurtigt i de store bølger.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Delfinen bor i havet. Den svømmer hurtigt i de store bølger.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hajen bor i havet. Den svømmer langt ude i det dybe hav.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hajen bor i havet. Den svømmer langt ude i det dybe hav.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Torsken bor i havet. Den svømmer i det salte vand.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Torsken bor i havet. Den svømmer i det salte vand.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandmanden bor i havet. Den flyder rundt i det salte vand.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandmanden bor i havet. Den flyder rundt i det salte vand.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Blæksprutten bor i havet. Den gemmer sig på havets bund.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Blæksprutten bor i havet. Den gemmer sig på havets bund.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sælen bor i havet og på stranden. Den svømmer i havet og hviler på stranden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sælen bor i havet og på stranden. Den svømmer i havet og hviler på stranden.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Søstjernen bor i havet og på stranden. Den kravler langsomt på bunden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Søstjernen bor i havet og på stranden. Den kravler langsomt på bunden.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Krabben bor i havet og på stranden. Den kravler sidelæns mellem stenene.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Krabben bor i havet og på stranden. Den kravler sidelæns mellem stenene.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Muslingen bor i havet og på stranden. Den sidder fast på stenene i vandet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Muslingen bor i havet og på stranden. Den sidder fast på stenene i vandet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Mågen bor på stranden og i havet. Den flyver over vandet og fanger fisk.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mågen bor på stranden og i havet. Den flyver over vandet og fanger fisk.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Strandskaden bor på stranden. Den leder efter muslinger i sandet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Strandskaden bor på stranden. Den leder efter muslinger i sandet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Svanen bor i søen. Den svømmer på søen og spiser planter i vandet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Svanen bor i søen. Den svømmer på søen og spiser planter i vandet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Gedden bor i søen. Den svømmer i det ferske vand i søen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Gedden bor i søen. Den svømmer i det ferske vand i søen.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Haletudsen bor i søen og i mosen. Den svømmer i vandet, til den bliver en frø.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Haletudsen bor i søen og i mosen. Den svømmer i vandet, til den bliver en frø.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Frøen bor i søen og i mosen. Den lægger sine æg i vandet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Frøen bor i søen og i mosen. Den lægger sine æg i vandet.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Guldsmeden bor i søen og i mosen. Den flyver over vandet og fanger myg.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Guldsmeden bor i søen og i mosen. Den flyver over vandet og fanger myg.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Tranen bor i mosen. Den går på lange ben i den våde mose.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Tranen bor i mosen. Den går på lange ben i den våde mose.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandsalamanderen bor i mosen og i søen. Den lægger sine æg i små vandhuller.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandsalamanderen bor i mosen og i søen. Den lægger sine æg i små vandhuller.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Årstidstræet. Træk tingene hen til den årstid, de hører til.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Årstidstræet. Træk tingene hen til den årstid, de hører til.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fra æg til frø. Hvad kommer først, og hvad kommer så? Læg dem i rækkefølge.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Madaffald": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Madaffald",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Papir": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Papir",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Plast": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plast",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Glas": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Glas",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Metal": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Metal",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Restaffald": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Restaffald",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Farligt affald": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Farligt affald",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En bananskræl": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En bananskræl",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal bananskrællen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal bananskrællen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bananskrællen skal i madaffald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bananskrællen skal i madaffald.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bananskrællen skal i madaffald. Det bliver til biogas og ny jord.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bananskrællen skal i madaffald. Det bliver til biogas og ny jord.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et æbleskrog": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et æbleskrog",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal æbleskroget hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal æbleskroget hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Æbleskroget skal i madaffald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æbleskroget skal i madaffald.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Æbleskroget skal i madaffald. Det bliver til biogas og ny jord.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æbleskroget skal i madaffald. Det bliver til biogas og ny jord.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En æggeskal": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En æggeskal",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal æggeskallen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal æggeskallen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Æggeskallen skal i madaffald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æggeskallen skal i madaffald.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Æggeskallen skal i madaffald. Det bliver til biogas og ny jord.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æggeskallen skal i madaffald. Det bliver til biogas og ny jord.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En brødskorpe": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En brødskorpe",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal brødskorpen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal brødskorpen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Brødskorpen skal i madaffald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Brødskorpen skal i madaffald.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Brødskorpen skal i madaffald. Det bliver til biogas og ny jord.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Brødskorpen skal i madaffald. Det bliver til biogas og ny jord.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En kartoffelskræl": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En kartoffelskræl",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal kartoffelskrællen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal kartoffelskrællen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kartoffelskrællen skal i madaffald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kartoffelskrællen skal i madaffald.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kartoffelskrællen skal i madaffald. Det bliver til biogas og ny jord.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kartoffelskrællen skal i madaffald. Det bliver til biogas og ny jord.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En gulerodstop": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En gulerodstop",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal gulerodstoppen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal gulerodstoppen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Gulerodstoppen skal i madaffald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Gulerodstoppen skal i madaffald.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Gulerodstoppen skal i madaffald. Det bliver til biogas og ny jord.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Gulerodstoppen skal i madaffald. Det bliver til biogas og ny jord.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En avis": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En avis",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal avisen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal avisen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Avisen skal i papir.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Avisen skal i papir.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Avisen skal i papir. Det bliver til nyt papir.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Avisen skal i papir. Det bliver til nyt papir.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En tegning": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En tegning",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal tegningen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal tegningen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Tegningen skal i papir.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Tegningen skal i papir.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Tegningen skal i papir. Det bliver til nyt papir.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Tegningen skal i papir. Det bliver til nyt papir.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et brev": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et brev",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal brevet hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal brevet hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Brevet skal i papir.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Brevet skal i papir.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Brevet skal i papir. Det bliver til nyt papir.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Brevet skal i papir. Det bliver til nyt papir.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En reklame": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En reklame",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal reklamen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal reklamen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Reklamen skal i papir.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Reklamen skal i papir.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Reklamen skal i papir. Det bliver til nyt papir.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Reklamen skal i papir. Det bliver til nyt papir.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En tegneserie": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En tegneserie",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal tegneserien hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal tegneserien hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Tegneserien skal i papir.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Tegneserien skal i papir.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Tegneserien skal i papir. Det bliver til nyt papir.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Tegneserien skal i papir. Det bliver til nyt papir.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En shampooflaske": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En shampooflaske",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal shampooflasken hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal shampooflasken hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Shampooflasken skal i plast.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Shampooflasken skal i plast.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Shampooflasken skal i plast. Det bliver smeltet og lavet til ny plast.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Shampooflasken skal i plast. Det bliver smeltet og lavet til ny plast.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En plastpose": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En plastpose",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal plastposen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal plastposen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Plastposen skal i plast.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plastposen skal i plast.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Plastposen skal i plast. Det bliver smeltet og lavet til ny plast.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plastposen skal i plast. Det bliver smeltet og lavet til ny plast.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et yoghurtbæger": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et yoghurtbæger",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal yoghurtbægeret hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal yoghurtbægeret hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Yoghurtbægeret skal i plast.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Yoghurtbægeret skal i plast.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Yoghurtbægeret skal i plast. Det bliver smeltet og lavet til ny plast.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Yoghurtbægeret skal i plast. Det bliver smeltet og lavet til ny plast.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En plastbakke": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En plastbakke",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal plastbakken hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal plastbakken hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Plastbakken skal i plast.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plastbakken skal i plast.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Plastbakken skal i plast. Det bliver smeltet og lavet til ny plast.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plastbakken skal i plast. Det bliver smeltet og lavet til ny plast.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et stykke bobleplast": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et stykke bobleplast",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal bobleplasten hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal bobleplasten hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bobleplasten skal i plast.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bobleplasten skal i plast.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bobleplasten skal i plast. Det bliver smeltet og lavet til ny plast.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bobleplasten skal i plast. Det bliver smeltet og lavet til ny plast.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et syltetøjsglas": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et syltetøjsglas",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal syltetøjsglasset hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal syltetøjsglasset hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Syltetøjsglasset skal i glas.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Syltetøjsglasset skal i glas.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Syltetøjsglasset skal i glas. Det bliver smeltet og lavet til nye glas.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Syltetøjsglasset skal i glas. Det bliver smeltet og lavet til nye glas.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En glasflaske": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En glasflaske",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal glasflasken hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal glasflasken hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Glasflasken skal i glas.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Glasflasken skal i glas.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Glasflasken skal i glas. Det bliver smeltet og lavet til nye glas.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Glasflasken skal i glas. Det bliver smeltet og lavet til nye glas.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et drikkeglas": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et drikkeglas",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal drikkeglasset hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal drikkeglasset hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Drikkeglasset skal i glas.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drikkeglasset skal i glas.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Drikkeglasset skal i glas. Det bliver smeltet og lavet til nye glas.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drikkeglasset skal i glas. Det bliver smeltet og lavet til nye glas.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En konservesdåse": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En konservesdåse",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal konservesdåsen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal konservesdåsen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Konservesdåsen skal i metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Konservesdåsen skal i metal.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Konservesdåsen skal i metal. Det bliver smeltet og lavet til nyt metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Konservesdåsen skal i metal. Det bliver smeltet og lavet til nyt metal.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et låg af metal": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et låg af metal",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal låget hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal låget hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Låget skal i metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Låget skal i metal.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Låget skal i metal. Det bliver smeltet og lavet til nyt metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Låget skal i metal. Det bliver smeltet og lavet til nyt metal.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et stykke alufolie": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et stykke alufolie",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal alufolien hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal alufolien hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Alufolien skal i metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Alufolien skal i metal.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Alufolien skal i metal. Det bliver smeltet og lavet til nyt metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Alufolien skal i metal. Det bliver smeltet og lavet til nyt metal.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En kapsel": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En kapsel",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal kapslen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal kapslen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kapslen skal i metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kapslen skal i metal.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kapslen skal i metal. Det bliver smeltet og lavet til nyt metal.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kapslen skal i metal. Det bliver smeltet og lavet til nyt metal.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En ble": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En ble",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal bleen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal bleen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bleen skal i restaffald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bleen skal i restaffald.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bleen skal i restaffald. Det kan ikke bruges igen, så det bliver brændt og giver varme.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bleen skal i restaffald. Det kan ikke bruges igen, så det bliver brændt og giver varme.",
+      "group": "natur",
+      "updatedAt": 1798064625506
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En støvsugerpose": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En støvsugerpose",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal støvsugerposen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal støvsugerposen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Støvsugerposen skal i restaffald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Støvsugerposen skal i restaffald.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Støvsugerposen skal i restaffald. Det kan ikke bruges igen, så det bliver brændt og giver varme.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Støvsugerposen skal i restaffald. Det kan ikke bruges igen, så det bliver brændt og giver varme.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et beskidt stykke køkkenrulle": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et beskidt stykke køkkenrulle",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal køkkenrullen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal køkkenrullen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Køkkenrullen skal i restaffald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Køkkenrullen skal i restaffald.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Køkkenrullen skal i restaffald. Det kan ikke bruges igen, så det bliver brændt og giver varme.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Køkkenrullen skal i restaffald. Det kan ikke bruges igen, så det bliver brændt og giver varme.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et plaster": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et plaster",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal plastret hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal plastret hen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Plastret skal i restaffald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plastret skal i restaffald.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Plastret skal i restaffald. Det kan ikke bruges igen, så det bliver brændt og giver varme.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plastret skal i restaffald. Det kan ikke bruges igen, så det bliver brændt og giver varme.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En malerbøtte": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En malerbøtte",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal malerbøtten hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal malerbøtten hen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Malerbøtten skal i farligt affald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Malerbøtten skal i farligt affald.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Malerbøtten skal i farligt affald. Det er farligt for naturen, så det skal afleveres for sig selv.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Malerbøtten skal i farligt affald. Det er farligt for naturen, så det skal afleveres for sig selv.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En spraydåse": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En spraydåse",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal spraydåsen hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal spraydåsen hen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Spraydåsen skal i farligt affald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Spraydåsen skal i farligt affald.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Spraydåsen skal i farligt affald. Det er farligt for naturen, så det skal afleveres for sig selv.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Spraydåsen skal i farligt affald. Det er farligt for naturen, så det skal afleveres for sig selv.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En neglelak": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En neglelak",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor skal neglelakken hen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor skal neglelakken hen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Neglelakken skal i farligt affald.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Neglelakken skal i farligt affald.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Neglelakken skal i farligt affald. Det er farligt for naturen, så det skal afleveres for sig selv.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Neglelakken skal i farligt affald. Det er farligt for naturen, så det skal afleveres for sig selv.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Foråret": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Foråret",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sommeren": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sommeren",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Efteråret": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Efteråret",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vinteren": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vinteren",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En påskelilje": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En påskelilje",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører påskeliljen til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører påskeliljen til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Påskeliljen hører til om foråret. Den blomstrer, når det bliver lunt efter vinteren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Påskeliljen hører til om foråret. Den blomstrer, når det bliver lunt efter vinteren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Påskeliljen hører til om foråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Påskeliljen hører til om foråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En fugleunge i reden": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En fugleunge i reden",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører fugleungen til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører fugleungen til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Fugleungen hører til om foråret. Fuglene bygger rede og får unger, når det bliver lunt.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fugleungen hører til om foråret. Fuglene bygger rede og får unger, når det bliver lunt.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Fugleungen hører til om foråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fugleungen hører til om foråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et lam": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et lam",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører lammet til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører lammet til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Lammet hører til om foråret. Det bliver født, når græsset begynder at gro.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Lammet hører til om foråret. Det bliver født, når græsset begynder at gro.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Lammet hører til om foråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Lammet hører til om foråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Knopper på en gren": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Knopper på en gren",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører knopperne til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører knopperne til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Knopperne hører til om foråret. Træerne får nye blade, når det bliver lunt.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Knopperne hører til om foråret. Træerne får nye blade, når det bliver lunt.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Knopperne hører til om foråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Knopperne hører til om foråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En vintergæk": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En vintergæk",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører vintergækken til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører vintergækken til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vintergækken hører til om foråret. Den er en af de første blomster efter vinteren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vintergækken hører til om foråret. Den er en af de første blomster efter vinteren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vintergækken hører til om foråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vintergækken hører til om foråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En stær med et strå": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En stær med et strå",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører stæren til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører stæren til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Stæren hører til om foråret. Den kommer hjem fra syd og bygger rede.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Stæren hører til om foråret. Den kommer hjem fra syd og bygger rede.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Stæren hører til om foråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Stæren hører til om foråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En is": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En is",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører isen til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører isen til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Isen hører til om sommeren. Den køler, når solen varmer.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Isen hører til om sommeren. Den køler, når solen varmer.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Isen hører til om sommeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Isen hører til om sommeren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et sandslot": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et sandslot",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører sandslottet til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører sandslottet til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sandslottet hører til om sommeren. Vi leger på stranden, når det er varmt.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sandslottet hører til om sommeren. Vi leger på stranden, når det er varmt.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sandslottet hører til om sommeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sandslottet hører til om sommeren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Jordbær": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Jordbær",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører jordbærrene til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører jordbærrene til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Jordbærrene hører til om sommeren. De bliver røde og modne, når solen varmer.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Jordbærrene hører til om sommeren. De bliver røde og modne, når solen varmer.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Jordbærrene hører til om sommeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Jordbærrene hører til om sommeren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En badebold": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En badebold",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører badebolden til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører badebolden til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Badebolden hører til om sommeren. Vi bader og leger i vandet, når det er varmt.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden hører til om sommeren. Vi bader og leger i vandet, når det er varmt.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Badebolden hører til om sommeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden hører til om sommeren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Solcreme": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Solcreme",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører solcremen til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører solcremen til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Solcremen hører til om sommeren. Den passer på huden, når solen skinner længe.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Solcremen hører til om sommeren. Den passer på huden, når solen skinner længe.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Solcremen hører til om sommeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Solcremen hører til om sommeren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et sankthansbål": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et sankthansbål",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører sankthansbålet til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører sankthansbålet til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sankthansbålet hører til om sommeren. Vi tænder det på årets lyseste aften.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sankthansbålet hører til om sommeren. Vi tænder det på årets lyseste aften.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sankthansbålet hører til om sommeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sankthansbålet hører til om sommeren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En mark med korn": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En mark med korn",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører kornmarken til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører kornmarken til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kornmarken hører til om sommeren. Kornet vokser sig højt i solen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kornmarken hører til om sommeren. Kornet vokser sig højt i solen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kornmarken hører til om sommeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kornmarken hører til om sommeren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kastanjer": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kastanjer",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører kastanjerne til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører kastanjerne til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kastanjerne hører til om efteråret. De falder ned fra træet, når de er modne.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kastanjerne hører til om efteråret. De falder ned fra træet, når de er modne.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kastanjerne hører til om efteråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kastanjerne hører til om efteråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En svamp": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En svamp",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører svampen til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører svampen til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Svampen hører til om efteråret. Den skyder op i den våde skovbund.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Svampen hører til om efteråret. Den skyder op i den våde skovbund.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Svampen hører til om efteråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Svampen hører til om efteråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et græskar": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et græskar",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører græskarret til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører græskarret til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Græskarret hører til om efteråret. Det er modent og bliver høstet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret hører til om efteråret. Det er modent og bliver høstet.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Græskarret hører til om efteråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Græskarret hører til om efteråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En drage": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En drage",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører dragen til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører dragen til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Dragen hører til om efteråret. Den flyver højt i den stærke blæst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Dragen hører til om efteråret. Den flyver højt i den stærke blæst.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Dragen hører til om efteråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Dragen hører til om efteråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Faldne blade": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Faldne blade",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører de faldne blade til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører de faldne blade til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|De faldne blade hører til om efteråret. Træerne taber deres blade, når det bliver koldere.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "De faldne blade hører til om efteråret. Træerne taber deres blade, når det bliver koldere.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|De faldne blade hører til om efteråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "De faldne blade hører til om efteråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Gæs på vej mod syd": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Gæs på vej mod syd",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører gæssene til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører gæssene til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Gæssene hører til om efteråret. De flyver mod varmere lande før vinteren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Gæssene hører til om efteråret. De flyver mod varmere lande før vinteren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Gæssene hører til om efteråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Gæssene hører til om efteråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Halmballer": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Halmballer",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører halmballerne til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører halmballerne til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Halmballerne hører til om efteråret. Landmanden høster kornet og samler halmen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Halmballerne hører til om efteråret. Landmanden høster kornet og samler halmen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Halmballerne hører til om efteråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Halmballerne hører til om efteråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En snemand": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En snemand",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører snemanden til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører snemanden til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Snemanden hører til om vinteren. Der skal sne til, og sne falder, når det er koldt.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Snemanden hører til om vinteren. Der skal sne til, og sne falder, når det er koldt.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Snemanden hører til om vinteren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Snemanden hører til om vinteren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En sneskovl": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En sneskovl",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører sneskovlen til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører sneskovlen til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sneskovlen hører til om vinteren. Vi skovler sne væk, når det har sneet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sneskovlen hører til om vinteren. Vi skovler sne væk, når det har sneet.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sneskovlen hører til om vinteren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sneskovlen hører til om vinteren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vanter": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vanter",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører vanterne til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører vanterne til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vanterne hører til om vinteren. De holder fingrene varme, når det fryser.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vanterne hører til om vinteren. De holder fingrene varme, når det fryser.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vanterne hører til om vinteren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vanterne hører til om vinteren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En kælk": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En kælk",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører kælken til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører kælken til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kælken hører til om vinteren. Vi kælker ned ad bakken i sneen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kælken hører til om vinteren. Vi kælker ned ad bakken i sneen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kælken hører til om vinteren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kælken hører til om vinteren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Istapper": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Istapper",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører istapperne til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører istapperne til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Istapperne hører til om vinteren. Vandet fryser til is, når det er koldt.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Istapperne hører til om vinteren. Vandet fryser til is, når det er koldt.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Istapperne hører til om vinteren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Istapperne hører til om vinteren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et fuglebræt": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et fuglebræt",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører fuglebrættet til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører fuglebrættet til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Fuglebrættet hører til om vinteren. Fuglene får mad, når jorden er frossen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fuglebrættet hører til om vinteren. Fuglene får mad, når jorden er frossen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Fuglebrættet hører til om vinteren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fuglebrættet hører til om vinteren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et frossent vandhul": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et frossent vandhul",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører vandhullet til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører vandhullet til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandhullet hører til om vinteren. Vandet fryser til is i kulden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandhullet hører til om vinteren. Vandet fryser til is i kulden.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Vandhullet hører til om vinteren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vandhullet hører til om vinteren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En sommerfugl": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En sommerfugl",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår hører sommerfuglen til?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår hører sommerfuglen til?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sommerfuglen hører til om foråret og om sommeren. Den flyver mellem blomsterne, når det er lunt.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sommerfuglen hører til om foråret og om sommeren. Den flyver mellem blomsterne, når det er lunt.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sommerfuglen hører til om foråret.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sommerfuglen hører til om foråret.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sommerfuglen hører til om sommeren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sommerfuglen hører til om sommeren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Frøæg": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Frøæg",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer frøæggene?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer frøæggene?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En haletudse": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En haletudse",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer haletudsen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer haletudsen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En haletudse med ben": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En haletudse med ben",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer haletudsen med ben?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer haletudsen med ben?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En frø": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En frø",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer frøen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer frøen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sommerfugleæg": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sommerfugleæg",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer sommerfugleæggene?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer sommerfugleæggene?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En larve": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En larve",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer larven?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer larven?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En puppe": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En puppe",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer puppen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer puppen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer sommerfuglen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer sommerfuglen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et æg": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et æg",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer ægget?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer ægget?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En kylling": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En kylling",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer kyllingen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer kyllingen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En høne": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En høne",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer hønen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer hønen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et solsikkefrø": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et solsikkefrø",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer solsikkefrøet?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer solsikkefrøet?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En spire": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En spire",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer spiren?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer spiren?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En knop": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En knop",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer knoppen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer knoppen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En solsikke": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En solsikke",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer solsikken?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer solsikken?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Mariehøneæg": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mariehøneæg",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer mariehøneæggene?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer mariehøneæggene?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En mariehønelarve": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En mariehønelarve",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer mariehønelarven?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer mariehønelarven?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En mariehønepuppe": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En mariehønepuppe",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer mariehønepuppen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer mariehønepuppen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En mariehøne": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En mariehøne",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvornår kommer mariehønen?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvornår kommer mariehønen?",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Først er der frøæg.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Først er der frøæg.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Haletudsen kommer efter frøæggene og før frøen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Haletudsen kommer efter frøæggene og før frøen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Frøen kommer efter haletudsen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Frøen kommer efter haletudsen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Haletudsen kommer efter frøæggene og før haletudsen med ben.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Haletudsen kommer efter frøæggene og før haletudsen med ben.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Haletudsen med ben kommer efter haletudsen og før frøen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Haletudsen med ben kommer efter haletudsen og før frøen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Frøen kommer efter haletudsen med ben.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Frøen kommer efter haletudsen med ben.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Frøen lægger nye æg, og så begynder det forfra.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Frøen lægger nye æg, og så begynder det forfra.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Først er der sommerfugleæg.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Først er der sommerfugleæg.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Larven kommer efter sommerfugleæggene og før puppen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Larven kommer efter sommerfugleæggene og før puppen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Puppen kommer efter larven og før sommerfuglen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Puppen kommer efter larven og før sommerfuglen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sommerfuglen kommer efter puppen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sommerfuglen kommer efter puppen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sommerfuglen lægger nye æg, og så begynder det forfra.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sommerfuglen lægger nye æg, og så begynder det forfra.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Først er der et æg.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Først er der et æg.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kyllingen kommer efter ægget og før hønen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kyllingen kommer efter ægget og før hønen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hønen kommer efter kyllingen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hønen kommer efter kyllingen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hønen lægger nye æg, og så begynder det forfra.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hønen lægger nye æg, og så begynder det forfra.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Først er der et solsikkefrø.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Først er der et solsikkefrø.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Spiren kommer efter solsikkefrøet og før solsikken.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Spiren kommer efter solsikkefrøet og før solsikken.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Solsikken kommer efter spiren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Solsikken kommer efter spiren.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Spiren kommer efter solsikkefrøet og før knoppen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Spiren kommer efter solsikkefrøet og før knoppen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Knoppen kommer efter spiren og før solsikken.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Knoppen kommer efter spiren og før solsikken.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Solsikken kommer efter knoppen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Solsikken kommer efter knoppen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Solsikken laver nye solsikkefrø, og så begynder det forfra.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Solsikken laver nye solsikkefrø, og så begynder det forfra.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Først er der mariehøneæg.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Først er der mariehøneæg.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Mariehønelarven kommer efter mariehøneæggene og før mariehønepuppen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mariehønelarven kommer efter mariehøneæggene og før mariehønepuppen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Mariehønepuppen kommer efter mariehønelarven og før mariehønen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mariehønepuppen kommer efter mariehønelarven og før mariehønen.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Mariehønen lægger nye æg, og så begynder det forfra.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mariehønen lægger nye æg, og så begynder det forfra.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En kork": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En kork",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Korken flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Korken flyder.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En træklods": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En træklods",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Træklodsen flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Træklodsen flyder.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En fjer": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En fjer",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Fjeren flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Fjeren flyder.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et blad": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et blad",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Bladet flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Bladet flyder.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Badebolden flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badebolden flyder.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et æble": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et æble",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Æblet flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Æblet flyder.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En isterning": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En isterning",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Isterningen flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Isterningen flyder.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En plastbøtte med låg": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En plastbøtte med låg",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Plastbøtten flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Plastbøtten flyder.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En badeand": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En badeand",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Badeanden flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Badeanden flyder.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En sten": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En sten",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Stenen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Stenen synker.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En mønt": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En mønt",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Mønten synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Mønten synker.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En nøgle": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En nøgle",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Nøglen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nøglen synker.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En ske": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En ske",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Skeen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skeen synker.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Et søm": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et søm",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Sømmet synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Sømmet synker.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En glaskugle": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En glaskugle",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Glaskuglen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Glaskuglen synker.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En skrue": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En skrue",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Skruen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Skruen synker.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En stor træstamme": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En stor træstamme",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Træstammen flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Træstammen flyder.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En appelsin": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En appelsin",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Appelsinen flyder.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Appelsinen flyder.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Ægget synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Ægget synker.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|En kartoffel": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "En kartoffel",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Kartoflen synker.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kartoflen synker.",
+      "group": "natur",
+      "updatedAt": 1798064625507
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.",
+      "group": "natur",
+      "updatedAt": 1798064838946
     }
   }
 }

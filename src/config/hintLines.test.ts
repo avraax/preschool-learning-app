@@ -5,6 +5,7 @@
 // round trip paid at the one moment the child is already stuck. The table is read from the module the
 // games read, never re-declared here (`adultSettingsIa`'s lesson: a hardcoded duplicate lets the guard
 // pass against a value nothing renders).
+import { NATUR_RATE } from './natur/naturPhrases.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync } from 'node:fs'
@@ -40,10 +41,12 @@ const sectionFiles = (): string[] =>
 test('EVERY hint line is already prebaked — a hint never reaches live Azure', () => {
   // THE assertion of W3. Built from the same `TTS_CONFIG` the prebake script keys on (see
   // `shared-tts-key.js`), so a voice/rate change fails here instead of silently un-baking every hint.
-  const keyFor = (text: string, voice: 'da' | 'en'): string => {
+  // The Natur games speak at their section's own rate (the shared loop), so their hints are keyed at it.
+  const keyFor = (text: string, voice: 'da' | 'en', gameId: string): string => {
+    const rate = gameId.startsWith('natur.') ? NATUR_RATE : TTS_CONFIG.speakingRate
     const v = voice === 'en' ? TTS_CONFIG.voices.english : TTS_CONFIG.voices.primary
     const lex = voice === 'en' ? 0 : 1
-    return `azure|${v.name}|${v.lang}|r${TTS_CONFIG.speakingRate}|lex${lex}|${text}`
+    return `azure|${v.name}|${v.lang}|r${rate}|lex${lex}|${text}`
   }
 
   let checked = 0
@@ -59,7 +62,7 @@ test('EVERY hint line is already prebaked — a hint never reaches live Azure', 
     for (const line of lines) {
       assert.ok(line.length > 0, `${gameId} would speak an empty line`)
       assert.ok(
-        PREBAKED_TTS[keyFor(line, spec.voice)],
+        PREBAKED_TTS[keyFor(line, spec.voice, gameId)],
         `${gameId}'s hint line is NOT prebaked: ${JSON.stringify(line)} (${spec.voice})`,
       )
       checked++
