@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Trash2 } from 'lucide-react'
+import { Camera, Check, Trash2 } from 'lucide-react'
 import { Box, ButtonBase } from '@mui/material'
 import {
   ALREADY_LINE, APART_LINE, CUBE_PARTS, FILL_LINE, NINE_LINE, ODD_LINE, holdLine,
@@ -25,20 +25,24 @@ export interface CubeFillProps {
   start: Painted
   /** Stickers the scan was unsure of. */
   unsure?: ReadonlySet<number>
+  /** The side to begin at. */
+  from?: Face
   audio: CubeAudio
+  /** The cube came from the camera: a side can be shown again instead of tapped. */
+  onShowSide?: (side: Face, painted: Painted) => void
   /** Said first. */
   intro?: string
   onRead: (reading: Extract<Reading, { ok: true }>) => void
 }
 
-const CubeFill: React.FC<CubeFillProps> = ({ start, unsure, audio, intro, onRead }) => {
+const CubeFill: React.FC<CubeFillProps> = ({ start, unsure, from, audio, intro, onShowSide, onRead }) => {
   const onTouch = audio.updateUserInteraction
   const stage = useRef<CubeStageHandle>(null)
   const [painted, setPainted] = useState<Painted>(start)
   const [marks, setMarks] = useState<ReadonlySet<number>>(unsure ?? new Set())
   const [color, setColor] = useState<Face>('U')
   const firstMarked = SIDE_ORDER.find((s) => [...(unsure ?? [])].some((i) => sideOf(i) === s))
-  const [side, setSide] = useState<Face>(firstMarked ?? nextOpenSide(start, 'U') ?? 'U')
+  const [side, setSide] = useState<Face>(from ?? firstMarked ?? nextOpenSide(start, 'U') ?? 'U')
   const now = useRef(painted)
   const { say, sayAll, later } = useCubeLines(audio)
 
@@ -104,6 +108,7 @@ const CubeFill: React.FC<CubeFillProps> = ({ start, unsure, audio, intro, onRead
         <>
           <Palette painted={painted} color={color} onPick={(c) => { onTouch(); sfx.play('tap'); setColor(c) }} />
           <CubeButton dataId="ready" label="Klar" icon={<Check size={24} />} onPress={ready} disabled={!full} strong={full} />
+          {onShowSide && <CubeButton dataId="show-side" label="Vis igen" icon={<Camera size={24} />} onPress={() => { onTouch(); sfx.play('tap'); onShowSide(side, painted) }} />}
           <CubeButton dataId="wipe" label="Forfra" icon={<Trash2 size={24} />} onPress={wipe} disabled={painted === BLANK} />
         </>
       }

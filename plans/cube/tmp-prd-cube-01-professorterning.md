@@ -1,6 +1,7 @@
 # PRD — Professorterning 01: learn the cube, free cube, and "my own cube" with the camera
 
-Status: authored 2026-12-26. **NOT implemented.** Owner decision session.
+Status: authored 2026-12-26, **implemented W0–W7 the same day** (see `.claude/rules/games-cube.md`). Owes the
+owner's iPad check (§7 rung 3). Owner decision session.
 
 **Reverses, by name:** the "no camera" claim (`legalContent.ts` "Appen bruger ikke mikrofon eller kamera",
 its EN twin, `docs/app-store/listing.md`, and the guards in `capacitorConfig.test.ts` and

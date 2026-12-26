@@ -15,6 +15,11 @@ routine automated Kids Category questionnaire, not a rejection.
 > That paragraph is ~780 characters; the field cap is 4000 for the whole reply, so measure the total
 > again before sending (the command is below). Answers 2-4 are unchanged.
 
+> **STALE FROM THE FIRST RELEASE WITH PROFESSORTERNING (2026-12-26).** The answers below say the app asks
+> for no device permission and uses no camera. It now asks for the camera in one game, after a parental
+> gate, to read the colours of a puzzle cube. The picture is processed on the device and never saved or
+> sent; no microphone. Say that instead.
+
 **THE FIELD IS CAPPED AT 4000 CHARACTERS.** App Store Connect's "Reply to App Review" box counts
 characters and refuses to submit over the cap (it shows the overage as a negative number). The first
 draft of this answer was ~7800 and could not be sent. **The block below is 3990 characters — measure

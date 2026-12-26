@@ -79,16 +79,18 @@ export function assembleAnyLayout(sides: readonly SideColors[]): { cubes: CubeSt
 
 // ── Asking for one side again ───────────────────────────────────────────────────────────────────────
 
-/** A side as the camera sees it when `up` points up. */
-export function sideWithUp(cube: CubeState, side: Face, up: Face): Face[] {
+/** The nine places of a side, in the order the camera reads them when `up` points up. */
+export function placesWithUp(side: Face, up: Face): number[] {
   const n = NORMAL[side], u = NORMAL[up]
   const right = NORMAL[heldFaces({ up, front: side }).R]
   return Array.from({ length: 9 }, (_, i) => {
     const x = (i % 3) - 1, y = 1 - Math.floor(i / 3)
     const pos = [0, 1, 2].map((d) => n[d] + right[d] * x + u[d] * y) as unknown as Vec
-    return cube[FACELETS.find((f) => f.face === side && f.pos.every((v, d) => v === pos[d]))!.index] as Face
+    return FACELETS.find((f) => f.face === side && f.pos.every((v, d) => v === pos[d]))!.index
   })
 }
+/** A side as the camera sees it when `up` points up. */
+export const sideWithUp = (cube: CubeState, side: Face, up: Face): Face[] => placesWithUp(side, up).map((i) => cube[i] as Face)
 
 /** Which way up each side is asked for: white, and green for the white and the yellow side. */
 export const upFor = (side: Face): Face => (side === 'U' || side === 'D' ? 'F' : 'U')

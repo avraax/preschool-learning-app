@@ -190,11 +190,11 @@ the paste landed** — the API round-trip is in `.claude/rules/ios-shell.md`. Re
 verified byte-identical on read-back, all four sections present.
 
 ```
-Børnelæring er en rolig, dansk læringsapp til børn i førskolealderen og i 0. og 1. klasse. Fire døre, 25 spil og en tydelig dansk stemme, der læser alt højt — så barnet kan spille selv, også før det kan læse.
+Børnelæring er en rolig, dansk læringsapp til børn i førskolealderen og i 0. og 1. klasse. Fire døre, 26 spil og en tydelig dansk stemme, der læser alt højt — så barnet kan spille selv, også før det kan læse.
 
 FIRE DØRE
 • Bogstaver og Ord — find bogstaver, hør deres lyd, stav og læs korte ord
-• Tal — tæl, sammenlign, læg sammen og træk fra, og find det tal, der mangler
+• Tal — tæl, sammenlign, læg sammen og træk fra, find det tal, der mangler, og lær at løse en professorterning
 • Engelsk — de første engelske ord, læst op af en engelsk stemme
 • Farver og Krea — kend farverne og bland dem, tegn frit eller trin for trin, farvelæg, lav perleplader og byg med klodser
 
@@ -210,7 +210,7 @@ LAVET TIL BØRN
 • Tegninger og perleplader deles aldrig med andre
 
 FOR DE VOKSNE
-Under "Indstillinger" kan du vælge sværhedsgrad, oprette flere børneprofiler og læse hvad appen sender hvorhen. Området er beskyttet af en opgave, et barn ikke kan løse. Appen bruger hverken mikrofon eller kamera. Synkronisering mellem enheder kræver en konto.
+Under "Indstillinger" kan du vælge sværhedsgrad, oprette flere børneprofiler og læse hvad appen sender hvorhen. Området er beskyttet af en opgave, et barn ikke kan løse. Appen bruger ikke mikrofon. Kameraet bruges kun i Professorterning, hvor det læser farverne på barnets egen terning. En voksen skal sige ja først, og billedet bliver aldrig gemt eller sendt. Synkronisering mellem enheder kræver en konto.
 
 Appen er skrevet til en 5-årig dreng af hans far. Den passer til børn fra omkring 5 år, gennem børnehaveklassen og ind i 1. klasse.
 ```
@@ -651,11 +651,11 @@ Apple School Manager volume purchase, i.e. a school or municipality. Keep it out
 ### 1.5 Description — English (en-US locale, and useful context for the reviewer)
 
 ```
-Børnelæring is a calm Danish learning app for children in preschool and the first two years of Danish primary school (børnehaveklasse and 1. klasse). Four doors, 25 games, and a clear Danish voice that reads everything aloud — so a child can play alone, even before learning to read.
+Børnelæring is a calm Danish learning app for children in preschool and the first two years of Danish primary school (børnehaveklasse and 1. klasse). Four doors, 26 games, and a clear Danish voice that reads everything aloud — so a child can play alone, even before learning to read.
 
 FOUR DOORS
 • Letters and words — find letters, hear their sounds, spell and read short words
-• Numbers — count, compare, add and subtract, and find the missing number
+• Numbers — count, compare, add and subtract, find the missing number, and learn to solve a puzzle cube
 • English — first English words, read by an English voice
 • Colours and Krea — learn colours and mix them, draw freely or step by step, colour in, make bead pictures and build with blocks
 
@@ -673,7 +673,9 @@ MADE FOR CHILDREN
 
 FOR GROWN-UPS
 In the grown-ups' area you can set the difficulty, add child profiles and read what the app sends where.
-The area is protected by a task a child cannot solve. The app uses neither microphone nor camera.
+The area is protected by a task a child cannot solve. The app uses no microphone. The
+camera is used only in Professorterning, to read the colours of the child's own puzzle cube. An adult has
+to say yes first, and the picture is never saved or sent.
 Cross-device sync needs an account.
 
 Written for a five-year-old boy by his father. Suited to children from around five, through the Danish børnehaveklasse and into 1. klasse.

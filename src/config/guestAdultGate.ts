@@ -24,6 +24,7 @@
 //
 // PURE + Node-importable: no React, no DOM, no `Math.random` at module scope.
 
+import { CAMERA_CONSENT } from './cube/cameraConsent.ts'
 import { FEEDBACK_ENTRY_LABEL } from './feedbackForm.ts'
 
 export interface GuestChallenge {
@@ -63,10 +64,11 @@ export function isGuestAnswerCorrect(typed: string, challenge: GuestChallenge): 
 
 /**
  * The gate's title, which is also its ACCESSIBLE NAME. "Indstillinger" for every reason but Send in the
- * feedback form (Feedback Door PRD-01 §2.10: the gate names the action) — and "Indstillinger" MUST stay
+ * feedback form and the camera (Feedback Door PRD-01 §2.10: the gate names the action) — and "Indstillinger" MUST stay
  * the default: `[aria-label="Indstillinger"]` is how the screenshot harness recognises this gate in front
  * of the settings area. `guestAdultGate.test.ts` holds both halves.
  */
 export function guestGateTitle(reason: string | undefined): string {
+  if (reason === 'camera') return CAMERA_CONSENT.title
   return reason === 'sendFeedback' ? FEEDBACK_ENTRY_LABEL : 'Indstillinger'
 }

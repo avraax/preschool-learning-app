@@ -20,9 +20,9 @@ alongside this file.
 - **There is no speech-input game.** Ordleg had a third game, "Sig et Ord", which recorded the child
   and sent the audio to a speech recogniser; it was removed in full on 2026-09-18 — game, `/api/stt`,
   the mic consent switch, the iOS purpose string and every privacy disclosure that described it. **The
-  app now uses no microphone at all**, and `capacitorConfig.test.ts` fails if a purpose string or a
-  `getUserMedia` call comes back. Do not reintroduce one without reopening `src/config/legalContent.ts`,
-  which states plainly to parents that neither mic nor camera is used.
+  app now uses no microphone at all**, and `capacitorConfig.test.ts` fails if its purpose string
+  comes back. Do not reintroduce one without reopening `src/config/legalContent.ts`, which states plainly
+  to parents that no microphone is used.
 - **Game Depth PRD-01:** Stav Ordet Let is ONE missing letter (`makeMissingLetterTask`) over the 2–3
   pool; given letters print without a tile. Læs Ordet Let asks the `easy` tier. Never add a word whose
   picture is a whole child (arm/fod/ben) or a second cup (kop beside te).

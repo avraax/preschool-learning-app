@@ -9,8 +9,7 @@ import { boxSoftShadow } from '../../../theme/depth'
 import CubeThumb from './CubeThumb'
 import { SOLVED, turnAll, type CubeState } from './cubeModel'
 
-// The choice screen (cube PRD §1): picture cards, nothing locked. A part appears here when it ships —
-// its route exists before its card does.
+// The choice screen (cube PRD §1): three picture cards, nothing locked.
 
 /** The pictures ARE the parts: one turn from done, all mixed up. */
 const PICTURE: Record<CubePart, CubeState> = {
@@ -18,7 +17,7 @@ const PICTURE: Record<CubePart, CubeState> = {
   fri: turnAll(SOLVED, ['R', "U'", 'F', 'L2', 'D', 'B', "R'", 'U2', 'F', 'L']),
   egen: SOLVED,
 }
-const SHOWN_PARTS: readonly CubePart[] = ['laer', 'fri']
+const SHOWN_PARTS: readonly CubePart[] = ['laer', 'fri', 'egen']
 
 const ProfessorterningGame: React.FC = () => {
   const audio = useSimplifiedAudioHook({ componentId: 'ProfessorterningGame', autoInitialize: false })

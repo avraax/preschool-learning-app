@@ -89,13 +89,16 @@ const TURNED = [[0, 1, 2, 3, 4, 5, 6, 7, 8], [6, 3, 0, 7, 4, 1, 8, 5, 2], [8, 7,
 /** A side's nine stickers after the picture is turned `quarters` clockwise. */
 export const turnSide = <T,>(side: readonly T[], quarters: number): T[] => TURNED[((quarters % 4) + 4) % 4].map((i) => side[i])
 
+/** The mean colour change between two samples held the same way. */
+export const howUnlike = (a: SideSample, b: SideSample): number => a.reduce((s, l, i) => s + apart(labOf(l), labOf(b[i])), 0) / a.length
+
 /** The same side shown again, any way up? Then it replaces the first one, never counts as a new one. */
 export const isSameSide = (a: SideSample, b: SideSample): boolean =>
-  [0, 1, 2, 3].some((q) => turnSide(b, q).reduce((s, l, i) => s + apart(labOf(a[i]), labOf(l)), 0) / 9 < 7)
+  [0, 1, 2, 3].some((q) => howUnlike(a, turnSide(b, q)) < 7)
 
 // ── All six together ────────────────────────────────────────────────────────────────────────────────
 
-const NOMINAL = Object.fromEntries(FACES.map((c) => {
+export const NOMINAL = Object.fromEntries(FACES.map((c) => {
   const hex = CUBE_COLORS[c].hex
   return [c, [1, 3, 5].map((i) => LINEAR[parseInt(hex.slice(i, i + 2), 16)]) as unknown as Light]
 })) as Record<Face, Light>

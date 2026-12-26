@@ -1,31 +1,44 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ArrowRight, RotateCw, ScanSearch, Sparkles, Undo2 } from 'lucide-react'
-import { Box, Typography } from '@mui/material'
+import { ArrowRight, Camera, Hand, RotateCw, ScanSearch, Sparkles, Undo2 } from 'lucide-react'
+import { Box, ButtonBase, Typography } from '@mui/material'
 import { useCelebration } from '../../common/CelebrationEffect'
 import { MathRepeatButton } from '../../common/RepeatButton'
 import type { GuideReaction } from '../../common/ThemeMascot'
-import { CUBE_PARTS, LESSON_WORDS, OWN_SOLVED_LINE, holdLine, type LessonWords } from '../../../config/cube/cubePhrases'
+import {
+  CUBE_PARTS, LESSON_WORDS, LOST_LINE, OWN_SOLVED_LINE, TAP_NEXT_LINE, TURN_BACK_LINE, WATCHING_LINE, WRONG_WAY_LINE, holdLine, showLine, type LessonWords,
+} from '../../../config/cube/cubePhrases'
 import type { Face } from '../../../config/cube/cubeColors'
 import { getCategoryTheme } from '../../../config/categoryThemes'
 import { useTaskRun } from '../../../hooks/useTaskRun'
-import { cubeSession } from '../../../services/cubeSession'
+import { cameraAllowed, cubeSession, type OwnMode } from '../../../services/cubeSession'
 import { mascotBus } from '../../../services/mascotBus'
 import { sfx } from '../../../services/sfxClient'
+import CameraConsent from './CameraConsent'
 import { cueFor, sideLine } from './coachLines'
+import CubeCameraView from './CubeCameraView'
 import { CubeButton, CubeScreen } from './CubeScreen'
 import CubeStage, { type CubeStageHandle } from './CubeStage'
-import { invertTurn, isSolved, makeTurn, turnFace, turnQuarters, type CubeState, type Turn } from './cubeModel'
+import { invertTurn, isSolved, makeTurn, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from './cubeModel'
+import { viewShowing } from './cubeView'
 import { stageLesson } from './lessons'
 import { cubeAt, learnRun, saveOf, type OwnRun } from './ownCube'
-import type { CubeAudio } from './useCubeLines'
-import { useCubeLines } from './useCubeLines'
+import { cameraPossible } from './scan/cubeCamera'
+import type { Light, Pixels } from './scan/facelets'
+import { TurnWatcher, sideToWatch } from './scan/watchTurn'
+import { useCameraGate } from './useCameraGate'
+import { useCubeLines, type CubeAudio } from './useCubeLines'
 
 // The real cube's way home, one turn at a time (cube PRD §4.3). Knap: the arrow shows the turn, the child
 // makes it on the cube in their hands and taps Næste (or the arrow). The app cannot see a mistake, so the
 // cube on screen always shows how the real one SHOULD look, Tilbage takes the last turn back, and
 // "Tjek den" starts again from however it really is.
+//
+// Kamera: the app watches the side facing away and does Næste by itself; the buttons stay, because the
+// camera cannot see everything. A wrong turn is shown on screen with the way back.
 
 const TURN_MS = 420
+/** Kamera: no turn seen for this long. */
+const QUIET_MS = 15000
 /** One finished solve, or one finished stage, is about as many turns as a round elsewhere. */
 const TASKS_IN_ROUND = 1
 
@@ -33,6 +46,8 @@ export interface CubeOwnRunProps {
   run: OwnRun
   at: number
   audio: CubeAudio
+  /** The colours as the scan saw them, while this screen lives. */
+  palette?: Readonly<Record<Face, Light>>
   intro?: string
   /** Leave the run, with the cube as it is now. */
   onBack: (now: CubeState) => void
@@ -43,7 +58,7 @@ export interface CubeOwnRunProps {
   onSolve: (cube: CubeState) => void
 }
 
-const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, intro, onBack, onCheck, onNew, onSolve }) => {
+const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, palette, intro, onBack, onCheck, onNew, onSolve }) => {
   const stage = useRef<CubeStageHandle>(null)
   const { sayAll, say, stop } = useCubeLines(audio)
   const task = useTaskRun({ tasksInRound: TASKS_IN_ROUND, gameId: 'math.cube' })
@@ -54,19 +69,33 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, in
   const [rest, setRest] = useState(false)
   const [reaction, setReaction] = useState<GuideReaction>(null)
   const [initial] = useState(() => cubeAt(first, from))
+  /** Kamera: a wrong turn the camera saw, still to be undone. */
+  const [detour, setDetour] = useState<Turn | null>(null)
+  const gate = useCameraGate()
+  const [mode, setMode] = useState<OwnMode>(() => (cameraPossible() && cameraAllowed() ? cubeSession.mode() : 'knap'))
+  const watcher = useRef<{ key: string; w: TurnWatcher } | null>(null)
+  const quiet = useRef(0)
 
   const words: LessonWords | null = run.stage ? LESSON_WORDS[stageLesson(run.stage).id] : null
   const named = (f: Face): Face => run.layout[f]
   const step = run.plan[Math.min(at, run.plan.length - 1)]
+  const hint = detour ? invertTurn(detour) : step.turn
 
   /** What to do now: how to hold it when that is new, then the turn. */
-  const cue = (r: OwnRun, i: number, fresh: boolean, before: (string | undefined)[] = []) => {
+  const cue = (r: OwnRun, i: number, fresh: boolean, before: (string | undefined)[] = [], how: OwnMode = mode) => {
     const p = r.plan[i], last = fresh ? undefined : r.plan[i - 1]
     if (!p) return
+    quiet.current = 0
     const held = !last || last.hold.up !== p.hold.up || last.hold.front !== p.hold.front
     const turn = r.kind === 'solve' ? sideLine(p.turn, p, true, (f) => r.layout[f]) : cueFor(p, held ? undefined : last, true) ?? p.word
     stop()
-    sayAll([...before, held ? holdLine(r.layout[p.hold.up], r.layout[p.hold.front]) : undefined, turn])
+    sayAll([...before, held ? holdLine(r.layout[p.hold.up], r.layout[p.hold.front]) : undefined, turn, how === 'kamera' ? seeLine(r, i) : undefined])
+  }
+  /** Said when the camera cannot see this turn from behind. */
+  const seeLine = (r: OwnRun, i: number): string | undefined => {
+    const target = sideToWatch({ cube: cubeAt(r, i), turn: r.plan[i].turn, hold: r.plan[i].hold })
+    if (target?.back) return undefined
+    return target ? showLine(r.layout[target.side]) : TAP_NEXT_LINE
   }
 
   const begun = useRef(false)
@@ -106,10 +135,14 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, in
     })
   }
 
+  const goBackOn = () => {
+    show(invertTurn(detour!), () => { setDetour(null); setBusy(false); cue(run, at, true) })
+  }
   const next = () => {
     audio.updateUserInteraction()
     if (busy || rest || !run.plan[at]) return
     stop()
+    if (detour) { goBackOn(); return }
     show(run.plan[at].turn, () => {
       setAt(at + 1)
       if (at + 1 >= run.plan.length) { finish(); return }
@@ -120,8 +153,9 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, in
   }
   const back = () => {
     audio.updateUserInteraction()
-    if (busy || at === 0) return
+    if (busy || (at === 0 && !detour)) return
     stop()
+    if (detour) { goBackOn(); return }
     show(invertTurn(run.plan[at - 1].turn), () => {
       setBusy(false)
       setAt(at - 1)
@@ -132,7 +166,47 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, in
   const repeat = () => {
     audio.updateUserInteraction()
     stop()
-    say(sideLine(step.turn, step, true, named))
+    say(sideLine(hint, step, true, named))
+  }
+
+  // ----- Kamera ---------------------------------------------------------------------------------------
+  const onFrame = (px: Pixels, now: number): boolean => {
+    if (busy || rest) return false
+    const cube = detour ? turnCube(cubeAt(run, at), detour) : cubeAt(run, at)
+    const want = { cube, turn: hint, hold: step.hold, layout: run.layout }
+    const key = `${run.stage ?? ''}${at}${detour ?? ''}`
+    if (!watcher.current) watcher.current = { key, w: new TurnWatcher(want, palette) }
+    else if (watcher.current.key !== key) { watcher.current.key = key; watcher.current.w.next(want) }
+    const { w } = watcher.current
+    const e = w.feed(px, now)
+    if (e === 'done') { sfx.play('correct'); next() }
+    else if (e === 'lost' || (typeof e === 'object' && detour)) { quiet.current = now; stop(); say(LOST_LINE); w.next(want) }
+    else if (typeof e === 'object') {
+      const { wrong } = e
+      stop()
+      say(turnFace(wrong) === turnFace(hint) ? WRONG_WAY_LINE : TURN_BACK_LINE)
+      show(wrong, () => { setBusy(false); setDetour(wrong) })
+    } else {
+      // Never a silent wait: after a while the turn is said again, and how to show it.
+      quiet.current ||= now
+      if (now - quiet.current > QUIET_MS) { quiet.current = now; stop(); sayAll([sideLine(hint, step, true, named), seeLine(run, at) ?? WATCHING_LINE]) }
+    }
+    return w.seen
+  }
+  const switchTo = (to: OwnMode) => {
+    audio.updateUserInteraction()
+    if (to === mode) return
+    sfx.play('tap')
+    const go = () => {
+      watcher.current = null
+      quiet.current = 0
+      setMode(to)
+      cubeSession.setMode(to)
+      stop()
+      if (!rest && !busy) sayAll([to === 'kamera' ? WATCHING_LINE : undefined, sideLine(hint, step, true, named), to === 'kamera' && !detour ? seeLine(run, at) : undefined])
+    }
+    if (to === 'kamera') void gate.withCamera(go)
+    else go()
   }
   const goOn = () => {
     audio.updateUserInteraction()
@@ -156,7 +230,12 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, in
       onBack={() => { stop(); audio.cancelCurrentAudio(); if (over) onNew(); else onBack(cubeAt(run, at)) }}
       celebration={{ show: fx.showCelebration, intensity: fx.celebrationIntensity, duration: fx.celebrationDuration, onComplete: fx.stopCelebration }}
       guideReaction={reaction}
-      above={<StepCount at={Math.min(at + 1, run.plan.length)} of={run.plan.length} />}
+      above={
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <StepCount at={Math.min(at + 1, run.plan.length)} of={run.plan.length} />
+          {cameraPossible() && <ModeSwitch mode={mode} onPick={switchTo} />}
+        </Box>
+      }
       controls={
         rest ? (
           over ? <CubeButton dataId="new" label="En til" icon={<RotateCw size={24} />} onPress={leave(onNew)} strong /> : (
@@ -168,32 +247,65 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, in
         ) : (
           <>
             <CubeButton dataId="next" label="Næste" icon={<ArrowRight size={24} />} onPress={next} disabled={busy} strong />
-            <CubeButton dataId="back" label="Tilbage" icon={<Undo2 size={24} />} onPress={back} disabled={busy || at === 0} />
+            <CubeButton dataId="back" label="Tilbage" icon={<Undo2 size={24} />} onPress={back} disabled={busy || (at === 0 && !detour)} />
             <Box data-cube-control="repeat" sx={{ display: 'flex', justifyContent: 'center', '& button': { whiteSpace: 'nowrap' } }}><MathRepeatButton onClick={repeat} disabled={busy} /></Box>
             <CubeButton dataId="check" label="Tjek den" icon={<ScanSearch size={24} />} onPress={leave(() => onCheck(cubeAt(run, at)))} disabled={busy} />
           </>
         )
       }
     >
-      <CubeStage
-        ref={stage}
-        initial={initial}
-        layout={run.layout}
-        hold={step.hold}
-        view={step.view}
-        hint={busy || rest ? null : step.turn}
-        enabled={false}
-        onHintTap={next}
-        onTouch={audio.updateUserInteraction}
-      />
+      <Box sx={{ position: 'absolute', inset: 0, containerType: 'size', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 1, '@media (orientation: landscape)': { flexDirection: 'row' } }}>
+        {mode === 'kamera' && !rest && (
+          <Box sx={{ flex: '0 0 auto', width: 'min(62cqw, 32cqh)', '@media (orientation: landscape)': { width: 'min(34cqw, 62cqh)' } }}>
+            <CubeCameraView onFrame={onFrame} onProblem={() => { setMode('knap'); cubeSession.setMode('knap'); if (!busy) cue(run, at, true, [], 'knap') }} />
+          </Box>
+        )}
+        <Box sx={{ flex: '1 1 0', minWidth: 0, minHeight: 0, width: '100%', '@media (orientation: landscape)': { width: 'auto', height: '100%' } }}>
+          <CubeStage
+            ref={stage}
+            initial={initial}
+            layout={run.layout}
+            hold={step.hold}
+            view={detour ? viewShowing(step.hold, [turnFace(hint)], step.view) : step.view}
+            hint={busy || rest ? null : hint}
+            enabled={false}
+            onHintTap={next}
+            onTouch={audio.updateUserInteraction}
+          />
+        </Box>
+      </Box>
+      <CameraConsent open={gate.asking} onYes={gate.yes} onNo={gate.no} />
     </CubeScreen>
+  )
+}
+
+/** Knap: the child says when. Kamera: the app looks. */
+const ModeSwitch: React.FC<{ mode: OwnMode; onPick: (m: OwnMode) => void }> = ({ mode, onPick }) => {
+  const theme = getCategoryTheme('math')
+  return (
+    <Box role="group" aria-label="Knap eller kamera" sx={{ display: 'flex', borderRadius: '999px', background: `${theme.tileSurface}, #FFFFFF` }}>
+      {([['knap', 'Knap', Hand], ['kamera', 'Kamera', Camera]] as const).map(([m, label, Icon]) => (
+        <ButtonBase
+          key={m}
+          data-cube-ui={`mode-${m}`}
+          aria-pressed={m === mode}
+          onClick={() => onPick(m)}
+          sx={{
+            minHeight: 44, minWidth: 44, px: 1.75, gap: 0.75, borderRadius: '999px', fontFamily: 'inherit', fontWeight: 700, fontSize: '1rem', color: theme.onTileColor,
+            border: `3px solid ${m === mode ? theme.accentColor : 'transparent'}`, opacity: m === mode ? 1 : 0.72,
+          }}
+        >
+          <Icon size={20} />{label}
+        </ButtonBase>
+      ))}
+    </Box>
   )
 }
 
 const StepCount: React.FC<{ at: number; of: number }> = ({ at, of }) => {
   const theme = getCategoryTheme('math')
   return (
-    <Typography data-cube-count sx={{ px: 2, py: 0.5, borderRadius: '999px', background: `${theme.tileSurface}, #FFFFFF`, color: theme.onTileColor, fontWeight: 700, fontSize: '1.05rem' }}>
+    <Typography data-cube-count sx={{ px: 2, py: 0.5, borderRadius: '999px', background: `${theme.tileSurface}, #FFFFFF`, color: theme.onTileColor, fontWeight: 700, fontSize: '1.05rem', whiteSpace: 'nowrap' }}>
       {at} af {of}
     </Typography>
   )

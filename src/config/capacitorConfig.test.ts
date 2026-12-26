@@ -112,19 +112,21 @@ test('the iPad app is landscape-only and full screen', () => {
   assert.match(read('public', 'manifest.json'), /"orientation":\s*"any"/)
 })
 
-test('the app declares NO microphone or camera use anywhere in the native project', () => {
-  // The app has no speech input and no camera. A purpose string is not harmless boilerplate: iOS shows
-  // it to the adult, App Review reads it as a feature claim, and the privacy policy
-  // (`legalContent.ts`) states plainly that neither device is used. So the ABSENCE is the invariant —
-  // re-adding either key without re-opening that policy would make a published document false.
+test('the camera is declared for the cube and nothing else; the microphone is declared nowhere', () => {
+  // A purpose string is not harmless boilerplate: iOS shows it to the adult, App Review reads it as a
+  // feature claim, and the policy (`legalContent.ts`) says camera for Professorterning, on the device
+  // only, and no microphone. WITHOUT the camera string iOS kills the app when the camera is opened.
   const plist = stripXml(read(...INFO_PLIST))
   for (const key of [
     'NSMicrophoneUsageDescription',
-    'NSCameraUsageDescription',
     'NSSpeechRecognitionUsageDescription',
   ]) {
     assert.ok(!plist.includes(key), `${key} is back in Info.plist but no feature uses it`)
   }
+  const camera = plist.match(/<key>NSCameraUsageDescription<\/key>\s*<string>([^<]*)<\/string>/)?.[1]
+  assert.ok(camera, 'NSCameraUsageDescription is missing: opening the camera would crash the app')
+  assert.match(camera, /Professorterning/)
+  assert.match(camera, /aldrig gemt eller sendt/)
   // The privacy manifest must not declare audio the app cannot capture either. Comments stripped
   // first: this file's own header explains WHY there is no audio entry, and a naive `includes` would
   // be satisfied by that prose.
@@ -133,7 +135,8 @@ test('the app declares NO microphone or camera use anywhere in the native projec
     !manifest.includes('NSPrivacyCollectedDataTypeAudioData'),
     'the privacy manifest declares audio collection the app cannot perform',
   )
-  // …and no client code may reach for a capture device at all. Two shapes of self-match had to be
+  assert.doesNotMatch(manifest, /NSPrivacyCollectedDataTypePhotosorVideos/, 'the picture never leaves the device, so nothing is collected')
+  // …and ONE client file may reach for a capture device, for video only. Two shapes of self-match had to be
   // excluded, and both made the guard fail against a correct tree: `getUserMedia` appears in the prose
   // explaining WHY this guard exists (so the needle is `mediaDevices`), and this file is itself under
   // `src/` (so `:(exclude)*.test.ts` keeps the needle from matching the line that carries it). `git
@@ -147,7 +150,10 @@ test('the app declares NO microphone or camera use anywhere in the native projec
   } catch {
     hits = ''
   }
-  assert.equal(hits, '', `media capture is back in: ${hits}`)
+  assert.equal(hits, 'src/components/math/cube/scan/cubeCamera.ts', `media capture in: ${hits}`)
+  const code = read('src', 'components', 'math', 'cube', 'scan', 'cubeCamera.ts').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+  assert.match(code, /getUserMedia\(\{\s*audio: false,/)
+  assert.equal([...code.matchAll(/getUserMedia\(/g)].length, 1)
 })
 
 // What the server really stores for a signed-in family must be declared: the adult's NAME from the OIDC

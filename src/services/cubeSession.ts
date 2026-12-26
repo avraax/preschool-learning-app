@@ -136,4 +136,14 @@ export class CubeSession {
   }
 }
 
+// An adult has passed the gate and read what the camera is for. Per DEVICE, not per child: the system asks
+// per device too.
+const CAMERA_KEY = 'bl-cube-camera'
+export function cameraAllowed(): boolean {
+  try { return storage()?.getItem(CAMERA_KEY) === '1' } catch { return false }
+}
+export function rememberCameraAllowed(): void {
+  try { storage()?.setItem(CAMERA_KEY, '1') } catch { /* asked again next time */ }
+}
+
 export const cubeSession = new CubeSession()

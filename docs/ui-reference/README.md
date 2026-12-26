@@ -15,6 +15,8 @@ folder always reflects the shipped UI.
   which rides the Krea gate — dev/staging only until v1.3. `ordleg.jpg` shows the menu only production
   still has (it goes at the 1.3 release). The Krea menu shot was deleted: with four doors `/krea`
   redirects to Farver og Krea and production never shows it, so it can no longer appear anywhere.
+- **Professorterning** (`cube-*.jpg`, 2026-12-26): the three cards, the own-cube start, the scan (a drawn
+  film as the camera, `cdp.mjs --camera`) and the run with the camera on (no film, so its square is black).
 - **Theme**: Regnbue (default — forced via `?theme=kid`). Other skins (Havet, Rummet, Junglen,
   Slikland, Dinosaurer) share the same layout; only tokens differ.
 - **Capture tool**: `.claude/skills/ui-screenshot/cdp.mjs` (headless Chrome). JPEG q85. The route

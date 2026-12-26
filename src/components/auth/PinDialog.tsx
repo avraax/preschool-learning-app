@@ -29,6 +29,7 @@ import {
   storeLocalVerifier,
   verifyLocally,
 } from '../../services/pinVerifier'
+import { CAMERA_CONSENT } from '../../config/cube/cameraConsent'
 import { attemptsLeft, isLockedOut, lockoutMessage } from '../../config/pinPolicy'
 import { PHONE_LANDSCAPE } from '../../theme/phoneMedia'
 import { captureExcludeProps } from '../../services/captureExclude'
@@ -47,6 +48,7 @@ const TITLES: Record<PinReason, string> = {
   revokeSessions: 'Kun for voksne',
   // Names the action, not the audience (owner, Feedback Door PRD-01 §2.10).
   sendFeedback: 'Send feedback',
+  camera: CAMERA_CONSENT.title,
 }
 
 interface Pending {

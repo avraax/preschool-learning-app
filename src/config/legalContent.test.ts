@@ -100,14 +100,18 @@ test('the weekly reminders are disclosed in both languages, with the opt-out row
   }
 })
 
-test('the policy states plainly that no microphone or camera is used', () => {
-  // The app has no speech input and no camera, and a Kids Category reviewer looks for that claim. If a
-  // feature ever reaches for either device again, this test is the thing that should stop the change:
-  // the claim below would become false the moment `getUserMedia` reappears.
+test('the policy says what the camera is for, that its picture stays on the device, and that no microphone is used', () => {
+  // Professorterning (cube PRD §4.4) reads a cube's colours through the camera. A Kids Category reviewer
+  // looks for exactly these claims, and `capacitorConfig.test.ts` pins the code to them.
   for (const [lang, doc] of [['Danish', PRIVACY_DA], ['English', PRIVACY_EN]] as const) {
     const t = textOf(doc)
     assert.match(t, /mikrofon|microphone/, `${lang}: the policy never addresses the microphone`)
-    assert.match(t, /bruger ikke mikrofon|bruger hverken mikrofon|uses neither microphone/, `${lang}: the policy does not state the app uses no microphone`)
+    assert.match(t, /bruger ikke mikrofon|uses no microphone/, `${lang}: the policy does not state the app uses no microphone`)
+    assert.ok(headingsOf(doc).some((h) => /Kameraet bruges kun i Professorterning|camera is used only in Professorterning/.test(h)), `${lang}: no camera section`)
+    assert.match(t, /aldrig optaget, aldrig gemt og aldrig sendt|never recorded, never saved and never sent/, `${lang}: it does not say the picture is never kept or sent`)
+    assert.match(t, /en voksen sige ja|an adult has to say yes/, `${lang}: the adult gate is not stated`)
+    assert.match(t, /aldrig med på skærmbilledet|never part of the screenshot/, `${lang}: the feedback screenshot is not addressed`)
+    assert.doesNotMatch(t, /hverken mikrofon, kamera|mikrofon eller kamera|neither microphone, camera|neither microphone nor camera/, `${lang}: an old "no camera" sentence is still there`)
   }
   // …and no surface may claim the app RECEIVES audio from the child.
   assert.ok(!/Speech-to-Text/.test(textOf(PRIVACY_DA) + textOf(PRIVACY_EN)), 'a speech-recognition processor is back in the policy')

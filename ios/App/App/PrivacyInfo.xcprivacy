@@ -18,8 +18,11 @@
   are used for tracking.
 
   There is deliberately NO NSPrivacyCollectedDataTypeAudioData entry: the app has no microphone feature
-  at all — no purpose string, no getUserMedia, no speech-recognition processor. Declaring audio the app
+  at all — no purpose string, video-only capture, no speech-recognition processor. Declaring audio the app
   cannot capture would be a false disclosure, not harmless over-disclosure.
+
+  And NO photo/video entry, although Professorterning uses the camera (cube PRD section 4.4): the picture
+  is read on the device and never saved or sent, and Apple counts only data that leaves the device.
 -->
 <plist version="1.0">
 <dict>

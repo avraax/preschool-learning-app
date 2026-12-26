@@ -23,6 +23,7 @@ export type PinReason =
   | 'manageCredentials'
   | 'revokeSessions'
   | 'sendFeedback'
+  | 'camera'
 
 export type PinVerifier = 'local' | 'server'
 
@@ -37,6 +38,7 @@ export function pinVerifierFor(reason: PinReason, online: boolean): PinVerifier 
     case 'resetProgress': // progressStore is localStorage — local data, local authority
     case 'switchProfile': // ditto
     case 'sendFeedback': // Feedback Door PRD-01: the gate on SEND; one message upload, works where adultMenu works
+    case 'camera': // Professorterning: opens this device's camera, and the picture never leaves it
       return 'local'
     case 'unlockSession':
       return online ? 'server' : 'local'
@@ -62,4 +64,5 @@ export const PIN_REASONS: readonly PinReason[] = [
   'manageCredentials',
   'revokeSessions',
   'sendFeedback',
+  'camera',
 ] as const

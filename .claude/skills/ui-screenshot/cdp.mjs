@@ -38,6 +38,7 @@
 //
 // Behaviour:
 //   --port <n>                CDP debug port (default 9333).
+//   --camera <file.y4m|none>  A film as the camera (cube-camera-film.mjs draws one), or no camera at all.
 //   --block-autoplay          Launch with document-user-activation-required instead of autoplay-allowed.
 //   --simulate-hung-resume    Inject audio-hung-resume-sim.js: AudioContext.resume() never SETTLES
 //                             (report J62KA — iPhone iOS 18.7; music+SFX fine, no narration at all).
@@ -110,6 +111,10 @@ const chrome = spawn(CHROME, [
   ...(has('--webgl') ? ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'] : ['--disable-gpu']),
   // `--expose-gc`: `window.gc()` + precise `performance.memory`, for leak checks over open/close cycles.
   ...(has('--expose-gc') ? ['--js-flags=--expose-gc', '--enable-precise-memory-info'] : []),
+  // `--camera <file.y4m>`: that film is what the camera sees, and the permission is granted unasked.
+  // `--camera none`: no camera is plugged in.
+  ...(opt('--camera') && opt('--camera') !== 'none' ? ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream', `--use-file-for-fake-video-capture=${opt('--camera')}`] : []),
+  ...(opt('--camera') === 'none' ? ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream=device-count=0'] : []),
   `--window-size=${W},${H}`,
   `--user-data-dir=${mkdtempSync(join(tmpdir(), 'cdp-'))}`, 'about:blank',
 ], { stdio: 'ignore' })

@@ -472,6 +472,6 @@ on the target iPad twice. So a board like that reads **`audio.narrationHealthy`*
 Ordleg's "Sig et Ord" recorded the child and sent the audio to Google Cloud STT. It was removed in full
 on 2026-09-18 — game, hook, `/api/stt`, the mic consent switch, the iOS purpose string and every privacy
 disclosure that described it. **The app captures no audio at all now.** `capacitorConfig.test.ts` fails
-if `NSMicrophoneUsageDescription` or a `getUserMedia` call comes back, and `src/config/legalContent.ts`
-tells parents in both languages that neither microphone nor camera is used — so reinstating capture is a
-privacy-policy change, not just a feature.
+if `NSMicrophoneUsageDescription` comes back or the ONE camera call (Professorterning,
+`cube/scan/cubeCamera.ts`) stops saying `audio: false`, and `src/config/legalContent.ts` tells parents in
+both languages that no microphone is used — so audio capture is a privacy-policy change, not a feature.
