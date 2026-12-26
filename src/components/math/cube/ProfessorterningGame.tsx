@@ -86,7 +86,7 @@ const ProfessorterningGame: React.FC = () => {
               <Box {...floats[i].props} sx={[{ position: 'absolute', inset: 0 }, floats[i].sx]}><Box component="img" src={CUBE_PART_ART[part]} alt="" draggable={false} sx={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} /></Box>
             </Box>
             <Typography
-              sx={{ flex: landscape ? '0 0 auto' : '1 1 0', fontWeight: 700, fontSize: 'clamp(1rem, 3vmin, 1.45rem)', lineHeight: 1.15, textAlign: 'center' }}
+              sx={{ flex: landscape ? '0 0 auto' : '1 1 0', fontWeight: 700, fontSize: landscape ? 'clamp(1rem, 3vmin, 1.45rem)' : 'clamp(1.2rem, 4.2vmin, 1.7rem)', lineHeight: 1.15, textAlign: 'center' }}
             >
               {CUBE_PARTS[part].title}
             </Typography>

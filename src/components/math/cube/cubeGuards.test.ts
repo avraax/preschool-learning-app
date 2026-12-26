@@ -130,8 +130,21 @@ test('the cube is held over the table, in the middle of the screen: its shadow l
   // Cast by the pieces, so it turns as they do.
   assert.match(scene, /block\.castShadow = true/)
   assert.match(floor, /floor\.receiveShadow = true/)
-  assert.match(floor, /this\.group\.visible = view\.el > 0/)
   assert.match(read('CubeScreen.tsx'), /<CubeRoom near=\{!whole\} \/>/)
+})
+
+test('a cube tipped to show its underside keeps its shadow, on a table that stays where it is', async () => {
+  const { FloorShadow } = await import('./engine/floorShadow.ts'), { HOME_VIEW, VIEWS } = await import('./cubeView.ts')
+  const floor = new FloorShadow()
+  floor.place(HOME_VIEW)
+  const table = floor.group.rotation.x, held = floor.group.position.length()
+  for (const view of VIEWS) {
+    floor.place(view)
+    assert.ok(floor.group.visible)
+    assert.equal(floor.group.rotation.x, table)
+    assert.ok(view.el > 0 ? floor.group.position.length() === held : floor.group.position.length() > held + 0.3)
+  }
+  floor.dispose()
 })
 
 test('a swipe goes to the side it brings round, and no child is shown a minus (owner, 2026-12-26)', () => {

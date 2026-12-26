@@ -1,5 +1,5 @@
 import { DirectionalLight, Group, Mesh, PlaneGeometry, ShadowMaterial } from 'three'
-import type { View } from '../cubeView.ts'
+import { HOME_VIEW, type View } from '../cubeView.ts'
 
 // The cube's shadow on the table (owner, 2026-12-26). It is CAST, by the pieces themselves, so it turns with a
 // spun cube and a turning side sticks out of it as it does in life. Drawn only when a frame is drawn at all.
@@ -9,6 +9,7 @@ import type { View } from '../cubeView.ts'
 
 /** How far the cube is held above the table: a turning corner clears it. */
 const HELD = 0.68
+const TIPPED = 0.5
 const INK = 0x3a200c
 /** The floor stays well inside what the lamp sees, or the edge of its picture draws a line across the table. */
 const SIZE = 8
@@ -36,12 +37,15 @@ export class FloorShadow {
     this.group.add(floor, this.lamp, this.lamp.target)
   }
 
-  /** The table lies as `view` sees it; from below there is none. */
+  /**
+   * The table lies as `view` sees it. To show its underside the CUBE is tipped, in the hand; the table stays where it
+   * is, and a tipped cube is held a little higher, for it reaches further down.
+   */
   place(view: View): void {
-    const t = (view.el * Math.PI) / 180
-    this.group.visible = view.el > 0
+    const t = (Math.max(view.el, HOME_VIEW.el) * Math.PI) / 180
+    const held = HELD + TIPPED * Math.min(1, Math.max(0, (HOME_VIEW.el - view.el) / (2 * HOME_VIEW.el)))
     this.group.rotation.x = t
-    this.group.position.set(0, -HELD * Math.cos(t), -HELD * Math.sin(t))
+    this.group.position.set(0, -held * Math.cos(t), -held * Math.sin(t))
   }
 
   dispose(): void {

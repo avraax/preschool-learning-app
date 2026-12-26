@@ -36,8 +36,9 @@ export const CUBE_LOOK = {
   /** A sticker nobody has read yet (own cube). */
   unknown: '#8D949E',
   /** What a sticker fades towards while a lesson is about other pieces. */
-  dim: '#6B7078',
-  dimAmount: 0.72,
+  dim: '#8A9099',
+  /** All the way: a half-faded red is a brown, and reads as a seventh colour. */
+  dimAmount: 1,
   arrow: '#6D28D9',
   arrowCasing: '#FFFFFF',
   arrowShade: '#1E1033',

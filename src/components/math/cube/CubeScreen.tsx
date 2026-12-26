@@ -1,5 +1,6 @@
 import React from 'react'
 import { Box, useMediaQuery } from '@mui/material'
+import { Volume2 } from 'lucide-react'
 import GameShell from '../../common/GameShell'
 import Mascot from '../../common/Mascot'
 import { MASCOT_CORNER_SIZE } from '../../common/mascotCorner'
@@ -120,6 +121,11 @@ export interface CubeButtonProps {
 
 const LONG_NAME = 12
 
+/** "Hør igen", quiet beside the one to press next: two strong buttons are no signpost. */
+export const HearAgain: React.FC<{ onPress: () => void; disabled?: boolean }> = (p) => (
+  <CubeButton dataId="repeat" label="Hør igen" icon={<Volume2 size={24} />} {...p} />
+)
+
 /** A pill with a picture and its Danish name — the "Hør igen" family. */
 export const CubeButton: React.FC<CubeButtonProps> = ({ label, icon, onPress, disabled, strong, dataId }) => {
   const theme = getCategoryTheme('math')
@@ -135,9 +141,10 @@ export const CubeButton: React.FC<CubeButtonProps> = ({ label, icon, onPress, di
         ariaLabel={label}
         sx={{
           flex: 1,
-          color: disabled ? undefined : ink,
-          // Solid when it rests as well: the room must not show through a button.
-          opacity: 1,
+          color: ink,
+          // Resting, it lies flat with its words faded: a grey slab would look like something to press. Never
+          // see-through, or the plant behind stands in the word.
+          ...(disabled ? { color: theme.onTileColor, background: `${theme.tileSurface}, #FFFFFF`, opacity: 1, '& > span': { opacity: 0.4 } } : {}),
           minHeight: 56,
           px: 2.25,
           fontSize: '1.05rem',
@@ -149,7 +156,7 @@ export const CubeButton: React.FC<CubeButtonProps> = ({ label, icon, onPress, di
         }}
       >
         <Box component="span" sx={{ display: 'inline-flex' }}>{icon}</Box>
-        {label}
+        <span>{label}</span>
       </TactilePill>
     </Box>
   )

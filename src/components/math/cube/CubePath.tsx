@@ -5,9 +5,9 @@ import { getCategoryTheme } from '../../../config/categoryThemes'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { boxSoftShadow } from '../../../theme/depth'
 import { hintPulse } from '../../../theme/idleMotion'
-import { PHONE_ANY } from '../../../theme/phoneMedia'
+import { PHONE_ANY, PHONE_LANDSCAPE } from '../../../theme/phoneMedia'
 import CubeThumb from './CubeThumb'
-import { SOLVED, scrambleTurns, turnAll, type CubeState, type Hold } from './cubeModel'
+import { FACELETS, SOLVED, scrambleTurns, turnAll, type CubeState, type Hold } from './cubeModel'
 import { fadedIn, type Lesson } from './lessons'
 import { solveStage, type Stage } from './methodSolver'
 import { seededRng } from './seededRng'
@@ -17,6 +17,8 @@ import { seededRng } from './seededRng'
 
 const HOLD_WHITE: Hold = { up: 'U', front: 'F' }
 const HOLD_YELLOW: Hold = { up: 'D', front: 'F' }
+
+const NOT_MIDDLES: ReadonlySet<number> = new Set(FACELETS.filter((f) => f.index % 9 !== 4).map((f) => f.index))
 
 interface Picture { state: CubeState; hold: Hold; faded: ReadonlySet<number> | null }
 
@@ -35,7 +37,8 @@ function pictures(lessons: readonly Lesson[]): Picture[] {
       return { state: goal, hold: whiteUp ? HOLD_WHITE : HOLD_YELLOW, faded: fadedIn(goal, l.stage) }
     }
     const turns = l.kind === 'know' ? [] : (['R', 'U', 'F'] as const).slice(0, l.puzzle! + 1)
-    return { state: turnAll(SOLVED, [...turns]), hold: HOLD_WHITE, faded: null }
+    // The first is about the middles, so they alone are lit.
+    return { state: turnAll(SOLVED, [...turns]), hold: HOLD_WHITE, faded: l.kind === 'know' ? NOT_MIDDLES : null }
   })
 }
 
@@ -79,7 +82,7 @@ export const CubePath: React.FC<{ lessons: readonly Lesson[]; next: string | nul
                 <Box sx={{ flex: '1 1 0', width: '100%', minHeight: 0, position: 'relative' }}>
                   <Box sx={{ position: 'absolute', inset: 0 }}><CubeThumb state={art[i].state} hold={art[i].hold} dimmed={art[i].faded} /></Box>
                 </Box>
-                <Typography sx={{ fontWeight: 700, fontSize: 'clamp(0.8rem, 2.3vmin, 1.15rem)', lineHeight: 1.1, textAlign: 'center', [PHONE_ANY]: { fontSize: '0.74rem' } }}>
+                <Typography sx={{ fontWeight: 700, fontSize: 'clamp(0.8rem, 2.3vmin, 1.15rem)', lineHeight: 1.1, textAlign: 'center', [PHONE_ANY]: { fontSize: 'clamp(0.8rem, 3.6vw, 0.92rem)' }, [PHONE_LANDSCAPE]: { fontSize: '0.8rem' } }}>
                   {LESSON_WORDS[l.id].title}
                 </Typography>
               </ButtonBase>

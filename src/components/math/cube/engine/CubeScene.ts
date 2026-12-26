@@ -26,11 +26,13 @@ export const DPR_CAP = 1.5
 const FOV = 16
 /** What must fit: the cube corner-on (√3 × 1.5 ≈ 2.6) plus its arrows, and table to stand on all round. */
 const FIT_RADIUS = 2.86
+/** One side straight on, no arrows, to be tapped. */
+const NEAR_RADIUS = 2.4
 /**
  * With room to spare it is the size of a thing on a table, beside the books, and stands further in on the wood
  * (owner, 2026-12-26). A small stage keeps it large: the stickers are touched.
  */
-const ROOMY = { from: 480, radius: 4.1, drop: 0.035 }
+const ROOMY = { from: 480, radius: 4.1, near: 3.15, drop: 0.035 }
 const EDGES = 'linear-gradient(to right, #000 91%, transparent) intersect, linear-gradient(to bottom, #000 90%, transparent)'
 const BODY = 0.985
 const STICKER = 0.83
@@ -82,6 +84,8 @@ export interface CubeSceneOptions {
   onSettle: () => void
   /** How far right of the stage's middle the middle of the SCREEN is, in CSS px: the cube goes there. */
   toMiddle: () => number
+  /** Its stickers are tapped one by one: nearer, so each is a good size for a finger. */
+  near?: boolean
 }
 
 export class CubeScene {
@@ -271,7 +275,7 @@ export class CubeScene {
     const half = (FOV * Math.PI) / 360
     const narrow = Math.min(half, Math.atan(Math.tan(half) * this.camera.aspect))
     const least = Math.min(this.width, this.height), roomy = least >= ROOMY.from
-    this.camera.position.set(0, 0, (roomy ? ROOMY.radius : FIT_RADIUS) / Math.sin(narrow))
+    this.camera.position.set(0, 0, (this.opts.near ? (roomy ? ROOMY.near : NEAR_RADIUS) : roomy ? ROOMY.radius : FIT_RADIUS) / Math.sin(narrow))
     // As far as the stage allows: the buttons beside it keep their room.
     const slack = Math.max(0, this.width / 2 - least * (roomy ? 0.4 : 0.52)), side = Math.max(-slack, Math.min(slack, this.opts.toMiddle()))
     this.camera.setViewOffset(this.width, this.height, -side, roomy ? -least * ROOMY.drop : 0, this.width, this.height)

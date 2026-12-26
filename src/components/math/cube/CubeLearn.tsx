@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom'
 import { ArrowRight, Eye, RotateCw } from 'lucide-react'
 import { Box, ButtonBase } from '@mui/material'
 import { useCelebration } from '../../common/CelebrationEffect'
-import { MathRepeatButton } from '../../common/RepeatButton'
 import type { GuideReaction } from '../../common/ThemeMascot'
 import {
   ALONE_LINE, CUBE_PARTS, LESSON_WORDS, TOGETHER_LINE, WATCH_LINE, type LessonWords,
@@ -17,9 +16,10 @@ import { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
 import { useTaskRun } from '../../../hooks/useTaskRun'
 import { cubeSession } from '../../../services/cubeSession'
 import { mascotBus } from '../../../services/mascotBus'
+import { boxSoftShadow } from '../../../theme/depth'
 import { sfx } from '../../../services/sfxClient'
 import CubePath from './CubePath'
-import { CubeButton, CubeScreen } from './CubeScreen'
+import { CubeButton, CubeScreen, HearAgain } from './CubeScreen'
 import CubeStage, { type CubeStageHandle } from './CubeStage'
 import { LESSONS, LESSON_STEPS, deal, lessonById, type Lesson, type LessonStep } from './lessons'
 import { useCubeCoach } from './useCubeCoach'
@@ -171,7 +171,7 @@ const CubeLesson: React.FC<{ lesson: Lesson; onBack: () => void; onNext?: () => 
           </>
         ) : (
           <>
-            <Box data-cube-control="repeat" sx={{ display: 'flex', justifyContent: 'center', '& button': { whiteSpace: 'nowrap' } }}><MathRepeatButton onClick={coach.repeat} disabled={coach.mode !== 'do'} /></Box>
+            <HearAgain onPress={coach.repeat} disabled={coach.mode !== 'do'} />
             <CubeButton dataId="show" label="Vis mig" icon={<Eye size={24} />} onPress={goTo('se')} disabled={step === 'se'} />
           </>
         )
@@ -198,7 +198,7 @@ const StepPills: React.FC<{ step: LessonStep; onPick: (s: LessonStep) => () => v
             sx={{
               minHeight: 44, minWidth: 84, px: 2, borderRadius: '999px', fontFamily: 'inherit', fontWeight: 700, fontSize: '1rem',
               border: `3px solid ${on ? theme.accentColor : 'transparent'}`,
-              background: `${theme.tileSurface}, #FFFFFF`, color: theme.onTileColor, opacity: on ? 1 : 0.72,
+              background: `${theme.tileSurface}, #FFFFFF`, color: theme.onTileColor, boxShadow: boxSoftShadow(on ? 1 : 0.4),
             }}
           >
             {STEP_NAMES[s]}

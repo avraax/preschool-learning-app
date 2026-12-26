@@ -2,7 +2,6 @@ import React, { useEffect, useRef, useState } from 'react'
 import { ArrowRight, Camera, Hand, RotateCw, Sparkles, Undo2 } from 'lucide-react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import { useCelebration } from '../../common/CelebrationEffect'
-import { MathRepeatButton } from '../../common/RepeatButton'
 import type { GuideReaction } from '../../common/ThemeMascot'
 import {
   CUBE_PARTS, LESSON_WORDS, LOST_LINE, OWN_SOLVED_LINE, TAP_NEXT_LINE, TURN_BACK_LINE, WATCHING_LINE, WRONG_WAY_LINE, holdLine, showLine, type LessonWords,
@@ -16,7 +15,7 @@ import { sfx } from '../../../services/sfxClient'
 import CameraConsent from './CameraConsent'
 import { cueFor, sideLine } from './coachLines'
 import CubeCameraView from './CubeCameraView'
-import { CubeButton, CubeScreen } from './CubeScreen'
+import { CubeButton, CubeScreen, HearAgain } from './CubeScreen'
 import CubeStage, { type CubeStageHandle } from './CubeStage'
 import { invertTurn, isSolved, makeTurn, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from './cubeModel'
 import { viewShowing } from './cubeView'
@@ -261,7 +260,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
           <>
             <CubeButton dataId="next" label="Næste" icon={<ArrowRight size={24} />} onPress={next} disabled={busy} strong />
             <CubeButton dataId="back" label="Tilbage" icon={<Undo2 size={24} />} onPress={back} disabled={busy || (at === 0 && !detour)} />
-            <Box data-cube-control="repeat" sx={{ display: 'flex', justifyContent: 'center', '& button': { whiteSpace: 'nowrap' } }}><MathRepeatButton onClick={repeat} disabled={busy} /></Box>
+            <HearAgain onPress={repeat} disabled={busy} />
             <CubeButton dataId="check" {...(seen ? SHOW_AGAIN : MEND)} onPress={leave(() => onCheck(real()))} disabled={busy} />
           </>
         )

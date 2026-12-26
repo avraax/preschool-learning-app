@@ -24,7 +24,9 @@ anywhere public (trademark; guarded).
 The cube hovers just over the table in the middle of the SCREEN, on every screen (owner, 2026-12-26), with a shadow
 CAST by its pieces (`floorShadow.ts`). `CubeRoom near` is the same room seen from the table; never blurred.
 An arrow is a slim ribbon LYING on its side (`cubeView.ribbon`), tail fading; a half turn is one longer sweep, never two
-heads (owner). Each step the side sets off and goes back first (`CubeStage preview`), and that is not a turn.
+heads (owner). Only ONE strong button per screen (two only when it is a choice); a resting one is white with faded
+words. A faded sticker is plain grey: half-faded colours read as new ones. Tipped to show its underside, the cube keeps its
+shadow: the table never moves. Each step the side sets off and goes back first (`CubeStage preview`), and that is not a turn.
 
 ## The camera — the only one in the app, video only
 - `scan/cubeCamera.ts` holds the one `getUserMedia` call. The policy, the store text, `Info.plist` and

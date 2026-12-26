@@ -143,6 +143,7 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
         onContextLost: () => setLost(true),
         onContextRestored: () => { setLost(false); paint(scene) },
         onSettle: () => setRev((n) => n + 1),
+        near: !!live.current.onSticker,
         toMiddle: () => {
           // Only when the stage fills its place: beside the camera's picture it has a middle of its own.
           const place = host.closest<HTMLElement>('[data-cube-place]'), screen = place?.parentElement
