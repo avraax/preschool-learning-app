@@ -69,6 +69,8 @@ export class ScanSession {
   private asking: { cubes: CubeState[]; layout: Layout; read: ReadSide[]; side: Face; up: Face } | null = null
 
   get seen(): boolean { return this.place !== null }
+  /** The side in the square is in already: it is time for another. */
+  get done(): boolean { return this.taken !== null }
 
   /** The side to show next, and for `ask` what must point up. */
   get wanted(): { side: Face; up?: Face } | null {

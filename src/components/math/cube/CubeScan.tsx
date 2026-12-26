@@ -28,6 +28,8 @@ export interface CubeScanProps {
   onTap: (intro?: string) => void
 }
 
+/** The tick stays on the side this long; then the square lets go of it and asks for the next. */
+const TICK_MS = 1000
 /** Nobody has shown a cube for this long: say again what to do. */
 const QUIET_MS = 14000
 
@@ -39,6 +41,7 @@ const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap }) => 
   /** What to do now, said again after a silence. */
   const now = useRef(SCAN_LINE)
   const quiet = useRef(0)
+  const doneAt = useRef(0)
 
   useEffect(() => {
     const t = later(() => sayAll([intro, now.current]), 200)
@@ -68,7 +71,13 @@ const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap }) => 
     if (at - quiet.current > QUIET_MS) { quiet.current = at; tell(now.current) }
     onEvent(e)
     const p = session.place
-    return p && { x: p.x / px.width, y: p.y / px.height, size: p.size / px.width, lit: session.lit }
+    if (!session.done) doneAt.current = 0
+    else {
+      doneAt.current ||= at
+      // Still holding the side that is in: laid on it, the square looked busy with it (owner, 2026-12-26).
+      if (at - doneAt.current > TICK_MS) return null
+    }
+    return p && { x: p.x / px.width, y: p.y / px.height, size: p.size / px.width, lit: session.lit, done: session.done }
   }
 
   return (
@@ -89,7 +98,7 @@ const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap }) => 
 /** As the camera saw it: the child knows their own cube again. */
 const asSeen = (l: Light) => `rgb(${l.map((v) => Math.round(255 * Math.min(1, v * 1.15) ** (1 / 2.2))).join(' ')})`
 
-/** The six sides by the colour in the middle: grey until shown, then as they looked. The one wanted now is ringed. */
+/** The six sides by the colour in the middle: grey until shown, then as they looked in the mirror beside them. The one wanted now is ringed. */
 const Sides: React.FC<{ sides: readonly SideSample[]; names: readonly Face[]; wanted: { side: Face } | null }> = ({ sides, names, wanted }) => {
   const theme = getCategoryTheme('math')
   return (
@@ -100,7 +109,7 @@ const Sides: React.FC<{ sides: readonly SideSample[]; names: readonly Face[]; wa
           <Box key={f} data-cube-shown={side ? f : undefined} sx={{ p: '3px', borderRadius: '12px', border: `3px solid ${wanted?.side === f ? CUBE_LOOK.arrow : 'transparent'}` }}>
             <Box sx={{ width: 'clamp(32px, 6vmin, 44px)', aspectRatio: '1', p: '2px', gap: '2px', borderRadius: '7px', background: CUBE_LOOK.body, display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)' }}>
               {Array.from({ length: 9 }, (_, i) => (
-                <Box key={i} sx={{ borderRadius: '2px', background: i === 4 ? CUBE_COLORS[f].hex : side ? asSeen(side[i]) : CUBE_LOOK.unknown, opacity: side || i === 4 ? 1 : 0.45 }} />
+                <Box key={i} sx={{ borderRadius: '2px', background: i === 4 ? CUBE_COLORS[f].hex : side ? asSeen(side[i - (i % 3) * 2 + 2]) : CUBE_LOOK.unknown, opacity: side || i === 4 ? 1 : 0.45 }} />
               ))}
             </Box>
           </Box>

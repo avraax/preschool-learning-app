@@ -139,6 +139,9 @@ test('a glint in a sticker: that one stays dark, help is offered, and nothing is
   assert.deepEqual(look(20, 0.35), ['tilt'], 'said once')
   assert.deepEqual(look(12, 0), ['side'])
   assert.ok(scan.lit.every(Boolean))
+  assert.ok(scan.done, 'the screen can say that this one is in')
+  for (let i = 0; i < 3; i++) scan.feed(room, now += 120)
+  assert.ok(!scan.done)
 })
 
 test('the screen knows which sides it has, white first, and asks for the next one missing', () => {

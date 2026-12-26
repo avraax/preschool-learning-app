@@ -38,6 +38,8 @@
   await until(() => $('[data-cube-camera] video')?.videoWidth, 8000); await wait(500)
   const cube = m.turnAll(m.SOLVED, ['R', 'U', "F'", 'L2', 'D', 'B', "R'", 'U2', 'F', "L'", 'D2', 'B'])
   for (const [i, f] of ['F', 'U', 'L', 'D', 'R', 'B'].entries()) {
+    // `keep`: go on holding the side that was just taken, for so many ms.
+    if (window.__stop?.keep && window.__stop.sides === i) { const had = i; face = [...cube.slice('URFDLB'.indexOf(f) * 9, 'URFDLB'.indexOf(f) * 9 + 9)]; await until(() => +$('[data-cube-taken]').dataset.cubeTaken > had, 8000); await wait(window.__stop.keep); return 'kept' }
     if (window.__stop?.sides === i) { if (window.__stop.glint === undefined) return 'stopped'; glint = window.__stop.glint; face = [...cube.slice('URFDLB'.indexOf(f) * 9, 'URFDLB'.indexOf(f) * 9 + 9)]; await wait(1800); return JSON.stringify({ lit: document.querySelectorAll('[data-cube-lit]').length }) }
     face = [...cube.slice('URFDLB'.indexOf(f) * 9, 'URFDLB'.indexOf(f) * 9 + 9)]; await until(() => +($('[data-cube-taken]')?.dataset.cubeTaken ?? 9) > i, 8000); face = null; await wait(350) }
   await until(() => btn('solve') && !btn('solve').disabled, 20000)
