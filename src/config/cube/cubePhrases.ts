@@ -1,0 +1,145 @@
+/**
+ * Every line Professorterning says (cube PRD §4.2) — built here and enumerated by `allCubeLines()`, so
+ * each one is prebaked. A line composed in a component is silent for a guest.
+ *
+ * SIDES ARE NAMED BY THEIR CENTRE COLOUR, never left/right and never by letters: a 5-year-old does not
+ * reliably know left, and centres never move, so "den røde side" is always true. "op" and "ned" are said
+ * of the two side faces only. The arrow carries every other direction.
+ *
+ * Never grades, never counts mistakes; a wrong turn is "Hov". The word "Rubik" is never used (D2).
+ */
+import { CUBE_COLORS, FACES, OPPOSITE, type Face } from './cubeColors.ts'
+
+export const CUBE_TITLE = 'Professorterning'
+
+export const CUBE_PARTS = {
+  laer: { title: 'Lær terningen', route: '/math/terning/laer' },
+  fri: { title: 'Fri terning', route: '/math/terning/fri' },
+  egen: { title: 'Min egen terning', route: '/math/terning/egen' },
+} as const
+export type CubePart = keyof typeof CUBE_PARTS
+
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+const side = (f: Face) => `den ${CUBE_COLORS[f].definite} side`
+
+// ── The choice screen and Fri terning ───────────────────────────────────────────────────────────────
+
+export const CUBE_WELCOME = 'Professorterningen. Hvad har du lyst til?'
+export const FREE_WELCOME = 'Fri terning. Drej den, som du vil.'
+export const FREE_MIX_LINE = 'Nu blander vi terningen.'
+export const FREE_SOLVE_LINE = 'Se, nu løser terningen sig selv.'
+export const ALL_SAME_LINE = 'Nu er alle sider ens.'
+
+// ── Turning one side ────────────────────────────────────────────────────────────────────────────────
+
+export const turnLine = (f: Face): string => `Drej ${side(f)}.`
+export const followLine = (f: Face): string => `Drej ${side(f)}. Følg pilen.`
+export const twiceLine = (f: Face): string => `Drej ${side(f)} to gange.`
+export const upLine = (f: Face): string => `Drej ${side(f)} op.`
+export const downLine = (f: Face): string => `Drej ${side(f)} ned.`
+export const findLine = (f: Face): string => `Find ${side(f)}, og drej den.`
+export const holdLine = (up: Face, front: Face): string =>
+  `${cap(CUBE_COLORS[up].name)} opad, ${CUBE_COLORS[front].name} mod dig.`
+
+export const WRONG_WAY_LINE = 'Hov, den anden vej.'
+export const TURN_BACK_LINE = 'Drej den tilbage. Følg pilen.'
+
+/** One word per turn, said as the turn starts. The rhyme of Elevatoren is the first four. */
+export const TURN_WORDS = { op: 'Op', hen: 'hen', ned: 'ned', hjem: 'hjem', henhen: 'hen, hen', aabn: 'Åbn', luk: 'Luk' } as const
+
+// ── The three steps of a lesson ─────────────────────────────────────────────────────────────────────
+
+export const WATCH_LINE = 'Se først, hvordan man gør.'
+export const TOGETHER_LINE = 'Nu gør vi det sammen. Følg pilen.'
+export const ALONE_LINE = 'Nu prøver du selv.'
+
+export interface LessonWords {
+  title: string
+  /** What we are about to do. */
+  goal: string
+  /** What the child sees when it is done. Describes, never grades. */
+  done: string
+  /** Said before the first turn of Selv, where a warning belongs. */
+  warn?: string
+}
+
+export const LESSON_WORDS = {
+  kend: {
+    title: 'Lær den at kende',
+    goal: 'Hver side har et felt i midten. Det flytter sig aldrig. Derfor er den røde side altid der, hvor midten er rød.',
+    done: 'Midten blev, hvor den var.',
+  },
+  et: { title: 'Ét drej', goal: 'Der mangler kun ét drej. Så er alle sider ens.', done: ALL_SAME_LINE },
+  to: { title: 'To drej', goal: 'Nu mangler der to drej.', done: ALL_SAME_LINE },
+  tre: { title: 'Tre drej', goal: 'Nu mangler der tre drej.', done: ALL_SAME_LINE },
+  blomst: {
+    title: 'Blomsten',
+    goal: 'Vi laver en blomst. Rundt om den gule midte skal der være fire hvide blade.',
+    done: 'Se, en blomst med fire hvide blade.',
+  },
+  kors: {
+    title: 'Det hvide kors',
+    goal: 'Hvert hvidt blad skal hen til sin egen farve. Så drejer vi den side to gange.',
+    done: 'Nu er det hvide kors på plads.',
+  },
+  hjoerner: {
+    title: 'De hvide hjørner',
+    goal: 'Nu skal de hvide hjørner på plads. Vi kører med elevatoren, til hjørnet er hjemme.',
+    done: 'Nu er hele den hvide side på plads.',
+  },
+  midte: {
+    title: 'Midterrækken',
+    goal: 'Nu kommer midterrækken. Kanten skal først hen til sin egen farve, og så ned på plads.',
+    done: 'Nu er to rækker på plads.',
+  },
+  gulkors: {
+    title: 'Det gule kors',
+    goal: 'Vi laver et gult kors. Åbn døren, kør med elevatoren, og luk døren.',
+    done: 'Se, et gult kors.',
+  },
+  gulkanter: {
+    title: 'De gule kanter',
+    goal: 'De gule kanter skal passe med siderne. Vi laver fisken.',
+    done: 'Nu passer alle kanterne.',
+  },
+  plads: {
+    title: 'Hjørnerne på plads',
+    goal: 'Hjørnerne skal hen til deres egne pladser. De må gerne vende forkert. Vi kører i karrusel.',
+    done: 'Nu er hjørnerne på deres pladser.',
+  },
+  sidste: {
+    title: 'Den sidste drejning',
+    goal: 'Nu vender vi terningen på hovedet. Vi kører med elevatoren, til hjørnet vender rigtigt. Så drejer vi kun bunden.',
+    done: 'Alle sider er ens. Hele terningen er løst.',
+    warn: 'Det ser rodet ud nu. Bliv ved, så bliver den god igen.',
+  },
+} as const satisfies Record<string, LessonWords>
+export type LessonId = keyof typeof LESSON_WORDS
+
+/** A trick's name with its rhyme, said before it is done. */
+export const TRICK_LINES = {
+  elevator: 'Elevatoren. Op, hen, ned, hjem.',
+  dropRight: 'Kanten kører væk og ned på plads.',
+  dropLeft: 'Kanten kører væk og ned på plads.',
+  door: 'Åbn døren. Op, hen, ned, hjem. Luk døren.',
+  fish: 'Fisken. Op, hen, ned, hen, op, hen, hen, ned.',
+  carousel: 'Karrusellen. Så bytter hjørnerne plads.',
+} as const
+
+// ── Everything ──────────────────────────────────────────────────────────────────────────────────────
+
+export function allCubeLines(): string[] {
+  const lines = new Set<string>([
+    CUBE_TITLE, CUBE_WELCOME, FREE_WELCOME, FREE_MIX_LINE, FREE_SOLVE_LINE, ALL_SAME_LINE,
+    WRONG_WAY_LINE, TURN_BACK_LINE, WATCH_LINE, TOGETHER_LINE, ALONE_LINE,
+    ...Object.values(CUBE_PARTS).map((p) => p.title),
+    ...Object.values(TURN_WORDS),
+    ...Object.values(TRICK_LINES),
+  ])
+  for (const f of FACES) for (const line of [turnLine, followLine, twiceLine, upLine, downLine, findLine]) lines.add(line(f))
+  for (const up of FACES) for (const front of FACES) if (front !== up && front !== OPPOSITE[up]) lines.add(holdLine(up, front))
+  for (const w of Object.values(LESSON_WORDS) as LessonWords[]) {
+    for (const text of [w.title, w.goal, w.done, w.warn]) if (text) lines.add(text)
+  }
+  return [...lines]
+}

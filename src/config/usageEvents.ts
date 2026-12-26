@@ -348,6 +348,11 @@ export const ROUTE_EVENTS: Readonly<Record<string, string>> = {
   '/math/subtraction': 'route:math_subtraction',
   '/math/comparison': 'route:math_comparison',
   '/math/patterns': 'route:math_patterns',
+  // Professorterning (cube PRD): the choice screen, then its three parts.
+  '/math/terning': 'route:math_cube_menu',
+  '/math/terning/laer': 'route:math_cube_learn',
+  '/math/terning/fri': 'route:math_cube_free',
+  '/math/terning/egen': 'route:math_cube_own',
 
   '/farver': 'route:door_colors',
   '/farver/laer': 'route:farver_laer',
@@ -415,6 +420,7 @@ const NOT_A_GAME = new Set([
   'route:voicelab',
   'route:ordleg_menu',
   'route:krea_menu',
+  'route:math_cube_menu',
 ])
 export const STAY_EVENTS: Readonly<Record<string, string>> = Object.fromEntries(
   Object.values(ROUTE_EVENTS)

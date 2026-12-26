@@ -108,8 +108,8 @@ test('a hold names real sides: the standard one is the identity, and red is neve
 })
 
 test('the colour layout is the standard one', () => {
-  const pair = (f: Face) => [CUBE_COLORS[f].name, CUBE_COLORS[OPPOSITE[f]].name].join('↔')
-  assert.deepEqual((['U', 'F', 'R'] as Face[]).map(pair), ['hvid↔gul', 'grøn↔blå', 'rød↔orange'])
+  const pair = (f: Face) => [CUBE_COLORS[f].name, CUBE_COLORS[OPPOSITE[f]].name].join('-')
+  assert.deepEqual((['U', 'F', 'R'] as Face[]).map(pair), ['hvid-gul', 'grøn-blå', 'rød-orange'])
   assert.equal(new Set(FACES.map((f) => CUBE_COLORS[f].hex)).size, 6)
 })
 

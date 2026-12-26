@@ -404,6 +404,8 @@ export class SimplifiedAudioController {
       englishword: 'Find det engelske ord',
       laesordet: 'Læs ordet',
       patterns: 'Hvad mangler?',
+      cube: 'Professorterningen. Hvad har du lyst til?',
+      cubefree: 'Fri terning. Drej den, som du vil.',
       kreadraw: 'Fri tegning',
       kreaguide: 'Tegn med mig',
       kreacolor: 'Farvelæg',

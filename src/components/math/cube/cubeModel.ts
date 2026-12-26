@@ -42,6 +42,9 @@ const READ: Readonly<Record<Face, { col: Vec; row: Vec }>> = {
   B: { col: [-1, 0, 0], row: [0, -1, 0] },
 }
 
+/** The two directions a side's rows run in. */
+export const tangentPair = (side: Face): [Vec, Vec] => [READ[side].col, READ[side].row]
+
 export const FACELETS: readonly Facelet[] = FACES.flatMap((face, f) =>
   Array.from({ length: 9 }, (_, i) => ({
     index: f * 9 + i,

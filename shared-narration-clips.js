@@ -40,6 +40,7 @@ import { primaryColors, possibleTargets, mixingRules, recipeNamesFor } from './s
 import { spokenOrdlegWords } from './src/config/ordlegWords.ts'
 import { NUMBER_BROWSE_RATE as NUMBER_RATE } from './src/config/numberAutoplay.ts'
 import { allKreaLines } from './src/config/kreaPhrases.ts'
+import { allCubeLines, CUBE_WELCOME, FREE_WELCOME } from './src/config/cube/cubePhrases.ts'
 import { allDoorNameLines } from './src/config/doors.ts'
 import { NATUR_RATE, allNaturLines } from './src/config/natur/naturPhrases.ts'
 
@@ -61,6 +62,8 @@ export const WELCOME_TITLES = [
   'Lær farver', 'Hvilken farve?', 'Nuancer', 'Lyt og find', 'Find det engelske ord',
   'Læs ordet', 'Hvad mangler?', 'Fri tegning', 'Tegn med mig', 'Farvelæg', 'Perleplade', 'Byggeklodser',
   'Hvor bor dyret? Træk dyret hen til det sted, hvor det bor.',
+  // Professorterning (= GAME_WELCOME_MESSAGES cube/cubefree; built in src/config/cube/cubePhrases.ts).
+  CUBE_WELCOME, FREE_WELCOME,
   // Natur PRD-02 intros (= GAME_WELCOME_MESSAGES naturaffald/naturaarstid/naturlivet; naturPhrases.test.ts pins both sides).
   'Sortér affaldet. Træk affaldet hen i den rigtige skraldespand.',
   'Årstidstræet. Træk tingene hen til den årstid, de hører til.',
@@ -243,6 +246,9 @@ export function collectNarrationClips() {
   // Krea (Krea PRD-01 §2.3.15): the colour name on every crayon pick, the done line, the "Nyt papir?"
   // confirm and the welcome titles — every one built by `kreaPhrases.ts`, the module the games call.
   for (const t of allKreaLines()) da('krea', t)
+
+  // Professorterning (cube PRD §4.2): colours, holds, stage lines, tricks and the rhyme's single words.
+  for (const t of allCubeLines()) da('math', t)
 
   // The four front-page doors say their name when the child arrives from home (Category restructure
   // PRD-01 D9) — built by `doors.ts`, the module the menu calls.

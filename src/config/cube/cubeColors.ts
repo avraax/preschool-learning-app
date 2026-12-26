@@ -29,3 +29,15 @@ export const CUBE_COLORS: Readonly<Record<Face, CubeColor>> = {
 }
 
 export const OPPOSITE: Readonly<Record<Face, Face>> = { U: 'D', D: 'U', R: 'L', L: 'R', F: 'B', B: 'F' }
+
+/** How the cube and its arrows are painted — one look on every skin, like all game art. */
+export const CUBE_LOOK = {
+  body: '#15171B',
+  /** A sticker nobody has read yet (own cube). */
+  unknown: '#8D949E',
+  /** What a sticker fades towards while a lesson is about other pieces. */
+  dim: '#6B7078',
+  dimAmount: 0.72,
+  arrow: '#6D28D9',
+  arrowCasing: '#FFFFFF',
+} as const

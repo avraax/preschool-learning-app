@@ -28,6 +28,9 @@ const NumberLearning = lazy(() => import('./components/math/NumberLearning'))
 const MathOperationGame = lazy(() => import('./components/math/MathOperationGame'))
 const ComparisonGame = lazy(() => import('./components/math/ComparisonGame'))
 const HvadManglerGame = lazy(() => import('./components/math/HvadManglerGame'))
+// Professorterning (cube PRD): three.js, so lazy like Byggeklodser.
+const ProfessorterningGame = lazy(() => import('./components/math/cube/ProfessorterningGame'))
+const CubeFree = lazy(() => import('./components/math/cube/CubeFree'))
 const FarverSelection = lazy(() => import('./components/farver/FarverSelection'))
 const FarvejagtGame = lazy(() => import('./components/farver/FarvejagtGame'))
 const RamFarvenGame = lazy(() => import('./components/farver/RamFarvenGame'))
@@ -312,6 +315,8 @@ function App() {
         <Route path="/math/subtraction" element={<MathOperationGame operation="subtraction" />} />
         <Route path="/math/comparison" element={<ComparisonGame />} />
         <Route path="/math/patterns" element={<HvadManglerGame />} />
+        <Route path="/math/terning" element={<ProfessorterningGame />} />
+        <Route path="/math/terning/fri" element={<CubeFree />} />
         {/* Fyld Båden was removed (owner, 2026-12-19): an old bookmark lands on the Tal menu, not a 404. */}
         <Route path="/math/boat" element={<Navigate to="/math" replace />} />
 

@@ -8,7 +8,7 @@ import { execSync } from 'child_process'
 // preload list — see `modulePreload` below. Named rather than pattern-matched so adding one is a
 // deliberate act: getting this wrong the other way (pruning something the entry really needs) would
 // show up as a slower first paint, not as a failure.
-const LAZY_ONLY_CHUNKS = ['dnd-vendor', 'colorContent']
+const LAZY_ONLY_CHUNKS = ['dnd-vendor', 'colorContent', 'three-vendor']
 
 function generateVersionPlugin(): Plugin {
   let versionInfo: any
@@ -171,6 +171,8 @@ export default defineConfig(({ mode }) => {
           // howler-only because sfxClient loads it EAGERLY — anything sharing that chunk would be
           // pulled into first paint.
           if (id.includes('@dnd-kit')) return 'dnd-vendor'
+          // Shared by the two lazy 3D games (Byggeklodser, Professorterning); never in first paint.
+          if (/node_modules[\\/]three[\\/]/.test(id)) return 'three-vendor'
           if (id.includes('react-router') || id.includes('react-dom') || id.includes('scheduler') || /node_modules[\\/]react[\\/]/.test(id)) return 'react-vendor'
         }
       }

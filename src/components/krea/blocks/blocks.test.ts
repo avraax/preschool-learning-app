@@ -109,7 +109,8 @@ test('the panel holds three tools, and the camera zooms by pinch or wheel', () =
 // §4.1: exactly one WebGLRenderer, created in an effect on a fresh canvas, disposed with its context.
 test('one renderer, made in the effect on a fresh canvas, and fully disposed', () => {
   const renderers = SOURCES.flatMap((s) => [...s.code.matchAll(/new WebGLRenderer\(/g)].map(() => s.rel))
-  assert.deepEqual(renderers, [SCENE])
+  // One per 3D engine: Byggeklodser's, and Professorterning's (guarded in cubeGuards.test.ts).
+  assert.deepEqual([...renderers].sort(), [SCENE, 'components/math/cube/engine/CubeScene.ts'].sort())
   const stage = read('components/krea/blocks/BlockStage.tsx')
   assert.match(stage, /useEffect\(\(\) => \{\s+const host = hostRef\.current[\s\S]*?document\.createElement\('canvas'\)[\s\S]*?new BlockScene\(/, 'the scene is not built on a fresh canvas inside the effect')
   assert.doesNotMatch(stage, /<canvas/, 'a JSX canvas survives StrictMode\'s remount with a force-lost context')
@@ -142,12 +143,17 @@ test('one renderer, made in the effect on a fresh canvas, and fully disposed', (
   assert.match(scene, /addEventListener\('webglcontextrestored', this\.onRestored/)
 })
 
-// §4.2: three loads only in the lazy /krea/klodser chunk.
-test('three is imported only by the blocks engine, and the game is only ever lazy-loaded', () => {
-  const importers = SOURCES.filter((s) => /from\s+'three(?:\/[^']*)?'/.test(s.code)).map((s) => s.rel)
+// §4.2: three loads only in lazy chunks: Byggeklodser's and Professorterning's (cube PRD).
+test('three is imported only by the two 3D engines, and the games are only ever lazy-loaded', () => {
+  const importers = SOURCES.filter((s) => /(?:from|import)\s+'three(?:\/[^']*)?'/.test(s.code)).map((s) => s.rel)
   assert.ok(importers.length > 0)
-  for (const r of importers) assert.ok(r.startsWith('components/krea/blocks/engine/'), `${r} imports three`)
+  const ENGINES = ['components/krea/blocks/engine/', 'components/math/cube/engine/']
+  for (const r of importers) assert.ok(ENGINES.some((e) => r.startsWith(e)), `${r} imports three`)
   for (const s of SOURCES) assert.doesNotMatch(s.code, /import \* as THREE|from 'three\/addons'/, `${s.rel}: whole-namespace or barrel import`)
+  // The cube's screens and scene (its .tsx files) are reached only through App's lazy() — App included.
+  for (const s of SOURCES) {
+    if (!s.rel.startsWith('components/math/cube/')) assert.doesNotMatch(s.code, /from '[^']*\/cube\/(engine\/|Cube|Professorterning)[^']*'/, `${s.rel} pulls the 3D cube in`)
+  }
   for (const s of SOURCES) {
     if (s.rel === 'App.tsx') continue
     assert.doesNotMatch(s.code, /from '[./]*(components\/krea\/)?ByggeklodserGame'/, `${s.rel} imports the game statically`)
@@ -173,7 +179,9 @@ test('the built entry chunk and its preloads do not contain three', (t) => {
     return
   }
   for (const f of eager) assert.ok(!withThree.includes(f), `${f} is loaded on first paint and contains three`)
-  assert.ok(withThree.every((f) => f.startsWith('ByggeklodserGame-')), `three leaked into ${withThree.join(', ')}`)
+  // Two lazy 3D games share it, so it is one chunk of its own — which no first-paint chunk may import.
+  assert.ok(withThree.every((f) => f.startsWith('three-vendor-')), `three leaked into ${withThree.join(', ')}`)
+  for (const f of eager) assert.doesNotMatch(readFileSync(path.join(assets, f), 'utf8'), /from\s*["'`]\.\/three-vendor-/, `${f} imports three statically`)
 })
 
 // The open world (owner G9BA8, then 2026-11-07: Normal and Svær are the same world, Let a plate): the
