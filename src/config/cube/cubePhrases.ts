@@ -6,7 +6,12 @@
  * reliably know left, and centres never move, so "den røde side" is always true. "op" and "ned" are said
  * of the two side faces only. The arrow carries every other direction.
  *
- * Never grades, never counts mistakes; a wrong turn is "Hov". The word "Rubik" is never used (D2).
+ * HOW IT SOUNDS was checked by playing every clip to a speech recogniser (2026-12-27), and these wordings are the
+ * ones it understood. Rejected, so nobody tidies them back: "og drej den." at the end of a line is slurred to
+ * "drengen"; a last "ned." is heard as "nederst"; "Hov," as "på"; "kun ét drej" as "et drej"; "hvor den var" as
+ * "variabel"; "er løst" as "lyst"; "rækker" as nothing at all; "gult kors." as "kort"; "Hvid opad, rød mod dig" is a telegram and was often guessed at.
+ *
+ * Never grades, never counts mistakes; a wrong turn is "Hovsa". The word "Rubik" is never used (D2).
  */
 import { CUBE_COLORS, FACES, type Face } from './cubeColors.ts'
 
@@ -19,14 +24,13 @@ export const CUBE_PARTS = {
 } as const
 export type CubePart = keyof typeof CUBE_PARTS
 
-const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
 const side = (f: Face) => `den ${CUBE_COLORS[f].definite} side`
 
 // ── The choice screen and Fri terning ───────────────────────────────────────────────────────────────
 
 export const CUBE_WELCOME = 'Professorterningen. Hvad har du lyst til?'
 export const LEARN_WELCOME = 'Lær terningen. Vælg et billede.'
-export const FREE_WELCOME = 'Fri terning. Drej den, som du vil.'
+export const FREE_WELCOME = 'Fri terning. Drej, lige som du vil.'
 export const FREE_MIX_LINE = 'Nu blander vi terningen.'
 export const FREE_SOLVE_LINE = 'Se, nu løser terningen sig selv.'
 export const OWN_WELCOME = 'Min egen terning. Vis mig, hvordan den ser ud.'
@@ -37,17 +41,17 @@ export const ALL_SAME_LINE = 'Nu er alle sider ens.'
 export const turnLine = (f: Face): string => `Drej ${side(f)}.`
 export const followLine = (f: Face): string => `Drej ${side(f)}. Følg pilen.`
 export const twiceLine = (f: Face): string => `Drej ${side(f)} to gange.`
-export const upLine = (f: Face): string => `Drej ${side(f)} op.`
-export const downLine = (f: Face): string => `Drej ${side(f)} ned.`
-export const findLine = (f: Face): string => `Find ${side(f)}, og drej den.`
+export const upLine = (f: Face): string => `Drej ${side(f)} opad.`
+export const downLine = (f: Face): string => `Drej ${side(f)} ned mod bordet.`
+export const findLine = (f: Face): string => `Find ${side(f)}, og drej den rundt.`
 export const holdLine = (up: Face, front: Face): string =>
-  `${cap(CUBE_COLORS[up].name)} opad, ${CUBE_COLORS[front].name} mod dig.`
+  `Hold ${side(up)} opad. Den ${CUBE_COLORS[front].definite} skal vende mod dig.`
 
-export const WRONG_WAY_LINE = 'Hov, den anden vej.'
+export const WRONG_WAY_LINE = 'Hovsa, den anden vej.'
 export const TURN_BACK_LINE = 'Drej den tilbage. Følg pilen.'
 
 /** One word per turn, said as the turn starts. The rhyme of Elevatoren is the first four. */
-export const TURN_WORDS = { op: 'Op', hen: 'hen', ned: 'ned', hjem: 'hjem', henhen: 'hen, hen', aabn: 'Åbn', luk: 'Luk' } as const
+export const TURN_WORDS = { op: 'Op', hen: 'hen', ned: 'ned', hjem: 'hjem', henhen: 'hen, hen', aabn: 'Luk op', luk: 'Luk i' } as const
 
 // ── The child's own cube ────────────────────────────────────────────────────────────────────────────
 
@@ -57,10 +61,10 @@ export const NINE_LINE = 'Der skal være ni felter af hver farve.'
 export const ODD_LINE = 'Kig på de felter, der blinker. Passer farverne?'
 /** Every piece is real and it still cannot be solved. */
 export const APART_LINE = 'Den her terning kan ikke løses. Måske har den været skilt ad. Kig på felterne en gang til.'
-export const ALREADY_LINE = 'Alle sider er ens. Bland din terning, og vis mig den igen.'
+export const ALREADY_LINE = 'Alle sider er ens. Nu kan du blande din terning og vise mig den igen.'
 export const CHECK_LINE = 'Vis mig, hvordan terningen ser ud nu.'
 export const RESUME_LINE = 'Vi fortsætter, hvor vi slap.'
-export const OWN_SOLVED_LINE = 'Alle sider er ens. Din egen terning er løst.'
+export const OWN_SOLVED_LINE = 'Alle sider er ens. Du har løst din egen terning.'
 
 // The camera (cube PRD §4.3–4.5). It stands on the table and sees the side facing away from the child.
 // It asks for one side at a time, the white first, and says so by the colour in the middle.
@@ -68,14 +72,14 @@ export const SCAN_LINE = 'Hold den hvide side op i firkanten, til alle felter ly
 export const wantLine = (f: Face): string => `Vis mig ${side(f)}.`
 export const AGAIN_LINE = 'Den har jeg set.'
 /** The lamp shines in a sticker, or a finger is in the way. */
-export const TILT_LINE = 'Vip terningen lidt, så lampen ikke skinner i den.'
+export const TILT_LINE = 'Hold terningen lidt skråt, så lampen ikke skinner i den.'
 /** This side does not fit the five others. */
-export const redoLine = (f: Face): string => `${cap(side(f))} drillede. Vis mig den igen.`
+export const redoLine = (f: Face): string => `Jeg fik ikke set hele ${side(f)}. Vis mig den igen.`
 export const RESTART_LINE = 'Det passer ikke sammen. Vi begynder forfra.'
 export const NO_CAMERA_LINE = 'Jeg kan ikke se noget. Vi trykker farverne ind i stedet.'
-export const WATCHING_LINE = 'Nu kigger jeg med. Hold terningen op i firkanten, når du har drejet.'
+export const WATCHING_LINE = 'Nu kigger jeg med. Når du har drejet, holder du terningen op i firkanten.'
 export const LOST_LINE = 'Den kender jeg ikke igen. Prøv at trykke på Vis terningen igen.'
-export const askLine = (f: Face, up: Face): string => `Vis mig ${side(f)} igen, med ${CUBE_COLORS[up].name} opad.`
+export const askLine = (f: Face, up: Face): string => `Vis mig ${side(f)} igen, med ${side(up)} opad.`
 /** The back cannot show this turn: another side can, or the button. */
 export const showLine = (f: Face): string => `Vis mig ${side(f)}, eller tryk på Næste.`
 export const TAP_NEXT_LINE = 'Den kan jeg ikke se herfra. Tryk på Næste, når du har drejet.'
@@ -100,9 +104,9 @@ export const LESSON_WORDS = {
   kend: {
     title: 'Lær den at kende',
     goal: 'Hver side har et felt i midten. Det flytter sig aldrig. Derfor er den røde side altid der, hvor midten er rød.',
-    done: 'Midten blev, hvor den var.',
+    done: 'Midten blev på sin plads.',
   },
-  et: { title: 'Ét drej', goal: 'Der mangler kun ét drej. Så er alle sider ens.', done: ALL_SAME_LINE },
+  et: { title: 'Ét drej', goal: 'Der mangler kun et enkelt drej. Så er alle sider ens.', done: ALL_SAME_LINE },
   to: { title: 'To drej', goal: 'Nu mangler der to drej.', done: ALL_SAME_LINE },
   tre: { title: 'Tre drej', goal: 'Nu mangler der tre drej.', done: ALL_SAME_LINE },
   blomst: {
@@ -117,18 +121,18 @@ export const LESSON_WORDS = {
   },
   hjoerner: {
     title: 'De hvide hjørner',
-    goal: 'Nu skal de hvide hjørner på plads. Vi kører med elevatoren, til hjørnet er hjemme.',
+    goal: 'Nu skal de hvide hjørner på plads. Vi kører med elevatoren, indtil hjørnet er hjemme.',
     done: 'Nu er hele den hvide side på plads.',
   },
   midte: {
-    title: 'Midterrækken',
-    goal: 'Nu kommer midterrækken. Kanten skal først hen til sin egen farve, og så ned på plads.',
-    done: 'Nu er to rækker på plads.',
+    title: 'Det midterste lag',
+    goal: 'Nu kommer det midterste lag. Kanten skal først hen til sin egen farve, og så ned på plads.',
+    done: 'Nu er to lag på plads.',
   },
   gulkors: {
     title: 'Det gule kors',
-    goal: 'Vi laver et gult kors. Åbn døren, kør med elevatoren, og luk døren.',
-    done: 'Se, et gult kors.',
+    goal: 'Vi laver et gult kors. Luk døren op, kør med elevatoren, og luk døren i.',
+    done: 'Se det gule kors.',
   },
   gulkanter: {
     title: 'De gule kanter',
@@ -137,7 +141,7 @@ export const LESSON_WORDS = {
   },
   plads: {
     title: 'Hjørnerne på plads',
-    goal: 'Hjørnerne skal hen til deres egne pladser. De må gerne vende forkert. Vi kører i karrusel.',
+    goal: 'Hjørnerne skal hen til deres egne pladser. Det gør ikke noget, at de vender forkert. Vi kører i karrusel.',
     done: 'Nu er hjørnerne på deres pladser.',
   },
   sidste: {
@@ -154,7 +158,7 @@ export const TRICK_LINES = {
   elevator: 'Elevatoren. Op, hen, ned, hjem.',
   dropRight: 'Kanten kører væk og ned på plads.',
   dropLeft: 'Kanten kører væk og ned på plads.',
-  door: 'Åbn døren. Op, hen, ned, hjem. Luk døren.',
+  door: 'Luk døren op. Op, hen, ned, hjem. Luk døren i.',
   fish: 'Fisken. Op, hen, ned, hen, op, hen, hen, ned.',
   carousel: 'Karrusellen. Så bytter hjørnerne plads.',
 } as const

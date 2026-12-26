@@ -406,7 +406,7 @@ export class SimplifiedAudioController {
       patterns: 'Hvad mangler?',
       cube: 'Professorterningen. Hvad har du lyst til?',
       cubelearn: 'Lær terningen. Vælg et billede.',
-      cubefree: 'Fri terning. Drej den, som du vil.',
+      cubefree: 'Fri terning. Drej, lige som du vil.',
       kreadraw: 'Fri tegning',
       kreaguide: 'Tegn med mig',
       kreacolor: 'Farvelæg',
