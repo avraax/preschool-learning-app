@@ -10,7 +10,7 @@ test('the exact strings the child hears most', () => {
   assert.equal(TRICK_LINES.elevator, 'Elevatoren. Op, hen, ned, hjem.')
   assert.equal(twiceLine('R'), 'Drej den røde side to gange.')
   assert.equal(holdLine('U', 'F'), 'Hvid opad, grøn mod dig.')
-  assert.equal(LINES.filter((l) => l.endsWith(' mod dig.')).length, 24, 'every way to hold the cube')
+  assert.equal(LINES.filter((l) => l.endsWith(' mod dig.')).length, 30, 'every way to hold the cube')
 })
 
 test('every cube line is enumerated and prebaked', async () => {

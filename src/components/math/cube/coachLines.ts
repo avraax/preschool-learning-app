@@ -3,11 +3,13 @@ import {
   TRICK_LINES, downLine, findLine, followLine, holdLine, turnLine, twiceLine, upLine,
 } from '../../../config/cube/cubePhrases.ts'
 import { turnFace, turnQuarters, type Turn } from './cubeModel.ts'
+import type { Face } from '../../../config/cube/cubeColors.ts'
 import { hintOf, upOrDown, type Guide, type PlanTurn } from './lessons.ts'
 
 /** One turn in words: "op"/"ned" on the side faces, "to gange" for a half, else the arrow tells the way. */
-export function sideLine(turn: Turn, p: Pick<PlanTurn, 'hold'>, arrow: boolean): string {
-  const side = turnFace(turn)
+/** `named`: which colour stands on a side, for a cube with its colours in other places. */
+export function sideLine(turn: Turn, p: Pick<PlanTurn, 'hold'>, arrow: boolean, named: (f: Face) => Face = (f) => f): string {
+  const side = named(turnFace(turn))
   if (turnQuarters(turn) === 2) return twiceLine(side)
   const way = upOrDown(turn, p.hold)
   if (way) return way === 'op' ? upLine(side) : downLine(side)

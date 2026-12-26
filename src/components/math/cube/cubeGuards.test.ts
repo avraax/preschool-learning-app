@@ -56,7 +56,7 @@ test('the solver package is asked in one file, and off the page', () => {
   const all = sources(SRC)
   assert.deepEqual(all.filter((s) => /from 'min2phase\.js'|import\('min2phase\.js'\)/.test(s.code)).map((s) => s.rel), ['components/math/cube/shortSolve.ts'])
   // Only the worker may take it in statically: its tables freeze a screen.
-  const takers = all.filter((s) => /^import (?!type)[^;]*?from '[^']*\/shortSolve(\.ts)?'/m.test(s.code)).map((s) => s.rel)
+  const takers = all.filter((s) => /^import (?!type)(?:(?!\nimport )[\s\S])*?from '[^']*\/shortSolve(\.ts)?'/m.test(s.code)).map((s) => s.rel)
   assert.deepEqual(takers, ['components/math/cube/shortSolve.worker.ts'])
 })
 

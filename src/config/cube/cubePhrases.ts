@@ -8,7 +8,7 @@
  *
  * Never grades, never counts mistakes; a wrong turn is "Hov". The word "Rubik" is never used (D2).
  */
-import { CUBE_COLORS, FACES, OPPOSITE, type Face } from './cubeColors.ts'
+import { CUBE_COLORS, FACES, type Face } from './cubeColors.ts'
 
 export const CUBE_TITLE = 'Professorterning'
 
@@ -29,6 +29,7 @@ export const LEARN_WELCOME = 'Lær terningen. Vælg et billede.'
 export const FREE_WELCOME = 'Fri terning. Drej den, som du vil.'
 export const FREE_MIX_LINE = 'Nu blander vi terningen.'
 export const FREE_SOLVE_LINE = 'Se, nu løser terningen sig selv.'
+export const OWN_WELCOME = 'Min egen terning. Vis mig, hvordan den ser ud.'
 export const ALL_SAME_LINE = 'Nu er alle sider ens.'
 
 // ── Turning one side ────────────────────────────────────────────────────────────────────────────────
@@ -47,6 +48,19 @@ export const TURN_BACK_LINE = 'Drej den tilbage. Følg pilen.'
 
 /** One word per turn, said as the turn starts. The rhyme of Elevatoren is the first four. */
 export const TURN_WORDS = { op: 'Op', hen: 'hen', ned: 'ned', hjem: 'hjem', henhen: 'hen, hen', aabn: 'Åbn', luk: 'Luk' } as const
+
+// ── The child's own cube ────────────────────────────────────────────────────────────────────────────
+
+export const FILL_LINE = 'Vælg en farve, og tryk på felterne.'
+export const FOUND_LINE = 'Nu kender jeg din terning. Vil du løse den eller lære den?'
+export const NINE_LINE = 'Der skal være ni felter af hver farve.'
+export const ODD_LINE = 'Kig på de felter, der blinker. Passer farverne?'
+/** Every piece is real and it still cannot be solved. */
+export const APART_LINE = 'Den her terning kan ikke løses. Måske har den været skilt ad. Kig på felterne en gang til.'
+export const ALREADY_LINE = 'Alle sider er ens. Bland din terning, og vis mig den igen.'
+export const CHECK_LINE = 'Vis mig, hvordan terningen ser ud nu.'
+export const RESUME_LINE = 'Vi fortsætter, hvor vi slap.'
+export const OWN_SOLVED_LINE = 'Alle sider er ens. Din egen terning er løst.'
 
 // ── The three steps of a lesson ─────────────────────────────────────────────────────────────────────
 
@@ -132,13 +146,15 @@ export const TRICK_LINES = {
 export function allCubeLines(): string[] {
   const lines = new Set<string>([
     CUBE_TITLE, CUBE_WELCOME, LEARN_WELCOME, FREE_WELCOME, FREE_MIX_LINE, FREE_SOLVE_LINE, ALL_SAME_LINE,
+    OWN_WELCOME, FILL_LINE, FOUND_LINE, NINE_LINE, ODD_LINE, APART_LINE, ALREADY_LINE, CHECK_LINE, RESUME_LINE, OWN_SOLVED_LINE,
     WRONG_WAY_LINE, TURN_BACK_LINE, WATCH_LINE, TOGETHER_LINE, ALONE_LINE,
     ...Object.values(CUBE_PARTS).map((p) => p.title),
     ...Object.values(TURN_WORDS),
     ...Object.values(TRICK_LINES),
   ])
   for (const f of FACES) for (const line of [turnLine, followLine, twiceLine, upLine, downLine, findLine]) lines.add(line(f))
-  for (const up of FACES) for (const front of FACES) if (front !== up && front !== OPPOSITE[up]) lines.add(holdLine(up, front))
+  // All thirty: some cubes are sold with the colours in other places.
+  for (const up of FACES) for (const front of FACES) if (front !== up) lines.add(holdLine(up, front))
   for (const w of Object.values(LESSON_WORDS) as LessonWords[]) {
     for (const text of [w.title, w.goal, w.done, w.warn]) if (text) lines.add(text)
   }

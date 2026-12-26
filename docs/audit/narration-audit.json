@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T18:02:41.789Z",
+  "updatedAt": "2026-12-26T18:41:08.682Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -45656,6 +45656,134 @@
       "text": "Det ser rodet ud nu. Bliv ved, så bliver den god igen.",
       "group": "math",
       "updatedAt": 1798308161787
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Min egen terning. Vis mig, hvordan den ser ud.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Min egen terning. Vis mig, hvordan den ser ud.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vælg en farve, og tryk på felterne.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vælg en farve, og tryk på felterne.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu kender jeg din terning. Vil du løse den eller lære den?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu kender jeg din terning. Vil du løse den eller lære den?",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Der skal være ni felter af hver farve.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Der skal være ni felter af hver farve.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Kig på de felter, der blinker. Passer farverne?": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kig på de felter, der blinker. Passer farverne?",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den her terning kan ikke løses. Måske har den været skilt ad. Kig på felterne en gang til.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den her terning kan ikke løses. Måske har den været skilt ad. Kig på felterne en gang til.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Alle sider er ens. Bland din terning, og vis mig den igen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Alle sider er ens. Bland din terning, og vis mig den igen.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig, hvordan terningen ser ud nu.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig, hvordan terningen ser ud nu.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vi fortsætter, hvor vi slap.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vi fortsætter, hvor vi slap.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Alle sider er ens. Din egen terning er løst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Alle sider er ens. Din egen terning er løst.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hvid opad, gul mod dig.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hvid opad, gul mod dig.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Rød opad, orange mod dig.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Rød opad, orange mod dig.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Grøn opad, blå mod dig.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Grøn opad, blå mod dig.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Gul opad, hvid mod dig.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Gul opad, hvid mod dig.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Orange opad, rød mod dig.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Orange opad, rød mod dig.",
+      "group": "math",
+      "updatedAt": 1798310468681
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Blå opad, grøn mod dig.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Blå opad, grøn mod dig.",
+      "group": "math",
+      "updatedAt": 1798310468681
     }
   }
 }

@@ -9,11 +9,33 @@
 export const CUBE_KEY_PREFIX = 'bornelaering-cube:'
 export const cubeKeyFor = (profileId: string): string => `${CUBE_KEY_PREFIX}${profileId}`
 
+/** The child's own cube, half way (`ownCube.ts` makes and checks it; here it is only kept). */
+export interface OwnSave {
+  kind: 'solve' | 'learn'
+  start: string
+  at: number
+  pays: boolean
+  layout: string
+  hold?: string
+  turns?: string
+}
+export type OwnMode = 'knap' | 'kamera'
+
 export interface CubeRecord {
   /** Lesson ids whose Selv has been done. */
   lessons: string[]
+  own?: OwnSave
+  /** How the child goes on with their own cube; Knap until they choose otherwise (D9). */
+  mode?: OwnMode
 }
 const EMPTY: CubeRecord = { lessons: [] }
+
+const ownOf = (o: unknown): OwnSave | undefined => {
+  const s = o as OwnSave | null | undefined
+  const good = !!s && (s.kind === 'solve' || s.kind === 'learn') && typeof s.start === 'string' && typeof s.layout === 'string' &&
+    Number.isInteger(s.at) && (s.turns === undefined || typeof s.turns === 'string') && (s.hold === undefined || typeof s.hold === 'string')
+  return good ? { ...s, pays: s.pays === true } : undefined
+}
 
 const storage = (): Storage | null => {
   try {
@@ -26,7 +48,12 @@ const storage = (): Storage | null => {
 function read(profileId: string): CubeRecord {
   try {
     const raw = JSON.parse(storage()?.getItem(cubeKeyFor(profileId)) ?? 'null') as Partial<CubeRecord> | null
-    return { lessons: Array.isArray(raw?.lessons) ? raw.lessons.filter((x): x is string => typeof x === 'string') : [] }
+    const own = ownOf(raw?.own)
+    return {
+      lessons: Array.isArray(raw?.lessons) ? raw.lessons.filter((x): x is string => typeof x === 'string') : [],
+      ...(own ? { own } : {}),
+      ...(raw?.mode === 'kamera' ? { mode: 'kamera' as const } : {}),
+    }
   } catch {
     return EMPTY
   }
@@ -78,6 +105,24 @@ export class CubeSession {
 
   markLesson(id: string): void {
     if (!this.record.lessons.includes(id)) this.save({ ...this.record, lessons: [...this.record.lessons, id] })
+  }
+
+  own(): OwnSave | null {
+    return this.record.own ?? null
+  }
+
+  /** `null` = nothing is under way. */
+  saveOwn(own: OwnSave | null): void {
+    const { lessons, mode } = this.record
+    this.save({ lessons, ...(mode ? { mode } : {}), ...(own ? { own } : {}) })
+  }
+
+  mode(): OwnMode {
+    return this.record.mode ?? 'knap'
+  }
+
+  setMode(mode: OwnMode): void {
+    this.save({ ...this.record, mode })
   }
 
   private save(record: CubeRecord): void {

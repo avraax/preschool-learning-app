@@ -16,7 +16,7 @@ import {
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { CUBE_COLORS, CUBE_LOOK, FACES, type Face } from '../../../../config/cube/cubeColors.ts'
-import { ALL_HOLDS, FACELETS, NORMAL, SOLVED, heldFaces, type CubeState, type Hold, type Vec } from '../cubeModel.ts'
+import { ALL_HOLDS, FACELETS, NORMAL, SOLVED, heldFaces, tangentPair, type CubeState, type Hold, type Vec } from '../cubeModel.ts'
 import { HOME_VIEW, arcPoints, tangentsOf, type View } from '../cubeView.ts'
 
 /** 1.5, not the iPad's 2: fill rate is the A10X's limit (measured in Byggeklodser). */
@@ -279,6 +279,15 @@ export class CubeScene {
       const b = this.project([pos[0] + along[0], pos[1] + along[1], pos[2] + along[2]])
       return { along, dx: b.x - a.x, dy: b.y - a.y }
     })
+  }
+
+  /** A sticker's four corners, as stage points. */
+  sticker(index: number): Point[] {
+    const f = FACELETS[index]
+    const [a, b] = tangentPair(f.face)
+    const h = STICKER / 2
+    return [[-h, -h], [h, -h], [h, h], [-h, h]].map(([i, j]) => this.project([0, 1, 2].map((d) =>
+      f.pos[d] + f.normal[d] * 0.5 + a[d] * i + b[d] * j) as unknown as Vec))
   }
 
   /** A curved arrow on a side, as stage points; its start sits where that side is highest on screen. */

@@ -4,7 +4,7 @@ import { CUBE_LOOK, type Face } from '../../../config/cube/cubeColors'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { AFTER_CAPTURE_EVENT, BEFORE_CAPTURE_EVENT } from '../../../services/captureExclude'
 import { sfx } from '../../../services/sfxClient'
-import { SOLVED, makeTurn, turnCube, turnFace, turnQuarters, type CubeState, type Hold, type Turn, type Vec } from './cubeModel'
+import { FACELETS, SOLVED, makeTurn, turnCube, turnFace, turnQuarters, type CubeState, type Hold, type Turn, type Vec } from './cubeModel'
 import { HOME_VIEW, dragRow, facing, slotOf, type View } from './cubeView'
 import { CubeScene, type Point } from './engine/CubeScene'
 
@@ -51,6 +51,12 @@ export interface CubeStageProps {
   onTurn?: (turn: Turn, after: CubeState, by: 'child' | 'demo') => void
   /** The child touched the cube (cancels a pending hint, counts as playing). */
   onTouch?: () => void
+  /** Stickers that blink: the ones to look at again. */
+  marked?: ReadonlySet<number> | null
+  /** Which colour stands on each side, for a cube with its colours in other places. */
+  layout?: Readonly<Record<Face, Face>> | null
+  /** With the child's turning off, the hint arrow is a button (own cube: "I have done it"). */
+  onHintTap?: () => void
   /** Tapping one sticker instead of turning (own cube, filling in colours). */
   onSticker?: (index: number) => void
   sx?: object
@@ -84,7 +90,7 @@ interface Gesture {
 interface Arrow { turn: Turn; points: Point[]; hint: boolean }
 
 const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function CubeStage(
-  { initial = SOLVED, hold, view = HOME_VIEW, hint = null, dimmed = null, enabled = true, freeView = false, onHold, onStart, onTurn, onTouch, onSticker, sx },
+  { initial = SOLVED, hold, view = HOME_VIEW, hint = null, dimmed = null, enabled = true, freeView = false, onHold, onStart, onTurn, onTouch, onSticker, marked = null, layout = null, onHintTap, sx },
   ref,
 ) {
   const reduce = useReducedMotion()
@@ -99,12 +105,15 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
   const [chosen, setChosen] = useState<Face | null>(null)
   const [rev, setRev] = useState(0)
   const [arrows, setArrows] = useState<Arrow[]>([])
+  const [blinks, setBlinks] = useState<{ index: number; points: string }[]>([])
 
-  const live = useRef({ hold, view, enabled, freeView, dimmed, onHold, onStart, onTurn, onTouch, onSticker, reduce })
-  live.current = { hold, view, enabled, freeView, dimmed, onHold, onStart, onTurn, onTouch, onSticker, reduce }
+  const live = useRef({ layout, hold, view, enabled, freeView, dimmed, onHold, onStart, onTurn, onTouch, onSticker, reduce })
+  live.current = { layout, hold, view, enabled, freeView, dimmed, onHold, onStart, onTurn, onTouch, onSticker, reduce }
 
   const paint = useCallback((scene: CubeScene) => {
-    scene.setCube(cube.current, live.current.dimmed?.(cube.current) ?? null)
+    const names = live.current.layout
+    const colors = names ? [...cube.current].map((c) => names[c as Face] ?? c).join('') : cube.current
+    scene.setCube(colors, live.current.dimmed?.(cube.current) ?? null)
   }, [])
 
   // ----- the scene: one per mount, in an effect (StrictMode mounts twice) -----------------------------
@@ -167,7 +176,7 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
 
   useEffect(() => {
     if (!turning.current && sceneRef.current) paint(sceneRef.current)
-  }, [dimmed, paint])
+  }, [dimmed, layout, paint])
 
   const poseKey = `${hold.up}${hold.front}${view.az},${view.el}`
   useEffect(() => {
@@ -233,6 +242,14 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
   }, [hint, chosen, busy, enabled, rev, poseKey])
 
   useEffect(() => { setChosen(null) }, [poseKey, enabled])
+
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (!scene || !marked?.size || scene.moving) { setBlinks([]); return }
+    setBlinks([...marked].filter((i) => facing(view, slotOf(hold, FACELETS[i].face)) > 0.2)
+      .map((index) => ({ index, points: scene.sticker(index).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') })))
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [marked, rev, poseKey])
 
   // ----- gestures --------------------------------------------------------------------------------------
   const at = (e: React.PointerEvent): Point => {
@@ -319,9 +336,9 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
 
   const tapArrow = (turn: Turn) => (e: React.PointerEvent) => {
     e.stopPropagation()
-    if (!live.current.enabled) return
     live.current.onTouch?.()
-    applyTurn(turn, 'child')
+    if (live.current.enabled) applyTurn(turn, 'child')
+    else onHintTap?.()
   }
 
   const shown = arrows.filter((a) => facing(view, slotOf(hold, turnFace(a.turn))) > 0)
@@ -347,7 +364,10 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
           '@keyframes blCubeArrow': { '0%, 100%': { opacity: 1 }, '50%': { opacity: 0.55 } },
         }}
       >
-        {shown.map((a) => <ArrowShape key={a.turn + a.hint} arrow={a} pulse={a.hint && !reduce} onPress={enabled ? tapArrow(a.turn) : undefined} />)}
+        {shown.map((a) => <ArrowShape key={a.turn + a.hint} arrow={a} pulse={a.hint && !reduce} onPress={enabled || onHintTap ? tapArrow(a.turn) : undefined} />)}
+        {blinks.map((b) => (
+          <Box component="polygon" key={b.index} data-cube-mark={b.index} points={b.points} sx={{ fill: 'none', stroke: CUBE_LOOK.arrow, strokeWidth: 7, strokeLinejoin: 'round', animation: reduce ? undefined : 'blCubeArrow 1.1s ease-in-out infinite' }} />
+        ))}
       </Box>
     </Box>
   )

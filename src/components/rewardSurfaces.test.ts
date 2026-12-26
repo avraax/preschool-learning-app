@@ -168,6 +168,7 @@ const SEAM_GAMES = [
   'components/math/MathOperationGame.tsx',
   'components/math/ComparisonGame.tsx',
   'components/math/cube/CubeLearn.tsx',
+  'components/math/cube/CubeOwnRun.tsx',
   'components/ordleg/SpellingGame.tsx',
   'components/farver/FarvejagtGame.tsx',
   'components/farver/RamFarvenGame.tsx',
@@ -185,7 +186,7 @@ const SEAM_GAMES = [
 test('every game continues through the ceremony seam, exactly once (§W7.5)', () => {
   for (const rel of SEAM_GAMES) {
     const code = codeOf(rel)
-    const seams = code.match(/(?:run\.thenContinue|ceremony\.celebrateIfOwed)\(/g) ?? []
+    const seams = code.match(/(?:(?:run|task)\.thenContinue|ceremony\.celebrateIfOwed)\(/g) ?? []
     // Memory has two: the mid-board crossing and the board turnover. Everything else has one.
     const expected = rel.endsWith('UnifiedMemoryGame.tsx') ? 2 : 1
     assert.equal(

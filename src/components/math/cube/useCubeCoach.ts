@@ -1,12 +1,11 @@
-import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import { useCallback, useMemo, useRef, useState, type RefObject } from 'react'
 import { TURN_BACK_LINE, WRONG_WAY_LINE } from '../../../config/cube/cubePhrases'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
-import type { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
-import { speechHoldMs } from '../../../theme/motion'
 import type { CubeStageHandle } from './CubeStage'
 import { cueFor, nowLine } from './coachLines'
 import { turnQuarters, type CubeState, type Turn } from './cubeModel'
 import { fadedIn, hintOf, poseOf, take, type Guide, type PlanTurn } from './lessons'
+import { BREATH_MS, useCubeLines, type CubeAudio } from './useCubeLines'
 
 // The coach: shows a plan (Se), or follows the child through one (Sammen, Selv), on one CubeStage.
 //
@@ -18,9 +17,6 @@ import { fadedIn, hintOf, poseOf, take, type Guide, type PlanTurn } from './less
 const DEMO_TURN_MS = 620
 const DEMO_GAP_MS = 380
 const POSE_MS = 520
-const BREATH_MS = 260
-
-type Audio = ReturnType<typeof useSimplifiedAudioHook>
 
 export interface CoachRun {
   guide: Guide
@@ -38,7 +34,7 @@ export interface CoachEvents {
   onDone: (watched: boolean) => void
 }
 
-export function useCubeCoach(stage: RefObject<CubeStageHandle | null>, audio: Audio, events: CoachEvents) {
+export function useCubeCoach(stage: RefObject<CubeStageHandle | null>, audio: CubeAudio, events: CoachEvents) {
   const reduce = useReducedMotion()
   const [guide, setGuide] = useState<Guide | null>(null)
   const [mode, setMode] = useState<'watch' | 'do' | 'rest'>('rest')
@@ -50,38 +46,15 @@ export function useCubeCoach(stage: RefObject<CubeStageHandle | null>, audio: Au
   const missed = useRef(false)
   /** The plan turn made last: what changed since then is what needs saying. */
   const prev = useRef<PlanTurn | undefined>(undefined)
-  const timers = useRef(new Set<ReturnType<typeof setTimeout>>())
   const arrowTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const cueTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  const later = useCallback((fn: () => void, ms: number) => {
-    const t = setTimeout(() => { timers.current.delete(t); fn() }, ms)
-    timers.current.add(t)
-    return t
-  }, [])
+  const { later, stop: stopLines, say, afterSpeech, sayAll } = useCubeLines(audio)
   const stop = useCallback(() => {
-    timers.current.forEach(clearTimeout)
-    timers.current.clear()
+    stopLines()
     arrowTimer.current = null
     cueTimer.current = null
-  }, [])
-  useEffect(() => stop, [stop])
-
-  const say = useCallback((text: string) => { void live.current.audio.speak(text).catch(() => {}) }, [])
-  /** After `ms`, and then once more for the words still to be said. */
-  const afterSpeech = useCallback((fn: () => void, ms = BREATH_MS) => {
-    later(() => {
-      const hold = speechHoldMs(live.current.audio)
-      if (hold) later(fn, hold)
-      else fn()
-    }, ms)
-  }, [later])
-  const sayAll = useCallback((lines: readonly (string | undefined)[], then: () => void) => {
-    const [first, ...rest] = lines.filter((l): l is string => !!l)
-    if (!first) { then(); return }
-    say(first)
-    afterSpeech(() => sayAll(rest, then), 500)
-  }, [say, afterSpeech])
+  }, [stopLines])
 
   const put = useCallback((next: Guide) => { g.current = next; setGuide(next) }, [])
 

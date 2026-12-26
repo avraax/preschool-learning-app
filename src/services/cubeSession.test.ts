@@ -44,6 +44,26 @@ test('clear forgets one child; adopt moves the guest and never overwrites', () =
   assert.equal(store.has(cubeKeyFor('child')), false)
 })
 
+test('the own cube and its mode are kept beside the lessons, per child', () => {
+  const s = new CubeSession()
+  s.attach('a')
+  s.markLesson('et')
+  assert.equal(s.mode(), 'knap')
+  const own = { kind: 'solve' as const, start: 'x', at: 3, pays: true, layout: 'URFDLB', hold: 'UF', turns: "R U'" }
+  s.saveOwn(own)
+  s.setMode('kamera')
+  const again = new CubeSession()
+  again.attach('a')
+  assert.deepEqual([again.own(), again.mode(), again.lessons()], [own, 'kamera', ['et']])
+  again.saveOwn(null)
+  assert.deepEqual([again.own(), again.mode(), again.lessons()], [null, 'kamera', ['et']])
+  again.attach('b')
+  assert.deepEqual([again.own(), again.mode()], [null, 'knap'])
+  store.set(cubeKeyFor('c'), JSON.stringify({ lessons: ['et'], own: { kind: 'solve', start: 7 }, mode: 'x' }))
+  again.attach('c')
+  assert.deepEqual([again.own(), again.mode(), again.lessons()], [null, 'knap', ['et']])
+})
+
 test('a broken record is an empty one', () => {
   store.set(cubeKeyFor('a'), '{"lessons":"x"')
   const s = new CubeSession()

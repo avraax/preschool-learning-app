@@ -166,7 +166,7 @@ const CubeLesson: React.FC<{ lesson: Lesson; onBack: () => void; onNext?: () => 
           </>
         ) : (
           <>
-            <Box data-cube-control="repeat" sx={{ display: 'flex', justifyContent: 'center' }}><MathRepeatButton onClick={coach.repeat} disabled={coach.mode !== 'do'} /></Box>
+            <Box data-cube-control="repeat" sx={{ display: 'flex', justifyContent: 'center', '& button': { whiteSpace: 'nowrap' } }}><MathRepeatButton onClick={coach.repeat} disabled={coach.mode !== 'do'} /></Box>
             <CubeButton dataId="show" label="Vis mig" icon={<Eye size={24} />} onPress={goTo('se')} disabled={step === 'se'} />
           </>
         )
