@@ -1,0 +1,131 @@
+/**
+ * Six sides read as ONE cube (owner's first real try, 2026-12-26) — pure.
+ *
+ * `readSides` names every sticker by its colour and only then asks whether the cube can exist, so one glare
+ * spot ruins all of it: a white sticker in a warm room is pinker than the red-orange beside it. A cube has
+ * only 20 loose pieces, though, each of them once. Here the PIECES are dealt out instead, for every way the
+ * six sides can have been turned, and the deal that lies nearest to the colours seen wins. On the owner's
+ * pictures that found the cube with 9 of 54 stickers misread by colour alone.
+ *
+ * `margin` is how much worse the next DIFFERENT reading is. A small one is never acted on.
+ */
+import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
+import { CORNER_SLOTS, EDGE_SLOTS, cubeProblem, slotFacelet, type CubeState } from '../cubeModel.ts'
+import { NOMINAL, assignCheapest, labOf, readSides, turnSide, type Light, type ReadSide, type SideSample } from './facelets.ts'
+
+export interface WholeRead {
+  /** The same six sides in the same order, unturned, with the colours the pieces give them. */
+  read: ReadSide[]
+  cube: CubeState
+  margin: number
+  /** How strongly the clearest sticker says the pieces are wrong about it: a corner twisted by hand, or a sticker moved. */
+  against: number
+}
+
+type Lab = readonly [number, number, number]
+/** Beyond this a sticker is simply wrong; how wrong (a lamp's mirror image) says nothing more. */
+const FAR = 60
+const apart = (a: Lab, b: Lab) => Math.min(FAR, Math.hypot((a[0] - b[0]) * 0.55, a[1] - b[1], a[2] - b[2]))
+const median = (xs: number[]) => xs.sort((a, b) => a - b)[xs.length >> 1]
+const k = (f: Face) => FACES.indexOf(f)
+const IN_ORDER = [0, 1, 2, 3, 4, 5, 6, 7, 8]
+const TURNED = [0, 1, 2, 3].map((q) => turnSide(IN_ORDER, q))
+
+const GROUPS = [CORNER_SLOTS, EDGE_SLOTS].map((slots) => slots.map((slot) => ({
+  faces: slot.map(k), cells: slot.map((f) => slotFacelet(slot, f) % 9),
+})))
+
+interface Fit { cost: number; twist: number }
+interface Deal { quarters: number[]; cost: number; cube: CubeState; next: number }
+
+/** Every way the sides can be turned, each with its best deal of pieces, the cheapest first. */
+function deals(labs: readonly (readonly Lab[])[], anchors: readonly Lab[]): Deal[] {
+  const cost = labs.map((side) => side.map((l) => anchors.map((a) => apart(l, a) ** 2 / 100)))
+  // A place only feels the two or three sides it lies on: 16 or 64 tables instead of 4096.
+  const tables = GROUPS.map((slots) => slots.map(({ faces, cells }) =>
+    Array.from({ length: 4 ** faces.length }, (_, code) => slots.map((piece): Fit => {
+      let best: Fit = { cost: Infinity, twist: 0 }
+      for (let twist = 0; twist < faces.length; twist++) {
+        let sum = 0
+        faces.forEach((f, j) => { sum += cost[f][TURNED[(code >> (j * 2)) & 3][cells[j]]][piece.faces[(j + twist) % faces.length]] })
+        if (sum < best.cost) best = { cost: sum, twist }
+      }
+      return best
+    }))))
+  const codeOf = (faces: readonly number[], quarters: readonly number[]) => faces.reduce((c, f, j) => c | (quarters[f] << (j * 2)), 0)
+  const all = Array.from({ length: 4096 }, (_, n) => {
+    const quarters = FACES.map((_f, i) => (n >> (i * 2)) & 3)
+    let least = 0
+    GROUPS.forEach((slots, g) => slots.forEach((s, i) => { least += Math.min(...tables[g][i][codeOf(s.faces, quarters)].map((x) => x.cost)) }))
+    return { quarters, least }
+  }).sort((a, b) => a.least - b.least)
+  const out: Deal[] = []
+  let tenth = Infinity
+  for (const { quarters, least } of all) {
+    // No deal can beat its own lower bound, and only the first few matter.
+    if (least > tenth) break
+    const state = FACES.flatMap((f) => Array<string>(9).fill(f))
+    let sum = 0
+    const swaps: number[] = []
+    GROUPS.forEach((slots, g) => {
+      const table = slots.map((s, i) => tables[g][i][codeOf(s.faces, quarters)])
+      const given = assignCheapest(table.map((row) => row.map((x) => x.cost)))
+      given.forEach((p, i) => {
+        sum += table[i][p].cost
+        slots[i].faces.forEach((f, j) => { state[f * 9 + slots[i].cells[j]] = FACES[slots[p].faces[(j + table[i][p].twist) % slots[i].faces.length]] })
+        // The other ways one step away: these two pieces the other way round …
+        for (let o = 0; o < i; o++) swaps.push(table[i][given[o]].cost + table[o][p].cost - table[i][p].cost - table[o][given[o]].cost)
+        // … or this one twisted where it is.
+        for (let twist = 0; twist < slots[i].faces.length; twist++) if (twist !== table[i][p].twist) {
+          swaps.push(slots[i].faces.reduce((c, f, j) => c + cost[f][TURNED[quarters[f]][slots[i].cells[j]]][slots[p].faces[(j + twist) % slots[i].faces.length]], 0) - table[i][p].cost)
+        }
+      })
+    })
+    swaps.sort((a, b) => a - b)
+    // One step alone never gives another cube that can exist: it takes two.
+    out.push({ quarters, cost: sum, cube: state.join(''), next: swaps[0] + swaps[1] })
+    out.sort((a, b) => a.cost - b.cost)
+    if (out.length > 10) { out.pop(); tenth = out[9].cost }
+  }
+  return out
+}
+
+const sideOf = (cube: CubeState, f: number, quarters: number): Face[] => turnSide([...cube.slice(f * 9, f * 9 + 9)] as Face[], -quarters)
+const seenAs = (d: Deal) => FACES.map((_, f) => sideOf(d.cube, f, d.quarters[f]).join('')).join('')
+
+/** Null when nothing that can exist is among the nearest. Colours in the usual places only. */
+export function readWhole(sides: readonly SideSample[]): WholeRead | null {
+  const letters = readSides(sides).map((r) => r.centre)
+  const mine = FACES.map((f) => sides[letters.indexOf(f)])
+  const gain = mine[0][4].map((v, c) => NOMINAL.U[c] / Math.max(v, 0.004))
+  const labs = mine.map((s) => s.map((l) => labOf(l.map((v, c) => v * gain[c]) as unknown as Light)))
+  let anchors: Lab[] = labs.map((s) => s[4])
+  let found: Deal[] = []
+  // Twice: first against the six centres, then against the colours as they turned out to look today.
+  for (let round = 0; round < 2; round++) {
+    found = deals(labs, anchors)
+    if (round === 1) break
+    const guess = found.find((d) => cubeProblem(d.cube) === null) ?? found[0]
+    const group: Lab[][] = labs.map((s) => [s[4]])
+    FACES.forEach((_, f) => sideOf(guess.cube, f, guess.quarters[f]).forEach((c, i) => { if (i !== 4) group[k(c)].push(labs[f][i]) }))
+    anchors = group.map((g) => [0, 1, 2].map((d) => median(g.map((l) => l[d]))) as unknown as Lab)
+  }
+  const best = found.find((d) => cubeProblem(d.cube) === null)
+  if (!best) return null
+  const other = found.find((d) => d !== best && seenAs(d) !== seenAs(best))
+  // A nearer deal that cannot exist makes this one a guess: then the margin is below nought.
+  const margin = Math.min(best.next, (other?.cost ?? Infinity) - best.cost)
+  let against = 0
+  const read = letters.map((c): ReadSide => {
+    const f = k(c), colors = sideOf(best.cube, f, best.quarters[f])
+    const doubt = labs[f].map((l, i) => {
+      if (i === 4) return 0
+      const d = anchors.map((a) => apart(l, a)), own = d[k(colors[i])]
+      const other = Math.min(...d.filter((_, x) => x !== k(colors[i])))
+      against = Math.max(against, own - 3 * other)
+      return Math.min(1, own / Math.max(0.001, other))
+    })
+    return { centre: c, colors, doubt }
+  })
+  return { read, cube: best.cube, margin, against }
+}

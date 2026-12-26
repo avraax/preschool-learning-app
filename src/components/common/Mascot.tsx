@@ -78,9 +78,11 @@ interface MascotProps {
   sx?: SxProps<Theme>
   // DEV/screenshot harness: force an initial reaction pose (e.g. /dev/mascot?event=correct).
   forceEvent?: MascotEvent
+  /** Which way the speech bubble opens: away from the screen edge the mascot stands at. */
+  bubbleToward?: 'right' | 'left'
 }
 
-const Mascot: React.FC<MascotProps> = ({ sx, forceEvent }) => {
+const Mascot: React.FC<MascotProps> = ({ sx, forceEvent, bubbleToward = 'right' }) => {
   const theme = useTheme()
   const { themeId } = useThemeSwitch()
   const reduce = useReducedMotion()
@@ -185,7 +187,7 @@ const Mascot: React.FC<MascotProps> = ({ sx, forceEvent }) => {
           sx={{
             position: 'absolute',
             bottom: '92%',
-            left: '38%',
+            ...(bubbleToward === 'left' ? { right: '38%' } : { left: '38%' }),
             transform: 'translateX(-10%)',
             whiteSpace: 'nowrap',
             px: 1.4,
@@ -202,7 +204,7 @@ const Mascot: React.FC<MascotProps> = ({ sx, forceEvent }) => {
               content: '""',
               position: 'absolute',
               bottom: -7,
-              left: 18,
+              ...(bubbleToward === 'left' ? { right: 18 } : { left: 18 }),
               width: 0,
               height: 0,
               borderLeft: '7px solid transparent',

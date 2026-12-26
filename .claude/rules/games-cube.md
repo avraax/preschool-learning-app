@@ -20,6 +20,10 @@ anywhere public (trademark; guarded).
   text that is only read lives in `cameraConsent.ts`, because the PIN dialog is in the first load.
 - Fri terning pays nothing. Min egen terning pays per solve, and only from `MIN_PAID_TURNS` turns away.
 
+## How it looks
+The cube hovers just over the table in the middle of the SCREEN, on every screen (owner, 2026-12-26), with a shadow
+CAST by its pieces (`floorShadow.ts`). `CubeRoom near` is the same room seen from the table; never blurred.
+
 ## The camera — the only one in the app, video only
 - `scan/cubeCamera.ts` holds the one `getUserMedia` call. The policy, the store text, `Info.plist` and
   `policy-verification.md` describe it, so a change there is a change to all four. Guards:
@@ -29,11 +33,14 @@ anywhere public (trademark; guarded).
 - The preview carries `captureExcludeProps`, or a feedback screenshot would show the child.
 - Every way in passes `useCameraGate` (adult gate → explanation → the system's question).
 - StrictMode opens the camera twice: a cancelled opening may only clear `srcObject` if it is still its own.
-- Six sides are read TOGETHER (nine of each colour), which is what tells red from orange under a lamp. A
-  nearly solved cube fits several cubes, so one side is asked for again; it never guesses.
+- Six sides are read TOGETHER, first nine of each colour, then (`readWhole.ts`) by dealing out real PIECES: glare
+  made a real cube unreadable by colour alone. Only `SURE_MARGIN` acts by itself; a twisted corner is never mended.
+  A nearly solved cube fits several cubes, so one side is asked for again.
+- `findSide` looks for the cube a little beside the drawn square; a hand never fits it exactly.
 - Some turns do not change the back: `sideToWatch` says so, and the child is told what to show or to tap.
 
 ## Trying it without a cube
 `cube-camera-film.mjs` draws a film; `cdp.mjs --camera <film> --webgl` + `cube-camera-probe.js` play it
-(rung 1: drawn stickers prove the logic, not a real lens). Other probes: `cube-probe.js`,
+(rung 1: drawn stickers prove the logic, not a real lens). `cube-canvas-camera-probe.js` does it in WebKit too;
+`cube-live-monitor.mjs` logs a person with a real cube (numbers, never pictures). Other probes: `cube-probe.js`,
 `cube-lesson-probe.js`, `cube-own-probe.js`.

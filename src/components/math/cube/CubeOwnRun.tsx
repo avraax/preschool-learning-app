@@ -39,6 +39,8 @@ import { useCubeLines, type CubeAudio } from './useCubeLines'
 const TURN_MS = 420
 /** Kamera: no turn seen for this long. */
 const QUIET_MS = 15000
+/** Longer than the line itself takes. */
+const LOST_AGAIN_MS = 9000
 /** One finished solve, or one finished stage, is about as many turns as a round elsewhere. */
 const TASKS_IN_ROUND = 1
 
@@ -75,6 +77,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
   const [mode, setMode] = useState<OwnMode>(() => (cameraPossible() && cameraAllowed() ? cubeSession.mode() : 'knap'))
   const watcher = useRef<{ key: string; w: TurnWatcher } | null>(null)
   const quiet = useRef(0)
+  const lostAt = useRef(-Infinity)
 
   const words: LessonWords | null = run.stage ? LESSON_WORDS[stageLesson(run.stage).id] : null
   const named = (f: Face): Face => run.layout[f]
@@ -126,7 +129,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
     const crossed = run.pays && task.completeTask(true).crossedLevel
     setReaction('cheer')
     fx.celebrateTier(whole ? 'page' : 'streak')
-    if (whole) mascotBus.emit('streak')
+    mascotBus.emit(whole ? 'round' : 'correct')
     stop()
     sayAll([whole ? OWN_SOLVED_LINE : words?.done], () => {
       // The seam: a sticker is given when the last word is said, before anything new begins.
@@ -172,7 +175,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
   // ----- Kamera ---------------------------------------------------------------------------------------
   const onFrame = (px: Pixels, now: number): boolean => {
     if (busy || rest) return false
-    const cube = detour ? turnCube(cubeAt(run, at), detour) : cubeAt(run, at)
+    const cube = real()
     const want = { cube, turn: hint, hold: step.hold, layout: run.layout }
     const key = `${run.stage ?? ''}${at}${detour ?? ''}`
     if (!watcher.current) watcher.current = { key, w: new TurnWatcher(want, palette) }
@@ -180,7 +183,10 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
     const { w } = watcher.current
     const e = w.feed(px, now)
     if (e === 'done') { sfx.play('correct'); next() }
-    else if (e === 'lost' || (typeof e === 'object' && detour)) { quiet.current = now; stop(); say(LOST_LINE); w.next(want) }
+    else if (e === 'lost' || (typeof e === 'object' && detour)) {
+      // Said whole, and then a while of peace: the watcher goes on noticing it several times a second.
+      if (now - lostAt.current > LOST_AGAIN_MS) { lostAt.current = quiet.current = now; stop(); say(LOST_LINE) }
+    }
     else if (typeof e === 'object') {
       const { wrong } = e
       stop()
@@ -223,11 +229,13 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
   }
   const leave = (fn: () => void) => () => { audio.updateUserInteraction(); sfx.play('tap'); stop(); fn() }
 
+  /** The cube in the child's hands, as far as anyone knows: a wrong turn the camera saw counts. */
+  const real = (): CubeState => (detour ? turnCube(cubeAt(run, at), detour) : cubeAt(run, at))
   const over = rest && isSolved(cubeAt(run, at))
   return (
     <CubeScreen
       title={words?.title ?? CUBE_PARTS.egen.title}
-      onBack={() => { stop(); audio.cancelCurrentAudio(); if (over) onNew(); else onBack(cubeAt(run, at)) }}
+      onBack={() => { stop(); audio.cancelCurrentAudio(); if (isSolved(real())) onNew(); else onBack(real()) }}
       celebration={{ show: fx.showCelebration, intensity: fx.celebrationIntensity, duration: fx.celebrationDuration, onComplete: fx.stopCelebration }}
       guideReaction={reaction}
       above={
@@ -249,7 +257,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
             <CubeButton dataId="next" label="Næste" icon={<ArrowRight size={24} />} onPress={next} disabled={busy} strong />
             <CubeButton dataId="back" label="Tilbage" icon={<Undo2 size={24} />} onPress={back} disabled={busy || (at === 0 && !detour)} />
             <Box data-cube-control="repeat" sx={{ display: 'flex', justifyContent: 'center', '& button': { whiteSpace: 'nowrap' } }}><MathRepeatButton onClick={repeat} disabled={busy} /></Box>
-            <CubeButton dataId="check" label="Tjek den" icon={<ScanSearch size={24} />} onPress={leave(() => onCheck(cubeAt(run, at)))} disabled={busy} />
+            <CubeButton dataId="check" label="Tjek den" icon={<ScanSearch size={24} />} onPress={leave(() => onCheck(real()))} disabled={busy} />
           </>
         )
       }

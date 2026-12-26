@@ -8,7 +8,17 @@
  */
 import { CUBE_COLORS, FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 
-export interface Pixels { data: ArrayLike<number>; width: number; height: number }
+export interface Pixels {
+  data: ArrayLike<number>; width: number; height: number
+  /** How much of the picture the drawn square is, about the middle; the rest is room for a cube held off it. */
+  guide?: number
+}
+/** Where in the picture a side is, in pixels. */
+export interface Square { x: number; y: number; size: number }
+export const guideOf = (px: Pixels): Square => {
+  const size = px.width * (px.guide ?? 1)
+  return { x: (px.width - size) / 2, y: (px.height - size) / 2, size }
+}
 /** Linear light, 0–1. */
 export type Light = readonly [number, number, number]
 /** Nine stickers as the camera sees them, in reading order; index 4 is the centre. */
@@ -36,15 +46,15 @@ const median = (xs: number[]) => { xs.sort((a, b) => a - b); return xs[xs.length
 /** The middle of each sticker: small enough that a cube held a little crooked still hits the right one. */
 const PATCH = 0.34
 
-export function sampleSide(px: Pixels): SideSample {
-  const cw = px.width / 3, ch = px.height / 3
+export function sampleSide(px: Pixels, at: Square = guideOf(px), every = 1): SideSample {
+  const cw = at.size / 3, ch = cw
   return Array.from({ length: 9 }, (_, i): Light => {
-    const cx = ((i % 3) + 0.5) * cw, cy = (Math.floor(i / 3) + 0.5) * ch
+    const cx = at.x + ((i % 3) + 0.5) * cw, cy = at.y + (Math.floor(i / 3) + 0.5) * ch
     const channels: [number[], number[], number[]] = [[], [], []]
-    for (let y = Math.round(cy - (ch * PATCH) / 2); y < cy + (ch * PATCH) / 2; y++) {
-      for (let x = Math.round(cx - (cw * PATCH) / 2); x < cx + (cw * PATCH) / 2; x++) {
-        const at = (y * px.width + x) * 4
-        for (const c of [0, 1, 2] as const) channels[c].push(LINEAR[px.data[at + c] | 0])
+    for (let y = Math.round(cy - (ch * PATCH) / 2); y < cy + (ch * PATCH) / 2; y += every) {
+      for (let x = Math.round(cx - (cw * PATCH) / 2); x < cx + (cw * PATCH) / 2; x += every) {
+        const p = (y * px.width + x) * 4
+        for (const c of [0, 1, 2] as const) channels[c].push(LINEAR[px.data[p + c] | 0])
       }
     }
     // The median shrugs off a glint or a logo.
@@ -53,10 +63,10 @@ export function sampleSide(px: Pixels): SideSample {
 }
 
 /** How many of the 12 dark lines between stickers are where they should be. A face or a wall has none. */
-export function linesFound(px: Pixels, side: SideSample = sampleSide(px)): number {
-  const W = px.width, H = px.height
+export function linesFound(px: Pixels, side: SideSample = sampleSide(px), square: Square = guideOf(px)): number {
+  const W = square.size, H = W
   const luma = (x: number, y: number) => {
-    const at = (Math.round(y) * W + Math.round(x)) * 4
+    const at = (Math.round(square.y + y) * px.width + Math.round(square.x + x)) * 4
     return lumaOf([LINEAR[px.data[at] | 0], LINEAR[px.data[at + 1] | 0], LINEAR[px.data[at + 2] | 0]])
   }
   /** The darkest short stretch across a line, a little either way of where it belongs. */
@@ -80,10 +90,37 @@ export function linesFound(px: Pixels, side: SideSample = sampleSide(px)): numbe
 }
 export const LINES_NEEDED = 11
 
+/** Sizes and places to look in, as parts of the drawn square, the likeliest first. Never half a sticker off. */
+const PLACES = [1, 0.88, 1.12, 0.77].flatMap((size) => [0, -0.1, 0.1].flatMap((dy) => [0, -0.1, 0.1].map((dx) => ({ size, dx, dy }))))
+  .sort((a, b) => Math.abs(a.size - 1) + Math.abs(a.dx) + Math.abs(a.dy) - (Math.abs(b.size - 1) + Math.abs(b.dx) + Math.abs(b.dy)))
+
+export interface SeenSide { sample: SideSample; lines: number; at: Square }
+/**
+ * The side somewhere near the drawn square: a hand does not fit it to the pixel (the owner's first side took
+ * a minute). `last` is tried first, so a cube held still keeps its place and its colours do not jump.
+ */
+export function findSide(px: Pixels, last: Square | null = null, needed = LINES_NEEDED): SeenSide {
+  const whole = guideOf(px)
+  const look = (at: Square, every = 1): SeenSide => { const sample = sampleSide(px, at, every); return { sample, at, lines: linesFound(px, sample, at) } }
+  const first = look(last ?? whole)
+  if (first.lines >= needed) return first
+  // Every other row and column is enough to find it by; the colours are read again below.
+  let best = first
+  for (const { size: s, dx, dy } of PLACES) {
+    const size = whole.size * s
+    const at = { size, x: whole.x + (whole.size - size) / 2 + dx * whole.size, y: whole.y + (whole.size - size) / 2 + dy * whole.size }
+    if (at.x < 0 || at.y < 0 || at.x + size > px.width || at.y + size > px.height) continue
+    const seen = look(at, 2)
+    if (seen.lines > best.lines) best = seen
+    if (best.lines === 12) break
+  }
+  return best === first ? first : look(best.at)
+}
+
 /** The largest colour change of any sticker between two samples: small = held still. */
 export const movedBy = (a: SideSample, b: SideSample): number =>
   Math.max(...a.map((l, i) => apart(labOf(l), labOf(b[i]))))
-export const STILL = 6
+export const STILL = 9
 
 const TURNED = [[0, 1, 2, 3, 4, 5, 6, 7, 8], [6, 3, 0, 7, 4, 1, 8, 5, 2], [8, 7, 6, 5, 4, 3, 2, 1, 0], [2, 5, 8, 1, 4, 7, 0, 3, 6]] as const
 /** A side's nine stickers after the picture is turned `quarters` clockwise. */

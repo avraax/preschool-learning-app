@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Camera, GraduationCap, Hand, Pencil, Sparkles } from 'lucide-react'
 import type { Face } from '../../../config/cube/cubeColors'
 import { ALREADY_LINE, CHECK_LINE, CUBE_PARTS, FOUND_LINE, OWN_WELCOME, RESUME_LINE } from '../../../config/cube/cubePhrases'
+import { useProfiles } from '../../../hooks/useProfiles'
 import { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
 import { cameraAllowed, cubeSession } from '../../../services/cubeSession'
 import { sfx } from '../../../services/sfxClient'
@@ -12,11 +13,11 @@ import CubeScan from './CubeScan'
 import { CubeButton, CubeScreen } from './CubeScreen'
 import CubeStage from './CubeStage'
 import { isSolved, type CubeState, type Hold } from './cubeModel'
-import { BLANK, MIN_PAID_TURNS, inColors, learnRun, paintSticker, resumeRun, solveRun, type OwnRun, type Painted } from './ownCube'
+import { BLANK, inColors, isMixed, learnRun, paintSticker, resumeRun, solveRun, type OwnRun, type Painted } from './ownCube'
 import { STANDARD, isStandard, type Layout } from './scan/assemble'
 import { cameraPossible } from './scan/cubeCamera'
 import { UNSURE, type Light, type SideSample } from './scan/facelets'
-import { readSideAgain } from './scan/scanSession'
+import { judgeSides, paletteOf, readSideAgain } from './scan/scanSession'
 import type { ShortRoute } from './shortSolve'
 import { closeSolver, solveShort, warmSolver } from './shortSolveClient'
 import { useCameraGate } from './useCameraGate'
@@ -38,7 +39,10 @@ type Screen =
   | { at: 'found'; known: Known }
   | { at: 'run'; run: OwnRun; from: number; intro?: string; palette?: Palette }
 
-const CubeOwn: React.FC = () => {
+/** A cube belongs to one child: another child on the same screen starts with their own. */
+const CubeOwn: React.FC = () => <OwnCube key={useProfiles().activeProfileId} />
+
+const OwnCube: React.FC = () => {
   const audio = useSimplifiedAudioHook({ componentId: 'CubeOwn', autoInitialize: false })
   const [screen, setScreen] = useState<Screen>(() => {
     const kept = resumeRun(cubeSession.own())
@@ -64,7 +68,7 @@ const CubeOwn: React.FC = () => {
         audio={audio}
         intro={intro}
         onKnown={(cube, layout, palette) => {
-          if (isSolved(cube)) go({ at: 'fill', start: inColors(cube, layout), intro: ALREADY_LINE })
+          if (isSolved(cube)) go({ at: 'scan', intro: ALREADY_LINE })
           else found({ cube, layout, palette, pays })
         }}
         onTap={(guess, line) => go({ at: 'fill', start: guess?.painted ?? expected ?? BLANK, unsure: guess?.unsure, sides: guess?.sides, intro: line, pays })}
@@ -85,6 +89,9 @@ const CubeOwn: React.FC = () => {
           onSide: (sample) => {
             const read = readSideAgain(sides, side, sample)
             if (!read) return false
+            // The new look may be all that was missing.
+            const { cubes, layout } = judgeSides(read.sides)
+            if (cubes.length === 1 && !isSolved(cubes[0])) { found({ cube: cubes[0], layout, pays, palette: paletteOf(read.sides) }); return true }
             const start = read.places.reduce((p, place, i) => paintSticker(p, place, read.colors[i]), painted)
             back({ start, sides: read.sides, unsure: new Set(read.places.filter((_, i) => read.doubt[i] > UNSURE)) })
             return true
@@ -173,13 +180,19 @@ const FoundScreen: React.FC<{ audio: CubeAudio; known: Known; onFix: () => void;
   const alive = useRef(true)
   useEffect(() => {
     alive.current = true
-    void solveShort(known.cube).then((r) => { if (alive.current) setRoute(r) }, (err) => console.warn('[Professorterning] no short route', err))
+    const ask = (again: boolean): void => {
+      solveShort(known.cube).then((r) => { if (alive.current) setRoute(r) }, (err) => {
+        console.warn('[Professorterning] no short route', err)
+        if (again && alive.current) ask(false)
+      })
+    }
+    ask(true)
     const t = later(() => say(FOUND_LINE), 150)
     return () => { alive.current = false; clearTimeout(t) }
   }, [known, say, later])
 
   const press = (fn: () => void) => () => { audio.updateUserInteraction(); sfx.play('tap'); fn() }
-  const pays = known.pays || !!route && route.turns.length >= MIN_PAID_TURNS
+  const pays = useMemo(() => known.pays || isMixed(known.cube), [known])
   // The method speaks of a white and a yellow side: it needs the usual colours.
   const learn = isStandard(known.layout) ? learnRun(known.cube, pays) : null
   return (
@@ -188,7 +201,7 @@ const FoundScreen: React.FC<{ audio: CubeAudio; known: Known; onFix: () => void;
       controls={
         <>
           <CubeButton dataId="solve" label="Løs den" icon={<Sparkles size={24} />} onPress={press(() => { if (route) onRun(solveRun(known.cube, route, known.layout, pays)) })} disabled={!route} strong />
-          <CubeButton dataId="learn" label="Lær den" icon={<GraduationCap size={24} />} onPress={press(() => { if (learn) onRun(learn) })} disabled={!route || !learn} strong />
+          <CubeButton dataId="learn" label="Lær den" icon={<GraduationCap size={24} />} onPress={press(() => { if (learn) onRun(learn) })} disabled={!learn} strong />
           <CubeButton dataId="fix" label="Ret den" icon={<Pencil size={24} />} onPress={press(onFix)} />
         </>
       }

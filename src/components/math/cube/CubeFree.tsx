@@ -4,7 +4,7 @@ import { CUBE_PARTS, FREE_MIX_LINE, FREE_SOLVE_LINE } from '../../../config/cube
 import { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
 import CubeStage, { type CubeStageHandle } from './CubeStage'
 import { CubeButton, CubeScreen } from './CubeScreen'
-import { SOLVED, isSolved, invertTurn, scrambleTurns, simplifyTurns, undoPath, type CubeState, type Hold, type Turn } from './cubeModel'
+import { SOLVED, isSolved, invertTurn, scrambleTurns, undoPath, type CubeState, type Hold, type Turn } from './cubeModel'
 import { closeSolver, solveShort } from './shortSolveClient'
 import { useCubePlayer } from './useCubePlayer'
 
@@ -25,9 +25,13 @@ const CubeFree: React.FC = () => {
   const [hold, setHold] = useState<Hold>({ up: 'U', front: 'F' })
   /** Every turn since the cube was whole: the way back is this, undone. */
   const [history, setHistory] = useState<Turn[]>([])
+  /** The same, right now: a turn may land after the button was pressed. */
+  const way = useRef<Turn[]>([])
   const [thinking, setThinking] = useState(false)
   const here = useRef(true)
   const undoing = useRef(false)
+  /** The turn on its way IS the one being taken back (a late turn of the child's own is not). */
+  const backwards = useRef(false)
   const welcomed = useRef(false)
 
   useEffect(() => {
@@ -48,7 +52,15 @@ const CubeFree: React.FC = () => {
   }
 
   const onTurn = (turn: Turn, after: CubeState) => {
-    setHistory((h) => (isSolved(after) ? [] : simplifyTurns([...h, turn])))
+    // Fortryd takes back exactly the last turn made, so a turn that undoes one is not a new one.
+    way.current = isSolved(after) ? [] : backwards.current ? way.current.slice(0, -1) : [...way.current, turn]
+    setHistory(way.current)
+  }
+  /** When the child's own last turn has landed. */
+  const landed = (fn: () => void): void => {
+    if (!here.current) return
+    if (stage.current?.isTurning()) setTimeout(() => landed(fn), 40)
+    else fn()
   }
 
   const mix = () => {
@@ -57,20 +69,25 @@ const CubeFree: React.FC = () => {
   }
   const solve = () => {
     say(FREE_SOLVE_LINE)
-    const back = undoPath(history)
-    if (back.length <= LONG_WAY) { player.play(back, { ...SOLVE, lead: 500 }); return }
     setThinking(true)
-    void solveShort(stage.current?.getCube() ?? SOLVED).then((r) => r.turns, () => back).then((turns) => {
-      if (!here.current) return
-      setThinking(false)
-      player.play(turns, SOLVE)
+    landed(() => {
+      const back = undoPath(way.current)
+      if (back.length <= LONG_WAY) { setThinking(false); player.play(back, { ...SOLVE, lead: 500 }); return }
+      void solveShort(stage.current?.getCube() ?? SOLVED).then((r) => r.turns, () => back).then((turns) => {
+        if (!here.current) return
+        setThinking(false)
+        player.play(turns, SOLVE)
+      })
     })
   }
   const undo = () => {
-    const last = history[history.length - 1]
-    if (!last || undoing.current) return
+    if (undoing.current) return
     undoing.current = true
-    stage.current?.play(invertTurn(last), 240, () => { undoing.current = false })
+    landed(() => {
+      const last = way.current[way.current.length - 1]
+      backwards.current = !!last
+      if (!last || !stage.current?.play(invertTurn(last), 240, () => { undoing.current = backwards.current = false })) undoing.current = backwards.current = false
+    })
   }
 
   const mixed = history.length > 0

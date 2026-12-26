@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
-import { ALL_HOLDS, SOLVED, cubeProblem, invertTurn, scrambleTurns, turnAll, turnCube, turnQuarters, type CubeState, type Hold, type Turn } from '../cubeModel.ts'
+import { ALL_HOLDS, SOLVED, cubeProblem, heldFaces, invertTurn, scrambleTurns, turnAll, turnCube, turnQuarters, type CubeState, type Hold, type Turn } from '../cubeModel.ts'
 import { seededRng } from '../seededRng.ts'
 import { shortSolve } from '../shortSolve.ts'
 import { sideWithUp, upFor } from './assemble.ts'
@@ -116,6 +116,17 @@ test('one side shown again mends that side and no other; another side is not tak
   }
 })
 
+test('a side that was not wanted is forgotten, and says nothing more until it is taken away', () => {
+  const rng = seededRng(9), scan = new ScanSession(), photo = () => fakePhoto(cells(turnAll(SOLVED, ['R', 'U']), 'F'), DAYLIGHT, rng)
+  let now = 0
+  const look = (n: number) => Array.from({ length: n }, () => scan.feed(photo(), now += 120).type).filter((t) => t !== 'none')
+  assert.deepEqual(look(10), ['side'])
+  scan.drop()
+  assert.deepEqual(look(40), [])
+  scan.feed(room, now += 120)
+  assert.deepEqual(look(10), ['side'])
+})
+
 // ── Watching a turn ─────────────────────────────────────────────────────────────────────────────────
 
 const hold: Hold = { up: 'U', front: 'F' }
@@ -162,6 +173,26 @@ test('a strange cube is "lost" after a while, never "done"; half of a half turn 
     assert.equal(watch(cube, 'R2', turnCube(cube, 'R'), DAYLIGHT, rng), 'none')
   }
   assert.ok(lost >= 8, `lost ${lost} of 10`)
+})
+
+test('the front is asked for, and the child still holds the cube the usual way: that is no strange cube', () => {
+  let met = 0
+  for (let seed = 1; seed <= 6; seed++) {
+    const rng = seededRng(seed)
+    const route = shortSolve(turnAll(SOLVED, scrambleTurns(25, rng)))
+    let cube = turnAll(SOLVED, [...route.turns].reverse().map(invertTurn))
+    for (const turn of route.turns) {
+      const after = turnCube(cube, turn), target = sideToWatch({ cube, turn, hold: route.hold })
+      if (target && !target.back) {
+        met++
+        const back = heldFaces(route.hold).B
+        for (const real of [cube, after]) assert.equal(watch(cube, turn, real, DAYLIGHT, rng, 4000, route.hold, back), 'none')
+        assert.equal(watch(cube, turn, after, DAYLIGHT, rng, 1500, route.hold), 'done')
+      }
+      cube = after
+    }
+  }
+  assert.ok(met >= 3, `${met}`)
 })
 
 test('a turn the back cannot show asks for the front; with the chosen hold that is rare', () => {

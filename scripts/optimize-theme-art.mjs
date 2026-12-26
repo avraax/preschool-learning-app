@@ -759,6 +759,80 @@ async function optimizeRewards() {
 // Door icons (Category restructure PRD-01 D7) — art-src/icons/letters.jpg (green screen, the
 // Bogstaver og Ord door: books + clay A/B/Æ) → src/assets/themes/icons/letters.webp, at the five
 // section icons' 512² / 0.81 fill. No green in the subject, so the default thresholds hold.
+// Professorterning (cube PRD, owner's art 2026-12-26) — art-src/cube/: the tile and the three cards on the green
+// screen (no green in any subject), and the playroom in two orientations (opaque).
+async function optimizeCube() {
+  const srcDir = join(SRC_ROOT, 'cube'), outDir = join(ROOT, 'src', 'assets', 'games', 'cube')
+  await mkdir(outDir, { recursive: true })
+  console.log('\n=== cube ===')
+  const said = async (path) => console.log(`  ${basename(path).padEnd(16)} ${String(kb((await stat(path)).size)).padStart(4)} KB`)
+  const tile = join(ROOT, 'src', 'assets', 'themes', 'icons', 'games', 'math.cube.webp')
+  await greenKeySprite(join(srcDir, 'icon.webp'), tile, { size: 512, fill: UI_FILL })
+  await said(tile)
+  for (const id of ['laer', 'fri', 'egen']) {
+    const out = join(outDir, `${id}.webp`)
+    await greenKeySprite(join(srcDir, `${id}.webp`), out, { size: 512, fill: 0.94, ...CUBE_KEY_OVERRIDES[id] })
+    await said(out)
+  }
+  for (const [id, width] of [['room-wide', 2048], ['room-tall', 1280]]) {
+    const out = join(outDir, `${id}.webp`)
+    await sharp(join(srcDir, `${id}.webp`)).resize({ width }).webp({ quality: 82, effort: 6 }).toFile(out)
+    await said(out)
+  }
+  for (const out of await cubeNear(srcDir, outDir)) await said(out)
+}
+// The same room as seen by someone SITTING AT THE TABLE (owner, 2026-12-26: before a far table the cube hung in the
+// air like a giant). The table comes up to under the cube: only its front boards are drawn taller, which is also how
+// a table looks from above, where the cube is seen from. Never blurred (owner: "the background is fine"). Numbers are pixels in the render: `wall` = left, right, and the line
+// where books and pot stand; `table` = a clean piece of the top.
+const CUBE_NEAR = [
+  { id: 'near-wide', src: 'room-wide', size: [2048, 1440], line: 0.58, wall: [240, 2480, 1240], table: [500, 2200, 1240, 1415],
+    // The hanging planet comes to lie against the back button from here: the wall goes over it and its shadow.
+    clear: { left: 440, right: 800, down: 620 } },
+  { id: 'near-tall', src: 'room-tall', size: [1280, 1707], line: 0.55, wall: [100, 1700, 1980], table: [200, 1350, 1985, 2220] },
+]
+async function cubeNear(srcDir, outDir) {
+  const made = []
+  for (const { id, src, size: [W, H], line, wall: [x0, x1, y1], table: [tx0, tx1, ty0, ty1], clear } of CUBE_NEAR) {
+    const top = Math.round(H * line), rows = Math.round((top * (x1 - x0)) / W)
+    let file = join(srcDir, `${src}.webp`)
+    if (clear) {
+      const { data, info } = await sharp(file).removeAlpha().raw().toBuffer({ resolveWithObject: true })
+      const from = Buffer.from(data), calm = await sharp(file).removeAlpha().blur(6).raw().toBuffer(), at = (x, y, c) => (y * info.width + x) * 3 + c
+      // The wall's own colour just left and just right of it, a few rows and columns together, drawn across.
+      const near = (x, y, c) => {
+        let sum = 0, n = 0
+        for (let j = Math.max(0, y - 14); j <= y + 14; j += 2) for (let i = -7; i <= 7; i++) { sum += from[at(x + i, j, c)]; n++ }
+        return sum / n
+      }
+      for (let y = 0; y < clear.down; y++) for (const c of [0, 1, 2]) {
+        const l = near(clear.left, y, c), r = near(clear.right, y, c)
+        for (let x = clear.left; x <= clear.right; x++) {
+          const u = (x - clear.left) / (clear.right - clear.left)
+          // Faded out over the last rows, so the patch has no lower edge; the wall's grain comes from the right.
+          const k = Math.min(1, (clear.down - y) / 60)
+          const g = at(clear.right + 20 + (x - clear.left), y, c), grain = from[g] - calm[g]
+          data[at(x, y, c)] = Math.max(0, Math.min(255, Math.round((l + (r - l) * u + grain) * k + from[at(x, y, c)] * (1 - k))))
+        }
+      }
+      file = await sharp(data, { raw: info }).png().toBuffer()
+    }
+    const wall = await sharp(file).extract({ left: x0, top: y1 - rows, width: x1 - x0, height: rows }).resize(W, top, { fit: 'fill' }).png().toBuffer()
+    const table = await sharp(file).extract({ left: tx0, top: ty0, width: tx1 - tx0, height: ty1 - ty0 }).resize(W, H - top, { fit: 'fill' }).png().toBuffer()
+    const both = await sharp({ create: { width: W, height: H, channels: 3, background: '#E4D6C1' } }).composite([{ input: wall, left: 0, top: 0 }, { input: table, left: 0, top }]).png().toBuffer()
+    // Only the seam between the two pieces of wood is softened, where no thing stands on it.
+    const soft = await sharp(both).extract({ left: 0, top: top - 2, width: W, height: 6 }).blur(1.2).png().toBuffer()
+    const out = join(outDir, `${id}.webp`)
+    await sharp(both).composite([{ input: soft, left: 0, top: top - 2 }]).webp({ quality: 82, effort: 6 }).toFile(out)
+    made.push(out)
+  }
+  return made
+}
+const CUBE_KEY_OVERRIDES = {
+  egen: { keepParts: 0.15 }, // the camera stands beside the cube, not touching it
+  fri: { keepParts: 0.05 },
+}
+
 async function optimizeDoors() {
   console.log('\n[doors]')
   const srcPath = join(ROOT, 'art-src', 'icons', 'letters.jpg')
@@ -1024,6 +1098,10 @@ for (const id of themes) {
   }
   if (id === 'krea') {
     await optimizeKrea()
+    continue
+  }
+  if (id === 'cube') {
+    await optimizeCube()
     continue
   }
   if (id === 'doors') {

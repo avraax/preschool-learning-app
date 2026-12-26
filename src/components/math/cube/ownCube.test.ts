@@ -5,9 +5,10 @@ import { allCubeLines, holdLine } from '../../../config/cube/cubePhrases.ts'
 import { SOLVED, isSolved, scrambleTurns, turnAll } from './cubeModel.ts'
 import { cueFor, sideLine } from './coachLines.ts'
 import {
-  BLANK, SIDE_ORDER, countOf, cubeAt, inColors, learnRun, nextOpenSide, paintSticker, readPainted, resumeRun, saveOf, sideFull, solveRun,
+  BLANK, SIDE_ORDER, countOf, cubeAt, inColors, isMixed, learnRun, nextOpenSide, paintSticker, readPainted, resumeRun, saveOf, sideFull, solveRun,
 } from './ownCube.ts'
 import { STANDARD, isStandard, type Layout } from './scan/assemble.ts'
+import { turnSide } from './scan/facelets.ts'
 import { seededRng } from './seededRng.ts'
 import { shortSolve } from './shortSolve.ts'
 
@@ -47,14 +48,31 @@ test('what is wrong is told apart: a hole, not nine, an impossible piece, one ta
 })
 
 test('colours in other places are found, shown and named', () => {
-  const layout: Layout = { U: 'U', R: 'R', F: 'D', D: 'B', L: 'L', B: 'F' }
-  const cube = mixed(3)
-  const held = inColors(cube, layout)
-  // The screen's own centres are the usual ones; the 48 others are what the child saw.
-  const p = [...held].map((c, i) => (i % 9 === 4 ? FACES[Math.floor(i / 9)] : c)).join('')
-  const read = readPainted(p)
-  assert.ok(read.ok && !isStandard(read.layout))
-  assert.equal(read.ok && inColors(read.cube, read.layout), held)
+  // The child is asked for "the side with green in the middle", so sides arrive by their COLOUR, any way up.
+  const layouts: Layout[] = [{ U: 'U', R: 'R', F: 'D', D: 'B', L: 'L', B: 'F' }, { U: 'U', R: 'L', F: 'F', D: 'D', L: 'R', B: 'B' }]
+  const cells = (p: string, k: number) => [...p.slice(k * 9, k * 9 + 9)] as Face[]
+  const turned = (c: Face[]) => [0, 1, 2, 3].map((q) => turnSide(c, q).join(''))
+  for (const layout of layouts) for (let seed = 3; seed < 9; seed++) {
+    const held = inColors(mixed(seed), layout)
+    const p = FACES.map((color, k) => turnSide(cells(held, FACES.findIndex((f) => layout[f] === color)), (seed + k) % 4).join('')).join('')
+    const read = readPainted(p)
+    assert.ok(read.ok && !isStandard(read.layout), `${seed}: ${read.ok || read.why}`)
+    const back = inColors(read.cube, read.layout)
+    for (let k = 0; k < 6; k++) assert.ok(turned(cells(p, FACES.indexOf(read.layout[FACES[k]]))).includes(cells(back, k).join('')))
+  }
+})
+
+test('a side filled in the wrong way up is turned, not blamed', () => {
+  const cube = mixed(4)
+  const p = cube.slice(0, 9) + turnSide([...cube.slice(9, 18)] as Face[], 1).join('') + cube.slice(18)
+  assert.deepEqual(readPainted(p), { ok: true, cube, layout: STANDARD })
+})
+
+test('three turns from done is not mixed, four is; a whole cube never is', () => {
+  assert.equal(isMixed(SOLVED), false)
+  assert.equal(isMixed(turnAll(SOLVED, ['R', 'U2', "F'"])), false)
+  assert.equal(isMixed(turnAll(SOLVED, ['R', 'U2', "F'", 'L'])), true)
+  assert.equal(isMixed(mixed(5)), true)
 })
 
 test('both ways home end with a whole cube, and every line they need is baked', () => {
@@ -94,5 +112,6 @@ test('kept and taken up again at the same turn; anything broken starts from noth
   const solve = saveOf(solveRun(cube, shortSolve(cube), STANDARD, true), 0)
   assert.equal(resumeRun({ ...solve, turns: 'R U' }), null, 'a route that does not go home')
   assert.equal(resumeRun({ ...solve, hold: 'xy' }), null)
+  assert.equal(resumeRun({ ...solve, hold: 'UD' }), null, 'nobody can hold it like that')
   assert.equal(resumeRun(null), null)
 })

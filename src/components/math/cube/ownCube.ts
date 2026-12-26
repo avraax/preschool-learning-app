@@ -8,13 +8,13 @@
 import { FACES, type Face } from '../../../config/cube/cubeColors.ts'
 import type { OwnSave } from '../../../services/cubeSession.ts'
 import {
-  CORNER_SLOTS, EDGE_SLOTS, FACELETS, colorsIn, cubeProblem, isSolved, isValidCube, slotFacelet, turnAll, turnFace,
+  ALL_HOLDS, ALL_TURNS, CORNER_SLOTS, EDGE_SLOTS, FACELETS, SOLVED, colorsIn, cubeProblem, isSolved, isValidCube, slotFacelet, turnAll, turnCube, turnFace,
   type CubeState, type Hold, type Turn,
 } from './cubeModel.ts'
 import { viewShowing } from './cubeView.ts'
 import { guideStage, type PlanTurn } from './lessons.ts'
 import { currentStage, type Stage } from './methodSolver.ts'
-import { STANDARD, isStandard, type Layout } from './scan/assemble.ts'
+import { STANDARD, assembleAnyLayout, type Layout } from './scan/assemble.ts'
 import type { ShortRoute } from './shortSolve.ts'
 
 // ── Filling it in ───────────────────────────────────────────────────────────────────────────────────
@@ -46,8 +46,6 @@ export type Reading =
   | { ok: false; why: 'missing' | 'nine' | 'odd' | 'apart' | 'solved'; marks: ReadonlySet<number> }
 
 const no = (why: 'missing' | 'nine' | 'odd' | 'apart' | 'solved', marks: Iterable<number> = []): Reading => ({ ok: false, why, marks: new Set(marks) })
-const orders = (xs: readonly Face[]): Face[][] =>
-  (xs.length < 2 ? [[...xs]] : xs.flatMap((x, i) => orders([...xs.slice(0, i), ...xs.slice(i + 1)]).map((p) => [x, ...p])))
 
 export function readPainted(p: Painted): Reading {
   const holes = FACELETS.filter((f) => p[f.index] === '?').map((f) => f.index)
@@ -55,13 +53,15 @@ export function readPainted(p: Painted): Reading {
   if (FACES.some((c) => countOf(p, c) !== 9)) return no('nine')
   const problem = cubeProblem(p)
   if (problem === null) return isSolved(p) ? no('solved') : { ok: true, cube: p, layout: STANDARD }
-  // Sold with the colours in other places? White is up in every one of them.
-  for (const ring of orders(FACES.filter((f) => f !== 'U'))) {
-    const layout = { U: 'U', R: ring[0], F: ring[1], D: ring[2], L: ring[3], B: ring[4] } as Layout
-    if (isStandard(layout)) continue
-    const place = Object.fromEntries(FACES.map((f) => [layout[f], f])) as Record<Face, Face>
-    const cube = [...p].map((c, i) => (isCentre(i) ? sideOf(i) : place[c as Face])).join('')
-    if (cubeProblem(cube) === null) return isSolved(cube) ? no('solved') : { ok: true, cube, layout }
+  // A side filled in the wrong way up, or a cube sold with the colours in other places (then the hold that
+  // was asked for may not even exist): put the sides together by their centres, any way up, like the scan.
+  const sides = FACES.map((f) => ({ centre: cellsOf(p, f)[4] as Face, colors: [...cellsOf(p, f)] as Face[] }))
+  const got = assembleAnyLayout(sides)
+  if (got) {
+    // Several cubes fit a nearly solved one: the one with most sides the way they were asked for.
+    const asked = (cube: CubeState) => FACES.filter((f) => cellsOf(inColors(cube, got.layout), f) === sides.find((s) => s.centre === got.layout[f])!.colors.join('')).length
+    const [first, second] = got.cubes.map((cube) => ({ cube, n: asked(cube) })).sort((a, b) => b.n - a.n)
+    if (!second || first.n > second.n) return isSolved(first.cube) ? no('solved') : { ok: true, cube: first.cube, layout: got.layout }
   }
   const odd = oddStickers(p)
   return odd.size ? no('odd', odd) : no('apart')
@@ -103,6 +103,13 @@ export interface OwnRun {
 /** Fewer turns from done than this earns nothing (else one turn back and forth would be a job). */
 export const MIN_PAID_TURNS = 4
 
+/** At least that far from done? Two turns from here never meet one turn from a whole cube. */
+export function isMixed(cube: CubeState): boolean {
+  const ring = (from: ReadonlySet<CubeState>) => new Set([...from, ...[...from].flatMap((c) => ALL_TURNS.map((t) => turnCube(c, t)))])
+  const near = ring(new Set([SOLVED]))
+  return ![...ring(ring(new Set([cube])))].some((c) => near.has(c))
+}
+
 export function solveRun(cube: CubeState, route: ShortRoute, layout: Layout, pays: boolean): OwnRun {
   let view = viewShowing(route.hold, [])
   const plan = route.turns.map((turn): PlanTurn => {
@@ -136,7 +143,7 @@ export function resumeRun(save: OwnSave | null): { run: OwnRun; at: number } | n
   else {
     const turns = (save.turns ?? '').split(' ').filter((t) => /^[URFDLB][2']?$/.test(t)) as Turn[]
     const hold = { up: save.hold?.[0], front: save.hold?.[1] } as Hold
-    if (!FACES.includes(hold.up) || !FACES.includes(hold.front) || !isSolved(turnAll(save.start, turns))) return null
+    if (!FACES.includes(hold.up) || !FACES.includes(hold.front) || !ALL_HOLDS.some((h) => h.up === hold.up && h.front === hold.front) || !isSolved(turnAll(save.start, turns))) return null
     run = solveRun(save.start, { hold, turns }, layout, save.pays)
   }
   return run && save.at >= 0 && save.at < run.plan.length ? { run, at: save.at } : null

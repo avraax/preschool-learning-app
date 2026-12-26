@@ -14,6 +14,8 @@ import { ALL_HOLDS, cubeProblem, heldFaces, isSolved, simplifyTurns, turnAll, tu
 export const MAX_TURNS = 22
 /** Search effort per try: bounded, so no cube can hang the worker. */
 const PROBES = 20000
+/** A child is waiting: with one good route in hand, stop looking for nicer ones after this. */
+const ENOUGH_MS = 1500
 
 export interface ShortRoute { hold: Hold; turns: Turn[] }
 
@@ -25,8 +27,10 @@ export function shortRoutes(cube: CubeState): Turn[][] {
   if (problem) throw new Error(`not a solvable cube: ${problem}`)
   if (isSolved(cube)) return [[]]
   const found = new Map<string, Turn[]>()
+  const until = Date.now() + ENOUGH_MS
   for (const depth of [MAX_TURNS, 20]) {
     for (const [first, last] of FILTERS) {
+      if (found.size > 0 && Date.now() > until) break
       const text = new min2phase.Search().solution(cube, depth, PROBES, 0, 0, first, last)
       if (text.startsWith('Error')) continue
       const turns = simplifyTurns(parse(text))

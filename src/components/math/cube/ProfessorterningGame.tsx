@@ -1,28 +1,27 @@
 import React, { useEffect, useRef } from 'react'
 import { Box, ButtonBase, Typography, useMediaQuery } from '@mui/material'
+import { CUBE_PART_ART } from '../../../assets/games/cube'
 import GameShell from '../../common/GameShell'
+import { MASCOT_CORNER_PHONE_PORTRAIT } from '../../common/mascotCorner'
 import { CUBE_PARTS, CUBE_TITLE, type CubePart } from '../../../config/cube/cubePhrases'
 import { getCategoryTheme } from '../../../config/categoryThemes'
 import { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
+import { useReducedMotion } from '../../../hooks/useReducedMotion'
 import { useTransitionNav } from '../../../hooks/useTransitionNav'
 import { boxSoftShadow } from '../../../theme/depth'
-import CubeThumb from './CubeThumb'
-import { SOLVED, turnAll, type CubeState } from './cubeModel'
+import { idleFloat } from '../../../theme/idleMotion'
+import { PHONE_PORTRAIT } from '../../../theme/phoneMedia'
+import CubeRoom from './CubeRoom'
 
 // The choice screen (cube PRD §1): three picture cards, nothing locked.
 
-/** The pictures ARE the parts: one turn from done, all mixed up. */
-const PICTURE: Record<CubePart, CubeState> = {
-  laer: turnAll(SOLVED, ['U']),
-  fri: turnAll(SOLVED, ['R', "U'", 'F', 'L2', 'D', 'B', "R'", 'U2', 'F', 'L']),
-  egen: SOLVED,
-}
 const SHOWN_PARTS: readonly CubePart[] = ['laer', 'fri', 'egen']
 
 const ProfessorterningGame: React.FC = () => {
   const audio = useSimplifiedAudioHook({ componentId: 'ProfessorterningGame', autoInitialize: false })
   const { navigateWithTransition } = useTransitionNav()
   const theme = getCategoryTheme('math')
+  const reduce = useReducedMotion()
   const landscape = useMediaQuery('(orientation: landscape)')
   const welcomed = useRef(false)
 
@@ -39,8 +38,11 @@ const ProfessorterningGame: React.FC = () => {
   }
 
   const n = SHOWN_PARTS.length
+  // Each picture bobs in its own time, so the three never move as one.
+  const floats = SHOWN_PARTS.map((_, i) => idleFloat(reduce, { distance: 6, durationS: 3.4 + i * 0.5 }))
   return (
-    <GameShell categoryId="math" title={CUBE_TITLE} guide={false} dense>
+    <GameShell categoryId="math" title={CUBE_TITLE} dense lightScene>
+      <CubeRoom />
       <Box
         data-cube-choice
         sx={{
@@ -53,9 +55,10 @@ const ProfessorterningGame: React.FC = () => {
           justifyContent: 'center',
           gap: 'clamp(10px, 3vmin, 28px)',
           pb: 'env(safe-area-inset-bottom)',
+          [PHONE_PORTRAIT]: { pb: `calc(env(safe-area-inset-bottom) + ${MASCOT_CORNER_PHONE_PORTRAIT}px)` },
         }}
       >
-        {SHOWN_PARTS.map((part) => (
+        {SHOWN_PARTS.map((part, i) => (
           <ButtonBase
             key={part}
             data-cube-part={part}
@@ -80,7 +83,7 @@ const ProfessorterningGame: React.FC = () => {
             }}
           >
             <Box sx={{ flex: '1 1 0', minWidth: 0, minHeight: 0, height: landscape ? undefined : '100%', width: landscape ? '100%' : undefined, position: 'relative' }}>
-              <Box sx={{ position: 'absolute', inset: 0 }}><CubeThumb state={PICTURE[part]} /></Box>
+              <Box {...floats[i].props} sx={[{ position: 'absolute', inset: 0 }, floats[i].sx]}><Box component="img" src={CUBE_PART_ART[part]} alt="" draggable={false} sx={{ width: '100%', height: '100%', objectFit: 'contain', display: 'block' }} /></Box>
             </Box>
             <Typography
               sx={{ flex: landscape ? '0 0 auto' : '1 1 0', fontWeight: 700, fontSize: 'clamp(1rem, 3vmin, 1.45rem)', lineHeight: 1.15, textAlign: 'center' }}

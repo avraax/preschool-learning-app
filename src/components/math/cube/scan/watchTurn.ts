@@ -9,7 +9,7 @@
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import { ALL_TURNS, heldFaces, invertTurn, makeTurn, turnCube, turnFace, turnQuarters, type CubeState, type Hold, type Turn } from '../cubeModel.ts'
 import { STANDARD, sideWithUp, type Layout } from './assemble.ts'
-import { LINES_NEEDED, NOMINAL, STILL, labOf, linesFound, movedBy, sampleSide, type Light, type Pixels, type SideSample } from './facelets.ts'
+import { LINES_NEEDED, NOMINAL, STILL, findSide, labOf, movedBy, type Light, type Pixels, type SideSample, type Square } from './facelets.ts'
 
 export type WatchEvent =
   /** Nothing to say yet. */
@@ -51,6 +51,7 @@ export class TurnWatcher {
   /** A cube is in the square right now. */
   seen = false
   private last: SideSample | null = null
+  private place: Square | null = null
   private stillFrom = 0
   private strangeFrom = 0
   private palette: Record<Face, Light>
@@ -69,12 +70,13 @@ export class TurnWatcher {
   }
 
   feed(px: Pixels, now: number): WatchEvent {
-    const sample = sampleSide(px)
-    this.seen = linesFound(px, sample) >= LINES_NEEDED - 1
+    const { sample, lines, at } = findSide(px, this.place, LINES_NEEDED - 1)
+    this.seen = lines >= LINES_NEEDED - 1
+    this.place = this.seen ? at : null
     const before = this.last
     this.last = this.seen ? sample : null
     if (!this.seen) { this.strangeFrom = 0; return 'none' }
-    if (!before || movedBy(before, sample) > STILL * 1.5) { this.stillFrom = now; return 'none' }
+    if (!before || movedBy(before, sample) > STILL) { this.stillFrom = now; return 'none' }
     if (now - this.stillFrom < STILL_MS) return 'none'
 
     const { cube, turn, hold, layout = STANDARD } = this.want
@@ -91,6 +93,11 @@ export class TurnWatcher {
     }
     const ranked = [...looks].map(([l, t]) => ({ l, t, cost: misfit(sample, [...l].map((c) => layout[c as Face]), this.palette) })).sort((a, b) => a.cost - b.cost)
     const [best, second] = ranked
+    if (!target.back) {
+      // The front is wanted, but the child is still holding the cube the usual way: the back is no stranger.
+      const back = look(cube, heldFaces(hold).B, hold)
+      if (misfit(sample, [...back].map((c) => layout[c as Face]), this.palette) <= best.cost) { this.strangeFrom = 0; return 'none' }
+    }
     if (best.cost > FITS || (second && best.cost > second.cost * CLEARLY)) {
       // Close calls simply wait; only a look that fits nothing is a strange cube.
       if (best.cost <= FITS) { this.strangeFrom = 0; return 'none' }

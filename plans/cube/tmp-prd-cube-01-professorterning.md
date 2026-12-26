@@ -71,7 +71,8 @@ One new tile, **Professorterning**, in **Tal og regning**. It opens a choice scr
   earns nothing** (like Fri Tegning).
 - **D13** His cube is **black with stickers**. That is the type the scan is tuned for.
 - **D14** **Straight to everyone** — no staging gate in code. See §6 for how the owner still tries it first.
-- **D15** No commissioned art. Everything is drawn by code.
+- **D15** No commissioned art. Everything is drawn by code. *(Owner, 2026-12-26, after trying it: the tile, the
+  three cards and a playroom behind the cube are renders now. The cube, arrows and lesson pictures stay code.)*
 
 ### 2.1 Decided by the author (change freely)
 - `math.cube`; routes `/math/terning`, `/math/terning/laer`, `/math/terning/fri`, `/math/terning/egen`.

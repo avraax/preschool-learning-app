@@ -1,8 +1,11 @@
 import React from 'react'
-import { Box } from '@mui/material'
+import { Box, useMediaQuery } from '@mui/material'
 import GameShell from '../../common/GameShell'
+import Mascot from '../../common/Mascot'
+import { MASCOT_CORNER_SIZE } from '../../common/mascotCorner'
 import TactilePill from '../../common/TactilePill'
 import { getCategoryTheme } from '../../../config/categoryThemes'
+import CubeRoom from './CubeRoom'
 import { useTransitionNav } from '../../../hooks/useTransitionNav'
 import { relLuminance } from '../../../theme/tokens/helpers'
 import { PHONE_ANY, PHONE_LANDSCAPE } from '../../../theme/phoneMedia'
@@ -36,10 +39,12 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guid
       dense
       inlineTitle
       guide={false}
+      lightScene
       celebration={celebration}
       guideReaction={guideReaction}
       onBackWithin={onBack ?? (() => goBack(CUBE_ROUTE))}
     >
+      <CubeRoom near={!whole} />
       {whole ? children : <Box
         data-cube-screen
         sx={{
@@ -59,7 +64,7 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guid
         }}
       >
         <Box sx={{ gridArea: 'above', display: 'flex', justifyContent: 'center' }}>{above}</Box>
-        <Box sx={{ gridArea: 'stage', position: 'relative', minHeight: 0, minWidth: 0 }}>{children}</Box>
+        <Box data-cube-place sx={{ gridArea: 'stage', position: 'relative', minHeight: 0, minWidth: 0 }}>{children}</Box>
         <Box
           data-cube-controls
           sx={{
@@ -72,13 +77,31 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guid
             gap: 'clamp(8px, 1.8vmin, 16px)',
             minHeight: 60,
             '@media (orientation: landscape)': { flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'stretch', minHeight: 0 },
+            // The companion stands under the buttons, in room of its own.
+            '@media (orientation: landscape) and (min-height: 481px)': { pb: `${MASCOT_CORNER_SIZE.md}px` },
             [PHONE_LANDSCAPE]: { gap: '6px' },
           }}
         >
           {controls}
         </Box>
+        <Companion />
       </Box>}
     </GameShell>
+  )
+}
+
+/**
+ * The world's own mascot keeps the child company and cheers with them. In landscape it stands under the
+ * buttons (room reserved above); in portrait in the stage's lower corner, which the cube, a hexagon on
+ * screen, never reaches. Phones: the cube first.
+ */
+const Companion: React.FC = () => {
+  const landscape = useMediaQuery('(orientation: landscape)')
+  if (useMediaQuery(PHONE_ANY.replace('@media ', ''))) return null
+  return (
+    <Box data-cube-companion sx={{ gridArea: landscape ? 'controls' : 'stage', alignSelf: 'end', justifySelf: landscape ? 'end' : 'start', position: 'relative', width: MASCOT_CORNER_SIZE, height: MASCOT_CORNER_SIZE, pointerEvents: 'none' }}>
+      <Mascot bubbleToward={landscape ? 'left' : 'right'} sx={{ position: 'absolute', left: 0, bottom: 0 }} />
+    </Box>
   )
 }
 
@@ -95,7 +118,8 @@ export interface CubeButtonProps {
 /** A pill with a picture and its Danish name — the "Hør igen" family. */
 export const CubeButton: React.FC<CubeButtonProps> = ({ label, icon, onPress, disabled, strong, dataId }) => {
   const theme = getCategoryTheme('math')
-  const fill = strong ? theme.accentColor : theme.tileSurface
+  // The tile surface is partly see-through, and the room behind is not calm.
+  const fill = strong ? theme.accentColor : `${theme.tileSurface}, #FFFFFF`
   const ink = strong ? (relLuminance(theme.accentColor) > 0.5 ? theme.onTileColor : '#FFFFFF') : theme.onTileColor
   return (
     <Box data-cube-control={dataId} sx={{ display: 'flex' }}>
@@ -107,6 +131,8 @@ export const CubeButton: React.FC<CubeButtonProps> = ({ label, icon, onPress, di
         sx={{
           flex: 1,
           color: disabled ? undefined : ink,
+          // Solid when it rests as well: the room must not show through a button.
+          opacity: 1,
           minHeight: 56,
           px: 2.25,
           fontSize: '1.05rem',

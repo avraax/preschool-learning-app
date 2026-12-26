@@ -18,7 +18,8 @@ import { useCubeLines, type CubeAudio } from './useCubeLines'
 // big enough for a finger on a phone too. Pick a colour, tap the stickers; a full side turns to the next.
 // Used from nothing, to correct a scan, and for "Tjek den" with the cube as it ought to look.
 
-const STRAIGHT: View = { az: 0, el: 0 }
+/** Nearly straight on; a little from above, as one looks at a table. */
+const STRAIGHT: View = { az: 0, el: 14 }
 const EVERY = 9
 
 export interface CubeFillProps {
@@ -44,7 +45,7 @@ const CubeFill: React.FC<CubeFillProps> = ({ start, unsure, from, audio, intro, 
   const firstMarked = SIDE_ORDER.find((s) => [...(unsure ?? [])].some((i) => sideOf(i) === s))
   const [side, setSide] = useState<Face>(from ?? firstMarked ?? nextOpenSide(start, 'U') ?? 'U')
   const now = useRef(painted)
-  const { say, sayAll, later } = useCubeLines(audio)
+  const { say, sayAll, later, stop } = useCubeLines(audio)
 
   /** The colour standing on a side: its centre. */
   const named = (f: Face) => now.current[FACES.indexOf(f) * EVERY + 4] as Face
@@ -60,6 +61,7 @@ const CubeFill: React.FC<CubeFillProps> = ({ start, unsure, from, audio, intro, 
   }, [])
 
   const goTo = (s: Face) => {
+    stop() // what was still to be said was about another side
     setSide(s)
     say(showSide(s))
   }
@@ -83,6 +85,7 @@ const CubeFill: React.FC<CubeFillProps> = ({ start, unsure, from, audio, intro, 
   }
   const ready = () => {
     onTouch()
+    stop()
     const read = readPainted(now.current)
     if (read.ok) { sfx.play('correct'); onRead(read); return }
     setMarks(read.marks)
@@ -113,7 +116,7 @@ const CubeFill: React.FC<CubeFillProps> = ({ start, unsure, from, audio, intro, 
         </>
       }
     >
-      <CubeStage ref={stage} initial={start} hold={hold} view={STRAIGHT} enabled={false} marked={marks} onSticker={tap} onTouch={onTouch} />
+      <CubeStage ref={stage} initial={start} hold={hold} view={STRAIGHT} enabled={false} marked={marks} onSticker={tap} onSwipe={goTo} onTouch={onTouch} />
     </CubeScreen>
   )
 }
@@ -157,7 +160,8 @@ const Palette: React.FC<{ painted: Painted; color: Face; onPick: (c: Face) => vo
       }}
     >
       {FACES.map((c) => {
-        const left = EVERY - countOf(painted, c)
+        // One too many is for "Klar" to say; a child is never shown a minus here.
+        const left = Math.max(0, EVERY - countOf(painted, c))
         const dark = c === 'U' || c === 'D' || c === 'L'
         return (
           <ButtonBase

@@ -11,7 +11,10 @@ import type { Pixels } from './facelets.ts'
 
 /** The part of the picture's shorter edge that the cube is held in — the frame drawn on the preview. */
 export const GUIDE = 0.62
-const SIZE = 96
+/** A little more is read, so a cube held beside the square, or too close, is found too. */
+const ROOM = 1.3
+const SIZE = 124
+const MUTED_MS = 4000
 
 export const cameraPossible = (): boolean =>
   typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function'
@@ -32,15 +35,23 @@ export async function openCubeCamera(video: HTMLVideoElement, onEnded: () => voi
   canvas.width = canvas.height = SIZE
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   let open = true
+  let silent: ReturnType<typeof setTimeout> | undefined
   const stop = () => {
     if (!open) return
     open = false
-    stream.getTracks().forEach((t) => { t.onended = null; t.stop() })
+    clearTimeout(silent)
+    stream.getTracks().forEach((t) => { t.onended = t.onmute = t.onunmute = null; t.stop() })
     // A later opening may already own the element: never take the picture away from that one.
     if (video.srcObject === stream) video.srcObject = null
     canvas.width = canvas.height = 0
   }
-  stream.getTracks().forEach((t) => { t.onended = () => { stop(); onEnded() } })
+  const taken = () => { stop(); onEnded() }
+  stream.getTracks().forEach((t) => {
+    t.onended = taken
+    // A call or another app can hold the camera without ending it: the picture just stands still.
+    t.onmute = () => { clearTimeout(silent); silent = setTimeout(taken, MUTED_MS) }
+    t.onunmute = () => clearTimeout(silent)
+  })
   video.srcObject = stream
   try {
     await video.play()
@@ -53,9 +64,10 @@ export async function openCubeCamera(video: HTMLVideoElement, onEnded: () => voi
     grab: () => {
       const w = video.videoWidth, h = video.videoHeight
       if (!open || !ctx || !w || !h) return null
-      const side = Math.min(w, h) * GUIDE
+      const side = Math.min(w, h) * GUIDE * ROOM
       ctx.drawImage(video, (w - side) / 2, (h - side) / 2, side, side, 0, 0, SIZE, SIZE)
-      return ctx.getImageData(0, 0, SIZE, SIZE)
+      const { data, width, height } = ctx.getImageData(0, 0, SIZE, SIZE)
+      return { data, width, height, guide: 1 / ROOM }
     },
   }
 }

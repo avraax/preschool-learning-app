@@ -5,7 +5,7 @@ import { SOLVED, scrambleTurns, turnAll } from '../cubeModel.ts'
 import { seededRng } from '../seededRng.ts'
 import { assemble } from './assemble.ts'
 import {
-  LINES_NEEDED, STILL, assignCheapest, isSameSide, labOf, linesFound, movedBy, readSides, sampleSide, turnSide, type Light, type SideSample,
+  LINES_NEEDED, STILL, assignCheapest, findSide, isSameSide, labOf, linesFound, movedBy, readSides, sampleSide, turnSide, type Light, type SideSample,
 } from './facelets.ts'
 import { DAYLIGHT, OLD_BULB, WARM_LAMP, fakePhoto, type Lighting } from './fakePhoto.ts'
 
@@ -15,7 +15,7 @@ const scan = (seed: number, light: Lighting) => {
   const shown = FACES.map((_, f) => turnSide([...cube.slice(f * 9, f * 9 + 9)] as Face[], Math.floor(rng() * 4)))
   // Each side is held a little differently from the lamp.
   const photos = shown.map((s) => fakePhoto(s, { ...light, tint: light.tint.map((t) => t * (0.75 + rng() * 0.25)) as unknown as Light, tilt: (rng() - 0.5) * 8 }, rng))
-  return { cube, shown, photos, samples: photos.map(sampleSide) }
+  return { cube, shown, photos, samples: photos.map((p) => sampleSide(p)) }
 }
 /** One sticker at a time against the printed colours: what a simple scanner does. */
 const alone = (l: Light): Face => {
@@ -73,6 +73,31 @@ test('a cube is told from a wall or a face by its lines', () => {
   const slope = { width: 90, height: 90, data: Uint8ClampedArray.from({ length: 90 * 90 * 4 }, (_, k) => 90 + ((k >> 2) % 90)) }
   assert.ok(linesFound(plain) < 3)
   assert.ok(linesFound(slope) < 3)
+})
+
+/** A side held off the square: `size` of it, moved by parts of it, on a grey wall. */
+const heldOff = (side: Face[], size: number, dx: number, dy: number, rng: () => number) => {
+  const W = 124, whole = W / 1.3, n = Math.round(whole * size), photo = fakePhoto(side, WARM_LAMP, rng, n)
+  const data = Uint8ClampedArray.from({ length: W * W * 4 }, () => 150 + rng() * 14)
+  const x0 = Math.round((W - n) / 2 + dx * whole), y0 = Math.round((W - n) / 2 + dy * whole)
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) for (let c = 0; c < 4; c++) {
+    if (y + y0 >= 0 && y + y0 < W && x + x0 >= 0 && x + x0 < W) data[((y + y0) * W + x + x0) * 4 + c] = photo.data[(y * n + x) * 4 + c]
+  }
+  return { data, width: W, height: W, guide: 1 / 1.3 }
+}
+test('a side held beside the square, too far off or too close is found where it is, with the right stickers', () => {
+  const rng = seededRng(6)
+  let missed = 0
+  for (const size of [0.8, 0.9, 1, 1.1]) for (const [dx, dy] of [[0, 0], [0.09, 0], [-0.08, 0.08], [0.05, -0.1]]) for (let seed = 1; seed <= 3; seed++) {
+    const { shown } = scan(seed, WARM_LAMP)
+    const px = heldOff(shown[seed], size, dx, dy, rng), got = findSide(px)
+    assert.ok(got.lines >= LINES_NEEDED, `${size} ${dx} ${dy}: ${got.lines} lines`)
+    assert.ok(movedBy(got.sample, sampleSide(fakePhoto(shown[seed], WARM_LAMP, rng))) < 25, `${size} ${dx} ${dy}: another sticker`)
+    if (linesFound(px) < LINES_NEEDED) missed++
+  }
+  assert.ok(missed > 8, 'the square alone already finds them: nothing is proved')
+  const wall = { width: 124, height: 124, guide: 1 / 1.3, data: Uint8ClampedArray.from({ length: 124 * 124 * 4 }, () => 150 + rng() * 14) }
+  assert.ok(findSide(wall).lines < 3)
 })
 
 test('held still, shown twice, shown another way up', () => {

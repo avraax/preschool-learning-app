@@ -12,6 +12,7 @@ import { CUBE_TASKS } from '../../../config/cube/cubeXp'
 import { getCategoryTheme } from '../../../config/categoryThemes'
 import { MATH_CUBE } from '../../../config/difficulty'
 import { useDifficulty } from '../../../hooks/useDifficulty'
+import { useProfiles } from '../../../hooks/useProfiles'
 import { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
 import { useTaskRun } from '../../../hooks/useTaskRun'
 import { cubeSession } from '../../../services/cubeSession'
@@ -30,7 +31,10 @@ import { useCubeCoach } from './useCubeCoach'
 const SHOWN: readonly Lesson[] = LESSONS
 const STEP_NAMES: Record<LessonStep, string> = { se: 'Se', sammen: 'Sammen', selv: 'Selv' }
 
-const CubeLearn: React.FC = () => {
+/** Which lesson is next is one child's own: another child on the same screen gets theirs. */
+const CubeLearn: React.FC = () => <Lessons key={useProfiles().activeProfileId} />
+
+const Lessons: React.FC = () => {
   const [params, setParams] = useSearchParams()
   const lesson = SHOWN.find((l) => l.id === lessonById(params.get('lektion'))?.id)
   const open = useCallback((id: string | null) => {
@@ -99,6 +103,7 @@ const CubeLesson: React.FC<{ lesson: Lesson; onBack: () => void; onNext?: () => 
       let crossed = false, streak = 0
       for (let i = 0; i < count; i++) ({ crossedLevel: crossed, streak } = run.completeTask(firstTry))
       if (!crossed && count > 0 && streak > 0 && streak % 3 === 0) { fx.celebrateTier('streak'); mascotBus.emit('streak') }
+      else mascotBus.emit('correct')
       // The seam: a sticker is given here, before the next turn is asked for.
       if (crossed) coach.pause()
       coach.later(() => run.thenContinue(() => { setReaction(null); next() }), crossed ? 900 : 0)

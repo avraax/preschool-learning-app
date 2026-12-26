@@ -11,19 +11,27 @@
 // piece snaps home and the stickers are recoloured from the new string. Nothing can drift.
 
 import {
-  AmbientLight, Color, DirectionalLight, Group, HemisphereLight, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera,
-  Quaternion, Raycaster, SRGBColorSpace, Scene, Shape, ShapeGeometry, Vector2, Vector3, WebGLRenderer, type Texture,
+  AmbientLight, Color, Group, HemisphereLight, Matrix4, Mesh, MeshStandardMaterial, PerspectiveCamera, PointLight,
+  Quaternion, Raycaster, SRGBColorSpace, Scene, Shape, ShapeGeometry, VSMShadowMap, Vector2, Vector3, WebGLRenderer, type Texture,
 } from 'three'
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { CUBE_COLORS, CUBE_LOOK, FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import { ALL_HOLDS, FACELETS, NORMAL, SOLVED, heldFaces, tangentPair, type CubeState, type Hold, type Vec } from '../cubeModel.ts'
 import { HOME_VIEW, arcPoints, tangentsOf, type View } from '../cubeView.ts'
+import { FloorShadow } from './floorShadow.ts'
 
 /** 1.5, not the iPad's 2: fill rate is the A10X's limit (measured in Byggeklodser). */
 export const DPR_CAP = 1.5
-const FOV = 26
-/** What must fit: the cube corner-on (√3 × 1.5 ≈ 2.6) plus its arrows. */
-const FIT_RADIUS = 2.62
+/** As seen from a chair, some seven cube widths away: nearer, its front corner swells and it looks like a house. */
+const FOV = 16
+/** What must fit: the cube corner-on (√3 × 1.5 ≈ 2.6) plus its arrows, and table to stand on all round. */
+const FIT_RADIUS = 2.86
+/**
+ * With room to spare it is the size of a thing on a table, beside the books, and stands further in on the wood
+ * (owner, 2026-12-26). A small stage keeps it large: the stickers are touched.
+ */
+const ROOMY = { from: 480, radius: 4.1, drop: 0.035 }
+const EDGES = 'linear-gradient(to right, #000 91%, transparent) intersect, linear-gradient(to bottom, #000 90%, transparent)'
 const BODY = 0.985
 const STICKER = 0.83
 const STICKER_ROUND = 0.13
@@ -64,13 +72,16 @@ export interface CubeSceneOptions {
   onContextRestored: () => void
   /** The view came to rest (or the stage changed size): the arrows can be placed again. */
   onSettle: () => void
+  /** How far right of the stage's middle the middle of the SCREEN is, in CSS px: the cube goes there. */
+  toMiddle: () => number
 }
 
 export class CubeScene {
   private readonly renderer: WebGLRenderer
   private readonly scene = new Scene()
-  private readonly camera = new PerspectiveCamera(FOV, 1, 1, 60)
+  private readonly camera = new PerspectiveCamera(FOV, 1, 10, 80)
   private readonly root = new Group()
+  private readonly floor = new FloorShadow()
   private readonly pieces: Piece[] = []
   private readonly stickers: Mesh[] = []
   private readonly bodyMat = new MeshStandardMaterial({ color: CUBE_LOOK.body, roughness: 0.45, metalness: 0 })
@@ -93,12 +104,15 @@ export class CubeScene {
     this.renderer = new WebGLRenderer({ canvas: opts.canvas, antialias: true, alpha: true, powerPreference: 'default' })
     this.renderer.outputColorSpace = SRGBColorSpace
     this.renderer.setClearColor(0x000000, 0)
+    this.renderer.shadowMap.enabled = true
+    this.renderer.shadowMap.type = VSMShadowMap
 
-    // Even light: a side's COLOUR is the information, so no side may fall into shadow.
-    this.scene.add(new AmbientLight(0xffffff, 2.1), new HemisphereLight(0xffffff, 0xd8d2ff, 0.9))
-    const key = new DirectionalLight(0xffffff, 1.1)
-    key.position.set(-2, 5, 6)
-    this.scene.add(key, this.root)
+    // The room's light: a warm window up to the left, and the table's glow from below. A side's COLOUR is the
+    // information, so most of it is even and no side falls into shadow. The lamp is NEAR: each side gets a slope.
+    this.scene.add(new AmbientLight(0xffffff, 1.95), new HemisphereLight(0xffffff, 0xf6dcb8, 0.7))
+    const key = new PointLight(0xfff6e8, 1.15, 0, 0)
+    key.position.set(-4.5, 5.5, 5)
+    this.scene.add(key, this.floor.group, this.root)
 
     const letters = [...FACES, '?']
     for (const c of letters) {
@@ -116,7 +130,9 @@ export class CubeScene {
       let group = byPos.get(id)
       if (!group) {
         group = new Group()
-        group.add(new Mesh(body, this.bodyMat))
+        const block = new Mesh(body, this.bodyMat)
+        block.castShadow = true
+        group.add(block)
         const home = v3(f.pos)
         group.position.copy(home)
         byPos.set(id, group)
@@ -126,7 +142,7 @@ export class CubeScene {
       const mesh = new Mesh(sticker, this.mats.get('U'))
       const n = v3(f.normal)
       mesh.quaternion.setFromUnitVectors(new Vector3(0, 0, 1), n)
-      mesh.position.copy(n).multiplyScalar(BODY / 2 + 0.004)
+      mesh.position.copy(n).multiplyScalar(BODY / 2 + 0.012)
       mesh.userData.index = f.index
       group.add(mesh)
       this.stickers[f.index] = mesh
@@ -239,7 +255,13 @@ export class CubeScene {
     this.camera.aspect = this.width / this.height
     const half = (FOV * Math.PI) / 360
     const narrow = Math.min(half, Math.atan(Math.tan(half) * this.camera.aspect))
-    this.camera.position.set(0, 0, FIT_RADIUS / Math.sin(narrow))
+    const least = Math.min(this.width, this.height), roomy = least >= ROOMY.from
+    this.camera.position.set(0, 0, (roomy ? ROOMY.radius : FIT_RADIUS) / Math.sin(narrow))
+    // As far as the stage allows: the buttons beside it keep their room.
+    const slack = Math.max(0, this.width / 2 - least * (roomy ? 0.4 : 0.52)), side = Math.max(-slack, Math.min(slack, this.opts.toMiddle()))
+    this.camera.setViewOffset(this.width, this.height, -side, roomy ? -least * ROOMY.drop : 0, this.width, this.height)
+    // On a small stage the shadow reaches the edge of the picture: it fades there instead of being cut.
+    this.opts.canvas.style.mask = roomy ? '' : EDGES
     this.camera.updateProjectionMatrix()
     this.requestRender()
     this.opts.onSettle()
@@ -341,6 +363,7 @@ export class CubeScene {
 
   private render(): void {
     if (this.disposed || this.lost) return
+    this.floor.place(this.view)
     this.renderer.render(this.scene, this.camera)
     this.frames++
     this.opts.canvas.dataset.cubeFrames = String(this.frames)
@@ -359,6 +382,7 @@ export class CubeScene {
     props.uniforms?.dfgLUT?.value?.dispose()
     this.scene.traverse((o) => { (o as Mesh).geometry?.dispose() })
     this.bodyMat.dispose()
+    this.floor.dispose()
     for (const m of this.mats.values()) m.dispose()
     this.renderer.dispose()
     this.renderer.forceContextLoss()

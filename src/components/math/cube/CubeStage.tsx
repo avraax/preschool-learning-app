@@ -28,6 +28,8 @@ export interface CubeStageHandle {
   play: (turn: Turn, ms: number, done?: () => void) => boolean
   /** Show this cube at rest, now. */
   setCube: (state: CubeState) => void
+  /** A turn is on its way to its place. */
+  isTurning: () => boolean
   getCube: () => CubeState
 }
 
@@ -45,6 +47,8 @@ export interface CubeStageProps {
   /** The whole cube stays where it is let go; `onHold` reports how it is now held. */
   freeView?: boolean
   onHold?: (hold: Hold) => void
+  /** Not `freeView`: the cube was swung so far that this other side is in front. It springs back unless `hold` follows. */
+  onSwipe?: (front: Face) => void
   /** A turn begins — where its word is spoken, so voice and hand go together. */
   onStart?: (turn: Turn, by: 'child' | 'demo') => void
   /** A turn has landed. `by` tells the child's own from a demo's. */
@@ -90,7 +94,7 @@ interface Gesture {
 interface Arrow { turn: Turn; points: Point[]; hint: boolean }
 
 const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function CubeStage(
-  { initial = SOLVED, hold, view = HOME_VIEW, hint = null, dimmed = null, enabled = true, freeView = false, onHold, onStart, onTurn, onTouch, onSticker, marked = null, layout = null, onHintTap, sx },
+  { initial = SOLVED, hold, view = HOME_VIEW, hint = null, dimmed = null, enabled = true, freeView = false, onHold, onSwipe, onStart, onTurn, onTouch, onSticker, marked = null, layout = null, onHintTap, sx },
   ref,
 ) {
   const reduce = useReducedMotion()
@@ -107,8 +111,8 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
   const [arrows, setArrows] = useState<Arrow[]>([])
   const [blinks, setBlinks] = useState<{ index: number; points: string }[]>([])
 
-  const live = useRef({ layout, hold, view, enabled, freeView, dimmed, onHold, onStart, onTurn, onTouch, onSticker, reduce })
-  live.current = { layout, hold, view, enabled, freeView, dimmed, onHold, onStart, onTurn, onTouch, onSticker, reduce }
+  const live = useRef({ layout, hold, view, enabled, freeView, dimmed, onHold, onSwipe, onStart, onTurn, onTouch, onSticker, reduce })
+  live.current = { layout, hold, view, enabled, freeView, dimmed, onHold, onSwipe, onStart, onTurn, onTouch, onSticker, reduce }
 
   const paint = useCallback((scene: CubeScene) => {
     const names = live.current.layout
@@ -130,6 +134,12 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
         onContextLost: () => setLost(true),
         onContextRestored: () => { setLost(false); paint(scene) },
         onSettle: () => setRev((n) => n + 1),
+        toMiddle: () => {
+          // Only when the stage fills its place: beside the camera's picture it has a middle of its own.
+          const place = host.closest<HTMLElement>('[data-cube-place]'), screen = place?.parentElement
+          if (!place || !screen || host.offsetWidth < place.offsetWidth - 2) return 0
+          return screen.offsetWidth / 2 - (place.offsetLeft - screen.offsetLeft + place.offsetWidth / 2)
+        },
       })
     } catch (err) {
       console.warn('[Professorterning] WebGL unavailable', err)
@@ -191,6 +201,8 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
       return false
     }
     turning.current = true
+    // A finger still pulling a row lets go: two turns on one cube would leave neither finished.
+    if (gesture.current?.mode === 'row') gesture.current = null
     setBusy(true)
     setChosen(null)
     const q = turnQuarters(turn)
@@ -217,6 +229,7 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
   }, [paint])
 
   useImperativeHandle(ref, () => ({
+    isTurning: () => turning.current,
     play: (turn, ms, done) => applyTurn(turn, 'demo', { ms, done }),
     setCube: (state) => {
       cube.current = state
@@ -316,11 +329,13 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
     const cancelled = e.type === 'pointercancel'
     if (g.mode === 'row') {
       const turn = makeTurn(g.side!, g.angle > 0 ? 1 : 3)
-      if (!cancelled && Math.abs(g.angle) >= COMMIT_ANGLE) applyTurn(turn, 'child', { from: g.angle })
-      else scene.animateSwing(g.side!, g.angle, 0, 140, () => setBusy(false))
+      if (!cancelled && live.current.enabled && Math.abs(g.angle) >= COMMIT_ANGLE) applyTurn(turn, 'child', { from: g.angle })
+      else if (!turning.current) scene.animateSwing(g.side!, g.angle, 0, 140, () => setBusy(false))
       return
     }
     if (g.mode === 'spin') {
+      const front = scene.nearestHold().front
+      if (!live.current.freeView && live.current.onSwipe && !cancelled && front !== live.current.hold.front) { live.current.onSwipe(front); return }
       const next = live.current.freeView ? scene.nearestHold() : live.current.hold
       if (next.up === live.current.hold.up && next.front === live.current.hold.front) scene.setPose(next, live.current.view, VIEW_MS)
       else live.current.onHold?.(next)

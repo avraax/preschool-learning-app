@@ -34,7 +34,7 @@ const QUIET_MS = 14000
 const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap, only }) => {
   const { say, sayAll, later, stop } = useCubeLines(audio)
   const [session] = useState(() => new ScanSession())
-  const single = useRef(session)
+
   const [count, setCount] = useState(0)
   const ended = useRef(false)
   /** What to do now, said again after a silence. */
@@ -52,10 +52,10 @@ const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap, only 
   const onEvent = (e: ScanEvent) => {
     if (e.type === 'none') return
     if (only) {
-      const fits = only.onSide(single.current.sides[0])
+      const fits = only.onSide(session.sides[0])
       sfx.play(fits ? 'correct' : 'tap')
       if (fits) { ended.current = true; stop(); return }
-      single.current = new ScanSession()
+      session.drop()
       tell(now.current)
       return
     }
@@ -69,12 +69,11 @@ const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap, only 
   }
   const onFrame = (px: Pixels, at: number): boolean => {
     if (ended.current) return false
-    const s = single.current
-    const e = s.feed(px, at)
-    if (s.seen || !quiet.current) quiet.current = at
+    const e = session.feed(px, at)
+    if (session.seen || !quiet.current) quiet.current = at
     if (at - quiet.current > QUIET_MS) { quiet.current = at; tell(now.current) }
     onEvent(e)
-    return s.seen
+    return session.seen
   }
 
   return (

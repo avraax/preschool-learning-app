@@ -80,7 +80,7 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   assert.match(view, /removeEventListener\('visibilitychange', onVisible\)\s+close\(\)/)
   assert.match(view, /if \(mine !== turn\) \{ c\.stop\(\); return \}/, 'opened too late: closed at once')
   const camera = read('scan/cubeCamera.ts')
-  assert.match(camera, /getTracks\(\)\.forEach\(\(t\) => \{ t\.onended = null; t\.stop\(\) \}\)/)
+  assert.match(camera, /getTracks\(\)\.forEach\(\(t\) => \{ t\.onended = t\.onmute = t\.onunmute = null; t\.stop\(\) \}\)/)
   assert.match(camera, /if \(video\.srcObject === stream\) video\.srcObject = null/, 'a cancelled opening would black out the next one')
   assert.doesNotMatch(camera, /scale\(/, 'the picture that is read is never mirrored')
   // Only two screens show it, and each is reached through the gate.
@@ -90,7 +90,46 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   assert.match(read('CubeOwnRun.tsx'), /if \(to === 'kamera'\) void gate\.withCamera\(go\)/)
   const own = read('CubeOwn.tsx')
   assert.match(own, /gate\.withCamera\(onShow\)/)
-  assert.equal(count(own, /at: 'scan'/g), 3, 'a new way to the camera: does it pass the gate?')
+  assert.equal(count(own, /at: 'scan'/g), 4, 'a new way to the camera: does it pass the gate?')
+})
+
+test('what once broke it stays mended (review 2026-12-26; cube-race-probe.js plays the same sequences)', () => {
+  const stage = read('CubeStage.tsx'), free = read('CubeFree.tsx'), run = read('CubeOwnRun.tsx'), fill = read('CubeFill.tsx'), own = read('CubeOwn.tsx')
+  assert.match(stage, /if \(gesture\.current\?\.mode === 'row'\) gesture\.current = null/, 'a held row froze the buttons for good')
+  assert.match(stage, /!cancelled && live\.current\.enabled && Math\.abs/, 'a row let go in the middle of "Løs den" spoiled it')
+  assert.match(stage, /else if \(!turning\.current\) scene\.animateSwing/)
+  assert.equal(count(free, /landed\(\(\) => \{/g), 2, 'Fortryd and Løs den wait for the turn still landing')
+  assert.match(run, /if \(isSolved\(real\(\)\)\) onNew\(\); else onBack\(real\(\)\)/, 'a whole cube was offered a solve, and that crashed')
+  assert.match(run, /onCheck\(real\(\)\)/, 'a wrong turn the camera saw was forgotten')
+  assert.match(run, /now - lostAt\.current > LOST_AGAIN_MS/, 'the line restarted several times a second')
+  assert.match(fill, /const goTo = \(s: Face\) => \{\s+stop\(\)/, 'the hold of another side was still said')
+  assert.match(own, /key=\{useProfiles\(\)\.activeProfileId\}/, "one child's cube was saved over another's")
+  assert.match(read('CubeLearn.tsx'), /key=\{useProfiles\(\)\.activeProfileId\}/)
+  assert.match(read('scan/cubeCamera.ts'), /t\.onmute = \(\) => \{ clearTimeout\(silent\); silent = setTimeout\(taken, MUTED_MS\) \}/, 'a call froze the picture')
+})
+
+test('the cube is held over the table, in the middle of the screen: its shadow lies on the plane of its own bottom, seen by the same camera', () => {
+  const scene = read('engine/CubeScene.ts'), floor = read('engine/floorShadow.ts')
+  assert.match(scene, /this\.scene\.add\(key, this\.floor\.group, this\.root\)/)
+  assert.match(scene, /this\.floor\.place\(this\.view\)/)
+  assert.match(scene, /this\.floor\.dispose\(\)/)
+  assert.match(scene, /this\.opts\.toMiddle\(\)/)
+  // It is held clear of the table: a turning corner reaches 1.5 × √2 − 1.5 below.
+  assert.ok(+/const HELD = ([\d.]+)/.exec(floor)![1] > 1.5 * Math.SQRT2 - 1.5)
+  assert.match(floor, /floor\.position\.y = -1\.5/)
+  const n = (name: string) => +new RegExp(`const ${name} = ([\\d.]+)`).exec(floor)![1]
+  assert.ok(n('SIZE') / Math.SQRT2 < n('LAMP_SEES'), 'the edge of the lamp drew a line across the table')
+  // Cast by the pieces, so it turns as they do.
+  assert.match(scene, /block\.castShadow = true/)
+  assert.match(floor, /floor\.receiveShadow = true/)
+  assert.match(floor, /this\.group\.visible = view\.el > 0/)
+  assert.match(read('CubeScreen.tsx'), /<CubeRoom near=\{!whole\} \/>/)
+})
+
+test('a swipe goes to the side it brings round, and no child is shown a minus (owner, 2026-12-26)', () => {
+  assert.match(read('CubeFill.tsx'), /onSwipe=\{goTo\}/)
+  assert.match(read('CubeStage.tsx'), /front !== live\.current\.hold\.front\) \{ live\.current\.onSwipe\(front\); return \}/)
+  assert.match(read('CubeFill.tsx'), /Math\.max\(0, EVERY - countOf\(painted, c\)\)/)
 })
 
 test('nothing the cube shows or says is called Rubik', () => {

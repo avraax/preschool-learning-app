@@ -7,11 +7,12 @@
  */
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import { CORNER_SLOTS, EDGE_SLOTS, slotFacelet, type CubeState } from '../cubeModel.ts'
-import { assembleAnyLayout, narrow, placesWithUp, sideToAsk, upFor, type Layout } from './assemble.ts'
+import { STANDARD, assemble, assembleAnyLayout, narrow, placesWithUp, sideToAsk, upFor, type Layout } from './assemble.ts'
 import {
-  LINES_NEEDED, STILL, UNSURE, howUnlike, isSameSide, linesFound, movedBy, readSides, sampleSide, turnSide,
-  type Light, type Pixels, type ReadSide, type SideSample,
+  LINES_NEEDED, STILL, UNSURE, findSide, howUnlike, isSameSide, movedBy, readSides, turnSide,
+  type Light, type Pixels, type ReadSide, type SideSample, type Square,
 } from './facelets.ts'
+import { readWhole } from './readWhole.ts'
 
 export const HOLD_STILL_MS = 500
 /** A side shown again counts as the same one up to here. */
@@ -34,20 +35,22 @@ export class ScanSession {
   /** Lines are where a cube has them, right now. */
   seen = false
   private last: SideSample | null = null
+  private place: Square | null = null
   private stillFrom = 0
   /** The side just taken has to leave before the next is looked for. */
   private taken: SideSample | null = null
   private asking: { cubes: CubeState[]; layout: Layout; read: ReadSide[]; side: Face } | null = null
 
   feed(px: Pixels, now: number): ScanEvent {
-    const sample = sampleSide(px)
-    this.seen = linesFound(px, sample) >= LINES_NEEDED
+    const { sample, lines, at } = findSide(px, this.place)
+    this.seen = lines >= LINES_NEEDED
+    this.place = this.seen ? at : null
     const before = this.last
     this.last = this.seen ? sample : null
     if (!this.seen) { this.taken = null; return { type: 'none' } }
     if (!before || movedBy(before, sample) > STILL) { this.stillFrom = now; return { type: 'none' } }
     if (now - this.stillFrom < HOLD_STILL_MS) return { type: 'none' }
-    if (this.taken && movedBy(this.taken, sample) < STILL * 2) return { type: 'none' }
+    if (this.taken && movedBy(this.taken, sample) < STILL * 1.5) return { type: 'none' }
     this.taken = sample
     return this.asking ? this.answer(sample) : this.add(sample)
   }
@@ -59,11 +62,15 @@ export class ScanSession {
     return this.sides.length < 6 ? { type: 'side', count: this.sides.length } : this.judge()
   }
 
+  /** Not the side that was wanted: forget it, and wait until it is gone before looking for the next. */
+  drop(): void {
+    this.sides.pop()
+  }
+
   private judge(): ScanEvent {
-    const read = readSides(this.sides)
-    const got = assembleAnyLayout(read)
-    if (!got) return { type: 'unclear', ...bestGuess(read) }
-    return this.settle(got.cubes, got.layout, read)
+    const { read, cubes, layout } = judgeSides(this.sides)
+    if (cubes.length === 0) return { type: 'unclear', ...bestGuess(read) }
+    return this.settle(cubes, layout, read)
   }
 
   private settle(cubes: CubeState[], layout: Layout, read: ReadSide[]): ScanEvent {
@@ -84,6 +91,21 @@ export class ScanSession {
     const left = narrow(cubes, side, turnSide(read[k].colors, fit.q).map((c) => place[c]))
     return left.length === 0 ? ask : this.settle(left, layout, read)
   }
+}
+
+/** From here on the whole-cube reading is trusted: in 540 spoiled scans no wrong one came above 14. */
+export const SURE_MARGIN = 22
+/** One sticker that is this clearly another colour is no glare: the pieces must not talk it away. */
+const AGAINST = 20
+
+/** The cubes these six sides can be. None = not sure enough; `read` is then the best there is to go on from. */
+export function judgeSides(sides: readonly SideSample[]): { read: ReadSide[]; cubes: CubeState[]; layout: Layout } {
+  const plain = readSides(sides)
+  const got = assembleAnyLayout(plain)
+  if (got) return { read: plain, ...got }
+  const whole = readWhole(sides)
+  if (!whole || whole.margin < 0 || whole.against >= AGAINST) return { read: plain, cubes: [], layout: STANDARD }
+  return { read: whole.read, cubes: whole.margin >= SURE_MARGIN && whole.against < AGAINST ? assemble(whole.read) : [], layout: STANDARD }
 }
 
 /** When nothing fits: turn the sides so that most pieces are real, and point at the doubtful stickers. */
