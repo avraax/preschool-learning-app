@@ -14,6 +14,8 @@ export const GUIDE = 0.62
 /** A little more is read, so a cube held beside the square, or too close, is found too. */
 export const ROOM = 1.3
 const SIZE = 124
+/** The whole picture, for a cube held anywhere in it: small enough to be read many times a second. */
+export const WHOLE = { width: 320, height: 240 }
 const MUTED_MS = 4000
 
 export const cameraPossible = (): boolean =>
@@ -22,6 +24,8 @@ export const cameraPossible = (): boolean =>
 export interface CubeCamera {
   /** The square, as the camera sees it: NOT mirrored. Null until the first picture is there. */
   grab: () => Pixels | null
+  /** Everything the preview shows, cut to `WHOLE`'s shape; NOT mirrored either. */
+  grabWhole: () => Pixels | null
   stop: () => void
 }
 
@@ -32,7 +36,6 @@ export async function openCubeCamera(video: HTMLVideoElement, onEnded: () => voi
     video: { facingMode: 'user', width: { ideal: 1280 }, height: { ideal: 720 } },
   })
   const canvas = document.createElement('canvas')
-  canvas.width = canvas.height = SIZE
   const ctx = canvas.getContext('2d', { willReadFrequently: true })
   let open = true
   let silent: ReturnType<typeof setTimeout> | undefined
@@ -44,6 +47,12 @@ export async function openCubeCamera(video: HTMLVideoElement, onEnded: () => voi
     // A later opening may already own the element: never take the picture away from that one.
     if (video.srcObject === stream) video.srcObject = null
     canvas.width = canvas.height = 0
+  }
+  /** The middle of the picture, this much of it, onto the one small canvas. */
+  const read = (sw: number, sh: number, width: number, height: number) => {
+    if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
+    ctx!.drawImage(video, (video.videoWidth - sw) / 2, (video.videoHeight - sh) / 2, sw, sh, 0, 0, width, height)
+    return { data: ctx!.getImageData(0, 0, width, height).data, width, height }
   }
   const taken = () => { stop(); onEnded() }
   stream.getTracks().forEach((t) => {
@@ -65,9 +74,13 @@ export async function openCubeCamera(video: HTMLVideoElement, onEnded: () => voi
       const w = video.videoWidth, h = video.videoHeight
       if (!open || !ctx || !w || !h) return null
       const side = Math.min(w, h) * GUIDE * ROOM
-      ctx.drawImage(video, (w - side) / 2, (h - side) / 2, side, side, 0, 0, SIZE, SIZE)
-      const { data, width, height } = ctx.getImageData(0, 0, SIZE, SIZE)
-      return { data, width, height, guide: 1 / ROOM }
+      return { ...read(side, side, SIZE, SIZE), guide: 1 / ROOM }
+    },
+    grabWhole: () => {
+      const w = video.videoWidth, h = video.videoHeight
+      if (!open || !ctx || !w || !h) return null
+      const part = Math.min(w / WHOLE.width, h / WHOLE.height)
+      return read(WHOLE.width * part, WHOLE.height * part, WHOLE.width, WHOLE.height)
     },
   }
 }

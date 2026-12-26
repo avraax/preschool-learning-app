@@ -233,6 +233,18 @@ renderer lifecycle rules at the top of `krea/blocks/engine/BlockScene.ts`; don't
 - Its `.d.ts` is malformed (default values in a declaration); write our own type shim if `tsc` complains.
 - Validate the cube ourselves before calling it.
 
+### 4.7 Following a cube held any way (Kamera, next)
+*(Owner, 2026-12-26: the camera picture takes the drawn cube's place, with arrows on the real cube, help all the way
+and an easy mute. The tracker is tried with the owner's real cube before anything is built on it.)*
+- `scan/stickerBlobs.ts` finds sticker-shaped spots (even, darker all round, a parallelogram) and lays 3×3 grids on
+  them; `scan/cubePose.ts` makes a grid into the 24 × 2 ways a cube could be held and settles the best on the spots;
+  `scan/cubeTracker.ts` picks the way by the KNOWN colours. Every picture is searched from nothing, so a cube that
+  left and came back is simply found again.
+- The whole picture is read at 320 × 240 (`grabWhole`), on the same one canvas; nothing is kept.
+- Try it: `/math/terning/egen?sporing=1` (DEV only) after a scan. `cube-live-monitor.mjs` logs the pose as numbers.
+- If it holds on a real cube, the SCAN can use it too: held corner first, three sides are read at once, so turning
+  the cube round would do instead of six sides one by one.
+
 ## 5. What must NOT change
 - No emoji, no "Færdig!", no stars, no counts of mistakes, no grading words for a wrong turn.
 - XP independent of level; Fri terning grants nothing; the ceremony waits for the seam.

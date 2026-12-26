@@ -38,6 +38,7 @@ const IN_PAGE = `(() => {
   addEventListener('unhandledrejection', (e) => put('error', { why: String(e.reason) }))
   addEventListener('click', (e) => { const b = e.target.closest?.('button,[data-cube-ui]'); if (b) put('tap', { on: (b.getAttribute('aria-label') || b.textContent || '').slice(0, 40) }) }, true)
   let was = ''
+  setInterval(() => { const e = document.querySelector('[data-cube-track]'); if (e) put('track', JSON.parse(e.dataset.cubeTrack)) }, 120)
   setInterval(() => {
     const q = (s) => document.querySelector(s), st = q('[data-cube-stage]')
     const now = { path: location.pathname, taken: q('[data-cube-taken]')?.dataset.cubeTaken, wanted: q('[data-cube-taken]')?.dataset.cubeWanted, have: [...document.querySelectorAll('[data-cube-shown]')].map((e) => e.dataset.cubeShown).join('') || undefined, lit: document.querySelectorAll('[data-cube-lit]').length || undefined, step: q('[data-cube-count]')?.textContent, hint: st?.dataset.cubeHint, cube: st?.dataset.cubeState, fill: !!q('[data-cube-palette]') || undefined, seen: q('[data-cube-camera] [data-cube-seen]') ? 1 : undefined, mode: q('[data-cube-ui=mode-kamera]')?.getAttribute('aria-pressed') === 'true' ? 'kamera' : undefined, marks: document.querySelectorAll('[data-cube-mark]').length || undefined, face: q('[data-cube-side][aria-pressed=true]')?.dataset.cubeSide }

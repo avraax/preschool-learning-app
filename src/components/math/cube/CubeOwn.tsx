@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useRef, useState } from 'react'
+import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
 import { Camera, GraduationCap, Hand, Sparkles } from 'lucide-react'
 import type { Face } from '../../../config/cube/cubeColors'
 import { ALREADY_LINE, CHECK_LINE, CUBE_PARTS, FOUND_LINE, OWN_WELCOME, RESUME_LINE } from '../../../config/cube/cubePhrases'
@@ -39,6 +39,12 @@ type Screen = { back?: Screen } & (
   | { at: 'found'; known: Known }
   | { at: 'run'; run: OwnRun; from: number; intro?: string; palette?: Palette })
 
+/** DEV: `?sporing=1` tries the tracker on the cube that was just scanned. The scan is kept for the next reload. */
+const TRACK_TEST = import.meta.env.DEV && new URLSearchParams(window.location.search).has('sporing')
+const CubeTrackTest = import.meta.env.DEV ? lazy(() => import('./CubeTrackTest')) : null
+const TRY_KEY = 'cube-track-test'
+const keptTry = (): Known | null => { try { return TRACK_TEST ? JSON.parse(sessionStorage.getItem(TRY_KEY) ?? 'null') : null } catch { return null } }
+
 /** A cube belongs to one child: another child on the same screen starts with their own. */
 const CubeOwn: React.FC = () => <OwnCube key={useProfiles().activeProfileId} />
 
@@ -48,6 +54,7 @@ const OwnCube: React.FC = () => {
     const kept = resumeRun(cubeSession.own())
     return kept ? { at: 'run', run: kept.run, from: kept.at, intro: RESUME_LINE } : cameraPossible() ? { at: 'start' } : { at: 'fill', start: BLANK, intro: OWN_WELCOME }
   })
+  const [tried, setTried] = useState(keptTry)
   /** Each screen begins afresh, also when the same kind follows itself. */
   const [turn, setTurn] = useState(0)
   const go = (s: Screen) => { setScreen(s); setTurn((n) => n + 1) }
@@ -57,7 +64,10 @@ const OwnCube: React.FC = () => {
   }, [])
 
   const blank = () => go(cameraPossible() ? { at: 'start' } : { at: 'fill', start: BLANK })
-  const found = (known: Known) => go({ at: 'found', known })
+  const found = (known: Known) => {
+    if (TRACK_TEST) { sessionStorage.setItem(TRY_KEY, JSON.stringify(known)); setTried(known) }
+    go({ at: 'found', known })
+  }
   // No camera, no such screen: then the arrow leaves the part.
   const before: Screen | undefined = screen.back ?? (cameraPossible() ? { at: 'start' } : undefined)
   const back = before && (() => { audio.cancelCurrentAudio(); go(before) })
@@ -67,6 +77,9 @@ const OwnCube: React.FC = () => {
     return kept ? { at: 'run', run: kept.run, from: kept.at, palette } : undefined
   }
 
+  if (TRACK_TEST && CubeTrackTest && tried && cameraAllowed()) {
+    return <Suspense fallback={null}><CubeTrackTest cube={inColors(tried.cube, tried.layout)} palette={tried.palette} onBack={() => { sessionStorage.removeItem(TRY_KEY); setTried(null); go({ at: 'start' }) }} /></Suspense>
+  }
   if (screen.at === 'start') return <StartScreen key={turn} audio={audio} onShow={() => go({ at: 'scan' })} onTap={() => go({ at: 'fill', start: BLANK })} />
   if (screen.at === 'scan') {
     const { expected, pays, intro } = screen
