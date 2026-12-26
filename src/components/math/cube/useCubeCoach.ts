@@ -14,7 +14,7 @@ import { BREATH_MS, useCubeLines, type CubeAudio } from './useCubeLines'
 // clip's measured length — no awaiting).
 
 /** A demo is slow on purpose: too fast is the top complaint about every cube app. */
-const DEMO_TURN_MS = 620
+const DEMO_TURN_MS = 900
 const DEMO_GAP_MS = 380
 const POSE_MS = 520
 
@@ -176,7 +176,8 @@ export function useCubeCoach(stage: RefObject<CubeStageHandle | null>, audio: Cu
     if (!line) return
     say(line)
     setArrow(true)
-  }, [say])
+    stage.current?.showHow()
+  }, [say, stage])
 
   const pose = guide ? poseOf(guide) : null
   const taught = guide?.lesson.stage
@@ -189,6 +190,7 @@ export function useCubeCoach(stage: RefObject<CubeStageHandle | null>, audio: Cu
       hold: pose?.hold ?? ({ up: 'U', front: 'F' } as const),
       view: pose?.view,
       hint: guide && arrow ? hintOf(guide) : null,
+      preview: mode === 'do',
       dimmed,
       enabled: mode === 'do',
       onStart,

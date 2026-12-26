@@ -74,7 +74,7 @@ export const redoLine = (f: Face): string => `${cap(side(f))} drillede. Vis mig 
 export const RESTART_LINE = 'Det passer ikke sammen. Vi begynder forfra.'
 export const NO_CAMERA_LINE = 'Jeg kan ikke se noget. Vi trykker farverne ind i stedet.'
 export const WATCHING_LINE = 'Nu kigger jeg med. Hold terningen op i firkanten, når du har drejet.'
-export const LOST_LINE = 'Den kender jeg ikke igen. Prøv at trykke på Tjek den.'
+export const LOST_LINE = 'Den kender jeg ikke igen. Prøv at trykke på Vis terningen igen.'
 export const askLine = (f: Face, up: Face): string => `Vis mig ${side(f)} igen, med ${CUBE_COLORS[up].name} opad.`
 /** The back cannot show this turn: another side can, or the button. */
 export const showLine = (f: Face): string => `Vis mig ${side(f)}, eller tryk på Næste.`

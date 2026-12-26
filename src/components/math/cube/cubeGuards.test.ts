@@ -91,7 +91,7 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   const own = read('CubeOwn.tsx')
   assert.match(own, /gate\.withCamera\(onShow\)/)
   assert.equal(count(own, /at: 'scan'/g), 5, 'a new way to the camera: does it pass the gate?')
-  // "Vis igen": the colours of the lamp are only known after a scan, and that one passed the gate.
+  // "Vis terningen igen": the colours of the lamp are only known after a scan, and that one passed the gate.
   assert.match(own, /onAgain=\{\(\) => go\(screen\.known\.palette \? \{ at: 'scan'/)
   // A scan is shown again, never mended by hand (owner, 2026-12-26).
   assert.doesNotMatch(own + read('CubeScan.tsx') + read('CubeFill.tsx'), /unsure|bestGuess/i)
@@ -134,6 +134,20 @@ test('a swipe goes to the side it brings round, and no child is shown a minus (o
   assert.match(read('CubeFill.tsx'), /onSwipe=\{goTo\}/)
   assert.match(read('CubeStage.tsx'), /front !== live\.current\.hold\.front\) \{ live\.current\.onSwipe\(front\); return \}/)
   assert.match(read('CubeFill.tsx'), /Math\.max\(0, EVERY - countOf\(painted, c\)\)/)
+})
+
+test('back goes one step inside "Min egen terning", and the next turn is shown before its arrow (owner, 2026-12-26)', () => {
+  const own = read('CubeOwn.tsx'), stage = read('CubeStage.tsx')
+  assert.equal(count(own, /onBack=\{back( \?\? blank)?\}/g), 3, 'the scan, tapping in and the found cube')
+  assert.match(own, /screen\.back \?\? \(cameraPossible\(\) \? \{ at: 'start' \} : undefined\)/)
+  assert.equal(count(own, /back: way/g), 2, 'a run that was left to show the cube is still there')
+  for (const f of ['CubeFill.tsx', 'CubeScan.tsx']) assert.match(read(f), /onBack=\{onBack\}/, f)
+  // A finger or a real turn ends it, and it is never a turn itself.
+  assert.match(stage, /endShowing\(\)\s+const p = at\(e\)/)
+  assert.match(stage, /const shownTo = showing\.current \?/)
+  assert.match(stage, /if \(live\.current\.reduce\) return/)
+  assert.match(read('CubeOwnRun.tsx'), /stage\.current\?\.showHow\(\)/)
+  assert.match(read('useCubeCoach.ts'), /preview: mode === 'do'[\s\S]*/)
 })
 
 test('nothing the cube shows or says is called Rubik', () => {

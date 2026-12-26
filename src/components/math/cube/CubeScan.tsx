@@ -26,6 +26,7 @@ export interface CubeScanProps {
   onKnown: (cube: CubeState, layout: Layout, palette: Readonly<Record<Face, Light>>) => void
   /** Go on by tapping it in. */
   onTap: (intro?: string) => void
+  onBack: () => void
 }
 
 /** The tick stays on the side this long; then the square lets go of it and asks for the next. */
@@ -33,7 +34,7 @@ const TICK_MS = 1000
 /** Nobody has shown a cube for this long: say again what to do. */
 const QUIET_MS = 14000
 
-const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap }) => {
+const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap, onBack }) => {
   const { say, sayAll, later, stop } = useCubeLines(audio)
   const [session] = useState(() => new ScanSession())
   const [seen, setSeen] = useState(() => ({ sides: [] as SideSample[], names: [] as Face[], wanted: session.wanted }))
@@ -83,6 +84,7 @@ const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap }) => 
   return (
     <CubeScreen
       title={CUBE_PARTS.egen.title}
+      onBack={onBack}
       above={<Sides {...seen} />}
       controls={<CubeButton dataId="tap" label="Tryk selv" icon={<Hand size={24} />} onPress={() => { audio.updateUserInteraction(); sfx.play('tap'); end(() => onTap()) }} />}
     >

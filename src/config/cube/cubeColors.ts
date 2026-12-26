@@ -40,4 +40,5 @@ export const CUBE_LOOK = {
   dimAmount: 0.72,
   arrow: '#6D28D9',
   arrowCasing: '#FFFFFF',
+  arrowShade: '#1E1033',
 } as const

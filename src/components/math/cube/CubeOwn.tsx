@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Camera, GraduationCap, Hand, Pencil, Sparkles } from 'lucide-react'
+import { Camera, GraduationCap, Hand, Sparkles } from 'lucide-react'
 import type { Face } from '../../../config/cube/cubeColors'
 import { ALREADY_LINE, CHECK_LINE, CUBE_PARTS, FOUND_LINE, OWN_WELCOME, RESUME_LINE } from '../../../config/cube/cubePhrases'
 import { useProfiles } from '../../../hooks/useProfiles'
@@ -19,6 +19,7 @@ import { cameraPossible } from './scan/cubeCamera'
 import type { Light } from './scan/facelets'
 import type { ShortRoute } from './shortSolve'
 import { closeSolver, solveShort, warmSolver } from './shortSolveClient'
+import { MEND, SHOW_AGAIN } from './putRight'
 import { useCameraGate } from './useCameraGate'
 import { useCubeLines, type CubeAudio } from './useCubeLines'
 
@@ -28,14 +29,15 @@ import { useCubeLines, type CubeAudio } from './useCubeLines'
 /** `pays`: already earned its place as a mixed cube, however near the end it is now. */
 interface Known { cube: CubeState; layout: Layout; pays?: boolean; palette?: Palette }
 type Palette = Readonly<Record<Face, Light>>
-type Screen =
+/** `back`: where the back arrow goes; without it, to the screen with "Vis den". */
+type Screen = { back?: Screen } & (
   /** Show it, or tap it in. */
   | { at: 'start' }
   /** `expected`: how the cube ought to look, for the child who would rather tap. */
   | { at: 'scan'; intro?: string; expected?: Painted; pays?: boolean }
   | { at: 'fill'; start: Painted; intro?: string; pays?: boolean }
   | { at: 'found'; known: Known }
-  | { at: 'run'; run: OwnRun; from: number; intro?: string; palette?: Palette }
+  | { at: 'run'; run: OwnRun; from: number; intro?: string; palette?: Palette })
 
 /** A cube belongs to one child: another child on the same screen starts with their own. */
 const CubeOwn: React.FC = () => <OwnCube key={useProfiles().activeProfileId} />
@@ -56,6 +58,14 @@ const OwnCube: React.FC = () => {
 
   const blank = () => go(cameraPossible() ? { at: 'start' } : { at: 'fill', start: BLANK })
   const found = (known: Known) => go({ at: 'found', known })
+  // No camera, no such screen: then the arrow leaves the part.
+  const before: Screen | undefined = screen.back ?? (cameraPossible() ? { at: 'start' } : undefined)
+  const back = before && (() => { audio.cancelCurrentAudio(); go(before) })
+  /** The run as it was saved at its last step. */
+  const running = (palette?: Palette): Screen | undefined => {
+    const kept = resumeRun(cubeSession.own())
+    return kept ? { at: 'run', run: kept.run, from: kept.at, palette } : undefined
+  }
 
   if (screen.at === 'start') return <StartScreen key={turn} audio={audio} onShow={() => go({ at: 'scan' })} onTap={() => go({ at: 'fill', start: BLANK })} />
   if (screen.at === 'scan') {
@@ -66,10 +76,11 @@ const OwnCube: React.FC = () => {
         audio={audio}
         intro={intro}
         onKnown={(cube, layout, palette) => {
-          if (isSolved(cube)) go({ at: 'scan', intro: ALREADY_LINE })
+          if (isSolved(cube)) go({ at: 'scan', intro: ALREADY_LINE, back: screen.back })
           else found({ cube, layout, palette, pays })
         }}
-        onTap={(line) => go({ at: 'fill', start: expected ?? BLANK, intro: line, pays })}
+        onTap={(line) => go({ at: 'fill', start: expected ?? BLANK, intro: line, pays, back: screen.back })}
+        onBack={back ?? blank}
       />
     )
   }
@@ -82,6 +93,7 @@ const OwnCube: React.FC = () => {
         start={screen.start}
         intro={screen.intro}
         onRead={({ cube, layout }) => found({ cube, layout, pays })}
+        onBack={back}
       />
     )
   }
@@ -92,7 +104,8 @@ const OwnCube: React.FC = () => {
         audio={audio}
         known={screen.known}
         // Shown to the camera: show it again. Tapped in: tap the one that is wrong.
-        onAgain={() => go(screen.known.palette ? { at: 'scan', pays: screen.known.pays } : { at: 'fill', start: inColors(screen.known.cube, screen.known.layout), pays: screen.known.pays })}
+        onAgain={() => go(screen.known.palette ? { at: 'scan', pays: screen.known.pays, back: screen } : { at: 'fill', start: inColors(screen.known.cube, screen.known.layout), pays: screen.known.pays, back: screen })}
+        onBack={back}
         onRun={(run) => go({ at: 'run', run, from: 0, palette: screen.known.palette })}
       />
     )
@@ -108,8 +121,8 @@ const OwnCube: React.FC = () => {
       audio={audio}
       onBack={(cube) => found({ cube, layout, pays, palette: screen.palette })}
       onCheck={(cube) => {
-        const expected = inColors(cube, layout)
-        go(cameraPossible() && cameraAllowed() ? { at: 'scan', expected, intro: CHECK_LINE, pays } : { at: 'fill', start: expected, intro: CHECK_LINE, pays })
+        const expected = inColors(cube, layout), way = running(screen.palette)
+        go(cameraPossible() && cameraAllowed() ? { at: 'scan', expected, intro: CHECK_LINE, pays, back: way } : { at: 'fill', start: expected, intro: CHECK_LINE, pays, back: way })
       }}
       onNew={blank}
       onSolve={(cube) => found({ cube, layout, pays, palette: screen.palette })}
@@ -144,7 +157,7 @@ const StartScreen: React.FC<{ audio: CubeAudio; onShow: () => void; onTap: () =>
 /** Not a colour anywhere: nobody has seen this cube yet. */
 const EMPTY = '?'.repeat(54)
 
-const FoundScreen: React.FC<{ audio: CubeAudio; known: Known; onAgain: () => void; onRun: (run: OwnRun) => void }> = ({ audio, known, onAgain, onRun }) => {
+const FoundScreen: React.FC<{ audio: CubeAudio; known: Known; onAgain: () => void; onRun: (run: OwnRun) => void; onBack?: () => void }> = ({ audio, known, onAgain, onRun, onBack }) => {
   const { say, later } = useCubeLines(audio)
   const [route, setRoute] = useState<ShortRoute | null>(null)
   const [hold, setHold] = useState<Hold>({ up: 'U', front: 'F' })
@@ -169,11 +182,12 @@ const FoundScreen: React.FC<{ audio: CubeAudio; known: Known; onAgain: () => voi
   return (
     <CubeScreen
       title={CUBE_PARTS.egen.title}
+      onBack={onBack}
       controls={
         <>
           <CubeButton dataId="solve" label="Løs den" icon={<Sparkles size={24} />} onPress={press(() => { if (route) onRun(solveRun(known.cube, route, known.layout, pays)) })} disabled={!route} strong />
           <CubeButton dataId="learn" label="Lær den" icon={<GraduationCap size={24} />} onPress={press(() => { if (learn) onRun(learn) })} disabled={!learn} strong />
-          <CubeButton dataId="again" label={known.palette ? 'Vis igen' : 'Ret den'} icon={known.palette ? <Camera size={24} /> : <Pencil size={24} />} onPress={press(onAgain)} />
+          <CubeButton dataId="again" {...(known.palette ? SHOW_AGAIN : MEND)} onPress={press(onAgain)} />
         </>
       }
     >

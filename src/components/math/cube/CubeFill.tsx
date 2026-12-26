@@ -16,7 +16,7 @@ import { useCubeLines, type CubeAudio } from './useCubeLines'
 
 // Filling in the child's cube by tapping (cube PRD D10): one side at a time, straight on, so a sticker is
 // big enough for a finger on a phone too. Pick a colour, tap the stickers; a full side turns to the next.
-// Only for the child who will not or cannot use the camera (a scan is shown again, never mended here), and for "Tjek den" with the cube as it ought to look.
+// Only for the child who will not or cannot use the camera (a scan is shown again, never mended here), and for "Ret den" with the cube as it ought to look.
 
 /** Nearly straight on; a little from above, as one looks at a table. */
 const STRAIGHT: View = { az: 0, el: 14 }
@@ -28,9 +28,11 @@ export interface CubeFillProps {
   /** Said first. */
   intro?: string
   onRead: (reading: Extract<Reading, { ok: true }>) => void
+  /** One step back inside the part; default out of it. */
+  onBack?: () => void
 }
 
-const CubeFill: React.FC<CubeFillProps> = ({ start, audio, intro, onRead }) => {
+const CubeFill: React.FC<CubeFillProps> = ({ start, audio, intro, onRead, onBack }) => {
   const onTouch = audio.updateUserInteraction
   const stage = useRef<CubeStageHandle>(null)
   const [painted, setPainted] = useState<Painted>(start)
@@ -99,6 +101,7 @@ const CubeFill: React.FC<CubeFillProps> = ({ start, audio, intro, onRead }) => {
   return (
     <CubeScreen
       title={CUBE_PARTS.egen.title}
+      onBack={onBack}
       above={<SideChips painted={painted} marks={marks} side={side} onPick={(s) => { onTouch(); sfx.play('tap'); goTo(s) }} />}
       controls={
         <>

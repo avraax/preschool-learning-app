@@ -163,7 +163,7 @@ renderer lifecycle rules at the top of `krea/blocks/engine/BlockScene.ts`; don't
 - **Render on demand.** No continuous loop; frames run only during a turn, a drag or an arrow pulse. The
   pulsing arrow is a **DOM/SVG overlay with CSS keyframes**, not a WebGL animation, so waiting costs nothing.
 - One renderer per mount, `DPR_CAP` 1.5, dispose the DFG LUT, canvas to 0×0 on unmount, StrictMode safe.
-- **One `applyTurn()`** for drag and tap. Drag a row to turn it. Or tap a side: two fat curved arrows appear;
+- **One `applyTurn()`** for drag and tap. Drag a row to turn it. Or tap a side: two curved arrows appear, lying on it;
   tap one. A hint arrow is itself tappable. Ignore input during a turn except to queue at most one.
 - Drag direction depends on the view; derive it from the projected face axes, never from screen left/right.
 - Lessons spring the view back on release, or "op" and the arrows become false. Turn the view by itself when
@@ -174,6 +174,7 @@ renderer lifecycle rules at the top of `krea/blocks/engine/BlockScene.ts`; don't
 - **Stage 8 looks broken until the last corner.** Say so in advance: "Det ser rodet ud nu. Bliv ved, så bliver
   den god igen." Between corners turn **only the bottom**, never the whole cube.
 - Demo speed is slow with a replay button; speed was a top complaint elsewhere.
+  *(Owner, 2026-12-26: 0.9 s a turn, and each next turn is shown a little way and back before its arrow.)*
 - Bug-report screenshots need the `BEFORE_CAPTURE_EVENT` still, or the cube is blank.
 
 ### 4.2 Audio

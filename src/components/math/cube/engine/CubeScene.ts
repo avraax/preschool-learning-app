@@ -17,7 +17,7 @@ import {
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js'
 import { CUBE_COLORS, CUBE_LOOK, FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import { ALL_HOLDS, FACELETS, NORMAL, SOLVED, heldFaces, tangentPair, type CubeState, type Hold, type Vec } from '../cubeModel.ts'
-import { HOME_VIEW, arcPoints, tangentsOf, type View } from '../cubeView.ts'
+import { HOME_VIEW, ribbon, tangentsOf, type ArrowKind, type View } from '../cubeView.ts'
 import { FloorShadow } from './floorShadow.ts'
 
 /** 1.5, not the iPad's 2: fill rate is the A10X's limit (measured in Byggeklodser). */
@@ -66,6 +66,14 @@ interface Anim { start: number; ms: number; step: (t: number) => void; done?: ()
 export interface Picked { face: Face; pos: Vec; index: number }
 export interface Point { x: number; y: number }
 
+export interface ArrowOnScreen {
+  line: Point[]
+  edge: Point[]
+  /** The side's own plane → the screen, and in that plane where the tail fades in (`cubeView.ribbon`). */
+  matrix: readonly number[]
+  fade: readonly [number, number, number, number]
+}
+
 export interface CubeSceneOptions {
   canvas: HTMLCanvasElement
   onContextLost: () => void
@@ -96,6 +104,8 @@ export class CubeScene {
   private pending = 0
   private ticking = 0
   private readonly anims = new Map<string, Anim>()
+  /** The side standing away from home, and how far. */
+  private swung: { side: Face; angle: number } | null = null
   private disposed = false
   private lost = false
   frames = 0
@@ -175,6 +185,7 @@ export class CubeScene {
   /** Show this cube, at rest. Also ends any turn in progress. */
   setCube(state: CubeState, dimmed: ReadonlySet<number> | null = this.dimmed): void {
     this.anims.delete('turn')
+    this.swung = null
     this.state = state
     this.dimmed = dimmed
     for (const p of this.pieces) {
@@ -187,6 +198,7 @@ export class CubeScene {
 
   /** Swing one side by `angle` radians clockwise from home, without changing the cube (a finger pulling). */
   swing(side: Face, angle: number): void {
+    this.swung = { side, angle }
     const n = v3(NORMAL[side])
     const q = new Quaternion().setFromAxisAngle(n, -angle)
     for (const p of this.pieces) {
@@ -203,6 +215,9 @@ export class CubeScene {
   animateSwing(side: Face, from: number, to: number, ms: number, done: () => void): void {
     this.animate('turn', ms, (t) => this.swing(side, from + (to - from) * easeInOut(t)), done)
   }
+
+  /** How far a side stands from home now. */
+  angleOf(side: Face): number { return this.swung?.side === side ? this.swung.angle : 0 }
 
   // ----- the view -------------------------------------------------------------------------------------
 
@@ -312,10 +327,15 @@ export class CubeScene {
       f.pos[d] + f.normal[d] * 0.5 + a[d] * i + b[d] * j) as unknown as Vec))
   }
 
-  /** A curved arrow on a side, as stage points; its start sits where that side is highest on screen. */
-  arc(side: Face, quarters: 1 | 2 | 3): Point[] {
+  /** A curved arrow lying on a side, as stage points, laid out from where that side is highest on screen. */
+  arrow(side: Face, quarters: 1 | 2 | 3, kind: ArrowKind): ArrowOnScreen {
     const top = this.tangents(side, NORMAL[side]).reduce((b, t) => (t.dy < b.dy ? t : b)).along
-    return arcPoints(side, quarters, top).map((p) => this.project(p))
+    const { line, edge, plane, fade } = ribbon(side, quarters, top, kind)
+    const [o, a, b] = plane.map((p) => this.project(p))
+    return {
+      line: line.map((p) => this.project(p)), edge: edge.map((p) => this.project(p)), fade,
+      matrix: [a.x - o.x, a.y - o.y, b.x - o.x, b.y - o.y, o.x, o.y],
+    }
   }
 
   // ----- frames ---------------------------------------------------------------------------------------

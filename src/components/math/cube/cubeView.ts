@@ -47,27 +47,58 @@ export function viewShowing(hold: Hold, sides: readonly Face[], prefer: View = H
 
 // ── Arrows ──────────────────────────────────────────────────────────────────────────────────────────
 
-/** The arrow floats this far from the middle (a side's stickers are at 1.5) with this radius. */
-const ARC_HEIGHT = 1.62
-const ARC_RADIUS = 1.06
+/** The arrow lies just above the stickers (they are at 1.5), round the middle of its side. `notch`: how far the head sweeps back. */
+const RIBBON = { height: 1.52, radius: 1, half: 0.125, head: 0.32, headDeg: 33, notch: 0.18 }
+/**
+ * Degrees round the side, 0 = `top`. The one to follow is centred on the top, and a half turn goes twice as
+ * far round. The two to choose from have a half each, so neither lies on the other.
+ */
+const SWEEP = {
+  hint: { 1: [-66, 66], 2: [-126, 126], 3: [66, -66] },
+  choice: { 1: [24, 156], 2: [-126, 126], 3: [-24, -156] },
+} as const
+export type ArrowKind = keyof typeof SWEEP
+
+export interface Ribbon {
+  /** Along its middle, tail to tip. */
+  line: Vec[]
+  /** All the way round it. */
+  edge: Vec[]
+  /** The side's own middle, and one step along its two directions. */
+  plane: readonly [Vec, Vec, Vec]
+  /** In those two directions: from where it is nothing to where it is whole. The tail fades in. */
+  fade: readonly [number, number, number, number]
+}
 
 /**
- * Points along a curved arrow on a side, in cube space. `top` is the tangent that reads as "up" on screen
- * now; the arrow starts just beside it and runs clockwise for `quarters` 1, further for 2, back for 3.
+ * A flat curved arrow LYING on a side, in cube space: projected, it leans and narrows as the side does.
+ * `top` is the tangent that reads as "up" on screen now.
  */
-export function arcPoints(side: Face, quarters: 1 | 2 | 3, top: Vec, steps = 18): Vec[] {
-  const n = NORMAL[side]
-  const s = rotateCw(top, n)
-  const [from, to] = quarters === 1 ? [8, 128] : quarters === 2 ? [8, 218] : [-8, -128]
-  return Array.from({ length: steps + 1 }, (_, i): Vec => {
-    const a = ((from + ((to - from) * i) / steps) * Math.PI) / 180
-    const c = Math.cos(a) * ARC_RADIUS, d = Math.sin(a) * ARC_RADIUS
-    return [
-      n[0] * ARC_HEIGHT + top[0] * c + s[0] * d,
-      n[1] * ARC_HEIGHT + top[1] * c + s[1] * d,
-      n[2] * ARC_HEIGHT + top[2] * c + s[2] * d,
-    ]
-  })
+export function ribbon(side: Face, quarters: 1 | 2 | 3, top: Vec, kind: ArrowKind): Ribbon {
+  const n = NORMAL[side], s = rotateCw(top, n)
+  const [from, to] = SWEEP[kind][quarters]
+  const { height, radius, half, head, headDeg, notch } = RIBBON
+  const length = Math.abs(to - from), way = Math.sign(to - from)
+  const at = (x: number, y: number): Vec => [0, 1, 2].map((i) => n[i] * height + s[i] * x + top[i] * y) as unknown as Vec
+  const point = (along: number, r: number): Vec => {
+    const a = ((from + way * along) * Math.PI) / 180
+    return at(Math.sin(a) * r, Math.cos(a) * r)
+  }
+  const steps = (first: number, last: number, count: number) => Array.from({ length: count + 1 }, (_, i) => first + ((last - first) * i) / count)
+  const body = steps(0, length - headDeg * (1 - notch), 28).map((a) => [a, half])
+  const tip = steps(length - headDeg, length, 8).map((a) => [a, (head * (length - a)) / headDeg])
+  const outline = [...body, ...tip]
+  // Fading along a slanted line: every part of the arc lies further on than the part before it.
+  const f = (from * Math.PI) / 180, x = Math.sin(f), y = Math.cos(f)
+  const [dx, dy] = quarters === 2 ? [0.9, 0.6] : [0.75, 0.45]
+  const turned = kind === 'choice' ? f + (way * 66 * Math.PI) / 180 : 0
+  const fx = way * dx * Math.cos(turned) + dy * Math.sin(turned), fy = dy * Math.cos(turned) - way * dx * Math.sin(turned)
+  return {
+    line: steps(0, length, 16).map((a) => point(a, radius)),
+    edge: [...outline.map(([a, w]) => point(a, radius + w)), ...outline.reverse().map(([a, w]) => point(a, radius - w))],
+    plane: [at(0, 0), at(1, 0), at(0, 1)],
+    fade: [x, y, x + fx, y + fy],
+  }
 }
 
 /** The four directions along a side. */

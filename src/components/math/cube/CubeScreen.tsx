@@ -115,6 +115,8 @@ export interface CubeButtonProps {
   dataId?: string
 }
 
+const LONG_NAME = 12
+
 /** A pill with a picture and its Danish name — the "Hør igen" family. */
 export const CubeButton: React.FC<CubeButtonProps> = ({ label, icon, onPress, disabled, strong, dataId }) => {
   const theme = getCategoryTheme('math')
@@ -137,7 +139,9 @@ export const CubeButton: React.FC<CubeButtonProps> = ({ label, icon, onPress, di
           px: 2.25,
           fontSize: '1.05rem',
           fontWeight: 700,
-          whiteSpace: 'nowrap',
+          // A long name takes two lines where the column is narrow.
+          whiteSpace: label.length > LONG_NAME ? 'normal' : 'nowrap',
+          lineHeight: 1.15,
           [PHONE_ANY]: { minHeight: 44, px: 1.5, fontSize: '0.92rem' },
         }}
       >

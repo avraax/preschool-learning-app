@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useImperativeHandle, useRef, useState } from 'react'
+import React, { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from 'react'
 import { Box } from '@mui/material'
 import { CUBE_LOOK, type Face } from '../../../config/cube/cubeColors'
 import { useReducedMotion } from '../../../hooks/useReducedMotion'
@@ -6,7 +6,7 @@ import { AFTER_CAPTURE_EVENT, BEFORE_CAPTURE_EVENT } from '../../../services/cap
 import { sfx } from '../../../services/sfxClient'
 import { FACELETS, SOLVED, makeTurn, turnCube, turnFace, turnQuarters, type CubeState, type Hold, type Turn, type Vec } from './cubeModel'
 import { HOME_VIEW, dragRow, facing, slotOf, type View } from './cubeView'
-import { CubeScene, type Point } from './engine/CubeScene'
+import { CubeScene, type ArrowOnScreen, type Point } from './engine/CubeScene'
 
 // The cube on screen (cube PRD §4.1): one canvas, one CubeScene, and every way to turn it.
 //
@@ -31,6 +31,8 @@ export interface CubeStageHandle {
   /** A turn is on its way to its place. */
   isTurning: () => boolean
   getCube: () => CubeState
+  /** Show once more what the hint arrow means (Hør igen). */
+  showHow: () => void
 }
 
 export interface CubeStageProps {
@@ -40,6 +42,8 @@ export interface CubeStageProps {
   view?: View
   /** The arrow to follow, or none. */
   hint?: Turn | null
+  /** Each new hint is shown first: its side sets off and goes back, and then the arrow waits. */
+  preview?: boolean
   /** Stickers that fade back while something else is being taught — asked afresh after every turn. */
   dimmed?: ((state: CubeState) => ReadonlySet<number> | null) | null
   /** The child can turn sides. */
@@ -67,12 +71,14 @@ export interface CubeStageProps {
 }
 
 /** A child's quarter turn, and turning the whole cube. */
-export const TURN_MS = 260
+export const TURN_MS = 420
 export const VIEW_MS = 420
 const SLOP = 9
 /** Pull a row past this and it goes; less, and it falls back. */
 const COMMIT_ANGLE = (24 * Math.PI) / 180
 const QUARTER = Math.PI / 2
+/** Showing the next turn: so far, out and back. Clearly not a turn, clearly which way. */
+const PREVIEW = { angle: (34 * Math.PI) / 180, half: (52 * Math.PI) / 180, out: 520, home: 380 }
 
 interface Gesture {
   id: number
@@ -91,10 +97,10 @@ interface Gesture {
   moved: number
 }
 
-interface Arrow { turn: Turn; points: Point[]; hint: boolean }
+interface Arrow extends ArrowOnScreen { turn: Turn; hint: boolean }
 
 const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function CubeStage(
-  { initial = SOLVED, hold, view = HOME_VIEW, hint = null, dimmed = null, enabled = true, freeView = false, onHold, onSwipe, onStart, onTurn, onTouch, onSticker, marked = null, layout = null, onHintTap, sx },
+  { initial = SOLVED, hold, view = HOME_VIEW, hint = null, preview = false, dimmed = null, enabled = true, freeView = false, onHold, onSwipe, onStart, onTurn, onTouch, onSticker, marked = null, layout = null, onHintTap, sx },
   ref,
 ) {
   const reduce = useReducedMotion()
@@ -104,6 +110,9 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
   const turning = useRef(false)
   const queued = useRef<Turn | null>(null)
   const gesture = useRef<Gesture | null>(null)
+  /** The turn being shown, and which step was shown last: each once. */
+  const showing = useRef<Turn | null>(null)
+  const shownFor = useRef('')
   const [lost, setLost] = useState(false)
   const [busy, setBusy] = useState(false)
   const [chosen, setChosen] = useState<Face | null>(null)
@@ -185,7 +194,10 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
   }, [paint])
 
   useEffect(() => {
-    if (!turning.current && sceneRef.current) paint(sceneRef.current)
+    if (turning.current || !sceneRef.current) return
+    showing.current = null
+    paint(sceneRef.current)
+    setRev((n) => n + 1)
   }, [dimmed, layout, paint])
 
   const poseKey = `${hold.up}${hold.front}${view.az},${view.el}`
@@ -203,11 +215,14 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
     turning.current = true
     // A finger still pulling a row lets go: two turns on one cube would leave neither finished.
     if (gesture.current?.mode === 'row') gesture.current = null
+    // Being shown: the real turn goes on from where the side is.
+    const shownTo = showing.current ? scene?.angleOf(turnFace(turn)) ?? 0 : 0
+    showing.current = null
     setBusy(true)
     setChosen(null)
     const q = turnQuarters(turn)
     const to = (q === 3 ? -1 : q) * QUARTER
-    const from = opts.from ?? 0
+    const from = opts.from ?? shownTo
     const quarters = Math.abs(to - from) / QUARTER
     const ms = live.current.reduce ? 1 : Math.max(60, (opts.ms ?? TURN_MS) * (opts.ms ? 1 : quarters))
     live.current.onStart?.(turn, by)
@@ -235,12 +250,36 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
       cube.current = state
       turning.current = false
       queued.current = null
+      showing.current = null
       setBusy(false)
       setChosen(null)
       if (sceneRef.current) paint(sceneRef.current)
     },
     getCube: () => cube.current,
+    showHow: () => { if (!showing.current) { shownFor.current = ''; setRev((n) => n + 1) } },
   }), [applyTurn, paint])
+
+  // ----- the next turn, shown: not a turn, and any real one or a finger ends it --------------------------
+  const endShowing = useCallback(() => {
+    if (!showing.current) return
+    showing.current = null
+    if (sceneRef.current) paint(sceneRef.current)
+    setRev((n) => n + 1)
+  }, [paint])
+  useEffect(() => {
+    const scene = sceneRef.current
+    if (showing.current && (showing.current !== hint || !preview)) endShowing()
+    if (!scene || !preview || !hint || busy || chosen || gesture.current || scene.moving) return
+    const step = `${cube.current}${hint}${poseKey}`
+    if (shownFor.current === step) return
+    shownFor.current = step
+    if (live.current.reduce) return
+    showing.current = hint
+    const q = turnQuarters(hint), side = turnFace(hint)
+    const to = (q === 3 ? -1 : 1) * (q === 2 ? PREVIEW.half : PREVIEW.angle)
+    scene.animateSwing(side, 0, to, PREVIEW.out, () =>
+      scene.animateSwing(side, to, 0, PREVIEW.home, () => { showing.current = null; setRev((n) => n + 1) }))
+  }, [hint, preview, busy, chosen, rev, poseKey, endShowing])
 
   // ----- the arrows ------------------------------------------------------------------------------------
   useEffect(() => {
@@ -248,11 +287,11 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
     if (!scene || busy || scene.moving) { setArrows([]); return }
     const list: Arrow[] = []
     const add = (turn: Turn, isHint: boolean) =>
-      list.push({ turn, hint: isHint, points: scene.arc(turnFace(turn), turnQuarters(turn)) })
+      list.push({ turn, hint: isHint, ...scene.arrow(turnFace(turn), turnQuarters(turn), isHint ? 'hint' : 'choice') })
     if (enabled && chosen) for (const q of [1, 3] as const) add(makeTurn(chosen, q), false)
     else if (hint) add(hint, true)
     setArrows(list)
-  }, [hint, chosen, busy, enabled, rev, poseKey])
+  }, [hint, preview, chosen, busy, enabled, rev, poseKey])
 
   useEffect(() => { setChosen(null) }, [poseKey, enabled])
 
@@ -274,6 +313,7 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
     const scene = sceneRef.current
     if (!scene || gesture.current || (e.pointerType === 'mouse' && e.button !== 0)) return
     live.current.onTouch?.()
+    endShowing()
     const p = at(e)
     try {
       (e.currentTarget as Element).setPointerCapture(e.pointerId)
@@ -376,10 +416,12 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
         aria-hidden
         sx={{
           position: 'absolute', inset: 0, width: '100%', height: '100%', overflow: 'visible', pointerEvents: 'none', zIndex: 1,
-          '@keyframes blCubeArrow': { '0%, 100%': { opacity: 1 }, '50%': { opacity: 0.55 } },
+          // On the whole layer, so the pulse is the compositor's work.
+          animation: !reduce && shown.some((a) => a.hint) ? 'blCubeArrow 1.6s ease-in-out infinite' : undefined,
+          '@keyframes blCubeArrow': { '0%, 100%': { opacity: 1 }, '50%': { opacity: 0.62 } },
         }}
       >
-        {shown.map((a) => <ArrowShape key={a.turn + a.hint} arrow={a} pulse={a.hint && !reduce} onPress={enabled || onHintTap ? tapArrow(a.turn) : undefined} />)}
+        {shown.map((a) => <ArrowShape key={a.turn + a.hint} arrow={a} onPress={enabled || onHintTap ? tapArrow(a.turn) : undefined} />)}
         {blinks.map((b) => (
           <Box component="polygon" key={b.index} data-cube-mark={b.index} points={b.points} sx={{ fill: 'none', stroke: CUBE_LOOK.arrow, strokeWidth: 7, strokeLinejoin: 'round', animation: reduce ? undefined : 'blCubeArrow 1.1s ease-in-out infinite' }} />
         ))}
@@ -388,38 +430,39 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
   )
 })
 
-/** A fat curved arrow with a white rim: readable on all six colours. */
-const ArrowShape: React.FC<{ arrow: Arrow; pulse: boolean; onPress?: (e: React.PointerEvent) => void }> = ({ arrow, pulse, onPress }) => {
-  const p = arrow.points
-  const n = p.length - 1
-  // Its size follows the cube's: the arc's own spread on screen.
-  const span = Math.max(...p.map((a) => a.x)) - Math.min(...p.map((a) => a.x)) + Math.max(...p.map((a) => a.y)) - Math.min(...p.map((a) => a.y))
-  const w = Math.max(9, Math.min(26, span * 0.085))
-  const heads = arrow.hint && turnQuarters(arrow.turn) === 2 ? [Math.round(n * 0.52), n] : [n]
-  const line = `M${p.slice(0, n - 1).map((a) => `${a.x.toFixed(1)} ${a.y.toFixed(1)}`).join('L')}`
-  const head = (i: number) => {
-    const tip = p[i], back = p[Math.max(0, i - 3)]
-    const len = Math.hypot(tip.x - back.x, tip.y - back.y) || 1
-    const ux = (tip.x - back.x) / len, uy = (tip.y - back.y) / len
-    const L = w * 2.1, H = w * 1.55
-    const tx = tip.x + ux * w * 0.4, ty = tip.y + uy * w * 0.4
-    return `M${tx} ${ty}L${tx - ux * L - uy * H} ${ty - uy * L + ux * H}L${tx - ux * L + uy * H} ${ty - uy * L - ux * H}Z`
-  }
-  const shape = `${heads.map(head).join('')}`
+const pathOf = (points: readonly Point[]) => `M${points.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join('L')}`
+
+/** A slim ribbon lying on the side, its tail fading in; a thin white rim and a little shade read on all six colours. */
+const ArrowShape: React.FC<{ arrow: Arrow; onPress?: (e: React.PointerEvent) => void }> = ({ arrow, onPress }) => {
+  const id = `cube-arrow-${useId().replace(/\W/g, '')}`
+  const across = (k: 'x' | 'y') => Math.max(...arrow.edge.map((p) => p[k])) - Math.min(...arrow.edge.map((p) => p[k]))
+  const rim = Math.max(2.4, Math.min(5, (across('x') + across('y')) * 0.014))
+  const edge = `${pathOf(arrow.edge)}Z`
+  const [x1, y1, x2, y2] = arrow.fade
+  // No filter for the shade: a blur would be drawn again for every frame of the pulse.
+  const layers = [
+    ['shade', CUBE_LOOK.arrowShade, rim * 3.4, 0.14], ['near', CUBE_LOOK.arrowShade, rim * 2.4, 0.2],
+    ['rim', CUBE_LOOK.arrowCasing, rim * 1.7, 1], ['ink', CUBE_LOOK.arrow, 0.8, 1],
+  ] as const
   return (
     <Box
       component="g"
       data-cube-arrow={arrow.turn}
       data-cube-arrow-kind={arrow.hint ? 'hint' : 'choice'}
       onPointerDown={onPress}
-      sx={{ pointerEvents: onPress ? 'auto' : 'none', cursor: onPress ? 'pointer' : undefined, ...(pulse ? { animation: 'blCubeArrow 1.3s ease-in-out infinite' } : {}) }}
+      sx={{ pointerEvents: onPress ? 'auto' : 'none', cursor: onPress ? 'pointer' : undefined }}
     >
-      {/* The finger's target: at least 44 px wide whatever the drawn width. */}
-      <path d={line} fill="none" stroke="transparent" strokeWidth={Math.max(48, w * 3)} strokeLinecap="round" />
-      <path d={line} fill="none" stroke={CUBE_LOOK.arrowCasing} strokeWidth={w * 1.55} strokeLinecap="round" />
-      <path d={shape} fill={CUBE_LOOK.arrowCasing} stroke={CUBE_LOOK.arrowCasing} strokeWidth={w * 0.55} strokeLinejoin="round" />
-      <path d={line} fill="none" stroke={CUBE_LOOK.arrow} strokeWidth={w} strokeLinecap="round" />
-      <path d={shape} fill={CUBE_LOOK.arrow} stroke={CUBE_LOOK.arrow} strokeWidth={w * 0.15} strokeLinejoin="round" />
+      {/* The finger's target: at least 48 px wide whatever the drawn width. */}
+      <path d={pathOf(arrow.line)} fill="none" stroke="transparent" strokeWidth={48} strokeLinecap="round" />
+      {layers.map(([name, color, width, opacity]) => (
+        <React.Fragment key={name}>
+          <linearGradient id={`${id}-${name}`} gradientUnits="userSpaceOnUse" gradientTransform={`matrix(${arrow.matrix.join(' ')})`} x1={x1} y1={y1} x2={x2} y2={y2}>
+            <stop offset="0" stopColor={color} stopOpacity={0} />
+            <stop offset="1" stopColor={color} stopOpacity={opacity} />
+          </linearGradient>
+          <path d={edge} fill={opacity === 1 ? `url(#${id}-${name})` : 'none'} stroke={`url(#${id}-${name})`} strokeWidth={width} strokeLinejoin="round" />
+        </React.Fragment>
+      ))}
     </Box>
   )
 }

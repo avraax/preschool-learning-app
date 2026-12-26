@@ -14,7 +14,7 @@ import { useCubePlayer } from './useCubePlayer'
 /** Enough to look thoroughly mixed, few enough to watch. */
 const MIX_TURNS = 12
 const MIX = { ms: 170, gap: 25 }
-const SOLVE = { ms: 420, gap: 130 }
+const SOLVE = { ms: 600, gap: 160 }
 /** A longer way back than this is a long wait: ask for a short one instead. */
 const LONG_WAY = 22
 

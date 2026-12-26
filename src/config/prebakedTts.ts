@@ -642,7 +642,7 @@ export const PREBAKED_TTS: Record<string, string> = {
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den her terning kan ikke løses. Måske har den været skilt ad. Kig på felterne en gang til.": "5f2b46c078747ab7.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den hvide side drillede. Vis mig den igen.": "95a780cb58857b3e.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den kan jeg ikke se herfra. Tryk på Næste, når du har drejet.": "c1108306b32b47e9.mp3",
-  "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den kender jeg ikke igen. Prøv at trykke på Tjek den.": "c0aad8b52e1b252a.mp3",
+  "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den kender jeg ikke igen. Prøv at trykke på Vis terningen igen.": "8789a43490960f88.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den orange side drillede. Vis mig den igen.": "f61f6598c647db5f.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den røde side drillede. Vis mig den igen.": "e2937fb32e8886ce.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den sidste drejning": "93ed07f34cd0715f.mp3",

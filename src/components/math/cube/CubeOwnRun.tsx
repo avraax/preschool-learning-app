@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react'
-import { ArrowRight, Camera, Hand, RotateCw, ScanSearch, Sparkles, Undo2 } from 'lucide-react'
+import { ArrowRight, Camera, Hand, RotateCw, Sparkles, Undo2 } from 'lucide-react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import { useCelebration } from '../../common/CelebrationEffect'
 import { MathRepeatButton } from '../../common/RepeatButton'
@@ -25,18 +25,20 @@ import { cubeAt, learnRun, saveOf, type OwnRun } from './ownCube'
 import { cameraPossible } from './scan/cubeCamera'
 import type { Light, Pixels } from './scan/facelets'
 import { TurnWatcher, sideToWatch } from './scan/watchTurn'
+import { MEND, SHOW_AGAIN } from './putRight'
 import { useCameraGate } from './useCameraGate'
 import { useCubeLines, type CubeAudio } from './useCubeLines'
 
 // The real cube's way home, one turn at a time (cube PRD §4.3). Knap: the arrow shows the turn, the child
 // makes it on the cube in their hands and taps Næste (or the arrow). The app cannot see a mistake, so the
 // cube on screen always shows how the real one SHOULD look, Tilbage takes the last turn back, and
-// "Tjek den" starts again from however it really is.
+// "Vis terningen igen" starts again from however it really is.
 //
 // Kamera: the app watches the side facing away and does Næste by itself; the buttons stay, because the
 // camera cannot see everything. A wrong turn is shown on screen with the way back.
 
-const TURN_MS = 420
+const TURN_MS = 900
+const HALF_CLICK_MS = 700
 /** Kamera: no turn seen for this long. */
 const QUIET_MS = 15000
 /** Longer than the line itself takes. */
@@ -113,10 +115,10 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
 
   /** A half turn is one step shown as two clicks. */
   const show = (turn: Turn, done: () => void) => {
-    const half = turnQuarters(turn) === 2
+    const half = turnQuarters(turn) === 2, ms = half ? HALF_CLICK_MS : TURN_MS
     setBusy(true)
-    const began = stage.current?.play(half ? makeTurn(turnFace(turn), 1) : turn, TURN_MS, () => {
-      if (half) stage.current?.play(makeTurn(turnFace(turn), 1), TURN_MS, done)
+    const began = stage.current?.play(half ? makeTurn(turnFace(turn), 1) : turn, ms, () => {
+      if (half) stage.current?.play(makeTurn(turnFace(turn), 1), ms, done)
       else done()
     })
     if (!began) setBusy(false)
@@ -170,6 +172,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
     audio.updateUserInteraction()
     stop()
     say(sideLine(hint, step, true, named))
+    stage.current?.showHow()
   }
 
   // ----- Kamera ---------------------------------------------------------------------------------------
@@ -231,6 +234,8 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
 
   /** The cube in the child's hands, as far as anyone knows: a wrong turn the camera saw counts. */
   const real = (): CubeState => (detour ? turnCube(cubeAt(run, at), detour) : cubeAt(run, at))
+  /** Said no to the camera, or has none: the cube is mended by tapping. */
+  const seen = cameraPossible() && cameraAllowed()
   const over = rest && isSolved(cubeAt(run, at))
   return (
     <CubeScreen
@@ -257,7 +262,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
             <CubeButton dataId="next" label="Næste" icon={<ArrowRight size={24} />} onPress={next} disabled={busy} strong />
             <CubeButton dataId="back" label="Tilbage" icon={<Undo2 size={24} />} onPress={back} disabled={busy || (at === 0 && !detour)} />
             <Box data-cube-control="repeat" sx={{ display: 'flex', justifyContent: 'center', '& button': { whiteSpace: 'nowrap' } }}><MathRepeatButton onClick={repeat} disabled={busy} /></Box>
-            <CubeButton dataId="check" label="Tjek den" icon={<ScanSearch size={24} />} onPress={leave(() => onCheck(real()))} disabled={busy} />
+            <CubeButton dataId="check" {...(seen ? SHOW_AGAIN : MEND)} onPress={leave(() => onCheck(real()))} disabled={busy} />
           </>
         )
       }
@@ -276,6 +281,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
             hold={step.hold}
             view={detour ? viewShowing(step.hold, [turnFace(hint)], step.view) : step.view}
             hint={busy || rest ? null : hint}
+            preview
             enabled={false}
             onHintTap={next}
             onTouch={audio.updateUserInteraction}
