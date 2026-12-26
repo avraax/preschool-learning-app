@@ -1,33 +1,55 @@
 import React, { useEffect, useRef, useState } from 'react'
+import { RotateCw } from 'lucide-react'
 import { Box } from '@mui/material'
-import { CUBE_LOOK, FACES, type Face } from '../../../config/cube/cubeColors'
+import { CUBE_COLORS, CUBE_LOOK, FACES, type Face } from '../../../config/cube/cubeColors'
 import { captureExcludeProps } from '../../../services/captureExclude'
-import { CubeScreen } from './CubeScreen'
-import { FACELETS, NORMAL, tangentPair, type CubeState, type Vec } from './cubeModel'
+import { cameraPlace } from './cameraPlace'
+import { CubeButton, CubeScreen } from './CubeScreen'
+import { FACELETS, tangentPair, type Vec } from './cubeModel'
 import { ribbon } from './cubeView'
 import { WHOLE, openCubeCamera, type CubeCamera } from './scan/cubeCamera'
+import { CubeMapper, MAPPED_MARGIN, type Mapped } from './scan/cubeMapper'
 import { placeOf, sightsOf, toPicture, turnBy } from './scan/cubePose'
-import { CubeTracker, type Tracked } from './scan/cubeTracker'
 import type { Light } from './scan/facelets'
 
-// DEV ONLY (`/math/terning/egen?sporing=1`, after a scan): the tracker on a real cube, with what it believes drawn
-// on top. It exists to answer one question with the owner's cube before Kamera is rebuilt on it (PRD §4.7).
+// DEV ONLY (`/math/terning/egen?sporing=1`): getting to know a real cube by turning it round, and following it, with
+// what the tracker believes drawn on top. It answers one question with the owner's cube before the scan and Kamera
+// are rebuilt on it (PRD §4.7).
 
-const PAUSE_MS = 30
+const PAUSE_MS = 25
+const READ_MS = 500
 
-const CubeTrackTest: React.FC<{ cube: CubeState; palette?: Readonly<Record<Face, Light>>; onBack: () => void }> = ({ cube, palette, onBack }) => {
-  const video = useRef<HTMLVideoElement>(null), layer = useRef<SVGSVGElement>(null), note = useRef<HTMLDivElement>(null)
-  const [tracker] = useState(() => new CubeTracker(cube, palette))
+const CubeTrackTest: React.FC<{ onBack: () => void }> = ({ onBack }) => {
+  const video = useRef<HTMLVideoElement>(null), layer = useRef<SVGSVGElement>(null), net = useRef<SVGSVGElement>(null), note = useRef<HTMLDivElement>(null)
+  const [mapper] = useState(() => new CubeMapper())
+  const cube = useRef<string | null>(null)
   useEffect(() => {
-    let camera: CubeCamera | null = null, gone = false, timer: ReturnType<typeof setTimeout> | undefined
+    let camera: CubeCamera | null = null, gone = false, timer: ReturnType<typeof setTimeout> | undefined, readAt = 0
+    const diary: unknown[] = ((window as unknown as { __cubeTrack?: unknown[] }).__cubeTrack = [])
     const look = () => {
-      const began = performance.now(), px = camera?.grabWhole()
+      const now = performance.now(), px = camera?.grabWhole()
       if (px) {
-        const seen = tracker.feed(px, began)
-        layer.current!.innerHTML = seen ? drawn(seen) : ''
-        const { why } = tracker
-        note.current!.textContent = seen ? `Fundet: ${seen.matched} af ${seen.visible}` : 'Leder…'
-        note.current!.dataset.cubeTrack = JSON.stringify({ found: seen && { fit: Math.round(seen.fit * 100), m: seen.matched, v: seen.visible, z: Math.round(seen.pose.t[2] * 10) / 10, r: seen.pose.r.map((v) => Math.round(v * 100) / 100) }, ...why })
+        const seen = mapper.feed(px, now), { why } = mapper
+        let margin: number | undefined
+        if (!cube.current && mapper.count === 54 && now - readAt > READ_MS) {
+          readAt = now
+          const whole = mapper.read()
+          margin = whole ? Math.round(whole.margin) : -1
+          if (whole && whole.margin >= MAPPED_MARGIN) {
+            const drawn: string[] = []
+            whole.from.forEach((place, i) => { drawn[place] = whole.cube[i] })
+            cube.current = drawn.join('')
+          }
+        }
+        layer.current!.innerHTML = seen ? overlay(seen, mapper.known, cube.current !== null) : ''
+        net.current!.innerHTML = plan(mapper, cube.current)
+        note.current!.textContent = `${cube.current ? 'Hele terningen er læst' : `${mapper.count} af 54`} · ${seen ? 'fulgt' : 'leder'}`
+        diary.push({
+          at: Math.round(now), count: mapper.count, margin, cube: cube.current ?? undefined, ...why,
+          pose: seen && [...seen.pose.r, ...seen.pose.t].map((v) => Math.round(v * 1000) / 1000), m: seen?.matched, v: seen?.visible, fit: seen && Math.round(seen.fit * 100), known: seen?.known,
+          list: mapper.spots.map((b) => [b.x, b.y, b.area, b.xx, b.xy, b.yy].map((v) => Math.round(v * 10) / 10).concat(b.light.map((v) => Math.round(v * 1000) / 1000))),
+        })
+        if (diary.length > 400) diary.shift()
       }
       timer = setTimeout(look, PAUSE_MS)
     }
@@ -36,9 +58,19 @@ const CubeTrackTest: React.FC<{ cube: CubeState; palette?: Readonly<Record<Face,
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
   return (
-    <CubeScreen title="Sporing (test)" onBack={onBack} controls={<Box ref={note} sx={{ background: '#FFFFFF', borderRadius: '12px', p: 1.5, fontWeight: 700 }}>Leder…</Box>}>
+    <CubeScreen
+      title="Sporing (test)"
+      onBack={onBack}
+      above={<Box ref={note} sx={{ background: '#FFFFFF', borderRadius: '12px', px: 2, py: 0.75, fontWeight: 700 }}>…</Box>}
+      controls={
+        <>
+          <Box component="svg" ref={net} viewBox="0 0 13 10" sx={{ width: '100%', background: '#FFFFFF', borderRadius: '12px', p: 1 }} />
+          <CubeButton dataId="reset" label="Forfra" icon={<RotateCw size={24} />} onPress={() => { mapper.reset(); cube.current = null }} />
+        </>
+      }
+    >
       <Box sx={{ position: 'absolute', inset: 0, containerType: 'size', display: 'grid', placeItems: 'center' }}>
-        <Box {...captureExcludeProps} data-cube-camera sx={{ position: 'relative', width: 'min(100cqw, 133.3cqh)', aspectRatio: '4 / 3', borderRadius: '20px', overflow: 'hidden', background: CUBE_LOOK.body, transform: 'scaleX(-1)' }}>
+        <Box {...captureExcludeProps} data-cube-camera sx={{ ...cameraPlace('min(100cqw - var(--cube-side), 133.3cqh)'), aspectRatio: '4 / 3', borderRadius: '20px', overflow: 'hidden', background: CUBE_LOOK.body, transform: 'scaleX(-1)' }}>
           <video ref={video} muted playsInline autoPlay style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
           <Box component="svg" ref={layer} viewBox={`0 0 ${WHOLE.width} ${WHOLE.height}`} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
         </Box>
@@ -47,17 +79,31 @@ const CubeTrackTest: React.FC<{ cube: CubeState; palette?: Readonly<Record<Face,
   )
 }
 
-/** Each sticker it sees, and one arrow lying on the side that is seen best. */
-function drawn({ pose, lens }: Tracked): string {
+const css = (l: Light) => `rgb(${l.map((v) => Math.round(255 * Math.min(1, v) ** (1 / 2.2))).join(' ')})`
+
+/** The cube unfolded, in the frame it got when it was first seen: grey until known. */
+function plan(mapper: CubeMapper, cube: string | null): string {
+  const at: Record<Face, [number, number]> = { U: [3.2, 0], L: [0, 3.2], F: [3.2, 3.2], R: [6.4, 3.2], B: [9.6, 3.2], D: [3.2, 6.4] }
+  return FACELETS.map(({ index, face }) => {
+    const i = index % 9, l = mapper.lightOf(index)
+    const fill = cube ? CUBE_COLORS[cube[index] as Face].hex : l && mapper.known[index] ? css(l) : '#ddd'
+    return `<rect x="${at[face][0] + (i % 3)}" y="${at[face][1] + Math.floor(i / 3)}" width="0.92" height="0.92" rx="0.15" fill="${fill}" stroke="#333" stroke-width="0.04"/>`
+  }).join('')
+}
+
+/** Each sticker it sees, bright once it is known, and in the end an arrow lying on the side that is seen best. */
+function overlay({ pose, lens }: Mapped, known: readonly boolean[], arrow: boolean): string {
   const path = (points: readonly Vec[]) => `M${points.map((p) => { const q = toPicture(lens, placeOf(pose, p)); return `${q.x.toFixed(1)} ${q.y.toFixed(1)}` }).join('L')}Z`
   const sights = sightsOf(pose, lens)
   const cells = sights.map(({ index }) => {
     const f = FACELETS[index], [a, b] = tangentPair(f.face)
-    return `<path d="${path([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [0, 1, 2].map((d) => f.pos[d] + f.normal[d] * 0.5 + a[d] * i * 0.4 + b[d] * j * 0.4) as unknown as Vec))}" fill="none" stroke="#fff" stroke-width="0.9"/>`
+    const d = path([[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => [0, 1, 2].map((k) => f.pos[k] + f.normal[k] * 0.5 + a[k] * i * 0.4 + b[k] * j * 0.4) as unknown as Vec))
+    return `<path d="${d}" fill="none" stroke="#fff" stroke-width="${known[index] ? 1.3 : 0.5}" ${known[index] ? '' : 'stroke-dasharray="2 2"'}/>`
   })
-  const best = sights.reduce((a, s) => (s.facing > a.facing ? s : a)), side = FACES[Math.floor(best.index / 9)]
-  const top = tangentPair(side).flatMap((v): Vec[] => [v, [-v[0], -v[1], -v[2]]]).reduce((a, v) => (turnBy(pose.r, v)[1] < turnBy(pose.r, a)[1] ? v : a), tangentPair(side)[0])
-  return `${cells.join('')}<path data-side="${side}${NORMAL[side].join('')}" d="${path(ribbon(side, 1, top, 'hint').edge)}" fill="${CUBE_LOOK.arrow}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>`
+  if (!arrow || !sights.length) return cells.join('')
+  const side = FACES[Math.floor(sights.reduce((a, s) => (s.facing > a.facing ? s : a)).index / 9)]
+  const top = tangentPair(side).flatMap((v): Vec[] => [v, [-v[0], -v[1], -v[2]]]).reduce((a, v) => (turnBy(pose.r, v)[1] < turnBy(pose.r, a)[1] ? v : a))
+  return `${cells.join('')}<path d="${path(ribbon(side, 1, top, 'hint').edge)}" fill="${CUBE_LOOK.arrow}" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/>`
 }
 
 export default CubeTrackTest

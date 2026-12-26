@@ -4,13 +4,14 @@
  * What is true of every sticker, however it is tilted and whatever the lamp does: it is one even patch with
  * something DARKER all round it (the black of the cube), and it is a parallelogram.
  */
-import type { Pixels } from './facelets.ts'
+import { LINEAR, type Light, type Pixels } from './facelets.ts'
 
 export interface Blob {
   x: number; y: number
   area: number
   /** Second moments: its size and lean. */
   xx: number; xy: number; yy: number
+  light: Light
 }
 
 /** A dark line is at most this many pixels wide, each way from its middle. */
@@ -70,18 +71,20 @@ export function findBlobs(px: Pixels): Blob[] {
       if (group[i] < 0) continue
       const root = find(i)
       let s = sums.get(root)
-      if (!s) sums.set(root, s = new Float64Array(6))
+      if (!s) sums.set(root, s = new Float64Array(9))
       s[0]++; s[1] += x; s[2] += y; s[3] += x * x; s[4] += x * y; s[5] += y * y
+      const p = i * 4
+      s[6] += LINEAR[data[p]]; s[7] += LINEAR[data[p + 1]]; s[8] += LINEAR[data[p + 2]]
     }
   }
   const most = (Math.min(w, h) / 3) ** 2
   const out: Blob[] = []
-  for (const [a, sx, sy, sxx, sxy, syy] of sums.values()) {
+  for (const [a, sx, sy, sxx, sxy, syy, r, g, b] of sums.values()) {
     if (a < LEAST || a > most) continue
     const x = sx / a, y = sy / a, xx = sxx / a - x * x, xy = sxy / a - x * y, yy = syy / a - y * y
     const shape = a / (12 * Math.sqrt(Math.max(1e-6, xx * yy - xy * xy)))
     if (shape < SHAPE[0] || shape > SHAPE[1]) continue
-    out.push({ x, y, area: a, xx, xy, yy })
+    out.push({ x, y, area: a, xx, xy, yy, light: [r / a, g / a, b / a] })
   }
   return out
 }

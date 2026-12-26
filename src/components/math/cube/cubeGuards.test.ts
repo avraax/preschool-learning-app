@@ -75,7 +75,7 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   assert.deepEqual(all.filter((s) => /openCubeCamera/.test(s.code)).map((s) => s.rel).sort(), ['components/math/cube/CubeCameraView.tsx', 'components/math/cube/CubeTrackTest.tsx', 'components/math/cube/scan/cubeCamera.ts'])
   // The tracker's test window exists in DEV only, behind the same gate, and hides the child from a screenshot too.
   assert.match(read('CubeOwn.tsx'), /const TRACK_TEST = import\.meta\.env\.DEV && /)
-  assert.match(read('CubeOwn.tsx'), /if \(TRACK_TEST && CubeTrackTest && tried && cameraAllowed\(\)\)/)
+  assert.match(read('CubeOwn.tsx'), /if \(TRACK_TEST && CubeTrackTest && trying && cameraAllowed\(\)\)/)
   assert.match(read('CubeTrackTest.tsx'), /<Box \{\.\.\.captureExcludeProps\} data-cube-camera/)
   const view = read('CubeCameraView.tsx')
   assert.match(view, /<Box\s+\{\.\.\.captureExcludeProps\}\s+data-cube-camera[\s\S]*<video/, 'a feedback screenshot could show the child')

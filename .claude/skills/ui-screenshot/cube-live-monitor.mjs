@@ -32,13 +32,14 @@ const IN_PAGE = `(() => {
   HTMLMediaElement.prototype.play = function () { const n = (this.currentSrc || this.src || '').split('/').pop(); if (/mp3/.test(n)) put('says', { clip: n }); return play.call(this) }
   const wrap = (navigator.mediaDevices || {}).getUserMedia
   if (wrap) navigator.mediaDevices.getUserMedia = async function (c) {
-    try { const st = await wrap.call(this, c), v = st.getVideoTracks()[0]; put('camera', { on: true, ...(({ width, height, frameRate }) => ({ width, height, frameRate }))(v.getSettings()) }); return st } catch (e) { put('camera', { on: false, why: e.name }); throw e }
+    try { const st = await wrap.call(this, c), v = st.getVideoTracks()[0]; put('camera', { on: true, can: (({ exposureMode, exposureCompensation, exposureTime, whiteBalanceMode, brightness }) => ({ exposureMode, exposureCompensation, exposureTime, whiteBalanceMode, brightness }))(v.getCapabilities?.() ?? {}), ...(({ width, height, frameRate }) => ({ width, height, frameRate }))(v.getSettings()) }); return st } catch (e) { put('camera', { on: false, why: e.name }); throw e }
   }
   addEventListener('error', (e) => put('error', { why: String(e.message) }))
   addEventListener('unhandledrejection', (e) => put('error', { why: String(e.reason) }))
   addEventListener('click', (e) => { const b = e.target.closest?.('button,[data-cube-ui]'); if (b) put('tap', { on: (b.getAttribute('aria-label') || b.textContent || '').slice(0, 40) }) }, true)
   let was = ''
-  setInterval(() => { const e = document.querySelector('[data-cube-track]'); if (e) put('track', JSON.parse(e.dataset.cubeTrack)) }, 120)
+  // The tracker's own diary: where the sticker-shaped spots were and their mean colours, never a picture.
+  setInterval(() => { for (const r of (window.__cubeTrack || []).splice(0)) put('track', r) }, 300)
   setInterval(() => {
     const q = (s) => document.querySelector(s), st = q('[data-cube-stage]')
     const now = { path: location.pathname, taken: q('[data-cube-taken]')?.dataset.cubeTaken, wanted: q('[data-cube-taken]')?.dataset.cubeWanted, have: [...document.querySelectorAll('[data-cube-shown]')].map((e) => e.dataset.cubeShown).join('') || undefined, lit: document.querySelectorAll('[data-cube-lit]').length || undefined, step: q('[data-cube-count]')?.textContent, hint: st?.dataset.cubeHint, cube: st?.dataset.cubeState, fill: !!q('[data-cube-palette]') || undefined, seen: q('[data-cube-camera] [data-cube-seen]') ? 1 : undefined, mode: q('[data-cube-ui=mode-kamera]')?.getAttribute('aria-pressed') === 'true' ? 'kamera' : undefined, marks: document.querySelectorAll('[data-cube-mark]').length || undefined, face: q('[data-cube-side][aria-pressed=true]')?.dataset.cubeSide }

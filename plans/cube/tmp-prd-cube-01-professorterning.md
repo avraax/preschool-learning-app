@@ -108,7 +108,7 @@ Letters are for the developer only.
 | 1 | Blomsten | 4 white petals round the yellow centre | free, by looking |
 | 2 | Det hvide kors | match each petal to its centre, turn that side twice | `X2` |
 | 3 | De hvide hjørner | corner above its place, repeat **Elevatoren** until it is in (≤ 5) | `R U R' U'` |
-| 4 | Midterrækken | drop an edge in to the right or left | `U R U' R' U' F' U F` / `U' L' U L U F U' F'` |
+| 4 | Det midterste lag | drop an edge in to the right or left | `U R U' R' U' F' U F` / `U' L' U L U F U' F'` |
 | 5 | Det gule kors | **Åbn døren, elevatoren, luk døren**; 1–3 times | `F` + Elevatoren + `F'` |
 | 6 | De gule kanter | edges match their centres; **Fisken** | `R U R' U R U2 R'` |
 | 7 | Hjørnerne på plads | each corner in the right spot, maybe twisted; **Karrusellen** | `U R U' L' U R' U' L` |
@@ -241,9 +241,11 @@ and an easy mute. The tracker is tried with the owner's real cube before anythin
   `scan/cubeTracker.ts` picks the way by the KNOWN colours. Every picture is searched from nothing, so a cube that
   left and came back is simply found again.
 - The whole picture is read at 320 × 240 (`grabWhole`), on the same one canvas; nothing is kept.
-- Try it: `/math/terning/egen?sporing=1` (DEV only) after a scan. `cube-live-monitor.mjs` logs the pose as numbers.
-- If it holds on a real cube, the SCAN can use it too: held corner first, three sides are read at once, so turning
-  the cube round would do instead of six sides one by one.
+- `scan/cubeMapper.ts` LEARNS an unknown cube the same way while it is turned round (any side first, any order), and
+  `readWhole(sides, placed)` reads the finished map; each side's own light is evened out first. Five sides settle a
+  cube in 352 of 400 drawn ones, four in none.
+- Try it: `/math/terning/egen?sporing=1` (DEV only), Vis den; no scan needed. `cube-live-monitor.mjs` logs the spots
+  and the pose as numbers, so a try can be played again offline with `mapper.follow`.
 
 ## 5. What must NOT change
 - No emoji, no "Færdig!", no stars, no counts of mistakes, no grading words for a wrong turn.

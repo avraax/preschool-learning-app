@@ -24,10 +24,10 @@ export type Light = readonly [number, number, number]
 export type SideSample = readonly Light[]
 
 const toLinear = (v: number) => { const c = v / 255; return c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4 }
-const LINEAR = Array.from({ length: 256 }, (_, i) => toLinear(i))
-const lumaOf = (l: Light) => 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
+export const LINEAR = Array.from({ length: 256 }, (_, i) => toLinear(i))
+export const lumaOf = (l: Light) => 0.2126 * l[0] + 0.7152 * l[1] + 0.0722 * l[2]
 
-type Lab = readonly [number, number, number]
+export type Lab = readonly [number, number, number]
 const f = (t: number) => (t > 0.008856 ? Math.cbrt(t) : 7.787 * t + 16 / 116)
 export function labOf([r, g, b]: Light): Lab {
   const x = f((0.4124 * r + 0.3576 * g + 0.1805 * b) / 0.9505)
@@ -36,7 +36,7 @@ export function labOf([r, g, b]: Light): Lab {
   return [116 * y - 16, 500 * (x - y), 200 * (y - z)]
 }
 /** Colour counts for more than brightness: one side of the cube is always further from the lamp. */
-const apart = (a: Lab, b: Lab) => Math.hypot((a[0] - b[0]) * 0.55, a[1] - b[1], a[2] - b[2])
+export const apart = (a: Lab, b: Lab) => Math.hypot((a[0] - b[0]) * 0.55, a[1] - b[1], a[2] - b[2])
 
 const median = (xs: number[]) => { xs.sort((a, b) => a - b); return xs[xs.length >> 1] }
 

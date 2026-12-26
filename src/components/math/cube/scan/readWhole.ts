@@ -11,7 +11,7 @@
  */
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import { CORNER_SLOTS, EDGE_SLOTS, cubeProblem, slotFacelet, type CubeState } from '../cubeModel.ts'
-import { NOMINAL, assignCheapest, labOf, readSides, turnSide, type Light, type ReadSide, type SideSample } from './facelets.ts'
+import { NOMINAL, assignCheapest, labOf, lumaOf, readSides, turnSide, type Light, type ReadSide, type SideSample } from './facelets.ts'
 
 export interface WholeRead {
   /** The same six sides in the same order, unturned, with the colours the pieces give them. */
@@ -39,7 +39,7 @@ interface Fit { cost: number; twist: number }
 interface Deal { quarters: number[]; cost: number; cube: CubeState; next: number }
 
 /** Every way the sides can be turned, each with its best deal of pieces, the cheapest first. */
-function deals(labs: readonly (readonly Lab[])[], anchors: readonly Lab[], without = -1): Deal[] {
+function deals(labs: readonly (readonly Lab[])[], anchors: readonly Lab[], without = -1, placed = false): Deal[] {
   const cost = labs.map((side, f) => side.map((l) => anchors.map((a) => (f === without ? 0 : apart(l, a) ** 2 / 100))))
   // A place only feels the two or three sides it lies on: 16 or 64 tables instead of 4096.
   const tables = GROUPS.map((slots) => slots.map(({ faces, cells }) =>
@@ -53,7 +53,7 @@ function deals(labs: readonly (readonly Lab[])[], anchors: readonly Lab[], witho
       return best
     }))))
   const codeOf = (faces: readonly number[], quarters: readonly number[]) => faces.reduce((c, f, j) => c | (quarters[f] << (j * 2)), 0)
-  const all = Array.from({ length: 4096 }, (_, n) => {
+  const all = Array.from({ length: placed ? 1 : 4096 }, (_, n) => {
     const quarters = FACES.map((_f, i) => (n >> (i * 2)) & 3)
     let least = 0
     GROUPS.forEach((slots, g) => slots.forEach((s, i) => { least += Math.min(...tables[g][i][codeOf(s.faces, quarters)].map((x) => x.cost)) }))
@@ -94,11 +94,12 @@ const sideOf = (cube: CubeState, f: number, quarters: number): Face[] => turnSid
 const seenAs = (d: Deal) => FACES.map((_, f) => sideOf(d.cube, f, d.quarters[f]).join('')).join('')
 
 /** The six sides in place order, in the light of today. */
-function seen(sides: readonly SideSample[]): { letters: Face[]; labs: Lab[][] } {
-  const letters = readSides(sides).map((r) => r.centre)
+function seen(sides: readonly SideSample[], placed = false): { letters: Face[]; labs: Lab[][]; /** In the light of a plain lamp. */ lit: Light[][] } {
+  const letters = placed ? [...FACES] : readSides(sides).map((r) => r.centre)
   const mine = FACES.map((f) => sides[letters.indexOf(f)])
   const gain = mine[0][4].map((v, c) => NOMINAL.U[c] / Math.max(v, 0.004))
-  return { letters, labs: mine.map((s) => s.map((l) => labOf(l.map((v, c) => v * gain[c]) as unknown as Light))) }
+  const lit = mine.map((s) => s.map((l) => l.map((v, c) => v * gain[c]) as unknown as Light))
+  return { letters, lit, labs: lit.map((s) => s.map(labOf)) }
 }
 
 /** The sides by how much better the other five fit without them: the first is the one to look at again. */
@@ -108,19 +109,32 @@ export function oddestSides(sides: readonly SideSample[]): Face[] {
   return left.sort((a, b) => a.cost - b.cost).map((x) => x.f)
 }
 
-/** Null when nothing that can exist is among the nearest. Colours in the usual places only. */
-export function readWhole(sides: readonly SideSample[]): WholeRead | null {
-  const { letters, labs } = seen(sides)
-  let anchors: Lab[] = labs.map((s) => s[4])
+/**
+ * Null when nothing that can exist is among the nearest. Colours in the usual places only. `placed`: the sides are
+ * in place order and the right way up already (the cube was followed while it was turned round).
+ */
+export function readWhole(sides: readonly SideSample[], placed = false): WholeRead | null {
+  const { letters, labs: raw, lit } = seen(sides, placed)
+  let labs = raw, anchors: Lab[] = labs.map((s) => s[4])
   let found: Deal[] = []
-  // Twice: first against the six centres, then against the colours as they turned out to look today.
-  for (let round = 0; round < 2; round++) {
-    found = deals(labs, anchors)
-    if (round === 1) break
+  // Twice (thrice when each side has its own light): first against the six centres, then against the colours as they turned out to look today.
+  const rounds = placed ? 3 : 2
+  for (let round = 0; round < rounds; round++) {
+    found = deals(labs, anchors, -1, placed)
+    if (round === rounds - 1) break
     const guess = found.find((d) => cubeProblem(d.cube) === null) ?? found[0]
     const group: Lab[][] = labs.map((s) => [s[4]])
     FACES.forEach((_, f) => sideOf(guess.cube, f, guess.quarters[f]).forEach((c, i) => { if (i !== 4) group[k(c)].push(labs[f][i]) }))
     anchors = group.map((g) => [0, 1, 2].map((d) => median(g.map((l) => l[d]))) as unknown as Lab)
+    if (!placed) continue
+    // Followed round, each side was seen in a light of its own: even that out by what its stickers turned out to be.
+    const bright = lit.map((s) => s.map(lumaOf))
+    const usual = FACES.map((c) => median(FACES.flatMap((_, f) => sideOf(guess.cube, f, 0).flatMap((x, i) => (x === c ? [bright[f][i]] : [])))))
+    const shade = FACES.map((_, f) => median(sideOf(guess.cube, f, 0).map((x, i) => bright[f][i] / Math.max(0.004, usual[k(x)]))))
+    labs = lit.map((s, f) => s.map((l) => labOf(l.map((v) => v / Math.max(0.2, shade[f])) as unknown as Light)))
+    const even: Lab[][] = FACES.map(() => [])
+    FACES.forEach((_, f) => sideOf(guess.cube, f, 0).forEach((c, i) => even[k(c)].push(labs[f][i])))
+    anchors = even.map((g) => [0, 1, 2].map((d) => median(g.map((l) => l[d]))) as unknown as Lab)
   }
   const best = found.find((d) => cubeProblem(d.cube) === null)
   if (!best) return null

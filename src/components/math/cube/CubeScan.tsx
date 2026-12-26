@@ -7,6 +7,7 @@ import {
 import { CUBE_COLORS, CUBE_LOOK, type Face } from '../../../config/cube/cubeColors'
 import { getCategoryTheme } from '../../../config/categoryThemes'
 import { sfx } from '../../../services/sfxClient'
+import { cameraPlace } from './cameraPlace'
 import CubeCameraView, { type SeenCube } from './CubeCameraView'
 import { CubeButton, CubeScreen } from './CubeScreen'
 import type { CubeState } from './cubeModel'
@@ -89,7 +90,7 @@ const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap, onBac
       controls={<CubeButton dataId="tap" label="Tryk selv" icon={<Hand size={24} />} onPress={() => { audio.updateUserInteraction(); sfx.play('tap'); end(() => onTap()) }} />}
     >
       <Box sx={{ position: 'absolute', inset: 0, containerType: 'size', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-        <Box sx={{ width: 'min(100cqw, 100cqh, 640px)' }}>
+        <Box sx={cameraPlace('min(100cqw, 100cqh, 640px)')}>
           <CubeCameraView onFrame={onFrame} wanted={seen.wanted} onProblem={() => { if (!ended.current) end(() => onTap(NO_CAMERA_LINE)) }} />
         </Box>
       </Box>

@@ -56,7 +56,10 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guid
           gridTemplateColumns: 'minmax(0, 1fr)',
           gridTemplateRows: 'auto minmax(0, 1fr) auto',
           pb: 'max(env(safe-area-inset-bottom), 6px)',
+          // The room taken on the right only: a picture in the stage steps half of it over, to the middle of the SCREEN.
+          '--cube-side': '0px',
           '@media (orientation: landscape)': {
+            '--cube-side': 'calc(clamp(148px, 19vw, 230px) + clamp(4px, 1.4vmin, 14px))',
             gridTemplateAreas: '"above above" "stage controls"',
             gridTemplateColumns: 'minmax(0, 1fr) clamp(148px, 19vw, 230px)',
             gridTemplateRows: 'auto minmax(0, 1fr)',
