@@ -90,7 +90,11 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   assert.match(read('CubeOwnRun.tsx'), /if \(to === 'kamera'\) void gate\.withCamera\(go\)/)
   const own = read('CubeOwn.tsx')
   assert.match(own, /gate\.withCamera\(onShow\)/)
-  assert.equal(count(own, /at: 'scan'/g), 4, 'a new way to the camera: does it pass the gate?')
+  assert.equal(count(own, /at: 'scan'/g), 5, 'a new way to the camera: does it pass the gate?')
+  // "Vis igen": the colours of the lamp are only known after a scan, and that one passed the gate.
+  assert.match(own, /onAgain=\{\(\) => go\(screen\.known\.palette \? \{ at: 'scan'/)
+  // A scan is shown again, never mended by hand (owner, 2026-12-26).
+  assert.doesNotMatch(own + read('CubeScan.tsx') + read('CubeFill.tsx'), /unsure|bestGuess/i)
 })
 
 test('what once broke it stays mended (review 2026-12-26; cube-race-probe.js plays the same sequences)', () => {

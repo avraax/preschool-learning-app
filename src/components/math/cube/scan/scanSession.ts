@@ -1,22 +1,39 @@
 /**
  * Showing a cube to the camera, frame by frame (cube PRD §4.5) — pure: pixels in, what to say and do out.
  *
- * No button: a side is taken when it has been held still for half a second and the dark lines are where a
- * cube has them. Sides come in any order and any way up. When six are in they are read TOGETHER; if more
- * than one cube fits, one side is asked for again, white up.
+ * No button: every STICKER is read on its own, over several looks, and lights up when it is certain; the side
+ * is taken when all nine are. A glint or a finger only makes that one wait. The screen asks for one side at a
+ * time, but any side is welcome, any way up. Six are read TOGETHER; a side that does not fit the other five
+ * is asked for again (owner, 2026-12-26: never let the child mend a reading, just show it again).
  */
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
-import { CORNER_SLOTS, EDGE_SLOTS, slotFacelet, type CubeState } from '../cubeModel.ts'
-import { STANDARD, assemble, assembleAnyLayout, narrow, placesWithUp, sideToAsk, upFor, type Layout } from './assemble.ts'
+import type { CubeState } from '../cubeModel.ts'
+import { STANDARD, assemble, assembleAnyLayout, narrow, sideToAsk, upFor, type Layout } from './assemble.ts'
 import {
-  LINES_NEEDED, STILL, UNSURE, findSide, howUnlike, isSameSide, movedBy, readSides, turnSide,
+  LINES_NEEDED, STILL, evenCells, findSide, howUnlike, isSameSide, middleOf, moves, nameCentres, readSides, turnSide,
   type Light, type Pixels, type ReadSide, type SideSample, type Square,
 } from './facelets.ts'
-import { readWhole } from './readWhole.ts'
+import { oddestSides, readWhole } from './readWhole.ts'
 
-export const HOLD_STILL_MS = 500
+/** So many looks alike, one after the other, and a sticker is certain (eight looks a second). */
+export const LOOKS_NEEDED = 4
+/** One line hidden by a finger: only good enough when it stays like that. */
+const MOST_LINES_MS = 2500
+/** Something will not light up: say how to help it … */
+const TILT_MS = 4000
+/** … and at last take it as it is; the other five sides will tell. */
+const GIVE_IN_MS = 9000
+/** So many looks without a cube, and it is gone. */
+const GONE = 3
+/** A side that does not fit is asked for again this often; then all of it from the start. */
+const REDOS = 2
 /** A side shown again counts as the same one up to here. */
 const SAME = 9
+const NONE_LIT: readonly boolean[] = Array<boolean>(9).fill(false)
+const ALL_LIT: readonly boolean[] = Array<boolean>(9).fill(true)
+
+/** In the order they are asked for. White first: it tells what the lamp does to the others. */
+export const ASK_ORDER: readonly Face[] = ['U', 'F', 'R', 'B', 'L', 'D']
 
 export type ScanEvent =
   | { type: 'none' }
@@ -24,60 +41,115 @@ export type ScanEvent =
   | { type: 'side'; count: number }
   /** This one was in already. */
   | { type: 'again' }
+  /** Some stickers stay dark: the lamp shines in them, or a finger is in the way. */
+  | { type: 'tilt' }
   /** More than one cube looks like this: show this side again, with that colour up. */
   | { type: 'ask'; side: Face; up: Face }
+  /** This side does not fit the others: it is forgotten, and wanted once more. */
+  | { type: 'redo'; side: Face }
+  /** It still does not fit: all of it is forgotten. */
+  | { type: 'restart' }
   | { type: 'known'; cube: CubeState; layout: Layout }
-  /** No cube looks like this: the best guess, as places held white up, and the stickers to look at. */
-  | { type: 'unclear'; painted: string; unsure: ReadonlySet<number> }
 
 export class ScanSession {
   readonly sides: SideSample[] = []
-  /** Lines are where a cube has them, right now. */
-  seen = false
+  /** Which side each of `sides` is, as far as one can tell by now. */
+  names: Face[] = []
+  /** Where the cube is right now, and which of its stickers are certain. */
+  place: Square | null = null
+  lit: readonly boolean[] = NONE_LIT
   private last: SideSample | null = null
-  private place: Square | null = null
-  private stillFrom = 0
+  private looks: Light[][] = []
+  private from = 0
+  private missed = 0
+  private tilted = false
   /** The side just taken has to leave before the next is looked for. */
   private taken: SideSample | null = null
-  private asking: { cubes: CubeState[]; layout: Layout; read: ReadSide[]; side: Face } | null = null
+  private readonly redone = new Set<Face>()
+  private asking: { cubes: CubeState[]; layout: Layout; read: ReadSide[]; side: Face; up: Face } | null = null
+
+  get seen(): boolean { return this.place !== null }
+
+  /** The side to show next, and for `ask` what must point up. */
+  get wanted(): { side: Face; up?: Face } | null {
+    if (this.asking) return { side: this.asking.layout[this.asking.side], up: this.asking.up }
+    const side = ASK_ORDER.find((f) => !this.names.includes(f))
+    return side ? { side } : null
+  }
 
   feed(px: Pixels, now: number): ScanEvent {
     const { sample, lines, at } = findSide(px, this.place)
-    this.seen = lines >= LINES_NEEDED
-    this.place = this.seen ? at : null
+    if (lines < LINES_NEEDED) {
+      this.place = null
+      if (++this.missed >= GONE) { this.taken = null; this.forget(now) }
+      return { type: 'none' }
+    }
+    this.missed = 0
+    this.place = at
     const before = this.last
-    this.last = this.seen ? sample : null
-    if (!this.seen) { this.taken = null; return { type: 'none' } }
-    if (!before || movedBy(before, sample) > STILL) { this.stillFrom = now; return { type: 'none' } }
-    if (now - this.stillFrom < HOLD_STILL_MS) return { type: 'none' }
-    if (this.taken && movedBy(this.taken, sample) < STILL * 1.5) return { type: 'none' }
+    this.last = sample
+    const off = before ? moves(before, sample) : null
+    // Another side, or the same one turned: begin again. One sticker that flickers only starts itself again.
+    if (!off || off[4] > STILL * 1.5 || off.filter((d) => d > STILL).length > 3) { this.forget(now); this.last = sample; return { type: 'none' } }
+    if (this.taken) {
+      if (moves(this.taken, sample).filter((d) => d > STILL * 1.5).length <= 3) { this.lit = ALL_LIT; return { type: 'none' } }
+      this.taken = null
+      this.forget(now)
+      this.last = sample
+    }
+    const even = evenCells(px, at, sample)
+    this.looks = this.looks.map((l, i) => (even[i] && off[i] <= STILL ? [...l.slice(-7), sample[i]] : []))
+    this.lit = this.looks.map((l) => l.length >= LOOKS_NEEDED)
+    const waited = now - this.from
+    if (!(this.lit.every(Boolean) && (lines === 12 || waited > MOST_LINES_MS)) && waited < GIVE_IN_MS) {
+      if (waited < TILT_MS || this.tilted) return { type: 'none' }
+      this.tilted = true
+      return { type: 'tilt' }
+    }
+    const side = this.looks.map((l, i) => (l.length ? middleOf(l) : sample[i]))
     this.taken = sample
-    return this.asking ? this.answer(sample) : this.add(sample)
+    this.lit = ALL_LIT
+    return this.asking ? this.answer(side) : this.add(side)
+  }
+
+  private forget(now: number): void {
+    this.last = null
+    this.looks = Array.from({ length: 9 }, () => [])
+    this.lit = NONE_LIT
+    this.from = now
+    this.tilted = false
   }
 
   private add(sample: SideSample): ScanEvent {
     const twin = this.sides.findIndex((s) => isSameSide(s, sample))
-    if (twin >= 0) { this.sides[twin] = sample; return { type: 'again' } }
-    this.sides.push(sample)
+    if (twin >= 0) this.sides[twin] = sample
+    else this.sides.push(sample)
+    this.names = nameCentres(this.sides.map((s) => s[4]))
+    if (twin >= 0) return { type: 'again' }
     return this.sides.length < 6 ? { type: 'side', count: this.sides.length } : this.judge()
-  }
-
-  /** Not the side that was wanted: forget it, and wait until it is gone before looking for the next. */
-  drop(): void {
-    this.sides.pop()
   }
 
   private judge(): ScanEvent {
     const { read, cubes, layout } = judgeSides(this.sides)
-    if (cubes.length === 0) return { type: 'unclear', ...bestGuess(read) }
-    return this.settle(cubes, layout, read)
+    if (cubes.length > 0) return this.settle(cubes, layout, read)
+    if (this.redone.size === REDOS) {
+      this.sides.length = 0
+      this.names = []
+      this.redone.clear()
+      return { type: 'restart' }
+    }
+    const side = oddestSides(this.sides).find((f) => !this.redone.has(f))!
+    this.redone.add(side)
+    this.sides.splice(read.findIndex((r) => r.centre === side), 1)
+    this.names = read.map((r) => r.centre).filter((f) => f !== side)
+    return { type: 'redo', side }
   }
 
   private settle(cubes: CubeState[], layout: Layout, read: ReadSide[]): ScanEvent {
     if (cubes.length === 1) return { type: 'known', cube: cubes[0], layout }
     const side = sideToAsk(cubes)
-    this.asking = { cubes, layout, read, side }
-    return { type: 'ask', side: layout[side], up: layout[upFor(side)] }
+    this.asking = { cubes, layout, read, side, up: layout[upFor(side)] }
+    return { type: 'ask', side: layout[side], up: this.asking.up }
   }
 
   /** The asked side, now the right way up: which way was it turned the first time? */
@@ -98,7 +170,7 @@ export const SURE_MARGIN = 22
 /** One sticker that is this clearly another colour is no glare: the pieces must not talk it away. */
 const AGAINST = 20
 
-/** The cubes these six sides can be. None = not sure enough; `read` is then the best there is to go on from. */
+/** The cubes these six sides can be. None = not sure enough. */
 export function judgeSides(sides: readonly SideSample[]): { read: ReadSide[]; cubes: CubeState[]; layout: Layout } {
   const plain = readSides(sides)
   const got = assembleAnyLayout(plain)
@@ -106,41 +178,6 @@ export function judgeSides(sides: readonly SideSample[]): { read: ReadSide[]; cu
   const whole = readWhole(sides)
   if (!whole || whole.margin < 0 || whole.against >= AGAINST) return { read: plain, cubes: [], layout: STANDARD }
   return { read: whole.read, cubes: whole.margin >= SURE_MARGIN && whole.against < AGAINST ? assemble(whole.read) : [], layout: STANDARD }
-}
-
-/** When nothing fits: turn the sides so that most pieces are real, and point at the doubtful stickers. */
-export function bestGuess(read: readonly ReadSide[]): { painted: string; unsure: ReadonlySet<number> } {
-  const by = FACES.map((c) => read.find((r) => r.centre === c)!)
-  let best = { score: -1, quarters: [0, 0, 0, 0, 0, 0] }
-  for (let n = 0; n < 4096; n++) {
-    const quarters = FACES.map((_, k) => (n >> (k * 2)) & 3)
-    const score = realPieces(quarters.flatMap((q, k) => turnSide(by[k].colors, q)))
-    if (score > best.score) best = { score, quarters }
-  }
-  const doubt = best.quarters.flatMap((q, k) => turnSide(by[k].doubt, q))
-  const worst = doubt.map((d, i) => ({ d, i })).sort((a, b) => b.d - a.d)
-  return {
-    painted: best.quarters.flatMap((q, k) => turnSide(by[k].colors, q)).join(''),
-    unsure: new Set(worst.filter((w, n) => w.d > UNSURE || n < 4).slice(0, 12).map((w) => w.i)),
-  }
-}
-
-const SLOTS = [...EDGE_SLOTS, ...CORNER_SLOTS].map((s) => ({ at: s.map((f) => slotFacelet(s, f)), key: [...s].sort().join('') }))
-const REAL = new Set(SLOTS.map((s) => s.key))
-const realPieces = (p: readonly Face[]): number =>
-  new Set(SLOTS.map((s) => s.at.map((i) => p[i]).sort().join('')).filter((k) => REAL.has(k))).size
-
-/**
- * One side shown again, held as asked: read together with the five others, so the lamp is still known.
- * Null when it was some other side.
- */
-export function readSideAgain(sides: readonly SideSample[], side: Face, sample: SideSample): { sides: SideSample[]; places: number[]; colors: Face[]; doubt: number[] } | null {
-  const k = readSides(sides).findIndex((r) => r.centre === side)
-  const far = sides.map((s) => howUnlike([s[4]], [sample[4]]))
-  if (far.some((d) => d < far[k])) return null
-  const next = sides.map((s, i) => (i === k ? sample : s))
-  const read = readSides(next)[k]
-  return read.centre === side ? { sides: next, places: placesWithUp(side, upFor(side)), colors: read.colors, doubt: read.doubt } : null
 }
 
 /** The six colours as they look today, for the watcher. */

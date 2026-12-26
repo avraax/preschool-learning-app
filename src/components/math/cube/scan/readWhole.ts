@@ -39,8 +39,8 @@ interface Fit { cost: number; twist: number }
 interface Deal { quarters: number[]; cost: number; cube: CubeState; next: number }
 
 /** Every way the sides can be turned, each with its best deal of pieces, the cheapest first. */
-function deals(labs: readonly (readonly Lab[])[], anchors: readonly Lab[]): Deal[] {
-  const cost = labs.map((side) => side.map((l) => anchors.map((a) => apart(l, a) ** 2 / 100)))
+function deals(labs: readonly (readonly Lab[])[], anchors: readonly Lab[], without = -1): Deal[] {
+  const cost = labs.map((side, f) => side.map((l) => anchors.map((a) => (f === without ? 0 : apart(l, a) ** 2 / 100))))
   // A place only feels the two or three sides it lies on: 16 or 64 tables instead of 4096.
   const tables = GROUPS.map((slots) => slots.map(({ faces, cells }) =>
     Array.from({ length: 4 ** faces.length }, (_, code) => slots.map((piece): Fit => {
@@ -93,12 +93,24 @@ function deals(labs: readonly (readonly Lab[])[], anchors: readonly Lab[]): Deal
 const sideOf = (cube: CubeState, f: number, quarters: number): Face[] => turnSide([...cube.slice(f * 9, f * 9 + 9)] as Face[], -quarters)
 const seenAs = (d: Deal) => FACES.map((_, f) => sideOf(d.cube, f, d.quarters[f]).join('')).join('')
 
-/** Null when nothing that can exist is among the nearest. Colours in the usual places only. */
-export function readWhole(sides: readonly SideSample[]): WholeRead | null {
+/** The six sides in place order, in the light of today. */
+function seen(sides: readonly SideSample[]): { letters: Face[]; labs: Lab[][] } {
   const letters = readSides(sides).map((r) => r.centre)
   const mine = FACES.map((f) => sides[letters.indexOf(f)])
   const gain = mine[0][4].map((v, c) => NOMINAL.U[c] / Math.max(v, 0.004))
-  const labs = mine.map((s) => s.map((l) => labOf(l.map((v, c) => v * gain[c]) as unknown as Light)))
+  return { letters, labs: mine.map((s) => s.map((l) => labOf(l.map((v, c) => v * gain[c]) as unknown as Light))) }
+}
+
+/** The sides by how much better the other five fit without them: the first is the one to look at again. */
+export function oddestSides(sides: readonly SideSample[]): Face[] {
+  const { labs } = seen(sides), anchors = labs.map((s) => s[4])
+  const left = FACES.map((f, i) => ({ f, cost: deals(labs, anchors, i)[0].cost }))
+  return left.sort((a, b) => a.cost - b.cost).map((x) => x.f)
+}
+
+/** Null when nothing that can exist is among the nearest. Colours in the usual places only. */
+export function readWhole(sides: readonly SideSample[]): WholeRead | null {
+  const { letters, labs } = seen(sides)
   let anchors: Lab[] = labs.map((s) => s[4])
   let found: Deal[] = []
   // Twice: first against the six centres, then against the colours as they turned out to look today.
@@ -118,14 +130,12 @@ export function readWhole(sides: readonly SideSample[]): WholeRead | null {
   let against = 0
   const read = letters.map((c): ReadSide => {
     const f = k(c), colors = sideOf(best.cube, f, best.quarters[f])
-    const doubt = labs[f].map((l, i) => {
-      if (i === 4) return 0
-      const d = anchors.map((a) => apart(l, a)), own = d[k(colors[i])]
-      const other = Math.min(...d.filter((_, x) => x !== k(colors[i])))
-      against = Math.max(against, own - 3 * other)
-      return Math.min(1, own / Math.max(0.001, other))
+    labs[f].forEach((l, i) => {
+      if (i === 4) return
+      const d = anchors.map((a) => apart(l, a))
+      against = Math.max(against, d[k(colors[i])] - 3 * Math.min(...d.filter((_, x) => x !== k(colors[i]))))
     })
-    return { centre: c, colors, doubt }
+    return { centre: c, colors }
   })
   return { read, cube: best.cube, margin, against }
 }

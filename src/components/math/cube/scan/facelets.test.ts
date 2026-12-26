@@ -49,7 +49,7 @@ test('nine of each beats one at a time, on red and orange under a lamp', () => {
   assert.ok(single < of * 0.8, `one at a time already gets ${single} of ${of}: the lamp is too kind to prove anything`)
 })
 
-test('exactly nine of each, whatever comes in; and a close call is a doubt', () => {
+test('exactly nine of each, whatever comes in', () => {
   const { samples } = scan(3, DAYLIGHT)
   // A glare halfway between red and orange.
   const spoiled = samples.map((s) => [...s]) as Light[][]
@@ -60,8 +60,6 @@ test('exactly nine of each, whatever comes in; and a close call is a doubt', () 
   const again = readSides(spoiled as SideSample[])
   const all = again.flatMap((r) => r.colors)
   for (const c of FACES) assert.equal(all.filter((x) => x === c).length, 9)
-  assert.ok(again[s].doubt[i] > read[s].doubt[i] + 0.3, `${read[s].doubt[i]} → ${again[s].doubt[i]}`)
-  assert.equal(again[s].doubt[4], 0, 'a centre is never in doubt')
 })
 
 test('a cube is told from a wall or a face by its lines', () => {
@@ -98,6 +96,35 @@ test('a side held beside the square, too far off or too close is found where it 
   assert.ok(missed > 8, 'the square alone already finds them: nothing is proved')
   const wall = { width: 124, height: 124, guide: 1 / 1.3, data: Uint8ClampedArray.from({ length: 124 * 124 * 4 }, () => 150 + rng() * 14) }
   assert.ok(findSide(wall).lines < 3)
+})
+
+test('the square follows the cube: one that was right a moment ago never reads the room beside it', () => {
+  const rng = seededRng(8), whole = 124 / 1.3
+  let off = 0
+  for (const [size, dx, dy] of [[0.77, 0, 0], [0.8, 0.05, 0.05], [0.8, -0.06, 0.04], [0.88, 0.06, -0.05]]) for (let seed = 1; seed <= 4; seed++) {
+    const { shown } = scan(seed, WARM_LAMP), px = heldOff(shown[seed], size, dx, dy, rng)
+    const got = findSide(px, { x: (124 - whole) / 2, y: (124 - whole) / 2, size: whole })
+    assert.ok(got.lines >= LINES_NEEDED)
+    assert.ok(Math.abs(got.at.size - whole * size) < whole * 0.06, `${size}: ${got.at.size / whole}`)
+    const right = sampleSide(fakePhoto(shown[seed], WARM_LAMP, rng))
+    assert.ok(movedBy(got.sample, right) < 25, `${size} ${dx} ${dy}: the room was read`)
+    if (movedBy(sampleSide(px), right) > 25) off++
+  }
+  assert.ok(off > 3, 'the unmoved square reads it too: nothing is proved')
+})
+
+// The owner's green side, taken twice in one scan (2026-12-26), the second time a quarter turned.
+const GREEN_TWICE: SideSample[] = [
+  [[0.44, 0.43, 0.34], [0.45, 0.45, 0.38], [0.025, 0.05, 0.26], [0.44, 0.13, 0], [0.05, 0.19, 0.02], [0.47, 0.11, 0], [0.58, 0.56, 0.01], [0.69, 0.74, 0.68], [0.13, 0.33, 0.14]],
+  [[0.08, 0.06, 0.03], [0.41, 0.12, 0.01], [0.27, 0.23, 0.15], [0.62, 0.62, 0.46], [0.06, 0.24, 0.02], [0.63, 0.65, 0.55], [0.16, 0.28, 0.12], [0.67, 0.26, 0.07], [0.07, 0.17, 0.27]],
+]
+test('a side with a glint or a finger on it is still the side that was shown before', () => {
+  assert.ok(isSameSide(GREEN_TWICE[0], GREEN_TWICE[1]))
+  const rng = seededRng(9)
+  for (const light of [DAYLIGHT, WARM_LAMP]) for (let seed = 1; seed <= 40; seed++) {
+    const seen = scan(seed, light).shown.map((s) => sampleSide(fakePhoto(s, light, rng)))
+    seen.forEach((a, i) => seen.forEach((b, j) => { if (i !== j) assert.ok(!isSameSide(a, b), `seed ${seed}: sides ${i} and ${j}`) }))
+  }
 })
 
 test('held still, shown twice, shown another way up', () => {

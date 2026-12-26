@@ -1,10 +1,9 @@
 /**
- * Reading sticker colours from a picture (cube PRD §4.5) — pure: pixels in, letters and doubt out.
+ * Reading sticker colours from a picture (cube PRD §4.5) — pure: pixels in, letters out.
  *
  * The picture is ONLY the square the child holds the cube in, unmirrored. No sticker is named while the
  * scan runs: one side alone cannot tell red from orange under a lamp. When all six are in, the 54 are
- * shared out together — exactly nine of each colour, anchored on the six centres — and the ones that were
- * close calls are marked, for the child to point at.
+ * shared out together — exactly nine of each colour, anchored on the six centres.
  */
 import { CUBE_COLORS, FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 
@@ -90,6 +89,45 @@ export function linesFound(px: Pixels, side: SideSample = sampleSide(px), square
 }
 export const LINES_NEEDED = 11
 
+/**
+ * The square moved and sized so that its lines lie ON the dark lines. Found lines alone are not enough: they
+ * are still "found" a sixth of a sticker off, and then a corner of the square lies beside the cube (the
+ * owner's second try: four of six sides had a piece of the room in the corner).
+ */
+function fitted(px: Pixels, start: Square): Square {
+  let at = start
+  for (let round = 0; round < 3; round++) {
+    const unit = at.size / 3
+    const luma = (x: number, y: number) => {
+      const i = (Math.min(px.height - 1, Math.max(0, Math.round(y))) * px.width + Math.min(px.width - 1, Math.max(0, Math.round(x)))) * 4
+      return lumaOf([LINEAR[px.data[i] | 0], LINEAR[px.data[i + 1] | 0], LINEAR[px.data[i + 2] | 0]])
+    }
+    /** How far off this line is, in parts of a sticker. */
+    const off = (line: number, upright: boolean) => median([0.5, 1.5, 2.5].map((mid) => {
+      const row = Array.from({ length: 27 }, (_, n) => {
+        const o = (n - 13) * 0.02
+        let sum = 0
+        for (const s of [-0.15, -0.05, 0.05, 0.15]) {
+          const across = (line + o) * unit, along = (mid + s) * unit
+          sum += upright ? luma(at.x + across, at.y + along) : luma(at.x + along, at.y + across)
+        }
+        return { o, v: sum / 4 }
+      })
+      const dark = row.reduce((a, b) => (b.v < a.v ? b : a)), edge = dark.v + (Math.max(...row.map((r) => r.v)) - dark.v) * 0.25
+      const same = row.filter((r) => r.v <= edge && Math.abs(r.o - dark.o) < 0.12)
+      return same.reduce((s, r) => s + r.o, 0) / same.length
+    }))
+    const [x1, x2, y1, y2] = [off(1, true), off(2, true), off(1, false), off(2, false)]
+    const size = at.size * (1 + (x2 - x1 + y2 - y1) / 2)
+    at = {
+      size,
+      x: at.x + at.size / 2 + ((x1 + x2) / 2) * unit - size / 2,
+      y: at.y + at.size / 2 + ((y1 + y2) / 2) * unit - size / 2,
+    }
+  }
+  return at
+}
+
 /** Sizes and places to look in, as parts of the drawn square, the likeliest first. Never half a sticker off. */
 const PLACES = [1, 0.88, 1.12, 0.77].flatMap((size) => [0, -0.1, 0.1].flatMap((dy) => [0, -0.1, 0.1].map((dx) => ({ size, dx, dy }))))
   .sort((a, b) => Math.abs(a.size - 1) + Math.abs(a.dx) + Math.abs(a.dy) - (Math.abs(b.size - 1) + Math.abs(b.dx) + Math.abs(b.dy)))
@@ -102,24 +140,56 @@ export interface SeenSide { sample: SideSample; lines: number; at: Square }
 export function findSide(px: Pixels, last: Square | null = null, needed = LINES_NEEDED): SeenSide {
   const whole = guideOf(px)
   const look = (at: Square, every = 1): SeenSide => { const sample = sampleSide(px, at, every); return { sample, at, lines: linesFound(px, sample, at) } }
+  const inside = (at: Square, over = 0) => at.x >= -over && at.y >= -over && at.x + at.size <= px.width + over && at.y + at.size <= px.height + over
+  /** Null when the square leaves the picture or loses the lines: then this was no cube, or half of one. */
+  const settle = (seen: SeenSide): SeenSide | null => {
+    if (seen.lines < needed) return null
+    const at = fitted(px, seen.at)
+    // Nothing is read nearer the edge than a third of a sticker, so a little may stick out.
+    if (!inside(at, at.size * 0.08)) return null
+    const fit = look(at)
+    return fit.lines >= needed ? fit : null
+  }
   const first = look(last ?? whole)
-  if (first.lines >= needed) return first
+  const kept = settle(first)
+  if (kept) return kept
   // Every other row and column is enough to find it by; the colours are read again below.
   let best = first
   for (const { size: s, dx, dy } of PLACES) {
     const size = whole.size * s
     const at = { size, x: whole.x + (whole.size - size) / 2 + dx * whole.size, y: whole.y + (whole.size - size) / 2 + dy * whole.size }
-    if (at.x < 0 || at.y < 0 || at.x + size > px.width || at.y + size > px.height) continue
+    if (!inside(at)) continue
     const seen = look(at, 2)
     if (seen.lines > best.lines) best = seen
     if (best.lines === 12) break
   }
-  return best === first ? first : look(best.at)
+  // Lines that no square fits do not count as a cube.
+  const whole12 = look(best.at)
+  return settle(whole12) ?? { ...whole12, lines: Math.min(whole12.lines, needed - 1) }
 }
 
+/** Is each sticker one even colour? Half a glint, half a finger or half a line is not. */
+export function evenCells(px: Pixels, at: Square, sample: SideSample): boolean[] {
+  const unit = at.size / 3
+  return sample.map((l, i) => {
+    const mid = labOf(l)
+    let same = 0
+    for (let n = 0; n < 36; n++) {
+      const x = at.x + ((i % 3) + 0.26 + (n % 6) * 0.096) * unit, y = at.y + (Math.floor(i / 3) + 0.26 + Math.floor(n / 6) * 0.096) * unit
+      const p = (Math.min(px.height - 1, Math.max(0, Math.round(y))) * px.width + Math.min(px.width - 1, Math.max(0, Math.round(x)))) * 4
+      if (apart(labOf([LINEAR[px.data[p] | 0], LINEAR[px.data[p + 1] | 0], LINEAR[px.data[p + 2] | 0]]), mid) < 18) same++
+    }
+    // The middle one may carry the maker's name.
+    return same >= (i === 4 ? 14 : 26)
+  })
+}
+
+/** How much each sticker changed colour between two samples. */
+export const moves = (a: SideSample, b: SideSample): number[] => a.map((l, i) => apart(labOf(l), labOf(b[i])))
+/** The middle of several looks at the same sticker. */
+export const middleOf = (looks: readonly Light[]): Light => [0, 1, 2].map((c) => median(looks.map((l) => l[c]))) as unknown as Light
 /** The largest colour change of any sticker between two samples: small = held still. */
-export const movedBy = (a: SideSample, b: SideSample): number =>
-  Math.max(...a.map((l, i) => apart(labOf(l), labOf(b[i]))))
+export const movedBy = (a: SideSample, b: SideSample): number => Math.max(...moves(a, b))
 export const STILL = 9
 
 const TURNED = [[0, 1, 2, 3, 4, 5, 6, 7, 8], [6, 3, 0, 7, 4, 1, 8, 5, 2], [8, 7, 6, 5, 4, 3, 2, 1, 0], [2, 5, 8, 1, 4, 7, 0, 3, 6]] as const
@@ -129,9 +199,15 @@ export const turnSide = <T,>(side: readonly T[], quarters: number): T[] => TURNE
 /** The mean colour change between two samples held the same way. */
 export const howUnlike = (a: SideSample, b: SideSample): number => a.reduce((s, l, i) => s + apart(labOf(l), labOf(b[i])), 0) / a.length
 
-/** The same side shown again, any way up? Then it replaces the first one, never counts as a new one. */
-export const isSameSide = (a: SideSample, b: SideSample): boolean =>
-  [0, 1, 2, 3].some((q) => howUnlike(a, turnSide(b, q)) < 7)
+/**
+ * The same side shown again, any way up? Then it replaces the first one, never counts as a new one. No two
+ * sides have the same middle, so with that alike MOST stickers are enough: a glint on one or two of them made
+ * the owner's green side count twice, and the yellow one was never asked for.
+ */
+export const isSameSide = (a: SideSample, b: SideSample): boolean => [0, 1, 2, 3].some((q) => {
+  const off = turnSide(b, q).map((l, i) => apart(labOf(a[i]), labOf(l)))
+  return off[4] < 12 && off.sort((x, y) => x - y)[5] < 12
+})
 
 // ── All six together ────────────────────────────────────────────────────────────────────────────────
 
@@ -159,6 +235,30 @@ function readCentres(centres: readonly Light[]): { letters: Face[]; gain: Light 
     }
   }
   return best
+}
+
+/**
+ * The sides shown SO FAR, by their middles, so the screen can say which are still wanted. A white one tells
+ * what the lamp does; without it the light is taken to be plain. A new side may change an older answer.
+ */
+export function nameCentres(centres: readonly Light[]): Face[] {
+  if (centres.length === 6) return readCentres(centres).letters
+  const goal = FACES.map((c) => labOf(NOMINAL[c]))
+  let best = { cost: Infinity, letters: [] as Face[] }
+  for (let w = -1; w < centres.length; w++) {
+    const bright = 0.8 / Math.max(0.05, ...centres.flat())
+    const gain = [0, 1, 2].map((c) => (w < 0 ? bright : NOMINAL.U[c] / Math.max(centres[w][c], 0.004)))
+    // Yellow would pass for white under a lamp no house has.
+    const logs = gain.map(Math.log), tint = Math.max(...logs) - Math.min(...logs)
+    const table = centres.map((l) => { const lab = labOf(l.map((v, c) => v * gain[c]) as unknown as Light); return goal.map((g) => apart(lab, g)) })
+    const deal = (i: number, used: number, cost: number, letters: Face[]): void => {
+      if (cost >= best.cost) return
+      if (i === centres.length) { best = { cost, letters }; return }
+      for (let k = 0; k < 6; k++) if (!(used & (1 << k)) && (i !== w || k === 0)) deal(i + 1, used | (1 << k), cost + table[i][k], [...letters, FACES[k]])
+    }
+    deal(0, 0, w < 0 ? 0 : tint * 8 + Math.max(0, tint - 1.8) * 40, [])
+  }
+  return best.letters
 }
 
 /** Cheapest way to give each row its own column (Hungarian, O(n³); n is 48). */
@@ -196,11 +296,7 @@ export interface ReadSide {
   centre: Face
   /** As the camera saw it, in reading order; still unturned. */
   colors: Face[]
-  /** 0 = sure … 1 = a coin toss. */
-  doubt: number[]
 }
-/** Above this a sticker blinks. */
-export const UNSURE = 0.62
 
 export function readSides(sides: readonly SideSample[]): ReadSide[] {
   if (sides.length !== 6) throw new Error('six sides are needed')
@@ -220,13 +316,8 @@ export function readSides(sides: readonly SideSample[]): ReadSide[] {
   }
   const out: ReadSide[] = sides.map((_, s) => {
     const colors = Array<Face>(9).fill(letters[s])
-    return { centre: letters[s], colors, doubt: Array<number>(9).fill(0) }
+    return { centre: letters[s], colors }
   })
-  loose.forEach((l, n) => {
-    const d = anchors.map((a) => apart(l.lab, a))
-    const mine = d[given[n]], other = Math.min(...d.filter((_, k) => k !== given[n]))
-    out[l.s].colors[l.i] = FACES[given[n]]
-    out[l.s].doubt[l.i] = Math.min(1, mine / Math.max(other, 0.001))
-  })
+  loose.forEach((l, n) => { out[l.s].colors[l.i] = FACES[given[n]] })
   return out
 }

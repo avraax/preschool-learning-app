@@ -24,7 +24,7 @@ const IN_PAGE = `(() => {
     if (read && px.width === 124 && performance.now() - last > 240) {
       last = performance.now()
       const seen = read.findSide({ data: px.data, width: 124, height: 124, guide: 1 / 1.3 }), s = seen.sample
-      put('look', { lines: seen.lines, at: [seen.at.x, seen.at.y, seen.at.size].map(Math.round), s: s.map((l) => l.map((v) => Math.round(v * 1000) / 1000)) })
+      put('look', { lines: seen.lines, at: [seen.at.x, seen.at.y, seen.at.size].map(Math.round), even: read.evenCells(px, seen.at, s).map(Number).join(''), s: s.map((l) => l.map((v) => Math.round(v * 1000) / 1000)) })
     }
     return px
   }
@@ -40,7 +40,7 @@ const IN_PAGE = `(() => {
   let was = ''
   setInterval(() => {
     const q = (s) => document.querySelector(s), st = q('[data-cube-stage]')
-    const now = { path: location.pathname, taken: q('[data-cube-taken]')?.dataset.cubeTaken, step: q('[data-cube-count]')?.textContent, hint: st?.dataset.cubeHint, cube: st?.dataset.cubeState, fill: !!q('[data-cube-palette]') || undefined, seen: q('[data-cube-camera] [data-cube-seen]') ? 1 : undefined, mode: q('[data-cube-ui=mode-kamera]')?.getAttribute('aria-pressed') === 'true' ? 'kamera' : undefined, marks: document.querySelectorAll('[data-cube-mark]').length || undefined, face: q('[data-cube-side][aria-pressed=true]')?.dataset.cubeSide }
+    const now = { path: location.pathname, taken: q('[data-cube-taken]')?.dataset.cubeTaken, wanted: q('[data-cube-taken]')?.dataset.cubeWanted, have: [...document.querySelectorAll('[data-cube-shown]')].map((e) => e.dataset.cubeShown).join('') || undefined, lit: document.querySelectorAll('[data-cube-lit]').length || undefined, step: q('[data-cube-count]')?.textContent, hint: st?.dataset.cubeHint, cube: st?.dataset.cubeState, fill: !!q('[data-cube-palette]') || undefined, seen: q('[data-cube-camera] [data-cube-seen]') ? 1 : undefined, mode: q('[data-cube-ui=mode-kamera]')?.getAttribute('aria-pressed') === 'true' ? 'kamera' : undefined, marks: document.querySelectorAll('[data-cube-mark]').length || undefined, face: q('[data-cube-side][aria-pressed=true]')?.dataset.cubeSide }
     const s = JSON.stringify(now)
     if (s !== was) { was = s; put('screen', now) }
   }, 100)

@@ -64,7 +64,8 @@ One new tile, **Professorterning**, in **Tal og regning**. It opens a choice scr
 - **D8** The iPad stands on the table; **front camera**; both hands free.
 - **D9** A toggle switches between **Knap** (tap "Næste") and **Kamera** (the app watches). **Starts in Knap**
   and remembers the choice.
-- **D10** Unsure colours blink and are fixed by tapping. With no camera, or permission refused, the whole cube
+- **D10** ~~Unsure colours blink and are fixed by tapping.~~ (Owner, 2026-12-26: a scan is never mended by hand; the
+  side is shown again.) With no camera, or permission refused, the whole cube
   can be filled in by tapping.
 - **D11** Adult gate the **first time only**, with one line: the picture stays on the iPad and is never saved.
 - **D12** Points: learning part and own cube, with a big celebration for a solved real cube. **Fri terning
@@ -215,12 +216,13 @@ renderer lifecycle rules at the top of `krea/blocks/engine/BlockScene.ts`; don't
 - Fixed square guide on screen; sample 9 patches (median, Lab). Auto-capture when steady ~0.5 s and the dark
   lines between stickers are found. No capture button needed; his hands are busy.
 - Don't classify one side at a time. Collect all 54, then assign **exactly 9 per colour**, anchored on the six
-  centres. That is what separates red from orange in lamp light. Unsure ones blink.
+  centres. That is what separates red from orange in lamp light. Each sticker lights up
+  when it has been read alike several times; the side is taken when all nine are lit. One side is asked for at a
+  time (by its middle, white first), any other is welcome.
 - **Any order, any rotation**, side identified by its centre. Try 4⁶ rotations, keep the valid cubes.
   Several valid (common on a nearly solved cube, §Context): ask for one side again "med hvid opad", choosing
   the side that best tells them apart. Never guess.
-- None valid: show the least certain stickers. Still none after fixing: the cube may have been taken apart; say
-  so kindly and offer a rescan.
+- None valid: ask again for the side that the other five fit best without. Still none after two: start over.
 - A non-standard colour layout gives zero valid cubes too. Try other layouts before blaming the scan.
 - Each side can be redone alone; never restart the whole scan.
 

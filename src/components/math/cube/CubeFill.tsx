@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react'
-import { Camera, Check, Trash2 } from 'lucide-react'
+import { Check, Trash2 } from 'lucide-react'
 import { Box, ButtonBase } from '@mui/material'
 import {
   ALREADY_LINE, APART_LINE, CUBE_PARTS, FILL_LINE, NINE_LINE, ODD_LINE, holdLine,
@@ -16,7 +16,7 @@ import { useCubeLines, type CubeAudio } from './useCubeLines'
 
 // Filling in the child's cube by tapping (cube PRD D10): one side at a time, straight on, so a sticker is
 // big enough for a finger on a phone too. Pick a colour, tap the stickers; a full side turns to the next.
-// Used from nothing, to correct a scan, and for "Tjek den" with the cube as it ought to look.
+// Only for the child who will not or cannot use the camera (a scan is shown again, never mended here), and for "Tjek den" with the cube as it ought to look.
 
 /** Nearly straight on; a little from above, as one looks at a table. */
 const STRAIGHT: View = { az: 0, el: 14 }
@@ -24,26 +24,19 @@ const EVERY = 9
 
 export interface CubeFillProps {
   start: Painted
-  /** Stickers the scan was unsure of. */
-  unsure?: ReadonlySet<number>
-  /** The side to begin at. */
-  from?: Face
   audio: CubeAudio
-  /** The cube came from the camera: a side can be shown again instead of tapped. */
-  onShowSide?: (side: Face, painted: Painted) => void
   /** Said first. */
   intro?: string
   onRead: (reading: Extract<Reading, { ok: true }>) => void
 }
 
-const CubeFill: React.FC<CubeFillProps> = ({ start, unsure, from, audio, intro, onShowSide, onRead }) => {
+const CubeFill: React.FC<CubeFillProps> = ({ start, audio, intro, onRead }) => {
   const onTouch = audio.updateUserInteraction
   const stage = useRef<CubeStageHandle>(null)
   const [painted, setPainted] = useState<Painted>(start)
-  const [marks, setMarks] = useState<ReadonlySet<number>>(unsure ?? new Set())
+  const [marks, setMarks] = useState<ReadonlySet<number>>(new Set())
   const [color, setColor] = useState<Face>('U')
-  const firstMarked = SIDE_ORDER.find((s) => [...(unsure ?? [])].some((i) => sideOf(i) === s))
-  const [side, setSide] = useState<Face>(from ?? firstMarked ?? nextOpenSide(start, 'U') ?? 'U')
+  const [side, setSide] = useState<Face>(nextOpenSide(start, 'U') ?? 'U')
   const now = useRef(painted)
   const { say, sayAll, later, stop } = useCubeLines(audio)
 
@@ -55,7 +48,7 @@ const CubeFill: React.FC<CubeFillProps> = ({ start, unsure, from, audio, intro, 
   useEffect(() => {
     if (greeted.current) return
     greeted.current = true
-    const t = later(() => sayAll([intro, unsure?.size ? ODD_LINE : FILL_LINE, showSide(side)]), 200)
+    const t = later(() => sayAll([intro, FILL_LINE, showSide(side)]), 200)
     return () => { clearTimeout(t); greeted.current = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -111,7 +104,6 @@ const CubeFill: React.FC<CubeFillProps> = ({ start, unsure, from, audio, intro, 
         <>
           <Palette painted={painted} color={color} onPick={(c) => { onTouch(); sfx.play('tap'); setColor(c) }} />
           <CubeButton dataId="ready" label="Klar" icon={<Check size={24} />} onPress={ready} disabled={!full} strong={full} />
-          {onShowSide && <CubeButton dataId="show-side" label="Vis igen" icon={<Camera size={24} />} onPress={() => { onTouch(); sfx.play('tap'); onShowSide(side, painted) }} />}
           <CubeButton dataId="wipe" label="Forfra" icon={<Trash2 size={24} />} onPress={wipe} disabled={painted === BLANK} />
         </>
       }

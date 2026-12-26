@@ -12,7 +12,7 @@ import type { Pixels } from './facelets.ts'
 /** The part of the picture's shorter edge that the cube is held in — the frame drawn on the preview. */
 export const GUIDE = 0.62
 /** A little more is read, so a cube held beside the square, or too close, is found too. */
-const ROOM = 1.3
+export const ROOM = 1.3
 const SIZE = 124
 const MUTED_MS = 4000
 

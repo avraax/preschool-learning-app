@@ -36,6 +36,9 @@ CAST by its pieces (`floorShadow.ts`). `CubeRoom near` is the same room seen fro
 - Six sides are read TOGETHER, first nine of each colour, then (`readWhole.ts`) by dealing out real PIECES: glare
   made a real cube unreadable by colour alone. Only `SURE_MARGIN` acts by itself; a twisted corner is never mended.
   A nearly solved cube fits several cubes, so one side is asked for again.
+- A sticker lights up when read alike 4 times, a side is taken when all nine are lit (`ScanSession.lit`). A side that
+  does not fit is SHOWN AGAIN (`redo`, then `restart`); nobody mends a scan by hand (owner). `CubeFill` is only for
+  no camera.
 - `findSide` looks for the cube a little beside the drawn square; a hand never fits it exactly.
 - Some turns do not change the back: `sideToWatch` says so, and the child is told what to show or to tap.
 

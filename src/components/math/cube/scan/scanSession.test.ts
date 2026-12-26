@@ -4,10 +4,10 @@ import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import { ALL_HOLDS, SOLVED, cubeProblem, heldFaces, invertTurn, scrambleTurns, turnAll, turnCube, turnQuarters, type CubeState, type Hold, type Turn } from '../cubeModel.ts'
 import { seededRng } from '../seededRng.ts'
 import { shortSolve } from '../shortSolve.ts'
-import { sideWithUp, upFor } from './assemble.ts'
-import { sampleSide, turnSide } from './facelets.ts'
-import { DAYLIGHT, WARM_LAMP, fakePhoto, type Lighting } from './fakePhoto.ts'
-import { ScanSession, readSideAgain, type ScanEvent } from './scanSession.ts'
+import { sideWithUp } from './assemble.ts'
+import { turnSide, type Pixels } from './facelets.ts'
+import { DAYLIGHT, OLD_BULB, WARM_LAMP, fakePhoto, type Lighting } from './fakePhoto.ts'
+import { ASK_ORDER, ScanSession, type ScanEvent } from './scanSession.ts'
 import { TurnWatcher, sideToWatch, type WatchEvent } from './watchTurn.ts'
 
 const cells = (cube: CubeState, f: Face) => [...cube.slice(FACES.indexOf(f) * 9, FACES.indexOf(f) * 9 + 9)] as Face[]
@@ -28,7 +28,7 @@ class Table {
       const e = this.scan.feed(fakePhoto(colors, light, this.rng), this.now)
       if (e.type !== 'none') said = e
     }
-    this.scan.feed(room, this.now += 120)
+    for (let i = 0; i < 3; i++) this.scan.feed(room, this.now += 120)
     return said
   }
 }
@@ -77,54 +77,86 @@ test('a nearly solved cube: it asks for a side the right way up until it knows, 
   assert.ok(asked > 4)
 })
 
-test('a sticker that cannot be read: a best guess with that sticker marked, not a wrong cube', () => {
-  let marked = 0
-  for (let seed = 1; seed <= 6; seed++) {
+test('two stickers swapped by hand: two sides are asked for again, then all of it; never a wrong cube', () => {
+  let tried = 0
+  for (let seed = 1; seed <= 4; seed++) {
     const t = new Table(seed, DAYLIGHT)
     const cube = turnAll(SOLVED, scrambleTurns(30, t.rng))
-    // Two stickers of different colours changed places: no cube looks like this.
     const a = 9 + (seed % 4), b = 27 + (seed % 3)
     if (cube[a] === cube[b]) continue
     const s = [...cube]; [s[a], s[b]] = [s[b], s[a]]
     const spoiled = s.join('')
     assert.notEqual(cubeProblem(spoiled), null)
-    const e = FACES.map((f) => t.show(cells(spoiled, f))).pop()!
-    assert.equal(e.type, 'unclear')
-    if (e.type !== 'unclear') continue
-    marked++
-    assert.equal([...e.painted].filter((c, i) => c === spoiled[i]).length, 54, 'the sides lie the right way round')
-    assert.ok(e.unsure.size >= 4 && e.unsure.size <= 12)
+    let e = FACES.map((f) => t.show(cells(spoiled, f))).pop()!
+    let redone = 0
+    for (; e.type === 'redo'; redone++) {
+      assert.deepEqual(t.scan.wanted, { side: e.side })
+      e = t.show(cells(spoiled, e.side))
+    }
+    assert.equal(redone, 2)
+    assert.equal(e.type, 'restart')
+    assert.equal(t.scan.sides.length, 0)
+    assert.deepEqual(t.scan.wanted, { side: 'U' })
+    tried++
   }
-  assert.ok(marked >= 3)
+  assert.ok(tried >= 2)
 })
 
-test('one side shown again mends that side and no other; another side is not taken for it', () => {
-  const rng = seededRng(5)
-  const cube = turnAll(SOLVED, scrambleTurns(30, rng))
-  const photo = (colors: Face[]) => sampleSide(fakePhoto(colors, WARM_LAMP, rng))
-  for (const side of FACES) {
-    const spoiled = cells(cube, side)
-    spoiled[0] = FACES.find((f) => f !== spoiled[0])!
-    const sides = FACES.map((f) => photo(f === side ? spoiled : cells(cube, f)))
-    const got = readSideAgain(sides, side, photo(sideWithUp(cube, side, upFor(side))))
-    assert.ok(got, `${side}: not recognised`)
-    assert.deepEqual(got.places.map((p, i) => cube[p] === got.colors[i]), Array(9).fill(true))
-    assert.ok(got.places.every((p) => FACES[Math.floor(p / 9)] === side))
-    assert.equal(got.sides.filter((s, i) => s !== sides[i]).length, 1)
-    const other = FACES[(FACES.indexOf(side) + 1) % 6]
-    assert.equal(readSideAgain(sides, side, photo(cells(cube, other))), null)
+test('three stickers read wrong: that very side is asked for again, and then the cube is known', () => {
+  for (let seed = 1; seed <= 6; seed++) {
+    const t = new Table(seed, seed % 2 ? DAYLIGHT : WARM_LAMP)
+    const cube = turnAll(SOLVED, scrambleTurns(30, t.rng))
+    const bad = FACES[seed % 6], held = cells(cube, bad)
+    for (const i of [0, 1, 3]) held[i] = FACES.find((f) => f !== held[i] && f !== bad)!
+    let e = FACES.map((f) => t.show(f === bad ? held : cells(cube, f))).pop()!
+    if (e.type === 'redo') {
+      assert.equal(e.side, bad, `seed ${seed}`)
+      e = t.show(cells(cube, e.side))
+    }
+    assert.ok(e.type === 'known' && e.cube === cube, `seed ${seed}: ${e.type}`)
   }
 })
 
-test('a side that was not wanted is forgotten, and says nothing more until it is taken away', () => {
-  const rng = seededRng(9), scan = new ScanSession(), photo = () => fakePhoto(cells(turnAll(SOLVED, ['R', 'U']), 'F'), DAYLIGHT, rng)
+/** The same picture with a lamp in one sticker, or a finger half over it. */
+const spoil = (px: Pixels, cell: number, part: number): Pixels => {
+  const data = Uint8ClampedArray.from(px.data), unit = px.width / 3
+  for (let y = 0; y < unit * part; y++) for (let x = 0; x < unit * 0.7; x++) {
+    const at = (Math.floor(Math.floor(cell / 3) * unit + unit * 0.15 + y) * px.width + Math.floor((cell % 3) * unit + unit * 0.15 + x)) * 4
+    data[at] = data[at + 1] = data[at + 2] = 250
+  }
+  return { ...px, data }
+}
+test('a glint in a sticker: that one stays dark, help is offered, and nothing is taken until it is gone', () => {
+  const rng = seededRng(12), scan = new ScanSession(), side = cells(turnAll(SOLVED, scrambleTurns(20, rng)), 'F')
+  const cell = side.findIndex((c, i) => i !== 4 && c !== 'U')
   let now = 0
-  const look = (n: number) => Array.from({ length: n }, () => scan.feed(photo(), now += 120).type).filter((t) => t !== 'none')
-  assert.deepEqual(look(10), ['side'])
-  scan.drop()
-  assert.deepEqual(look(40), [])
-  scan.feed(room, now += 120)
-  assert.deepEqual(look(10), ['side'])
+  const look = (n: number, part: number) => Array.from({ length: n }, () => {
+    const px = fakePhoto(side, DAYLIGHT, rng)
+    return scan.feed(part ? spoil(px, cell, part) : px, now += 120).type
+  }).filter((t) => t !== 'none')
+  assert.deepEqual(look(20, 0.35), [])
+  assert.deepEqual(scan.lit.map((l, i) => l === (i !== cell)), Array(9).fill(true))
+  assert.deepEqual(look(20, 0.35), ['tilt'], 'said once')
+  assert.deepEqual(look(12, 0), ['side'])
+  assert.ok(scan.lit.every(Boolean))
+})
+
+test('the screen knows which sides it has, white first, and asks for the next one missing', () => {
+  for (const light of [DAYLIGHT, WARM_LAMP, OLD_BULB]) for (let seed = 1; seed <= 4; seed++) {
+    const t = new Table(seed, light), cube = turnAll(SOLVED, scrambleTurns(30, t.rng))
+    const order = ['U', ...FACES.slice(1).sort(() => t.rng() - 0.5)] as Face[]
+    for (let n = 0; n < 5; n++) {
+      t.show(turnSide(cells(cube, order[n]), n % 4))
+      assert.deepEqual(t.scan.names, order.slice(0, n + 1), `seed ${seed}`)
+      assert.equal(t.scan.wanted!.side, ASK_ORDER.find((f) => !order.slice(0, n + 1).includes(f)))
+    }
+  }
+  // Another side first, in plain daylight: not taken for the white one.
+  for (const f of FACES) {
+    const t = new Table(3, DAYLIGHT)
+    t.show(cells(turnAll(SOLVED, scrambleTurns(30, t.rng)), f))
+    assert.deepEqual(t.scan.names, [f])
+  }
 })
 
 // ── Watching a turn ─────────────────────────────────────────────────────────────────────────────────
