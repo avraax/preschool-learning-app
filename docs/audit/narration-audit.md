@@ -3,9 +3,9 @@
 > AUTO-GENERATED (by the `/audit` harness via the dev-server, or `npm run audit:approve-all`).
 > Do not hand-edit — source of truth is `narration-audit.json`.
 
-Last updated: 2026-12-23T22:27:18.946Z
+Last updated: 2026-12-26T18:02:41.789Z
 
-**5585 OK · 1 wrong · 0 unaudited** (of 5586 clips)
+**5706 OK · 1 wrong · 0 unaudited** (of 5707 clips)
 
 ## Bogstaver
 
@@ -1203,6 +1203,7 @@ Last updated: 2026-12-23T22:27:18.946Z
 | ✅ | Fremragende! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Fri Tegning | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Fri tegning | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Fri terning. Drej den, som du vil. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Fyld Båden | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Godt forsøg! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Godt forsøg! Du kan det! | Bulk-approved (PRD-11 owner listen pass) |  |
@@ -1226,6 +1227,7 @@ Last updated: 2026-12-23T22:27:18.946Z
 | ✅ | Lær farver | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lær Tal | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Lær tal | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Lær terningen. Vælg et billede. | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Læs Ordet | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Læs ordet | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Meget godt! | Bulk-approved (PRD-11 owner listen pass) |  |
@@ -1238,6 +1240,7 @@ Last updated: 2026-12-23T22:27:18.946Z
 | ✅ | Perleplade | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Plus Opgaver | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Plusopgaver | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Professorterningen. Hvad har du lyst til? | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Prøv igen! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Prøv lige igen! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Ram Farven | Bulk-approved (PRD-11 owner listen pass) |  |

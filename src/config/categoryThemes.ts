@@ -120,6 +120,12 @@ const categoryContent: Record<CategoryId, CategoryContent> = {
         title: 'Vendespil',
         route: '/learning/memory/numbers',
         gradient: 'linear-gradient(135deg, #7B1FA2 0%, #6A1B9A 100%)'
+      },
+      {
+        id: 'cube',
+        title: 'Professorterning',
+        route: '/math/terning',
+        gradient: 'linear-gradient(135deg, #1976D2 0%, #1565C0 100%)'
       }
     ]
   },

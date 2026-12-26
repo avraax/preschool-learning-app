@@ -149,6 +149,14 @@ test('the taught side is on screen for every turn of every plan', () => {
   })
 })
 
+test('a finished white side is shown, though it lies underneath', () => {
+  for (const id of ['kors', 'hjoerner']) {
+    const { g } = follow(deal(lessonById(id)!, 'sammen', 'let', seededRng(5)))
+    const pose = poseOf(g)
+    assert.ok(facing(pose.view, slotOf(pose.hold, 'U')) >= 0.3, id)
+  }
+})
+
 test('the rhyme follows the hands: "op" is up and "ned" is down on the side that is turned', () => {
   for (const seed of SEEDS) for (const id of ['hjoerner', 'gulkors', 'gulkanter', 'sidste']) {
     for (const p of deal(lessonById(id)!, 'selv', 'let', seededRng(seed)).plan) {

@@ -63,6 +63,7 @@ export const DOORS: readonly Door[] = [
       'math.comparison',
       'math.patterns',
       'math.memory',
+      'math.cube',
     ],
   },
   // Natur PRD-01 — THIRD on home (owner, 2026-12-19, moved from D1's "last"), between Tal and Engelsk. Shown everywhere

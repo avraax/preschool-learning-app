@@ -140,6 +140,8 @@ export function hintOf(g: Guide): Turn | null {
 /** Which hold and view the cube has now. A hidden side on the way back brings itself round. */
 export function poseOf(g: Guide): { hold: Hold; view: View } {
   const p = g.plan[Math.min(g.at, g.plan.length - 1)]
+  // White is made on the BOTTOM: when it is done, look under and see it.
+  if (g.done && p && (g.lesson.stage === 2 || g.lesson.stage === 3)) return { hold: p.hold, view: viewShowing(p.hold, ['U']) }
   if (!p) return { hold: HOME, view: viewShowing(HOME, []) }
   const hint = hintOf(g)
   return { hold: p.hold, view: hint && g.detour.length ? viewShowing(p.hold, [turnFace(hint)], p.view) : p.view }

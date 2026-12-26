@@ -28,6 +28,8 @@ export const NEW_GAME_IDS: readonly string[] = [
   'krea.beads',
   // 1.3.1 (owner, 2026-11-08): Byggeklodser shipped inside the 1.3 line, so it glows with the rest.
   'krea.blocks',
+  // Professorterning (cube PRD): out in the 1.3 line too, so Tal og regning sparkles again.
+  'math.cube',
 ]
 
 /**

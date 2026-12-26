@@ -19,8 +19,8 @@ test('the "new" glow belongs to the release being built — remove it when the v
 
 // Owner, 2026-12-19: Fyld Båden is removed (so Tal stops sparkling), the Krea games keep theirs, and
 // the whole Natur section is new — every game in it, present and future.
-test('1.3 marks the Krea games and the whole Natur section', () => {
-  assert.deepEqual([...NEW_GAME_IDS].sort(), ['krea.beads', 'krea.blocks', 'krea.color', 'krea.draw', 'krea.guide'])
+test('1.3 marks the Krea games, Professorterning and the whole Natur section', () => {
+  assert.deepEqual([...NEW_GAME_IDS].sort(), ['krea.beads', 'krea.blocks', 'krea.color', 'krea.draw', 'krea.guide', 'math.cube'])
   assert.equal(isNewGame('krea.draw'), true)
   assert.deepEqual(NEW_SECTIONS, ['natur'])
   assert.equal(isNewGame('natur.dyr'), true)
@@ -30,8 +30,8 @@ test('1.3 marks the Krea games and the whole Natur section', () => {
   assert.equal(isNewGame('alphabet.quiz'), false)
 })
 
-test('exactly the doors holding a new game glow: Natur og videnskab and Farver og Krea', () => {
-  assert.deepEqual(DOORS.filter((d) => isNewDoor(d.id)).map((d) => d.id), ['natur', 'colors'])
+test('exactly the doors holding a new game glow: Tal og regning, Natur og videnskab and Farver og Krea', () => {
+  assert.deepEqual(DOORS.filter((d) => isNewDoor(d.id)).map((d) => d.id), ['math', 'natur', 'colors'])
 })
 
 // Owner, 2026-10-17: "remove once opened". A game's stars go on its first open; a door's go only when
@@ -45,7 +45,8 @@ test('once opened, a game stops sparkling; a door stops only when all its new ga
   assert.equal(showsNewDoor('colors', someKrea), true, 'Perleplade still unopened')
   assert.equal(showsNewDoor('colors', new Set([...someKrea, 'krea.beads'])), true, 'Byggeklodser still unopened')
   assert.equal(showsNewDoor('colors', new Set([...someKrea, 'krea.beads', 'krea.blocks'])), false)
-  assert.equal(showsNewDoor('math', none), false, 'no new game behind Tal')
+  assert.equal(showsNewDoor('math', none), true, 'Professorterning still unopened')
+  assert.equal(showsNewDoor('math', new Set(['math.cube'])), false)
   assert.equal(showsNewDoor('natur', none), true)
   // Natur PRD-02: the door keeps sparkling until EVERY built Natur game has been opened.
   assert.equal(showsNewDoor('natur', new Set(['natur.dyr'])), true, 'Sorter affaldet still unopened')

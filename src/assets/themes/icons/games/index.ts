@@ -15,6 +15,7 @@ import mathSubtraction from './math.subtraction.webp'
 import mathComparison from './math.comparison.webp'
 import mathPatterns from './math.patterns.webp'
 import mathMemory from './math.memory.webp'
+import mathCube from './math.cube.webp'
 import colorsLaer from './colors.laer.webp'
 import colorsFarvejagt from './colors.farvejagt.webp'
 import colorsFarvequiz from './colors.farvequiz.webp'
@@ -52,6 +53,7 @@ export const gameIconImages: Record<string, string> = {
   'math.comparison': mathComparison,
   'math.patterns': mathPatterns,
   'math.memory': mathMemory,
+  'math.cube': mathCube,
   'colors.laer': colorsLaer,
   'colors.farvejagt': colorsFarvejagt,
   'colors.farvequiz': colorsFarvequiz,
