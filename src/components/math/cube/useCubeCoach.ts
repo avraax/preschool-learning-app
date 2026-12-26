@@ -5,7 +5,7 @@ import type { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
 import { speechHoldMs } from '../../../theme/motion'
 import type { CubeStageHandle } from './CubeStage'
 import { cueFor, nowLine } from './coachLines'
-import type { CubeState, Turn } from './cubeModel'
+import { turnQuarters, type CubeState, type Turn } from './cubeModel'
 import { fadedIn, hintOf, poseOf, take, type Guide, type PlanTurn } from './lessons'
 
 // The coach: shows a plan (Se), or follows the child through one (Sammen, Selv), on one CubeStage.
@@ -94,13 +94,14 @@ export function useCubeCoach(stage: RefObject<CubeStageHandle | null>, audio: Au
     const moved = !!before && (before.hold.up !== p.hold.up || before.hold.front !== p.hold.front || before.view !== p.view)
     const go = () => {
       setArrow(false)
-      const turned = stage.current?.play(p.turn, DEMO_TURN_MS, () => {
+      const turned = stage.current?.play(p.turn, DEMO_TURN_MS * (turnQuarters(p.turn) === 2 ? 1.6 : 1), () => {
         const taken = take(g.current!, p.turn)
         put(taken.guide)
         prev.current = p
         if (taken.guide.done) {
           setMode('rest')
-          live.current.events.onDone(true)
+          // The last word of the rhyme is still being said.
+          afterSpeech(() => live.current.events.onDone(true), DEMO_GAP_MS)
           return
         }
         later(demo, DEMO_GAP_MS)
@@ -145,6 +146,8 @@ export function useCubeCoach(stage: RefObject<CubeStageHandle | null>, audio: Au
     run.current = next
     missed.current = false
     prev.current = undefined
+    // The rhyme's words have to start WITH their turn, so they are fetched before the first one.
+    new Set(next.guide.plan.map((p) => p.word)).forEach((w) => { if (w) live.current.audio.warmSpeech(w) })
     put(next.guide)
     setArrow(false)
     stage.current?.setCube(next.guide.state)
@@ -178,7 +181,7 @@ export function useCubeCoach(stage: RefObject<CubeStageHandle | null>, audio: Au
       return
     }
     const carryOn = () => {
-      if (g.current?.done) { live.current.events.onDone(false); return }
+      if (g.current?.done) { afterSpeech(() => live.current.events.onDone(false), 200); return }
       setMode('do')
       cue(taken.made?.word ? 420 : 60)
     }
@@ -192,7 +195,7 @@ export function useCubeCoach(stage: RefObject<CubeStageHandle | null>, audio: Au
     }
     if (taken.event === 'part') { setArrow(true); return }
     carryOn()
-  }, [put, say, cue])
+  }, [put, say, cue, afterSpeech])
 
   const repeat = useCallback(() => {
     live.current.audio.updateUserInteraction()

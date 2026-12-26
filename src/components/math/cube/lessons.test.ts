@@ -64,6 +64,8 @@ test('Se shows ONE thing: the last piece, and short enough to watch', () => {
     const end = follow(g)
     if (lesson.stage !== 8) assert.equal(end.tasks, 1, `${lesson.id}: ${end.tasks} pieces`)
     assert.ok(g.plan.length <= (lesson.stage === 8 ? 32 : 24), `${lesson.id}: ${g.plan.length} turns to watch`)
+    // The last lesson is long by nature; together it is still the short one.
+    assert.ok(deal(lesson, 'sammen', 'let', seededRng(seed)).plan.length <= 32, `${lesson.id}: too long together`)
   }
 })
 

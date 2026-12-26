@@ -299,7 +299,7 @@ export function deal(lesson: Lesson, step: LessonStep, level: DifficultyLevel, r
     return guidePuzzle(lesson, scrambleTurns(depth, rng, VISIBLE).map((t) => makeTurn(turnFace(t), rng() < 0.5 ? 1 : 3)))
   }
   if (step === 'selv') return guideStage(dealStage(lesson.stage!, rng), lesson.stage!)
-  return dealLastPiece(lesson.stage!, rng, step === 'se' ? 6 : pick([1, 2], rng))
+  return dealLastPiece(lesson.stage!, rng, step === 'se' || lesson.stage === 8 ? 6 : pick([1, 2], rng))
 }
 
 /** The side a turn is of, as the child meets it: "op"/"ned" is only true of the two side faces. */

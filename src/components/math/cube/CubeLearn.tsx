@@ -27,7 +27,7 @@ import { useCubeCoach } from './useCubeCoach'
 // the child chooses the same again or the next one. Nothing is locked and nothing is graded.
 
 /** The lessons that are out. */
-const SHOWN: readonly Lesson[] = LESSONS.slice(0, 7)
+const SHOWN: readonly Lesson[] = LESSONS
 const STEP_NAMES: Record<LessonStep, string> = { se: 'Se', sammen: 'Sammen', selv: 'Selv' }
 
 const CubeLearn: React.FC = () => {
