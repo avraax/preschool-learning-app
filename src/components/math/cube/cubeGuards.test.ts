@@ -52,6 +52,24 @@ test('Fri terning earns nothing', () => {
   assert.doesNotMatch(read('CubeFree.tsx'), /useTaskRun|completeTask|thenContinue|grantTaskXp/)
 })
 
+test('the solver package is asked in one file, and off the page', () => {
+  const all = sources(SRC)
+  assert.deepEqual(all.filter((s) => /from 'min2phase\.js'|import\('min2phase\.js'\)/.test(s.code)).map((s) => s.rel), ['components/math/cube/shortSolve.ts'])
+  // Only the worker may take it in statically: its tables freeze a screen.
+  const takers = all.filter((s) => /^import (?!type)[^;]*?from '[^']*\/shortSolve(\.ts)?'/m.test(s.code)).map((s) => s.rel)
+  assert.deepEqual(takers, ['components/math/cube/shortSolve.worker.ts'])
+})
+
+test('what the scan reads stays in it: no network in cube/scan, and nothing that sends imports from it', () => {
+  for (const s of sources(path.join(HERE, 'scan'))) {
+    assert.doesNotMatch(s.code, /\bfetch\(|XMLHttpRequest|sendBeacon|WebSocket|EventSource|localStorage|toDataURL|toBlob|MediaRecorder/, s.rel)
+    assert.doesNotMatch(s.code, /from '[^']*(services|utils|lib|api)\//, s.rel)
+  }
+  for (const s of sources(SRC)) {
+    if (/from '[^']*\/scan\/|import\('[^']*\/scan\//.test(s.code)) assert.match(s.rel, /^components\/math\/cube\//, `${s.rel} takes something from the scan`)
+  }
+})
+
 test('nothing the cube shows or says is called Rubik', () => {
   for (const s of [...sources(HERE), ...sources(path.join(SRC, 'config', 'cube'))]) assert.doesNotMatch(s.code, /rubik/i, s.rel)
 })
