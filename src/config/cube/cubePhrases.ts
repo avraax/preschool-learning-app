@@ -25,6 +25,7 @@ const side = (f: Face) => `den ${CUBE_COLORS[f].definite} side`
 // ── The choice screen and Fri terning ───────────────────────────────────────────────────────────────
 
 export const CUBE_WELCOME = 'Professorterningen. Hvad har du lyst til?'
+export const LEARN_WELCOME = 'Lær terningen. Vælg et billede.'
 export const FREE_WELCOME = 'Fri terning. Drej den, som du vil.'
 export const FREE_MIX_LINE = 'Nu blander vi terningen.'
 export const FREE_SOLVE_LINE = 'Se, nu løser terningen sig selv.'
@@ -130,7 +131,7 @@ export const TRICK_LINES = {
 
 export function allCubeLines(): string[] {
   const lines = new Set<string>([
-    CUBE_TITLE, CUBE_WELCOME, FREE_WELCOME, FREE_MIX_LINE, FREE_SOLVE_LINE, ALL_SAME_LINE,
+    CUBE_TITLE, CUBE_WELCOME, LEARN_WELCOME, FREE_WELCOME, FREE_MIX_LINE, FREE_SOLVE_LINE, ALL_SAME_LINE,
     WRONG_WAY_LINE, TURN_BACK_LINE, WATCH_LINE, TOGETHER_LINE, ALONE_LINE,
     ...Object.values(CUBE_PARTS).map((p) => p.title),
     ...Object.values(TURN_WORDS),

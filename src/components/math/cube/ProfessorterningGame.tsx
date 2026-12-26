@@ -18,7 +18,7 @@ const PICTURE: Record<CubePart, CubeState> = {
   fri: turnAll(SOLVED, ['R', "U'", 'F', 'L2', 'D', 'B', "R'", 'U2', 'F', 'L']),
   egen: SOLVED,
 }
-const SHOWN_PARTS: readonly CubePart[] = ['fri']
+const SHOWN_PARTS: readonly CubePart[] = ['laer', 'fri']
 
 const ProfessorterningGame: React.FC = () => {
   const audio = useSimplifiedAudioHook({ componentId: 'ProfessorterningGame', autoInitialize: false })

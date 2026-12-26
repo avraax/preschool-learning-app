@@ -59,8 +59,9 @@ const UNSCOPED_ALLOWLIST = {
 const GLOB_CEILING_OVERRIDES = {
   // 120 → 150 when Krea (the 6th section, ~15 components) took the tree to 124: the glob IS the subject,
   // so the count tracks the app's size, not a widening of the rule.
-  'audio-call-sites.md': { max: 150, reason: 'owns the component glob by design; 2.4 KB is the price' },
-  'layout-contract.md': { max: 150, reason: 'owns the component glob by design; held under 6 KB' },
+  // 150 → 175 for the same reason with Professorterning (~10 components).
+  'audio-call-sites.md': { max: 175, reason: 'owns the component glob by design; 2.4 KB is the price' },
+  'layout-contract.md': { max: 175, reason: 'owns the component glob by design; held under 6 KB' },
   // 500 → 600 with Natur PRD-01 W4 (art-src/natur + its 25 CC0 sound sources took it to 539).
   // 600 → 720 with Natur PRD-02 (art-src/natur02's 75 renders + 12 sound sources took it to 613).
   'scene-assets.md': { max: 720, reason: 'owns every art directory; those globs are asset trees, not code' },

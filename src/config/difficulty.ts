@@ -716,6 +716,21 @@ export const NATUR_VAEGT: Record<DifficultyLevel, NaturVaegtTuning> = {
   svaer: { minRatio: 2, maxRatio: Infinity, tricks: true },
 }
 
+/**
+ * Professorterning (`math.cube`, cube PRD §2.1). The level changes only the SELV step of a lesson: how soon
+ * the arrow comes (0 = always there; a wrong turn brings it at once on every level) and how many turns the
+ * three turn puzzles are from solved. XP is per piece, the same at every level (`CUBE_TASKS`).
+ */
+export interface MathCubeTuning {
+  arrowAfterMs: number
+  puzzleTurns: readonly [number, number, number]
+}
+export const MATH_CUBE: Record<DifficultyLevel, MathCubeTuning> = {
+  let: { arrowAfterMs: 0, puzzleTurns: [1, 2, 2] },
+  normal: { arrowAfterMs: 5000, puzzleTurns: [1, 2, 3] },
+  svaer: { arrowAfterMs: 12000, puzzleTurns: [2, 3, 5] },
+}
+
 // ================================================================================================
 // 4. The registry + the exempt list
 // ================================================================================================
@@ -732,6 +747,7 @@ export const TUNING: Record<string, Record<DifficultyLevel, object>> = {
   'math.comparison': MATH_COMPARISON,
   'math.patterns': MATH_SEQUENCE,
   'math.learn': MATH_LEARN,
+  'math.cube': MATH_CUBE,
   'memory.letters': MEMORY_BOARD,
   'memory.numbers': MEMORY_BOARD,
   'alphabet.quiz': ALPHABET_QUIZ,
@@ -777,6 +793,7 @@ export const EXEMPT: Record<string, string> = {
  */
 export const TILE_AXIS_EXEMPT: Record<string, string> = {
   'math.comparison': 'two-number mechanic — the gap is its axis, not a tile count',
+  'math.cube': 'a cube to turn, no answer tiles — the axis is when the arrow comes + puzzle depth',
   'ordleg.spelling': 'letter tray, not answer tiles — the distractor COUNT is its axis',
   'colors.farvejagt': 'drag board — the axis is item count',
   'colors.ramfarven': 'drag bench — the axis is the target pool',

@@ -95,7 +95,7 @@ export class CubeScene {
     this.renderer.setClearColor(0x000000, 0)
 
     // Even light: a side's COLOUR is the information, so no side may fall into shadow.
-    this.scene.add(new AmbientLight(0xffffff, 1.8), new HemisphereLight(0xffffff, 0xd8d2ff, 0.9))
+    this.scene.add(new AmbientLight(0xffffff, 2.1), new HemisphereLight(0xffffff, 0xd8d2ff, 0.9))
     const key = new DirectionalLight(0xffffff, 1.1)
     key.position.set(-2, 5, 6)
     this.scene.add(key, this.root)

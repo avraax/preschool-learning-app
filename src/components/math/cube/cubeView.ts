@@ -37,11 +37,12 @@ export const slotOf = (hold: Hold, side: Face): Face => {
   return (Object.keys(held) as Face[]).find((slot) => held[slot] === side)!
 }
 
-/** The first view that shows every one of these coloured sides (else the one showing most of them). */
-export function viewShowing(hold: Hold, sides: readonly Face[]): View {
+/** The first view that shows every one of these coloured sides (else the one showing most of them);
+ *  `prefer` is kept when it is as good, so the cube does not swing about for nothing. */
+export function viewShowing(hold: Hold, sides: readonly Face[], prefer: View = HOME_VIEW): View {
   const slots = [...new Set(sides)].map((s) => slotOf(hold, s))
   const score = (v: View) => slots.filter((s) => facing(v, s) >= SEEN).length
-  return VIEWS.reduce((best, v) => (score(v) > score(best) ? v : best))
+  return VIEWS.reduce((best, v) => (score(v) > score(best) ? v : best), prefer)
 }
 
 // ── Arrows ──────────────────────────────────────────────────────────────────────────────────────────

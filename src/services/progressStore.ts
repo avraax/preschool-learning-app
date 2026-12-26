@@ -67,6 +67,7 @@ import { mergeProgress, type MergeReport } from '../config/progressMerge.ts'
 import { getDeviceId } from './deviceId.ts'
 import { practiceLedger } from './practiceLedger.ts'
 import { kreaSession } from './kreaSession.ts'
+import { cubeSession } from './cubeSession.ts'
 import { newSeen } from './newSeen.ts'
 import { pendingReset } from './pendingReset.ts'
 
@@ -710,6 +711,7 @@ class ProgressStore {
     // letters the previous run got wrong. Settings survive; a miss record is not a preference.
     practiceLedger.clear(prev.profileId)
     kreaSession.clear(prev.profileId)
+    cubeSession.clear(prev.profileId)
     newSeen.clear(prev.profileId)
     // …and, for a child that syncs, on the server and every other device too: the side store's copies
     // are not in the v4 document, so the epoch below can't reach them (accounts PRD-03 W4).

@@ -240,6 +240,7 @@ export const TASK_EVENTS: Readonly<Record<string, { first: string; retry: string
     'math.boat',
     'math.comparison',
     'math.patterns',
+    'math.cube',
     'colors.quiz',
     'colors.farvejagt',
     'colors.nuancer',

@@ -73,8 +73,15 @@ const state5 = (s: CubeState, edge: readonly Face[]) => s[slotFacelet(edge, YELL
 export const stageDone = (state: CubeState, stage: Stage): boolean =>
   STAGES.every((s) => s > stage || GOAL[s](state))
 
-/** The stage to work on now, or null when the cube is solved. */
-export const currentStage = (state: CubeState): Stage | null => STAGES.find((s) => !stageDone(state, s)) ?? null
+/** Every white edge is a petal or already home: the cross can be made (or finished) from here. */
+export const crossReady = (state: CubeState): boolean =>
+  petalCount(state) + WHITE_EDGES.filter((e) => isHome(state, e)).length === 4
+
+/** The stage to work on now, or null when the cube is solved. A cross half made is stage 2, not a new daisy. */
+export function currentStage(state: CubeState): Stage | null {
+  const stage = STAGES.find((s) => !stageDone(state, s)) ?? null
+  return stage === 1 && crossReady(state) ? 2 : stage
+}
 
 // ── Small helpers ───────────────────────────────────────────────────────────────────────────────────
 

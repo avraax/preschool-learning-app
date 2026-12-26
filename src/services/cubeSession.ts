@@ -1,0 +1,94 @@
+// What a child has done with Professorterning, on THIS device: which lessons they have been through, so
+// the next one can glow. Per child, never synced (cube PRD §2.1), and nothing in it is a score.
+//
+// The `newSeen` / `kreaSession` lifecycle: `profileStore` attaches and detaches it, and it is cleared
+// wherever they clear a child. INERT until attached.
+//
+// Node-importable, so relative imports carry `.ts`.
+
+export const CUBE_KEY_PREFIX = 'bornelaering-cube:'
+export const cubeKeyFor = (profileId: string): string => `${CUBE_KEY_PREFIX}${profileId}`
+
+export interface CubeRecord {
+  /** Lesson ids whose Selv has been done. */
+  lessons: string[]
+}
+const EMPTY: CubeRecord = { lessons: [] }
+
+const storage = (): Storage | null => {
+  try {
+    return typeof localStorage === 'undefined' ? null : localStorage
+  } catch {
+    return null
+  }
+}
+
+function read(profileId: string): CubeRecord {
+  try {
+    const raw = JSON.parse(storage()?.getItem(cubeKeyFor(profileId)) ?? 'null') as Partial<CubeRecord> | null
+    return { lessons: Array.isArray(raw?.lessons) ? raw.lessons.filter((x): x is string => typeof x === 'string') : [] }
+  } catch {
+    return EMPTY
+  }
+}
+
+export class CubeSession {
+  private profileId: string | null = null
+  private record: CubeRecord = EMPTY
+
+  attach(profileId: string): void {
+    if (!profileId || profileId === this.profileId) return
+    this.profileId = profileId
+    this.record = read(profileId)
+  }
+
+  detach(): void {
+    this.profileId = null
+    this.record = EMPTY
+  }
+
+  /** Forget a child (reset, deletion). */
+  clear(profileId?: string | null): void {
+    const target = profileId ?? this.profileId
+    if (!target) return
+    if (target === this.profileId) this.record = EMPTY
+    try {
+      storage()?.removeItem(cubeKeyFor(target))
+    } catch {
+      /* ignore */
+    }
+  }
+
+  /** The guest's cube goes with the first child, like their drawings. Never overwrites the child's own. */
+  adopt(from: string, to: string): void {
+    const s = storage()
+    if (!s || !from || !to || from === to) return
+    try {
+      const raw = s.getItem(cubeKeyFor(from))
+      if (raw != null && s.getItem(cubeKeyFor(to)) == null) s.setItem(cubeKeyFor(to), raw)
+      s.removeItem(cubeKeyFor(from))
+    } catch {
+      /* ignore — the child simply starts at the first lesson */
+    }
+  }
+
+  lessons(): readonly string[] {
+    return this.record.lessons
+  }
+
+  markLesson(id: string): void {
+    if (!this.record.lessons.includes(id)) this.save({ ...this.record, lessons: [...this.record.lessons, id] })
+  }
+
+  private save(record: CubeRecord): void {
+    if (!this.profileId) return
+    this.record = record
+    try {
+      storage()?.setItem(cubeKeyFor(this.profileId), JSON.stringify(record))
+    } catch {
+      /* private mode → it is remembered until the app closes */
+    }
+  }
+}
+
+export const cubeSession = new CubeSession()

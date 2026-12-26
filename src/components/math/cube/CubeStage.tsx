@@ -38,8 +38,8 @@ export interface CubeStageProps {
   view?: View
   /** The arrow to follow, or none. */
   hint?: Turn | null
-  /** Stickers that fade back while something else is being taught. */
-  dimmed?: ReadonlySet<number> | null
+  /** Stickers that fade back while something else is being taught — asked afresh after every turn. */
+  dimmed?: ((state: CubeState) => ReadonlySet<number> | null) | null
   /** The child can turn sides. */
   enabled?: boolean
   /** The whole cube stays where it is let go; `onHold` reports how it is now held. */
@@ -103,6 +103,10 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
   const live = useRef({ hold, view, enabled, freeView, dimmed, onHold, onStart, onTurn, onTouch, onSticker, reduce })
   live.current = { hold, view, enabled, freeView, dimmed, onHold, onStart, onTurn, onTouch, onSticker, reduce }
 
+  const paint = useCallback((scene: CubeScene) => {
+    scene.setCube(cube.current, live.current.dimmed?.(cube.current) ?? null)
+  }, [])
+
   // ----- the scene: one per mount, in an effect (StrictMode mounts twice) -----------------------------
   useEffect(() => {
     const host = hostRef.current
@@ -115,7 +119,7 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
       scene = new CubeScene({
         canvas,
         onContextLost: () => setLost(true),
-        onContextRestored: () => { setLost(false); scene.setCube(cube.current, live.current.dimmed) },
+        onContextRestored: () => { setLost(false); paint(scene) },
         onSettle: () => setRev((n) => n + 1),
       })
     } catch (err) {
@@ -129,7 +133,7 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
     const box = host.getBoundingClientRect()
     scene.resize(box.width, box.height)
     scene.setPose(live.current.hold, live.current.view, 0)
-    scene.setCube(cube.current, live.current.dimmed)
+    paint(scene)
     const ro = new ResizeObserver(([e]) => { if (e) scene.resize(e.contentRect.width, e.contentRect.height) })
     ro.observe(host)
     // The feedback screenshot reads the canvas later than it was drawn: a still stands in for it.
@@ -159,11 +163,11 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
       turning.current = false
       queued.current = null
     }
-  }, [])
+  }, [paint])
 
   useEffect(() => {
-    if (!turning.current) sceneRef.current?.setCube(cube.current, dimmed)
-  }, [dimmed])
+    if (!turning.current && sceneRef.current) paint(sceneRef.current)
+  }, [dimmed, paint])
 
   const poseKey = `${hold.up}${hold.front}${view.az},${view.el}`
   useEffect(() => {
@@ -191,7 +195,7 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
       cube.current = turnCube(cube.current, turn)
       turning.current = false
       setBusy(false)
-      sceneRef.current?.setCube(cube.current, live.current.dimmed)
+      if (sceneRef.current) paint(sceneRef.current)
       live.current.onTurn?.(turn, cube.current, by)
       opts.done?.()
       const next = queued.current
@@ -201,7 +205,7 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
     if (scene) scene.animateSwing(turnFace(turn), from, to, ms, land)
     else land() // no WebGL: the cube still turns, unseen
     return true
-  }, [])
+  }, [paint])
 
   useImperativeHandle(ref, () => ({
     play: (turn, ms, done) => applyTurn(turn, 'demo', { ms, done }),
@@ -211,10 +215,10 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
       queued.current = null
       setBusy(false)
       setChosen(null)
-      sceneRef.current?.setCube(state, live.current.dimmed)
+      if (sceneRef.current) paint(sceneRef.current)
     },
     getCube: () => cube.current,
-  }), [applyTurn])
+  }), [applyTurn, paint])
 
   // ----- the arrows ------------------------------------------------------------------------------------
   useEffect(() => {

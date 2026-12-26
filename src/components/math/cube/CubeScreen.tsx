@@ -22,10 +22,12 @@ export interface CubeScreenProps {
   /** A row above the cube (the lesson's three steps). */
   above?: React.ReactNode
   controls?: React.ReactNode
+  /** No cube and no controls: the children have the whole body (the path). */
+  whole?: boolean
   children: React.ReactNode
 }
 
-export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guideReaction, onBack, above, controls, children }) => {
+export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guideReaction, onBack, above, controls, whole, children }) => {
   const { goBack } = useTransitionNav()
   return (
     <GameShell
@@ -38,7 +40,7 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guid
       guideReaction={guideReaction}
       onBackWithin={onBack ?? (() => goBack(CUBE_ROUTE))}
     >
-      <Box
+      {whole ? children : <Box
         data-cube-screen
         sx={{
           flex: 1,
@@ -75,7 +77,7 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guid
         >
           {controls}
         </Box>
-      </Box>
+      </Box>}
     </GameShell>
   )
 }
