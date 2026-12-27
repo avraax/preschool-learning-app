@@ -10,7 +10,7 @@
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import type { CubeState } from '../cubeModel.ts'
 import { STANDARD, assemble, assembleAnyLayout, type Layout } from './assemble.ts'
-import { NAMES, fitOf, labsOf, looksIn, type Look, type Palette } from './cubeLook.ts'
+import { NAMES, fitOf, looksIn, type Look, type Palette } from './cubeLook.ts'
 import { lensOf } from './cubePose.ts'
 import { apart, labOf, lumaOf, nameCentres, readSides, turnSide, type Light, type Pixels, type ReadSide, type SideSample } from './facelets.ts'
 import { oddestSides, readWhole } from './readWhole.ts'
@@ -202,8 +202,8 @@ export class ScanSession {
   }
   /** How well each of the cubes would look like this. */
   private add(look: Look): void {
-    const { cubes, layout, palette, sums } = this.doubt!, labs = labsOf(palette)
-    const fits = cubes.map((c) => { const seen = [...c].map((f) => layout[f as Face]).join(''); return Math.max(...NAMES.map((n) => fitOf(look, n, seen, palette, labs))) })
+    const { cubes, layout, palette, sums } = this.doubt!
+    const fits = cubes.map((c) => { const seen = [...c].map((f) => layout[f as Face]).join(''); return Math.max(...NAMES.map((n) => fitOf(look, n, seen, palette))) })
     // A look at something else, or a blur, tells nothing.
     if (Math.max(...fits) > 0.75) fits.forEach((f, i) => { sums[i] += f })
   }

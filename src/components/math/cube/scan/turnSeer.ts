@@ -23,16 +23,22 @@ export type SeenEvent =
   /** A cube is there, and it is none of the ones it could be. */
   | 'lost'
   | { wrong: Turn }
+  /** The first quarter of a half turn, whichever way it went. */
+  | { half: Turn }
   /** It stands at another step of the way: Næste was tapped too often, or a turn went by unseen. */
   | { at: number }
 
 /** Pictures in a row that have to say the same; a turn nobody asked for has to show for longer. */
 const DONE = 3
+/** Longer than a hand that turns it in one go is half way. */
+const HALF = 5
 const WRONG = 9
 /** One sticker clearly of the other colour, more or less. */
 const LEAD = 0.55
 /** The turned cube has to look right all over, not just less wrong. */
 const RIGHT = 0.6
+/** A reading worth deciding on: blurred, or with a third of it missing, three in a row said a turn was made (owner's try). */
+const SOUND = { miss: 0.09, part: 0.7, whole: 0.82 }
 const SURE_PLACE = 0.62
 const PLACE_LOOKS = 5
 const LEAD_PLACE = 0.25
@@ -43,7 +49,7 @@ const ASTRAY_MS = 900
  * So long after it was last certain, and turned no further than this, it is taken to be held as before; but not once it
  * was gone from sight (`away`): it may come back upside down.
  */
-const HELD = { ms: 5000, degrees: 35, away: 700 }
+const HELD = { ms: 5000, degrees: 42, away: 700 }
 
 export class TurnSeer {
   private readonly tracker: CubeTracker
@@ -105,19 +111,19 @@ export class TurnSeer {
 
   /** Where it is held, nothing looks more like it than the cube from before. The usual case, and a quick look. */
   private unchanged(t: Tracked, now: number): boolean {
-    const clear = t.stickers.filter((s) => s.clear), { palette, labs } = this.tracker
-    const all = this.ways.map((w) => closeness(clear, w.cube, palette, labs).reduce((a, b) => a + b, 0))
+    const clear = t.stickers.filter((s) => s.clear), { palette } = this.tracker
+    const all = this.ways.map((w) => closeness(clear, w.cube, palette).reduce((a, b) => a + b, 0))
     const was = this.ways[0].cube
     // Only the ones that would LOOK different from here.
     const other = Math.max(...all.filter((_, i) => clear.some((s) => this.ways[i].cube[s.index] !== was[s.index])))
     if (all[0] < other - 1e-9) return false
-    if (all[0] - other > LEAD && all[0] / clear.length > RIGHT) {
-      this.tracker.learn(t, was)
-      // One side of a nearly solved cube fits upside down as well.
-      const best = fitOf(t.look, NAMES.reduce((a, b) => (turnBetween(named(t.look.pose, b), t.pose) < turnBetween(named(t.look.pose, a), t.pose) ? b : a)), was, palette, labs)
-      const { matched } = t.look
-      if (NAMES.every((n) => turnBetween(named(t.look.pose, n), t.pose) < 1 || best - fitOf(t.look, n, was, palette, labs) > LEAD / matched)) this.sure = { pose: t.pose, at: now }
-    }
+    if (all[0] / clear.length <= RIGHT) return true
+    // How it is HELD can be certain while a turn is not: one sticker may leave that open. One side of a nearly solved cube
+    // fits upside down as well, so every cube it may be is tried in every other hold.
+    const own = NAMES.reduce((a, b) => (turnBetween(named(t.look.pose, b), t.pose) < turnBetween(named(t.look.pose, a), t.pose) ? b : a))
+    const best = fitOf(t.look, own, was, palette), clearly = LEAD / t.look.matched, open = this.ways.filter((_, i) => all[0] - all[i] <= LEAD)
+    if (NAMES.every((n) => n === own || open.every((w) => best - fitOf(t.look, n, w.cube, palette) > clearly))) this.sure = { pose: t.pose, at: now }
+    if (all[0] - other > LEAD) this.tracker.learn(t, was)
     return true
   }
 
@@ -126,25 +132,29 @@ export class TurnSeer {
    * R' made that a cube held "as before" is taken for the wrong one of them.
    */
   private made(look: Look, now: number): SeenEvent {
+    if (look.miss > SOUND.miss || look.matched / look.visible < SOUND.part) return 'none'
     const clearly = LEAD / look.matched
     const pick = (fits: readonly number[], least: number) => {
-      const top = Math.max(...fits), at = fits.indexOf(top)
-      return top >= least && top - Math.max(...fits.filter((_, i) => i !== at)) >= clearly ? this.ways[at] : null
+      const top = Math.max(...fits), at = fits.indexOf(top), { turn } = this.ways[at]
+      // Asked for a quarter, and it looks like that quarter: nobody goes on to a half, so that one is easier to put aside.
+      const far = (t: Turn | null) => !!t && turn === this.turn && turnQuarters(turn) !== 2 && turnFace(t) === turnFace(turn) && turnQuarters(t) === 2
+      return top >= least && fits.every((v, i) => i === at || top - v >= (far(this.ways[i].turn) ? clearly / 2 : clearly)) ? this.ways[at] : null
     }
     const fits = this.ways.map((w) => this.tracker.explains(look, w.cube)), top = Math.max(...fits)
     let best = top < RIGHT ? null : pick(fits, RIGHT)
     if (!best && top >= RIGHT && this.sure && now - this.sure.at < HELD.ms) {
       // One side of a nearly solved cube: the top turned looks like the bottom turned, held upside down. Nobody did that meanwhile.
-      const { pose } = this.sure, { palette, labs } = this.tracker, as = NAMES.filter((n) => turnBetween(pose, named(look.pose, n)) < HELD.degrees)
-      best = pick(this.ways.map((w) => Math.max(0, ...as.map((n) => fitOf(look, n, w.cube, palette, labs)))), Math.max(RIGHT, top - clearly))
+      const { pose } = this.sure, { palette } = this.tracker, as = NAMES.filter((n) => turnBetween(pose, named(look.pose, n)) < HELD.degrees)
+      best = pick(this.ways.map((w) => Math.max(0, ...as.map((n) => fitOf(look, n, w.cube, palette)))), Math.max(RIGHT, top - clearly))
     }
     this.doubt = !best && top >= RIGHT && top - fits[this.ways.findIndex((w) => w.turn === this.turn)] < clearly
     if (!best) return 'none'
-    this.streak = { turn: best.turn, n: this.streak.turn === best.turn ? this.streak.n + 1 : 1 }
+    // A finger over two of the nine: it counts, but only half.
+    this.streak = { turn: best.turn, n: (this.streak.turn === best.turn ? this.streak.n : 0) + (look.matched / look.visible < SOUND.whole ? 0.5 : 1) }
     if (best.turn === null) return 'none'
     if (best.turn === this.turn) return this.streak.n >= DONE ? 'done' : 'none'
-    // Half of a half turn is on its way.
-    if (turnQuarters(this.turn) === 2 && turnFace(best.turn) === turnFace(this.turn)) return 'none'
+    // Left standing half way it was a stranger, and the child was told so for a minute (owner's try, 2026-12-27).
+    if (turnQuarters(this.turn) === 2 && turnFace(best.turn) === turnFace(this.turn)) return this.streak.n >= HALF ? { half: best.turn } : 'none'
     if (this.streak.n < WRONG) return 'none'
     this.streak.n = 0
     return { wrong: best.turn }

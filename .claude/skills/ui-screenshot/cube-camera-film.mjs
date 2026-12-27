@@ -16,7 +16,7 @@ import { STANDARD, sideWithUp } from '../../../src/components/math/cube/scan/ass
 import { turnSide } from '../../../src/components/math/cube/scan/facelets.ts'
 import { lensOf } from '../../../src/components/math/cube/scan/cubePose.ts'
 import { fakeCube, poseAt } from '../../../src/components/math/cube/scan/fakeCube.ts'
-import { wantsRound } from '../../../src/components/math/cube/glassCube.ts'
+import { wantsRound } from '../../../src/components/math/cube/cubeArrow.ts'
 import { DAYLIGHT, WARM_LAMP, fakePhoto } from '../../../src/components/math/cube/scan/fakePhoto.ts'
 
 const [, , what, out, lamp] = process.argv

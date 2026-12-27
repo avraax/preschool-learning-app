@@ -33,7 +33,7 @@ shadow: the table never moves. Each step the side sets off and goes back first (
   `policy-verification.md` describe it, so a change there is a change to all four. Guards:
   `capacitorConfig.test.ts`, `legalContent.test.ts`, `cubeGuards.test.ts`.
 - `cube/scan/` may import only itself, the cube model and `config/cube/`; no picture leaves it.
-- Only the PREVIEW is mirrored (CSS). A mirrored reading makes every side impossible.
+- Only the PREVIEW may be mirrored (CSS). A mirrored reading makes every side impossible.
 - The preview carries `captureExcludeProps`, or a feedback screenshot would show the child.
 - Every way in passes `useCameraGate` (adult gate → explanation → the system's question).
 - StrictMode opens the camera twice: a cancelled opening may only clear `srcObject` if it is still its own.
@@ -47,8 +47,12 @@ shadow: the table never moves. Each step the side sets off and goes back first (
   EVERY way. A shortcut that asks only "as it was held" takes L for R'; the last CERTAIN hold only breaks a tie. It answers
   `none` when two are alike: silence is mended by Næste, a false "done" is not. Try a change against all 18 × 18 pairs, a
   NEARLY SOLVED cube held straight, one that was away and came back upside down, and `realTry.ts`.
-- What is painted over the real cube is the CHILD'S side of it (`glassCube.ts`: depth turned round, nothing else). An arrow
-  on the side the camera sees is made the wrong way round in the hands; flipping the picture does not mend it (owner).
+- A half turn is TWO events (`half`, then `done`), each with its own arrow: left half way it was "unknown" for a minute.
+- Colours: ask what THIS colour would look like in that light (`closeness`: clipped at 1, plus the lamp's shine), never
+  which one it is: near a lamp orange IS yellow. Learnt colours stay on a leash (`LEASH`), or the cube becomes a stranger.
+- On the real cube lies ONE arrow (`cubeArrow.ts`) and nothing else: a painted cube over it was in the way (owner). Which
+  way round the picture shows is being tried (DEV button "Spejl"). Geometry: copied onto the side the child sees, an arrow
+  is right for the rows only when the picture is NOT mirrored, and right for the columns in neither.
 
 ## Trying it without a cube
 `cube-camera-film.mjs` draws a film; `cdp.mjs --camera <film> --webgl` + `cube-camera-probe.js` play it

@@ -41,6 +41,8 @@ export const ALL_SAME_LINE = 'Nu er alle sider ens.'
 export const turnLine = (f: Face): string => `Drej ${side(f)}.`
 export const followLine = (f: Face): string => `Drej ${side(f)}. Følg pilen.`
 export const twiceLine = (f: Face): string => `Drej ${side(f)} to gange.`
+/** The first of the two is made. */
+export const MORE_LINE = 'Drej den én gang til.'
 export const upLine = (f: Face): string => `Drej ${side(f)} opad.`
 export const downLine = (f: Face): string => `Drej ${side(f)} ned mod bordet.`
 export const findLine = (f: Face): string => `Find ${side(f)}, og drej den rundt.`
@@ -170,7 +172,7 @@ export function allCubeLines(): string[] {
     CUBE_TITLE, CUBE_WELCOME, LEARN_WELCOME, FREE_WELCOME, FREE_MIX_LINE, FREE_SOLVE_LINE, ALL_SAME_LINE,
     OWN_WELCOME, FILL_LINE, FOUND_LINE, NINE_LINE, ODD_LINE, APART_LINE, ALREADY_LINE, CHECK_LINE, RESUME_LINE, OWN_SOLVED_LINE,
     SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, NO_CAMERA_LINE, WATCHING_LINE, ROUND_LINE, LOST_LINE, TAP_NEXT_LINE,
-    WRONG_WAY_LINE, TURN_BACK_LINE, WATCH_LINE, TOGETHER_LINE, ALONE_LINE,
+    WRONG_WAY_LINE, TURN_BACK_LINE, MORE_LINE, WATCH_LINE, TOGETHER_LINE, ALONE_LINE,
     ...Object.values(CUBE_PARTS).map((p) => p.title),
     ...Object.values(TURN_WORDS),
     ...Object.values(TRICK_LINES),

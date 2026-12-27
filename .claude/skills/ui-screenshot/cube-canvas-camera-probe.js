@@ -1,6 +1,7 @@
 // Min egen terning with a DRAWN picture as the camera, so it runs in WebKit too (rung 2). Turns a cube round until the
 // scan knows it, takes "Løs den", then makes each turn of the route in Kamera mode, held tilted, never straight.
 // On /math/terning/egen?nogate=1. `window.__max` ms for the route (45000), `window.__sides` stops the scan with so many.
+// `window.__halves`: stops half way in each half turn; the first time it goes back again and starts over.
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), btn = (n) => $(`[data-cube-control=${n}] button`)
   const until = async (f, ms) => { const t = performance.now(); while (performance.now() - t < ms) { const v = f(); if (v) return v; await wait(40) } return null }
@@ -47,17 +48,24 @@
   $('[data-cube-ui=mode-kamera]').click(); await until(() => $('[data-cube-camera] video')?.videoWidth, 8000)
   const s = performance.getEntriesByType('resource').map((e) => e.name).find((n) => /cubeSession/.test(n)), turns = (await import(s)).cubeSession.own().turns.split(' ')
   let now = cube, seen = 0, arrows = 0, n = 0
+  const halves = []
   const slow = [], t0 = performance.now(), hold = () => { n++; draw(now, k.poseAt(24 + 10 * Math.sin(n / 9), 35 + n * 5, 6, [Math.sin(n / 8), 0.3 * Math.cos(n / 5), 10.5])) }
   for (const turn of turns) {
     if (performance.now() - t0 > (window.__max || 45000)) break
     if (await until(() => { hold(); return $('[data-cube-real-arrow]') }, 5000)) arrows++
     const before = $('[data-cube-count]')?.textContent, t = performance.now()
+    if (window.__halves && turn.endsWith('2')) {
+      const hint = () => $('[data-cube-stage]')?.dataset.cubeHint, whole = now, q = turn[0], make = async (to, want) => { now = to; const ok = await until(() => { hold(); return hint() === want }, 9000); halves.push(`${turn}:${want}${ok ? '' : ` not seen, but ${hint()}`}`) }
+      if (!halves.length) { await make(m.turnCube(whole, `${q}'`), `${q}'`); await make(whole, turn) }
+      await make(m.turnCube(whole, q), q)
+      now = whole
+    }
     now = m.turnCube(now, turn)
     if (!(await until(() => { hold(); return btn('new') || $('[data-cube-count]')?.textContent !== before }, 14000))) break
     seen++; slow.push(((performance.now() - t) / 1000).toFixed(1))
   }
   if (!window.__stay) await until(() => btn('new') || seen < turns.length, 9000)
   await wait(600)
-  Object.assign(out, { turns: turns.length, seen, over: !!btn('new'), arrows, seconds: slow.join(' '), live: streams.flatMap((x) => x.getTracks()).filter((t) => t.readyState === 'live').length })
+  Object.assign(out, { turns: turns.length, seen, over: !!btn('new'), arrows, seconds: slow.join(' '), halves: halves.join(' ') || undefined, live: streams.flatMap((x) => x.getTracks()).filter((t) => t.readyState === 'live').length })
   return JSON.stringify(out)
 })()

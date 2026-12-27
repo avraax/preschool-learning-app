@@ -78,36 +78,90 @@ export function stickersOf(look: Look, { from }: Name): Sticker[] {
   return out
 }
 
-/** How the light of each side compares with the palette, were this the cube. */
-function shadesOf(stickers: readonly Sticker[], cube: CubeState, palette: Palette): number[] {
-  const ratios: number[][] = [[], [], [], [], [], []]
-  for (const { index, light } of stickers) ratios[Math.floor(index / 9)].push(lumaOf(light) / Math.max(0.01, lumaOf(palette[cube[index] as Face])))
-  return ratios.map((r) => (r.length ? Math.max(0.25, Math.min(3, middle(r))) : 1))
-}
+/**
+ * What the light does to one side: every colour `k` times as bright, and a little of the lamp (`veil`) on top, for the
+ * stickers shine. A camera cannot say more than 1: held near the lamp orange is read as yellow and yellow as white, so
+ * the colours are not asked what they are but what THIS colour would look like there (owner's try, 2026-12-27: the
+ * right cube gave 0.45, and now 0.8).
+ */
+interface Lit { k: number; veil: number }
+const CLIPPED = 0.93
+const LIT = { least: 0.2, most: 4, veil: 0.4 }
+/** Channels of a colour that carry it, and those that are as good as dark: only the lamp shows in them. */
+const STRONG = 0.15, DARK = 0.12
+const COLOURS = 3
+const white = (palette: Palette): Light => { const l = lumaOf(palette.U); return [palette.U[0] / l, palette.U[1] / l, palette.U[2] / l] }
 
-/** How well each sticker has the colour this cube has there: 0–1. Each side may stand in its own shade. */
-export function closeness(stickers: readonly Sticker[], cube: CubeState, palette: Palette, labs: Readonly<Record<Face, Lab>>): number[] {
-  const shades = shadesOf(stickers, cube, palette)
+// Asked some thousand times in one picture, so nothing is made anew here: numbers go into one row, sorted as they come.
+const row = new Float64Array(32)
+let filled = 0
+const put = (v: number): void => { let i = filled++; for (; i > 0 && row[i - 1] > v; i--) row[i] = row[i - 1]; row[i] = v }
+const between = (v: number, low: number, high: number) => (v < low ? low : v > high ? high : v)
+
+function litOf(side: readonly Sticker[], cube: CubeState, palette: Palette, lamp: Light): Lit {
+  const brightness = (veil: number): number => {
+    for (const all of [false, true]) {
+      filled = 0
+      for (const { index, light } of side) {
+        const p = palette[cube[index] as Face]
+        for (let c = 0; c < 3; c++) if (p[c] > STRONG && (all || light[c] < CLIPPED)) put((all ? light[c] : light[c] - veil * lamp[c]) / p[c])
+      }
+      if (filled >= 3 || (all && filled)) return between(row[filled >> 1], LIT.least, LIT.most)
+    }
+    return 1
+  }
+  let k = brightness(0), veil = 0
+  // With the lamp's part free, a side of one colour could be nearly any other.
+  if (new Set(side.map((s) => cube[s.index])).size < COLOURS) return { k, veil }
+  for (let round = 0; round < 2; round++) {
+    filled = 0
+    for (const { index, light } of side) {
+      const p = palette[cube[index] as Face]
+      for (let c = 0; c < 3; c++) if (p[c] < DARK && light[c] < CLIPPED) put((light[c] - k * p[c]) / lamp[c])
+    }
+    const was = veil
+    veil = filled >= 3 ? between(row[filled >> 1], 0, LIT.veil) : 0
+    if (veil === was) break
+    k = brightness(veil)
+  }
+  return { k, veil }
+}
+const sidesOf = (stickers: readonly Sticker[]): Sticker[][] => { const out: Sticker[][] = [[], [], [], [], [], []]; for (const s of stickers) out[Math.floor(s.index / 9)].push(s); return out }
+
+const NONE: Partial<Record<Face, Lab>> = {}
+/** How well each sticker has the colour this cube has there: 0–1. Each side stands in its own light. */
+export function closeness(stickers: readonly Sticker[], cube: CubeState, palette: Palette): number[] {
+  const lamp = white(palette), looks = sidesOf(stickers).map((side) => {
+    if (!side.length) return { k: 1, veil: 0, scale: 1, would: NONE }
+    const { k, veil } = litOf(side, cube, palette, lamp)
+    return { k, veil, scale: Math.min(1, k), would: {} as Partial<Record<Face, Lab>> }
+  })
   return stickers.map(({ index, light }) => {
-    const g = shades[Math.floor(index / 9)]
-    return Math.max(0, 1 - apart(labOf([light[0] / g, light[1] / g, light[2] / g]), labs[cube[index] as Face]) / FAR)
+    const { k, veil, scale, would } = looks[Math.floor(index / 9)], f = cube[index] as Face, p = palette[f]
+    const like = (would[f] ??= labOf([Math.min(1, k * p[0] + veil * lamp[0]) / scale, Math.min(1, k * p[1] + veil * lamp[1]) / scale, Math.min(1, k * p[2] + veil * lamp[2]) / scale]))
+    return Math.max(0, 1 - apart(labOf([light[0] / scale, light[1] / scale, light[2] / scale]), like) / FAR)
   })
 }
 /** How well this cube, named like this, has the colours that are seen: 0–1. */
-export function fitOf(look: Look, name: Name, cube: CubeState, palette: Palette, labs: Readonly<Record<Face, Lab>>): number {
-  const all = closeness(stickersOf(look, name), cube, palette, labs)
+export function fitOf(look: Look, name: Name, cube: CubeState, palette: Palette): number {
+  const all = closeness(stickersOf(look, name), cube, palette)
   return all.length ? all.reduce((s, c) => s + c, 0) / all.length : 0
 }
 
-export const labsOf = (p: Palette): Record<Face, Lab> => Object.fromEntries(Object.entries(p).map(([f, l]) => [f, labOf(l)])) as Record<Face, Lab>
-
-/** The palette moved a little towards the colours as they look in this picture. */
+/** The palette moved a little towards the colours as they look in this picture, the light taken off them. */
 export function learned(palette: Palette, stickers: readonly Sticker[], cube: CubeState, part: number): Palette {
-  const shades = shadesOf(stickers, cube, palette), next = { ...palette }
+  const lamp = white(palette), lit = sidesOf(stickers).map((side) => litOf(side, cube, palette, lamp)), next = { ...palette }
   for (const f of Object.keys(palette) as Face[]) {
-    const mine = stickers.filter((s) => s.clear && cube[s.index] === f && s.light.filter((v) => v > 0.93).length < 2)
+    const mine = stickers.filter((s) => s.clear && cube[s.index] === f && s.light.every((v) => v < CLIPPED))
     if (!mine.length) continue
-    next[f] = palette[f].map((v, c) => v * (1 - part) + part * middle(mine.map((s) => s.light[c] / shades[Math.floor(s.index / 9)]))) as unknown as Light
+    next[f] = palette[f].map((v, c) => v * (1 - part) + part * middle(mine.map((s) => { const { k, veil } = lit[Math.floor(s.index / 9)]; return Math.max(0, (s.light[c] - veil * lamp[c]) / k) }))) as unknown as Light
   }
   return next
+}
+/** The same palette, no colour of it further than `leash` from where it began. */
+export function held(palette: Palette, first: Palette, leash: number): Palette {
+  return Object.fromEntries((Object.keys(palette) as Face[]).map((f) => {
+    const far = apart(labOf(palette[f]), labOf(first[f]))
+    return [f, far <= leash ? palette[f] : first[f].map((v, c) => v + ((palette[f][c] - v) * leash) / far)]
+  })) as unknown as Palette
 }

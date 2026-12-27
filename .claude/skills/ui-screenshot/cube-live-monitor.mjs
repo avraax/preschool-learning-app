@@ -17,7 +17,7 @@ chrome.on('exit', () => { appendFileSync(LOG, `${JSON.stringify({ k: 'closed' })
 const IN_PAGE = `(() => {
   const log = (window.__cubeLog = []), t0 = performance.now(), put = (k, v) => log.push({ t: Math.round(performance.now() - t0), k, ...v })
   const play = HTMLMediaElement.prototype.play
-  HTMLMediaElement.prototype.play = function () { const n = (this.currentSrc || this.src || '').split('/').pop(); if (/mp3/.test(n)) put('says', { clip: n }); return play.call(this) }
+  HTMLMediaElement.prototype.play = function () { const n = (this.src || this.currentSrc || '').split('/').pop(); if (/mp3/.test(n)) put('says', { clip: n }); return play.call(this) }
   const wrap = (navigator.mediaDevices || {}).getUserMedia
   if (wrap) navigator.mediaDevices.getUserMedia = async function (c) {
     try { const st = await wrap.call(this, c), v = st.getVideoTracks()[0]; put('camera', { on: true, can: (({ exposureMode, exposureCompensation, exposureTime, whiteBalanceMode, brightness }) => ({ exposureMode, exposureCompensation, exposureTime, whiteBalanceMode, brightness }))(v.getCapabilities?.() ?? {}), ...(({ width, height, frameRate }) => ({ width, height, frameRate }))(v.getSettings()) }); return st } catch (e) { put('camera', { on: false, why: e.name }); throw e }
@@ -31,7 +31,7 @@ const IN_PAGE = `(() => {
   setInterval(() => { for (const r of (window.__cubeTrack || []).splice(0)) put('track', r) }, 300)
   setInterval(() => {
     const q = (s) => document.querySelector(s), st = q('[data-cube-stage]')
-    const now = { path: location.pathname, taken: q('[data-cube-taken]')?.dataset.cubeTaken, wanted: q('[data-cube-taken]')?.dataset.cubeWanted, have: [...document.querySelectorAll('[data-cube-shown]')].map((e) => e.dataset.cubeShown).join('') || undefined, lit: document.querySelectorAll('[data-cube-lit]').length || undefined, step: q('[data-cube-count]')?.textContent, hint: st?.dataset.cubeHint, cube: st?.dataset.cubeState, fill: !!q('[data-cube-palette]') || undefined, seen: q('[data-cube-camera] [data-cube-seen]') ? 1 : undefined, mode: q('[data-cube-ui=mode-kamera]')?.getAttribute('aria-pressed') === 'true' ? 'kamera' : undefined, arrow: q('[data-cube-real-arrow]') ? 1 : undefined, mute: q('[data-cube-ui=voice]')?.getAttribute('aria-pressed') === 'true' ? 1 : undefined, face: q('[data-cube-side][aria-pressed=true]')?.dataset.cubeSide }
+    const now = { path: location.pathname, taken: q('[data-cube-taken]')?.dataset.cubeTaken, wanted: q('[data-cube-taken]')?.dataset.cubeWanted, have: [...document.querySelectorAll('[data-cube-shown]')].map((e) => e.dataset.cubeShown).join('') || undefined, lit: document.querySelectorAll('[data-cube-lit]').length || undefined, step: q('[data-cube-count]')?.textContent, hint: st?.dataset.cubeHint, cube: st?.dataset.cubeState, fill: !!q('[data-cube-palette]') || undefined, seen: q('[data-cube-camera] [data-cube-seen]') ? 1 : undefined, mode: q('[data-cube-ui=mode-kamera]')?.getAttribute('aria-pressed') === 'true' ? 'kamera' : undefined, view: q('[data-cube-camera]')?.dataset.cubeCamera, arrow: q('[data-cube-real-arrow]') ? 1 : undefined, mute: q('[data-cube-ui=voice]')?.getAttribute('aria-pressed') === 'true' ? 1 : undefined, face: q('[data-cube-side][aria-pressed=true]')?.dataset.cubeSide }
     const s = JSON.stringify(now)
     if (s !== was) { was = s; put('screen', now) }
   }, 100)

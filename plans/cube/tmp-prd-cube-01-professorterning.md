@@ -243,10 +243,14 @@ and an easy mute.)*
 - `scan/turnSeer.ts` decides the turn: which cube looks like this picture, the one before, or the one after ANY single
   turn, each tried however it could be held (one side turned plus the whole cube tipped is so like the opposite side
   turned that asking only "as held before" called wrong turns right). Skipped steps are found along the whole route.
-- `glassCube.ts` paints the CHILD'S side of the cube over the real one *(owner, 2026-12-27: arrows on the side the
-  camera sees had to be made the other way round in the hands)*. The picture stays large and mirrored; the painted cube
-  has the same place, size and tilt, with depth turned round, so left, up and near are the same in the hands and on the
-  screen. The turning row sets off and goes back, with one straight arrow on it. There is no small drawn cube beside it.
+- `cubeArrow.ts` lays ONE arrow on the row to turn, on the side the camera sees, and nothing else is drawn *(owner,
+  2026-12-27: a second cube painted over the real one was disturbing, "I liked just the arrows better")*. The picture is
+  shown un-mirrored while solving, to try whether that is easier for the hands; a DEV button turns it round, and the
+  owner decides. The scan stays a mirror.
+- A half turn is asked for one quarter at a time, either way round; after the first: `MORE_LINE`.
+- Near a lamp the camera clips: orange is seen as yellow, yellow as white. So a colour is compared with how it WOULD look
+  in the light of that side, and the colours learnt on the way stay near the ones from the scan.
+- `LOST_LINE` is said twice in a step at most.
 - A side that faces the child or the camera turns like a wheel, which one of them cannot see: then the whole cube is
   asked round a little first (`wantsRound`, a flat arrow under or over the cube, `ROUND_LINE`), and it is a row.
 - Straight at the camera, one side in sight, is the normal way to hold it. Then a turn can look like another turn with the

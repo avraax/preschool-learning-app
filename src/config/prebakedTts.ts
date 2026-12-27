@@ -675,6 +675,7 @@ export const PREBAKED_TTS: Record<string, string> = {
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej den røde side.": "d04bb4df5e243b17.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej den røde side. Følg pilen.": "3f8d58ddda82af5e.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej den tilbage. Følg pilen.": "636ad086292b37fc.mp3",
+  "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej den én gang til.": "a8356b2f6d1efe6e.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej hele terningen lidt. Følg pilen.": "ff77b28e8c030073.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Du er dygtig!": "1e3b29cf8dc470d6.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Du har atten klistermærker!": "e6d0a16f62733fa6.mp3",

@@ -5,11 +5,10 @@
  * the last pose is only one more suggestion. So a cube that left and came back is found like the first time.
  * WHICH way it is held is told by its colours, which are known: 24 ways fit the shape, one fits the stickers.
  */
-import type { Face } from '../../../../config/cube/cubeColors.ts'
 import type { CubeState } from '../cubeModel.ts'
-import { NAMES, fitOf, labsOf, learned, looksIn, named, stickersOf, type Look, type Name, type Palette, type Sticker } from './cubeLook.ts'
+import { NAMES, fitOf, held, learned, looksIn, named, stickersOf, type Look, type Name, type Palette, type Sticker } from './cubeLook.ts'
 import { lensOf, turnBetween, type Lens, type Pose } from './cubePose.ts'
-import { NOMINAL, type Lab, type Pixels } from './facelets.ts'
+import { NOMINAL, type Pixels } from './facelets.ts'
 import { findBlobs, findLattices, type Blob } from './stickerBlobs.ts'
 
 export interface Tracked {
@@ -34,23 +33,30 @@ const ALIKE = 0.03
 /** This sure of it, the colours as they look now are learnt. */
 const SURE = 0.72
 const LEARN = 0.12
+/**
+ * And no further than this from where they began: learnt without an end, ten seconds in a bright hand had made green
+ * into turquoise, and the right cube was a stranger for the rest of the solve (owner's try, 2026-12-27). Colours the
+ * scan saw are nearly right; the ones of a cube tapped in are only a guess.
+ */
+const LEASH = { seen: 10, guessed: 40 }
 
 export class CubeTracker {
   /** What it can look like now: as it was, and as it is after the turn that is waited for. */
   private could: readonly CubeState[]
   palette: Palette
-  labs: Record<Face, Lab>
   /** What was seen in the last picture. */
   looks: readonly Look[] = []
   spots: readonly Blob[] = []
   /** It is this cube, but it could be held in several ways. */
   unclear = false
+  private readonly first: Palette
+  private readonly leash: number
   private last: { pose: Pose; at: number } | null = null
 
   constructor(cube: CubeState, palette: Palette = NOMINAL) {
     this.could = [cube]
-    this.palette = palette
-    this.labs = labsOf(palette)
+    this.palette = this.first = palette
+    this.leash = palette === NOMINAL ? LEASH.guessed : LEASH.seen
   }
 
   /** The cube, in colours as the camera sees them; several while a turn is waited for. */
@@ -69,7 +75,7 @@ export class CubeTracker {
     for (const look of this.looks) for (const name of NAMES) {
       const near = !!before && turnBetween(before, named(look.pose, name)) < 35
       this.could.forEach((cube, of) => {
-        const fit = fitOf(look, name, cube, this.palette, this.labs)
+        const fit = fitOf(look, name, cube, this.palette)
         if (fit < FITS) return
         // Leaning the other way fits one side nearly as well, but not the edge of the next one. The cube as it was
         // comes first: a side turned by itself looks the same as the whole cube tipped over.
@@ -90,13 +96,12 @@ export class CubeTracker {
 
   /** How well this cube, held in ANY way, explains a look: 0–1. */
   explains(look: Look, cube: CubeState): number {
-    return Math.max(...NAMES.map((n) => fitOf(look, n, cube, this.palette, this.labs)))
+    return Math.max(...NAMES.map((n) => fitOf(look, n, cube, this.palette)))
   }
 
   /** The lamp changes, and a cube tapped in was never seen at all: the colours follow. */
   learn({ fit, stickers }: Tracked, cube: CubeState): void {
     if (fit < SURE) return
-    this.palette = learned(this.palette, stickers, cube, LEARN)
-    this.labs = labsOf(this.palette)
+    this.palette = held(learned(this.palette, stickers, cube, LEARN), this.first, this.leash)
   }
 }

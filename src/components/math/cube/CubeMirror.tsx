@@ -6,8 +6,8 @@ import { PICTURE_PLACE, UPRIGHT } from './cameraPlace'
 import { TALL, WIDE, openCubeCamera, type CubeCamera, type Shape } from './scan/cubeCamera'
 import { findBlobs, type Blob } from './scan/stickerBlobs'
 
-// The child and the cube, as in a mirror, as large as the screen allows. Only the PREVIEW is mirrored (CSS), and
-// what is drawn on it with it; the picture that is read is not, or every side would be impossible.
+// The child and the cube, as large as the screen allows. Only the PREVIEW is ever mirrored (CSS), and what is drawn on
+// it with it; the picture that is read is not, or every side would be impossible.
 //
 // `captureExcludeProps`: a feedback report carries a screenshot, and a child's face must never be in it.
 
@@ -19,9 +19,11 @@ export interface CubeMirrorProps {
   onLook: (spots: readonly Blob[], now: number, shape: Shape) => string
   /** Refused, missing, or taken by another app. */
   onProblem: () => void
+  /** As in a mirror, or as somebody opposite sees it. */
+  mirrored?: boolean
 }
 
-const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem }) => {
+const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem, mirrored = true }) => {
   const video = useRef<HTMLVideoElement>(null)
   const layer = useRef<SVGSVGElement>(null)
   const shape = useMediaQuery(UPRIGHT, { noSsr: true }) ? TALL : WIDE
@@ -79,8 +81,8 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem }) => {
       <Box sx={PICTURE_PLACE}>
         <Box
           {...captureExcludeProps}
-          data-cube-camera
-          sx={{ position: 'absolute', inset: 0, borderRadius: '20px', overflow: 'hidden', background: CUBE_LOOK.body, transform: 'scaleX(-1)' }}
+          data-cube-camera={mirrored ? 'mirror' : 'plain'}
+          sx={{ position: 'absolute', inset: 0, borderRadius: '20px', overflow: 'hidden', background: CUBE_LOOK.body, transform: mirrored ? 'scaleX(-1)' : 'none' }}
         >
           <video ref={video} muted playsInline autoPlay style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
           <Box component="svg" ref={layer} data-cube-layer viewBox={`0 0 ${shape.width} ${shape.height}`} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />

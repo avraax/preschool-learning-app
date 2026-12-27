@@ -4,7 +4,7 @@ import { ALL_TURNS, SOLVED, invertTurn, turnAll, turnCube, type CubeState, type 
 import { seededRng } from '../seededRng.ts'
 import { lensOf, type Pose } from './cubePose.ts'
 import { fakeCube, poseAt, type Room } from './fakeCube.ts'
-import { REAL_CUBE, REAL_SPOTS } from './realTry.ts'
+import { BRIGHT_CUBE, FLEETING_PALETTE, FLEETING_SPOTS, REAL_CUBE, REAL_SPOTS } from './realTry.ts'
 import { findBlobs } from './stickerBlobs.ts'
 import { TurnSeer, sideToShow, type SeenEvent } from './turnSeer.ts'
 
@@ -41,6 +41,13 @@ test('the owner\'s real cube: none of the 18 turns is seen while nothing is turn
     made.want(turnCube(REAL_CUBE, invertTurn(turn)), turn)
     assert.ok(REAL_SPOTS.some((spots, i) => made.follow(spots, W, H, i * 100) === 'done'), `${turn} was never seen`)
   }
+})
+
+test('a moving hand, at the end a third of the side hidden: no turn is seen in that', () => {
+  const s = new TurnSeer(FLEETING_PALETTE)
+  s.want(BRIGHT_CUBE, 'B')
+  // At the pace of that camera; a little slower and it does not happen.
+  FLEETING_SPOTS.forEach((spots, i) => assert.equal(s.follow(spots, W, H, i * 90), 'none', `picture ${i}`))
 })
 
 test('one side alone, turned by itself, looks just like the whole cube rolled round: rolled slowly, that is not a turn', () => {
@@ -97,17 +104,28 @@ test('two rows of a side and the next side where the third is: the reading that 
   }
 })
 
-test('a wrong turn is named, half of a half turn is waited for', () => {
+test('a wrong turn is named, and so is the first half of a half turn, whichever way it went', () => {
   // The other side turned, and the whole cube tipped: nearly the same as the right one.
   for (const [want, made] of [['R', "R'"], ['R', 'L'], ['D2', 'U2'], ['U', 'L']] as Turn[][]) {
     const t = new TurnSeer()
     t.want(CUBE, want)
     assert.deepEqual(says(t, turnCube(CUBE, made), 40).e, { wrong: made }, `wanted ${want}`)
   }
-  const s = new TurnSeer()
-  s.want(CUBE, 'R2')
-  assert.equal(says(s, turnCube(CUBE, 'R'), 40).e, 'none')
-  assert.equal(says(s, turnCube(CUBE, 'R2'), 40).e, 'done')
+  for (const first of ['R', "R'"] as Turn[]) {
+    const s = new TurnSeer(), half = turnCube(CUBE, first)
+    s.want(CUBE, 'R2')
+    const { e, n } = says(s, half, 40)
+    assert.deepEqual(e, { half: first })
+    assert.ok(n >= 5, 'a hand that turns it in one go is not stopped half way')
+    // Then the other half, the same way; or back again.
+    s.want(half, first)
+    assert.equal(says(s, turnCube(CUBE, 'R2'), 40).e, 'done')
+    s.want(half, first)
+    assert.deepEqual(says(s, CUBE, 40).e, { wrong: invertTurn(first) })
+  }
+  const whole = new TurnSeer()
+  whole.want(CUBE, 'R2')
+  assert.equal(says(whole, turnCube(CUBE, 'R2'), 40).e, 'done')
 })
 
 test('steps that were skipped: it finds its place on the way again; another cube is unknown, an empty room is nothing', () => {

@@ -1,10 +1,10 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Camera, Hand, RotateCw, Sparkles, Undo2, Volume2, VolumeX } from 'lucide-react'
+import { ArrowRight, Camera, FlipHorizontal2, Hand, RotateCw, Sparkles, Undo2, Volume2, VolumeX, type LucideIcon } from 'lucide-react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import { useCelebration } from '../../common/CelebrationEffect'
 import type { GuideReaction } from '../../common/ThemeMascot'
 import {
-  CUBE_PARTS, LESSON_WORDS, LOST_LINE, OWN_SOLVED_LINE, TAP_NEXT_LINE, TURN_BACK_LINE, PAIR_LINE, ROUND_LINE, WATCHING_LINE, WRONG_WAY_LINE, followLine, holdLine, twiceLine, wantLine, type LessonWords,
+  CUBE_PARTS, LESSON_WORDS, LOST_LINE, MORE_LINE, OWN_SOLVED_LINE, TAP_NEXT_LINE, TURN_BACK_LINE, PAIR_LINE, ROUND_LINE, WATCHING_LINE, WRONG_WAY_LINE, followLine, holdLine, twiceLine, wantLine, type LessonWords,
 } from '../../../config/cube/cubePhrases'
 import type { Face } from '../../../config/cube/cubeColors'
 import { getCategoryTheme } from '../../../config/categoryThemes'
@@ -16,10 +16,10 @@ import CameraConsent from './CameraConsent'
 import { cueFor, sideLine } from './coachLines'
 import CubeMirror from './CubeMirror'
 import { CubeButton, CubeScreen, HearAgain } from './CubeScreen'
+import { arrowOn, steadied, wantsRound } from './cubeArrow'
 import CubeStage, { type CubeStageHandle } from './CubeStage'
 import { invertTurn, isSolved, makeTurn, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from './cubeModel'
 import { viewShowing } from './cubeView'
-import { glassCube, steadied, wantsRound } from './glassCube'
 import { stageLesson } from './lessons'
 import { cubeAt, learnRun, saveOf, type OwnRun } from './ownCube'
 import { cameraPossible, type Shape } from './scan/cubeCamera'
@@ -36,9 +36,10 @@ import { useCubeLines, type CubeAudio } from './useCubeLines'
 // cube on screen always shows how the real one SHOULD look, Tilbage takes the last turn back, and
 // "Vis terningen igen" starts again from however it really is.
 //
-// Kamera: the child sees themselves and the real cube, large, and their OWN side of it painted over it (`glassCube`),
-// with the turn to make. A turn that is made is seen, and the next one comes. The buttons stay, because a camera cannot
-// see everything. A wrong turn is shown with the way back. The drawn cube of Knap runs along unseen: it keeps the state.
+// Kamera: the child sees themselves and the real cube, large, with the next turn as one arrow lying on it (`cubeArrow`).
+// A turn that is made is seen, and the next one comes; a half turn is two of them. The buttons stay, because a camera
+// cannot see everything. A wrong turn is shown with the way back. The drawn cube of Knap runs along unseen: it keeps
+// the state.
 
 const TURN_MS = 900
 const HALF_CLICK_MS = 700
@@ -55,14 +56,16 @@ const SETTLED_MS = 400
 const LOST_AGAIN_MS = 9000
 /** The cube is seen, but not where the turn is: ask for a side that shows it. */
 const HIDDEN_MS = 4500
-/** What is painted stays through a blurred picture or two, and a cube does not flip over between two of them. */
-const HOLD_MS = 350
+/** The arrow stays through a blurred picture or two, and a cube does not flip over between two of them. */
+const HOLD_MS = 600
 const FLIP = { degrees: 40, looks: 4 }
 /** One finished solve, or one finished stage, is about as many turns as a round elsewhere. */
 const TASKS_IN_ROUND = 1
 
 interface Told { said: 'round' | 'turn' | null; since: number; from: number; reminders: number }
 const freshTold = (): Told => ({ said: null, since: 0, from: 0, reminders: 0 })
+/** DEV, while the owner tries both: is the picture a mirror? Kept while the page lives. */
+let asMirror = false
 
 export interface CubeOwnRunProps {
   run: OwnRun
@@ -97,6 +100,9 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
   const [initial] = useState(() => cubeAt(first, from))
   /** Kamera: a wrong turn the camera saw, still to be undone. */
   const [detour, setDetour] = useState<Turn | null>(null)
+  /** Kamera: the quarter that is made of a half turn. */
+  const [half, setHalf] = useState<Turn | null>(null)
+  const [mirrored, setMirrored] = useState(asMirror)
   const gate = useCameraGate()
   const [mode, setMode] = useState<OwnMode>(() => (cameraPossible() && cameraAllowed() ? cubeSession.mode() : 'knap'))
   const [mute, setMute] = useState(() => cubeSession.quiet())
@@ -109,14 +115,12 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
   /** What this step has said so far: `null` while something else is still being said. */
   const told = useRef<Told | null>(null)
   const round = useRef(false)
-  const lostAt = useRef(-Infinity)
-  /** The cube as it is after the turn that is being shown. */
-  const landing = useRef<CubeState | null>(null)
+  const lost = useRef({ at: -Infinity, times: 0 })
 
   const words: LessonWords | null = run.stage ? LESSON_WORDS[stageLesson(run.stage).id] : null
   const named = (f: Face): Face => run.layout[f]
   const step = run.plan[Math.min(at, run.plan.length - 1)]
-  const hint = detour ? invertTurn(detour) : step.turn
+  const hint = detour ? invertTurn(detour) : half ?? step.turn
   const route = useMemo(() => Array.from({ length: run.plan.length + 1 }, (_, i) => cubeAt(run, i)), [run])
 
   /** What to do now: how to hold it when that is new, then the turn. */
@@ -135,6 +139,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
     stop()
     told.current = null
     round.current = false
+    lost.current.times = 0
     sayAll(before, () => { told.current = freshTold() })
   }
   /** Kamera: held any way at all, so no "op" and no "ned"; the arrow lies on the cube itself. */
@@ -152,13 +157,12 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
 
   /** A half turn is one step shown as two clicks. */
   const show = (turn: Turn, done: () => void, seen = false) => {
-    const half = turnQuarters(turn) === 2, ms = seen ? SEEN_MS : half ? HALF_CLICK_MS : TURN_MS
+    const twice = turnQuarters(turn) === 2, ms = seen ? SEEN_MS : twice ? HALF_CLICK_MS : TURN_MS
     if (moving.current) return
     moving.current = true
-    landing.current = turnCube(real(), turn)
     setBusy(true)
-    const began = stage.current?.play(half ? makeTurn(turnFace(turn), 1) : turn, ms, () => {
-      if (half) stage.current?.play(makeTurn(turnFace(turn), 1), ms, done)
+    const began = stage.current?.play(twice ? makeTurn(turnFace(turn), 1) : turn, ms, () => {
+      if (twice) stage.current?.play(makeTurn(turnFace(turn), 1), ms, done)
       else done()
     })
     if (!began) { moving.current = false; setBusy(false) }
@@ -188,11 +192,12 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
     if (busy || rest || !run.plan[at]) return
     stop()
     if (detour) { goBackOn(seen); return }
-    show(run.plan[at].turn, () => arrive(at + 1), seen)
+    show(half ?? run.plan[at].turn, () => arrive(at + 1), seen)
   }
   /** The cube stands at step `i` now. */
   const arrive = (i: number, fresh = false) => {
     setDetour(null)
+    setHalf(null)
     setAt(i)
     if (i >= run.plan.length) { finish(); return }
     setBusy(false)
@@ -201,9 +206,10 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
   }
   const back = () => {
     audio.updateUserInteraction()
-    if (busy || (at === 0 && !detour)) return
+    if (busy || (at === 0 && !detour && !half)) return
     stop()
     if (detour) { goBackOn(); return }
+    if (half) { show(invertTurn(half), () => { setBusy(false); setHalf(null); cue(run, at, true) }); return }
     show(invertTurn(run.plan[at - 1].turn), () => {
       setBusy(false)
       setAt(at - 1)
@@ -220,13 +226,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
   }
 
   // ----- Kamera ---------------------------------------------------------------------------------------
-  /** What is painted on the cube: the child's own side of it, and the turn unless something is moving. */
-  const painted = (now: number, { width, height }: Shape, cube: CubeState, turn: Turn | null): string => {
-    if (!pose.current) return ''
-    const seenAs = [...cube].map((f) => run.layout[f as Face]).join('')
-    return glassCube(pose.current.pose, lensOf(width, height), seenAs, now, turn ? { turn, round: round.current } : null)
-  }
-  /** Where to paint. A reading that flips the cube over has to say so a few times. */
+  /** Where the arrow lies. A reading that flips the cube over has to say so a few times. */
   const place = (next: Pose | null, now: number) => {
     const last = pose.current
     if (last && now - last.at > HOLD_MS) pose.current = null
@@ -235,19 +235,24 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
     pose.current = { at: now, pose: steadied(pose.current?.pose ?? null, next), flips: 0 }
   }
   const onLook = (spots: readonly Blob[], now: number, shape: Shape): string => {
-    if (rest) return ''
-    // The turn is made on the real cube already: the painted one stands still until the next begins.
-    if (busy || moving.current) return painted(now, shape, landing.current ?? real(), null)
+    // Between two turns there is nothing to point at.
+    if (rest || busy || moving.current) return ''
     seer.want(real(), hint, run.layout, route)
     const e = seer.follow(spots, shape.width, shape.height, now), { tracked } = seer
     place(tracked?.pose ?? null, now)
-    if (e === 'done') { sfx.play('correct'); next(true); return painted(now, shape, landing.current ?? real(), null) }
+    if (e === 'done') { sfx.play('correct'); next(true); return '' }
     if (typeof e === 'object' && 'at' in e) {
       stage.current?.setCube(route[e.at])
       stop()
       setBusy(true)
-      landing.current = route[e.at]
       arrive(e.at, true)
+      return ''
+    }
+    if (typeof e === 'object' && 'half' in e) {
+      told.current = null
+      stop()
+      sayAll([MORE_LINE], () => { told.current = { ...freshTold(), said: 'turn' } })
+      show(e.half, () => { setBusy(false); setHalf(e.half) }, true)
       return ''
     }
     // Straight from the wrong turn to the right place, without going back first.
@@ -257,9 +262,15 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
       show(e.wrong, () => arrive(at + 1), true)
       return ''
     }
+    // The first quarter taken back: the step begins again.
+    if (typeof e === 'object' && half && !detour && e.wrong === invertTurn(half)) {
+      tellNext()
+      show(e.wrong, () => { setBusy(false); setHalf(null) }, true)
+      return ''
+    }
     if (e === 'lost' || (typeof e === 'object' && detour)) {
-      // Said whole, and then a while of peace: it goes on being noticed several times a second.
-      if (now - lostAt.current > LOST_AGAIN_MS) { lostAt.current = quiet.current = now; stop(); told.current ??= freshTold(); say(LOST_LINE) }
+      // Said whole, and then a while of peace: it goes on being noticed several times a second. Twice in a step is enough.
+      if (lost.current.times < REMINDERS && now - lost.current.at > LOST_AGAIN_MS) { lost.current = { at: now, times: lost.current.times + 1 }; quiet.current = now; stop(); told.current ??= freshTold(); say(LOST_LINE) }
     } else if (typeof e === 'object') {
       const { wrong } = e
       told.current = null
@@ -270,7 +281,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
     }
     if (tracked) round.current = wantsRound(tracked.pose, hint, round.current)
     coach(!!tracked, now)
-    return painted(now, shape, real(), hint)
+    return pose.current ? arrowOn(pose.current.pose, lensOf(shape.width, shape.height), hint, round.current, now) : ''
   }
   /** Says what to do: once when it is seen how the cube is held, again when that changes, and a few reminders. */
   const coach = (found: boolean, now: number) => {
@@ -345,8 +356,8 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
   }
   const leave = (fn: () => void) => () => { audio.updateUserInteraction(); sfx.play('tap'); stop(); fn() }
 
-  /** The cube in the child's hands, as far as anyone knows: a wrong turn the camera saw counts. */
-  const real = (): CubeState => (detour ? turnCube(cubeAt(run, at), detour) : cubeAt(run, at))
+  /** The cube in the child's hands, as far as anyone knows: what the camera saw counts. */
+  const real = (): CubeState => [half, detour].reduce<CubeState>((c, t) => (t ? turnCube(c, t) : c), cubeAt(run, at))
   /** Said no to the camera, or has none: the cube is mended by tapping. */
   const seen = cameraPossible() && cameraAllowed()
   const over = rest && isSolved(cubeAt(run, at))
@@ -362,6 +373,7 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
           <StepCount at={Math.min(at + 1, run.plan.length)} of={run.plan.length} />
           {cameraPossible() && <ModeSwitch mode={mode} onPick={switchTo} />}
           <VoiceSwitch mute={mute} onPress={hush} />
+          {import.meta.env.DEV && watching && <MirrorSwitch on={mirrored} onPress={() => { asMirror = !mirrored; setMirrored(asMirror) }} />}
         </Box>
       }
       controls={
@@ -375,14 +387,14 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
         ) : (
           <>
             <CubeButton dataId="next" label="Næste" icon={<ArrowRight size={24} />} onPress={() => next()} disabled={busy} strong />
-            <CubeButton dataId="back" label="Tilbage" icon={<Undo2 size={24} />} onPress={back} disabled={busy || (at === 0 && !detour)} />
+            <CubeButton dataId="back" label="Tilbage" icon={<Undo2 size={24} />} onPress={back} disabled={busy || (at === 0 && !detour && !half)} />
             <HearAgain onPress={repeat} disabled={busy} />
             <CubeButton dataId="check" {...(seen ? SHOW_AGAIN : MEND)} onPress={leave(() => onCheck(real()))} disabled={busy} />
           </>
         )
       }
     >
-      {watching && <CubeMirror onLook={onLook} onProblem={() => { setMode('knap'); cubeSession.setMode('knap'); if (!busy) cue(run, at, true, [], 'knap') }} />}
+      {watching && <CubeMirror mirrored={mirrored} onLook={onLook} onProblem={() => { setMode('knap'); cubeSession.setMode('knap'); if (!busy) cue(run, at, true, [], 'knap') }} />}
       <Box sx={{ position: 'absolute', inset: 0, containerType: 'size', display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
         {/* In Kamera nobody sees this one: it keeps the state and the sound of a turn. */}
         <Box sx={{ position: 'relative', width: '100%', height: '100%', ...(watching ? { visibility: 'hidden' } : { pointerEvents: 'auto' }) }}>
@@ -405,15 +417,22 @@ const CubeOwnRun: React.FC<CubeOwnRunProps> = ({ run: first, at: from, audio, pa
   )
 }
 
-const VoiceSwitch: React.FC<{ mute: boolean; onPress: () => void }> = ({ mute, onPress }) => {
-  const theme = getCategoryTheme('math'), Icon = mute ? VolumeX : Volume2
+const VoiceSwitch: React.FC<{ mute: boolean; onPress: () => void }> = ({ mute, onPress }) => (
+  <RoundSwitch id="voice" label={mute ? 'Tænd stemmen' : 'Sluk stemmen'} on={mute} Icon={mute ? VolumeX : Volume2} onPress={onPress} />
+)
+/** DEV only: the owner tries both ways round. */
+const MirrorSwitch: React.FC<{ on: boolean; onPress: () => void }> = ({ on, onPress }) => (
+  <RoundSwitch id="mirror" label="Spejl" on={on} Icon={FlipHorizontal2} onPress={onPress} />
+)
+const RoundSwitch: React.FC<{ id: string; label: string; on: boolean; Icon: LucideIcon; onPress: () => void }> = ({ id, label, on, Icon, onPress }) => {
+  const theme = getCategoryTheme('math')
   return (
     <ButtonBase
-      data-cube-ui="voice"
-      aria-label={mute ? 'Tænd stemmen' : 'Sluk stemmen'}
-      aria-pressed={mute}
+      data-cube-ui={id}
+      aria-label={label}
+      aria-pressed={on}
       onClick={onPress}
-      sx={{ width: 50, height: 50, borderRadius: '50%', color: theme.onTileColor, background: `${theme.tileSurface}, #FFFFFF`, border: `3px solid ${mute ? theme.accentColor : 'transparent'}` }}
+      sx={{ width: 50, height: 50, borderRadius: '50%', color: theme.onTileColor, background: `${theme.tileSurface}, #FFFFFF`, border: `3px solid ${on ? theme.accentColor : 'transparent'}` }}
     >
       <Icon size={22} />
     </ButtonBase>
