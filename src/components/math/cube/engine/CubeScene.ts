@@ -263,6 +263,8 @@ export class CubeScene {
   }
 
   get moving(): boolean { return this.anims.size > 0 }
+  /** Something is on the screen. The first picture can take a while, and an arrow must not stand in an empty room. */
+  get drawn(): boolean { return this.frames > 0 }
 
   // ----- screen ↔ cube --------------------------------------------------------------------------------
 
@@ -391,6 +393,7 @@ export class CubeScene {
     this.renderer.render(this.scene, this.camera)
     this.frames++
     this.opts.canvas.dataset.cubeFrames = String(this.frames)
+    if (this.frames === 1) this.opts.onSettle()
   }
 
   dispose(): void {

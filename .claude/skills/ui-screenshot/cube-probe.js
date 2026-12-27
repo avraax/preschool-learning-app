@@ -7,8 +7,9 @@
   const cube = () => stage.dataset.cubeState
   const still = async () => { await wait(80); for (let i = 0; i < 200 && (stage.dataset.cubeBusy || !cube()); i++) await wait(40); await wait(120) }
   const r = stage.getBoundingClientRect()
-  const unit = Math.min(r.width, r.height) / 5.24
-  const at = (x, y) => ({ clientX: r.left + r.width / 2 + x * unit, clientY: r.top + r.height / 2 + y * unit })
+  // Where `CubeScene.resize` puts it: the middle of the SCREEN, and smaller and lower on a roomy stage.
+  const least = Math.min(r.width, r.height), roomy = least >= 480, unit = least / (roomy ? 7.5 : 5.24)
+  const at = (x, y) => ({ clientX: innerWidth / 2 + x * unit, clientY: r.top + r.height / 2 + (roomy ? least * 0.035 : 0) + y * unit })
   const ev = (type, p, target = stage) => target.dispatchEvent(new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 7, pointerType: 'touch', isPrimary: true, ...p }))
   const drag = async (a, b) => {
     ev('pointerdown', at(...a))

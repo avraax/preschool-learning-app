@@ -270,7 +270,7 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
   useEffect(() => {
     const scene = sceneRef.current
     if (showing.current && (showing.current !== hint || !preview)) endShowing()
-    if (!scene || !preview || !hint || busy || chosen || gesture.current || scene.moving) return
+    if (!scene?.drawn || !preview || !hint || busy || chosen || gesture.current || scene.moving) return
     const step = `${cube.current}${hint}${poseKey}`
     if (shownFor.current === step) return
     shownFor.current = step
@@ -285,7 +285,7 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
   // ----- the arrows ------------------------------------------------------------------------------------
   useEffect(() => {
     const scene = sceneRef.current
-    if (!scene || busy || scene.moving) { setArrows([]); return }
+    if (!scene?.drawn || busy || scene.moving) { setArrows([]); return }
     const list: Arrow[] = []
     const add = (turn: Turn, isHint: boolean) =>
       list.push({ turn, hint: isHint, ...scene.arrow(turnFace(turn), turnQuarters(turn), isHint ? 'hint' : 'choice') })
@@ -298,7 +298,7 @@ const CubeStage = React.forwardRef<CubeStageHandle, CubeStageProps>(function Cub
 
   useEffect(() => {
     const scene = sceneRef.current
-    if (!scene || !marked?.size || scene.moving) { setBlinks([]); return }
+    if (!scene?.drawn || !marked?.size || scene.moving) { setBlinks([]); return }
     setBlinks([...marked].filter((i) => facing(view, slotOf(hold, FACELETS[i].face)) > 0.2)
       .map((index) => ({ index, points: scene.sticker(index).map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' ') })))
     // eslint-disable-next-line react-hooks/exhaustive-deps

@@ -159,6 +159,9 @@ test('back goes one step inside "Min egen terning", and the next turn is shown b
   assert.match(own, /screen\.back \?\? \(cameraPossible\(\) \? \{ at: 'start' \} : undefined\)/)
   assert.equal(count(own, /back: way/g), 2, 'a run that was left to show the cube is still there')
   for (const f of ['CubeFill.tsx', 'CubeScan.tsx']) assert.match(read(f), /onBack=\{onBack\}/, f)
+  // Nothing lies on a cube that is not drawn yet: WebKit showed the arrow up to a second before it.
+  assert.equal(count(stage, /!scene\?\.drawn \|\| /g), 3)
+  assert.match(read('engine/CubeScene.ts'), /if \(this\.frames === 1\) this\.opts\.onSettle\(\)/)
   // A finger or a real turn ends it, and it is never a turn itself.
   assert.match(stage, /endShowing\(\)\s+const p = at\(e\)/)
   assert.match(stage, /const shownTo = showing\.current \?/)
