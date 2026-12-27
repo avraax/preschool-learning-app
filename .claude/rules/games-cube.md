@@ -44,8 +44,11 @@ shadow: the table never moves. Each step the side sets off and goes back first (
   times, a side is taken when all nine are lit. A side that does not fit is SHOWN AGAIN (`redo`, then `restart`);
   nobody mends a scan by hand (owner). `CubeFill` is only for no camera.
 - Kamera (`CubeOwnRun` + `CubeMirror`): `TurnSeer` compares the picture with the cube after EVERY single turn, held in
-  EVERY way. A shortcut that asks only "as it was held" takes L for R'. It answers `none` when two are alike: silence is
-  mended by Næste, a false "done" is not. Try a change against all 18 × 18 pairs and `realTry.ts`.
+  EVERY way. A shortcut that asks only "as it was held" takes L for R'; the last CERTAIN hold only breaks a tie. It answers
+  `none` when two are alike: silence is mended by Næste, a false "done" is not. Try a change against all 18 × 18 pairs, a
+  NEARLY SOLVED cube held straight, one that was away and came back upside down, and `realTry.ts`.
+- What is painted over the real cube is the CHILD'S side of it (`glassCube.ts`: depth turned round, nothing else). An arrow
+  on the side the camera sees is made the wrong way round in the hands; flipping the picture does not mend it (owner).
 
 ## Trying it without a cube
 `cube-camera-film.mjs` draws a film; `cdp.mjs --camera <film> --webgl` + `cube-camera-probe.js` play it

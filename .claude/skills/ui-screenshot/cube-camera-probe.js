@@ -19,7 +19,7 @@
     await go('/math/terning'); await go('/math/terning/egen?nogate=1')
     const steps = [], t0 = performance.now(), arrow = { on: 0, of: 0 }
     const said = [], play = HTMLMediaElement.prototype.play
-    HTMLMediaElement.prototype.play = function () { const n = (this.currentSrc || this.src || '').split('/').pop(); if (/mp3/.test(n)) said.push(`${((performance.now() - t0) / 1000).toFixed(1)} ${n}`); return play.call(this) }
+    HTMLMediaElement.prototype.play = function () { const n = (this.src || this.currentSrc || '').split('/').pop(); if (/mp3/.test(n)) said.push(`${((performance.now() - t0) / 1000).toFixed(1)} ${n}`); return play.call(this) }
     const count = setInterval(() => { if (!$('[data-cube-camera]')) return; arrow.of++; if ($('[data-cube-real-arrow]')) arrow.on++ }, 100)
     let last = ''
     const looks = [] // every resting look of the cube: a wrong turn comes back to one already seen

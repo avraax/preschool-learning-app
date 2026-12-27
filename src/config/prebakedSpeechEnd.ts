@@ -3824,6 +3824,7 @@ export const PREBAKED_SPEECH_END_MS: Record<string, number> = {
   "ff69daac8abee06f": 1682,
   "ff6b57e67450c886": 1725,
   "ff7752342dd941ce": 2476,
+  "ff77b28e8c030073": 3129,
   "ff963eec962228f9": 1824,
   "ff9efd0186e17edf": 1534,
   "ffb12f26c6c40da2": 870,

@@ -72,13 +72,13 @@ export interface Ribbon {
 
 /**
  * A flat curved arrow LYING on a side, in cube space: projected, it leans and narrows as the side does.
- * `top` is the tangent that reads as "up" on screen now. `part`: how much of the way it has grown.
+ * `top` is the tangent that reads as "up" on screen now.
  */
-export function ribbon(side: Face, quarters: 1 | 2 | 3, top: Vec, kind: ArrowKind, part = 1): Ribbon {
+export function ribbon(side: Face, quarters: 1 | 2 | 3, top: Vec, kind: ArrowKind): Ribbon {
   const n = NORMAL[side], s = rotateCw(top, n)
   const [from, to] = SWEEP[kind][quarters]
   const { height, radius, half, head, headDeg, notch } = RIBBON
-  const length = Math.abs(to - from) * part, way = Math.sign(to - from)
+  const length = Math.abs(to - from), way = Math.sign(to - from)
   const at = (x: number, y: number): Vec => [0, 1, 2].map((i) => n[i] * height + s[i] * x + top[i] * y) as unknown as Vec
   const point = (along: number, r: number): Vec => {
     const a = ((from + way * along) * Math.PI) / 180

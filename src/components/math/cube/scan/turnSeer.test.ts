@@ -43,17 +43,57 @@ test('the owner\'s real cube: none of the 18 turns is seen while nothing is turn
   }
 })
 
-test('one side alone, turned by itself, looks just like the whole cube tipped over: that is not a turn', () => {
+test('one side alone, turned by itself, looks just like the whole cube rolled round: rolled slowly, that is not a turn', () => {
   const s = new TurnSeer()
   s.want(CUBE, 'F')
-  for (let i = 0; i < 6; i++) look(s, CUBE, poseAt(0, 0, 0, [0, 0, 10]), i * 100)
-  for (let i = 6; i < 20; i++) assert.equal(look(s, turnCube(CUBE, 'F'), poseAt(0, 0, 0, [0, 0, 10]), i * 100), 'none')
+  for (let i = 0; i < 24; i++) assert.equal(look(s, CUBE, poseAt(0, 0, Math.min(90, i * 6), [0, 0, 10]), i * 100), 'none')
   assert.equal(s.telling, false)
   // On a whole cube the green side alone does not say whether the top was turned or the bottom.
   for (const made of ['U', 'D', "D'"] as Turn[]) {
     const t = new TurnSeer()
     t.want(SOLVED, 'U')
     for (let i = 0; i < 12; i++) assert.equal(look(t, turnCube(SOLVED, made), poseAt(0, 0, 0, [0, 0, 10]), i * 100), 'none', made)
+    // It knows that a second side would tell.
+    assert.equal(t.doubt, true, made)
+    look(t, SOLVED, poseAt(25, 35, 0, [0, 0, 10]), 1300)
+    assert.equal(t.doubt, false, made)
+  }
+})
+
+test('held straight, one side to the camera: a cube that was in sight a moment ago was not turned upside down since', () => {
+  const near = turnAll(SOLVED, ['R2', 'F2'] as Turn[]), straight = (i: number) => poseAt(4 * Math.sin(i), 90 + 4 * Math.cos(i), 0, [0, 0, 10])
+  for (const [made, says] of [['U', 'done'], ['D', { wrong: 'D' }], ["U'", { wrong: "U'" }]] as [Turn, SeenEvent][]) for (const cube of [near, SOLVED]) {
+    const s = new TurnSeer()
+    s.want(cube, 'U')
+    // First a corner of it, so there is no doubt how it is held, then straight.
+    for (let i = 0; i < 3; i++) assert.equal(look(s, cube, poseAt(25, 65 + i * 8, 0, [0, 0, 10]), i * 100), 'none')
+    let e: SeenEvent = 'none'
+    for (let i = 3; i < 20 && e === 'none'; i++) e = look(s, turnCube(cube, made), straight(i), i * 100)
+    assert.deepEqual(e, says, made)
+  }
+})
+
+test('gone from sight and back again rolled round: that looks just like the side turned, and nobody turned it', () => {
+  for (const [want, roll] of [['F', 90], ['F', -90], ["F'", 90], ["F'", -90], ['F2', 180]] as [Turn, number][]) {
+    const s = new TurnSeer()
+    s.want(CUBE, want)
+    for (let i = 0; i < 4; i++) look(s, CUBE, poseAt(20, -25 + i * 7, 0, [0, 0, 10]), i * 100)
+    for (let i = 4; i < 13; i++) s.follow([], W, H, i * 100)
+    for (let i = 13; i < 25; i++) assert.equal(look(s, CUBE, poseAt(3 * Math.sin(i), 3 * Math.cos(i), roll, [0, 0, 10]), i * 100), 'none', `${want}, rolled ${roll}`)
+  }
+})
+
+test('two rows of a side and the next side where the third is: the reading that leaves stickers over is not believed', () => {
+  // Found with these seeds, 2026-12-27: D made, and U was seen.
+  const cube = turnAll(SOLVED, ['R2', 'F2'] as Turn[])
+  for (const seed of [5, 7, 11]) {
+    const own = seededRng(seed), s = new TurnSeer(), heard: SeenEvent[] = []
+    s.want(cube, 'U')
+    for (let i = 0; i < 16; i++) {
+      const at = i < 3 ? poseAt(25, 65 + i * 8, 0, [0, 0, 10]) : poseAt(4 * Math.sin(i), 90 + 4 * Math.cos(i), 0, [0, 0, 10])
+      heard.push(s.follow(findBlobs(fakeCube(i < 3 ? cube : turnCube(cube, 'D'), at, lens, W, H, { random: own, mark: true })), W, H, i * 100))
+    }
+    assert.ok(!heard.includes('done'), `seed ${seed}`)
   }
 })
 

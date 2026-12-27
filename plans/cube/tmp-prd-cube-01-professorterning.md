@@ -243,9 +243,16 @@ and an easy mute.)*
 - `scan/turnSeer.ts` decides the turn: which cube looks like this picture, the one before, or the one after ANY single
   turn, each tried however it could be held (one side turned plus the whole cube tipped is so like the opposite side
   turned that asking only "as held before" called wrong turns right). Skipped steps are found along the whole route.
-- `mirrorArrow.ts` lays the arrow on the real cube: on the turning side, or as a straight one on the side beside it.
-- Known limit: a side turned while it is the ONLY one in sight looks like a tipped cube. It is not decided; the child is
-  asked for a side that shows it (`sideToShow`), and Næste always works.
+- `glassCube.ts` paints the CHILD'S side of the cube over the real one *(owner, 2026-12-27: arrows on the side the
+  camera sees had to be made the other way round in the hands)*. The picture stays large and mirrored; the painted cube
+  has the same place, size and tilt, with depth turned round, so left, up and near are the same in the hands and on the
+  screen. The turning row sets off and goes back, with one straight arrow on it. There is no small drawn cube beside it.
+- A side that faces the child or the camera turns like a wheel, which one of them cannot see: then the whole cube is
+  asked round a little first (`wantsRound`, a flat arrow under or over the cube, `ROUND_LINE`), and it is a row.
+- Straight at the camera, one side in sight, is the normal way to hold it. Then a turn can look like another turn with the
+  cube upside down: it is taken to be held as it was last CERTAIN to be, unless it was out of sight since (`HELD`).
+  What is still open is not decided: the child is asked for two sides at once, or one that shows it, and Næste works.
+- A step is said once when it is seen how the cube is held, reminded of twice, and then the voice is quiet.
 
 ## 5. What must NOT change
 - No emoji, no "Færdig!", no stars, no counts of mistakes, no grading words for a wrong turn.

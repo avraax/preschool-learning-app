@@ -5,11 +5,12 @@
  *
  * Only the stickers where two of them DIFFER are asked. Where none is in sight nothing is decided, and `sideToShow`
  * says which side would tell. A side that is turned while it is the ONLY one in sight looks just like the whole cube
- * tipped over: that is not decided either.
+ * tipped over: then it is taken to be held as it was a moment ago, or, not seen for a while, nothing is decided.
  */
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import { ALL_TURNS, invertTurn, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from '../cubeModel.ts'
-import { closeness, type Look } from './cubeLook.ts'
+import { NAMES, closeness, fitOf, named, type Look } from './cubeLook.ts'
+import { turnBetween, type Pose } from './cubePose.ts'
 import { CubeTracker, type Tracked } from './cubeTracker.ts'
 import { NOMINAL, type Light } from './facelets.ts'
 import { STANDARD, type Layout } from './assemble.ts'
@@ -38,6 +39,11 @@ const LEAD_PLACE = 0.25
 const LOST_MS = 3000
 /** This long a stranger, it is looked for along the whole way. */
 const ASTRAY_MS = 900
+/**
+ * So long after it was last certain, and turned no further than this, it is taken to be held as before; but not once it
+ * was gone from sight (`away`): it may come back upside down.
+ */
+const HELD = { ms: 5000, degrees: 35, away: 700 }
 
 export class TurnSeer {
   private readonly tracker: CubeTracker
@@ -50,6 +56,11 @@ export class TurnSeer {
   /** How well each step of the way has looked like it, added up while it is a stranger. */
   private place = { n: 0, sum: [] as number[] }
   private strangeFrom = 0
+  /** How it was held when there was no doubt. */
+  private sure: { pose: Pose; at: number } | null = null
+  private inSight = 0
+  /** The turn may well be made, and another one, or none, would look the same from here: a second side tells. */
+  doubt = false
   /** Where the cube is right now. */
   tracked: Tracked | null = null
 
@@ -73,29 +84,40 @@ export class TurnSeer {
 
   follow(spots: readonly Blob[], width: number, height: number, now: number): SeenEvent {
     const t = (this.tracked = this.tracker.follow(spots, width, height, now))
-    if (!t && this.tracker.unclear) { this.strangeFrom = 0; return 'none' }
+    if (now - this.inSight > HELD.away) this.sure = null
+    if (t || this.tracker.unclear) this.inSight = now
+    this.doubt = !t && this.tracker.unclear
+    if (this.doubt) { this.strangeFrom = 0; return 'none' }
     if (t) {
       this.strangeFrom = 0
-      if (this.unchanged(t)) { this.streak = { turn: null, n: 0 }; return 'none' }
-      return this.made(t.look)
+      // Suddenly held quite another way, and it was in sight all along: rather a turn that looks like it.
+      const jumped = !!this.sure && now - this.sure.at < HELD.ms && turnBetween(this.sure.pose, t.pose) > HELD.degrees
+      if (!jumped && this.unchanged(t, now)) { this.streak = { turn: null, n: 0 }; return 'none' }
+      return this.made(t.look, now)
     }
     // A side that is clearly a side of a cube, straight at the camera, and no side of this one.
     const side = this.tracker.looks.find((l) => l.matched >= 8 && l.miss < 0.09 && l.matched / l.visible > 0.8 && [...l.at.values()].filter((s) => s.clear && Math.max(...s.light) > 2.2 * Math.min(...s.light)).length >= 4)
     if (!side) return 'none'
     this.strangeFrom ||= now
-    const e = this.made(side)
+    const e = this.made(side, now)
     return e === 'none' ? this.strange(now) : e
   }
 
   /** Where it is held, nothing looks more like it than the cube from before. The usual case, and a quick look. */
-  private unchanged(t: Tracked): boolean {
+  private unchanged(t: Tracked, now: number): boolean {
     const clear = t.stickers.filter((s) => s.clear), { palette, labs } = this.tracker
     const all = this.ways.map((w) => closeness(clear, w.cube, palette, labs).reduce((a, b) => a + b, 0))
     const was = this.ways[0].cube
     // Only the ones that would LOOK different from here.
     const other = Math.max(...all.filter((_, i) => clear.some((s) => this.ways[i].cube[s.index] !== was[s.index])))
     if (all[0] < other - 1e-9) return false
-    if (all[0] - other > LEAD && all[0] / clear.length > RIGHT) this.tracker.learn(t, was)
+    if (all[0] - other > LEAD && all[0] / clear.length > RIGHT) {
+      this.tracker.learn(t, was)
+      // One side of a nearly solved cube fits upside down as well.
+      const best = fitOf(t.look, NAMES.reduce((a, b) => (turnBetween(named(t.look.pose, b), t.pose) < turnBetween(named(t.look.pose, a), t.pose) ? b : a)), was, palette, labs)
+      const { matched } = t.look
+      if (NAMES.every((n) => turnBetween(named(t.look.pose, n), t.pose) < 1 || best - fitOf(t.look, n, was, palette, labs) > LEAD / matched)) this.sure = { pose: t.pose, at: now }
+    }
     return true
   }
 
@@ -103,10 +125,21 @@ export class TurnSeer {
    * Which turn was it? Each one is tried however the cube could be held: L made, and the whole cube tipped, is so like
    * R' made that a cube held "as before" is taken for the wrong one of them.
    */
-  private made(look: Look): SeenEvent {
-    const fits = this.ways.map((w) => this.tracker.explains(look, w.cube)), top = Math.max(...fits), best = this.ways[fits.indexOf(top)]
-    const other = Math.max(...fits.filter((_, i) => this.ways[i] !== best))
-    if (top < RIGHT || top - other < LEAD / look.matched) return 'none'
+  private made(look: Look, now: number): SeenEvent {
+    const clearly = LEAD / look.matched
+    const pick = (fits: readonly number[], least: number) => {
+      const top = Math.max(...fits), at = fits.indexOf(top)
+      return top >= least && top - Math.max(...fits.filter((_, i) => i !== at)) >= clearly ? this.ways[at] : null
+    }
+    const fits = this.ways.map((w) => this.tracker.explains(look, w.cube)), top = Math.max(...fits)
+    let best = top < RIGHT ? null : pick(fits, RIGHT)
+    if (!best && top >= RIGHT && this.sure && now - this.sure.at < HELD.ms) {
+      // One side of a nearly solved cube: the top turned looks like the bottom turned, held upside down. Nobody did that meanwhile.
+      const { pose } = this.sure, { palette, labs } = this.tracker, as = NAMES.filter((n) => turnBetween(pose, named(look.pose, n)) < HELD.degrees)
+      best = pick(this.ways.map((w) => Math.max(0, ...as.map((n) => fitOf(look, n, w.cube, palette, labs)))), Math.max(RIGHT, top - clearly))
+    }
+    this.doubt = !best && top >= RIGHT && top - fits[this.ways.findIndex((w) => w.turn === this.turn)] < clearly
+    if (!best) return 'none'
     this.streak = { turn: best.turn, n: this.streak.turn === best.turn ? this.streak.n + 1 : 1 }
     if (best.turn === null) return 'none'
     if (best.turn === this.turn) return this.streak.n >= DONE ? 'done' : 'none'

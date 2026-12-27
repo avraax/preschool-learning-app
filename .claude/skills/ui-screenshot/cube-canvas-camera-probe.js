@@ -53,7 +53,7 @@
     if (await until(() => { hold(); return $('[data-cube-real-arrow]') }, 5000)) arrows++
     const before = $('[data-cube-count]')?.textContent, t = performance.now()
     now = m.turnCube(now, turn)
-    if (!(await until(() => { hold(); return btn('new') || $('[data-cube-count]')?.textContent !== before }, 9000))) break
+    if (!(await until(() => { hold(); return btn('new') || $('[data-cube-count]')?.textContent !== before }, 14000))) break
     seen++; slow.push(((performance.now() - t) / 1000).toFixed(1))
   }
   if (!window.__stay) await until(() => btn('new') || seen < turns.length, 9000)

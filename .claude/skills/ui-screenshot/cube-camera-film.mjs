@@ -2,6 +2,8 @@
 //   node --import ./scripts/js-to-ts-resolve.mjs .claude/skills/ui-screenshot/cube-camera-film.mjs scan out.y4m [warm]
 //   … near out.y4m    a cube one turn from done: the app has to ask for a side again
 //   … solve out.y4m   the way home turn by turn, held tilted and moved about, one wrong turn, once out of the picture
+//   … solve out.y4m straight   the same held straight at the camera, and turned a corner round only when asked
+//   … solve out.y4m still      nobody turns anything: the voice reminds twice and is quiet
 //   … round out.y4m   a cube in a room, turned round in the hands: every side comes past, tilted, none held still
 // Prints the cube (and what the page needs to start from). Drawn stickers, NOT a real camera.
 import { closeSync, openSync, writeSync } from 'node:fs'
@@ -14,6 +16,7 @@ import { STANDARD, sideWithUp } from '../../../src/components/math/cube/scan/ass
 import { turnSide } from '../../../src/components/math/cube/scan/facelets.ts'
 import { lensOf } from '../../../src/components/math/cube/scan/cubePose.ts'
 import { fakeCube, poseAt } from '../../../src/components/math/cube/scan/fakeCube.ts'
+import { wantsRound } from '../../../src/components/math/cube/glassCube.ts'
 import { DAYLIGHT, WARM_LAMP, fakePhoto } from '../../../src/components/math/cube/scan/fakePhoto.ts'
 
 const [, , what, out, lamp] = process.argv
@@ -65,6 +68,27 @@ if (what === 'solve') {
     const { data } = fakeCube(state, p, lens, W, H, { random: rng, mark: true, ...extra })
     put(data); put(data)
   } }
+  // As the owner held the real one: a side straight at the camera, and a slow quarter of a half when it is asked for.
+  let yaw = 0
+  const straight = (state, sec, to = yaw) => { const from = yaw; for (let i = 0; i < sec * FPS; i += 2) {
+    n++
+    yaw = from + (to - from) * Math.min(1, i / 12)
+    const p = poseAt(4 * Math.sin(n / 5), yaw + 4 * Math.cos(n / 7), 3 * Math.sin(n / 9), [0.6 * Math.sin(n / 8), 0.3 * Math.cos(n / 5), 10])
+    const { data } = fakeCube(state, p, lens, W, H, { random: rng, mark: true })
+    put(data); put(data)
+  } }
+  if (lamp === 'still') straight(cube, 20)
+  else if (lamp === 'straight') {
+    straight(cube, 3)
+    for (const turn of route.turns) {
+      const asked = wantsRound(poseAt(0, yaw, 0, [0, 0, 10]), turn, yaw % 90 !== 0)
+      straight(now, asked ? 5 : 3)
+      if (asked) straight(now, 3, yaw + 48)
+      else if (yaw % 90) straight(now, 2, Math.floor(yaw / 90) * 90)
+      now = turnCube(now, turn)
+    }
+    straight(now, 5)
+  } else {
   hold(cube, 3)
   route.turns.forEach((turn, i) => {
     if (i === 2) { const wrong = turnCube(now, invertTurn(turn) === turn ? 'U' : invertTurn(turn)); hold(wrong, 5); hold(now, 3) }
@@ -73,6 +97,7 @@ if (what === 'solve') {
     hold(now, 3)
   })
   hold(now, 6)
+  }
   page.route = route.turns.join(' ')
 } else if (what === 'round') {
   cube = turnAll(SOLVED, scrambleTurns(25, rng))

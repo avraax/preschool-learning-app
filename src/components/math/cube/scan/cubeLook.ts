@@ -45,8 +45,13 @@ export function looksIn(px: Pixels | null, lens: Lens, blobs: readonly Blob[], l
     }
     out.push({ ...s, visible: sights.length, shape: 0.25 * part + 0.015 * s.matched - 2 * s.miss, at })
   }
-  return out.sort((a, b) => b.shape - a.shape).slice(0, 6)
+  // Two of a side's three rows, with the next side where the third is, can have all the right colours: a way that leaves
+  // stickers over loses to the one in the same place that has them all.
+  return out.filter((o) => !out.some((p) => p.matched >= o.matched + 2 && p.miss < LEFT_OVER.miss && p.miss < o.miss + 0.02 && Math.hypot(p.pose.t[0] / p.pose.t[2] - o.pose.t[0] / o.pose.t[2], p.pose.t[1] / p.pose.t[2] - o.pose.t[1] / o.pose.t[2]) * o.pose.t[2] < LEFT_OVER.near))
+    .sort((a, b) => b.shape - a.shape).slice(0, 6)
 }
+/** `near`: in stickers, between the middles of the two cubes. */
+const LEFT_OVER = { miss: 0.05, near: 2.5 }
 
 function spotAt(px: Pixels, x: number, y: number): Light | null {
   const X = Math.round(x), Y = Math.round(y)

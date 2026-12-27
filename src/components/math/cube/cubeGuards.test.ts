@@ -106,6 +106,8 @@ test('what once broke it stays mended (review 2026-12-26; cube-race-probe.js pla
   assert.match(run, /if \(isSolved\(real\(\)\)\) onNew\(\); else onBack\(real\(\)\)/, 'a whole cube was offered a solve, and that crashed')
   assert.match(run, /onCheck\(real\(\)\)/, 'a wrong turn the camera saw was forgotten')
   assert.match(run, /now - lostAt\.current > LOST_AGAIN_MS/, 'the line restarted several times a second')
+  assert.match(run, /if \(moving\.current\) return\s+moving\.current = true/, 'a turn seen twice before the next drawing began twice, and the end was stuck')
+  assert.match(run, /if \(busy \|\| moving\.current\) return painted/)
   assert.match(fill, /const goTo = \(s: Face\) => \{\s+stop\(\)/, 'the hold of another side was still said')
   assert.match(own, /key=\{useProfiles\(\)\.activeProfileId\}/, "one child's cube was saved over another's")
   assert.match(read('CubeLearn.tsx'), /key=\{useProfiles\(\)\.activeProfileId\}/)

@@ -77,6 +77,8 @@ export const redoLine = (f: Face): string => `Jeg fik ikke set hele ${side(f)}. 
 export const RESTART_LINE = 'Det passer ikke sammen. Vi begynder forfra.'
 export const NO_CAMERA_LINE = 'Jeg kan ikke se noget. Vi trykker farverne ind i stedet.'
 export const WATCHING_LINE = 'Nu kigger jeg med. Hold terningen op foran kameraet.'
+/** This turn cannot be seen from in front or from behind: a corner of the cube has to come round first. */
+export const ROUND_LINE = 'Drej hele terningen lidt. Følg pilen.'
 export const LOST_LINE = 'Den kender jeg ikke igen. Prøv at trykke på Vis terningen igen.'
 /** A nearly solved cube fits several: where two sides meet tells which. */
 export const PAIR_LINE = 'Vis mig to sider på én gang.'
@@ -167,7 +169,7 @@ export function allCubeLines(): string[] {
   const lines = new Set<string>([
     CUBE_TITLE, CUBE_WELCOME, LEARN_WELCOME, FREE_WELCOME, FREE_MIX_LINE, FREE_SOLVE_LINE, ALL_SAME_LINE,
     OWN_WELCOME, FILL_LINE, FOUND_LINE, NINE_LINE, ODD_LINE, APART_LINE, ALREADY_LINE, CHECK_LINE, RESUME_LINE, OWN_SOLVED_LINE,
-    SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, NO_CAMERA_LINE, WATCHING_LINE, LOST_LINE, TAP_NEXT_LINE,
+    SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, NO_CAMERA_LINE, WATCHING_LINE, ROUND_LINE, LOST_LINE, TAP_NEXT_LINE,
     WRONG_WAY_LINE, TURN_BACK_LINE, WATCH_LINE, TOGETHER_LINE, ALONE_LINE,
     ...Object.values(CUBE_PARTS).map((p) => p.title),
     ...Object.values(TURN_WORDS),

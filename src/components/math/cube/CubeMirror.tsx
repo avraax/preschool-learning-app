@@ -11,8 +11,8 @@ import { findBlobs, type Blob } from './scan/stickerBlobs'
 //
 // `captureExcludeProps`: a feedback report carries a screenshot, and a child's face must never be in it.
 
-/** Between two looks. A look itself takes a few milliseconds here and more on the iPad, so this is a pause, not a beat. */
-const PAUSE_MS = 45
+/** Between two looks. What is painted on the cube has to keep up with it, and a slow device needs its breath: half as long as the look took. */
+const PAUSE_MS = { least: 8, most: 60, part: 0.5 }
 
 export interface CubeMirrorProps {
   /** The sticker-shaped spots of one picture; returns what to draw on it, as SVG in the picture's own measure. */
@@ -41,7 +41,7 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem }) => {
       camera = null
     }
     const look = () => {
-      const { shape: s } = live.current, px = camera?.grab(s)
+      const began = performance.now(), { shape: s } = live.current, px = camera?.grab(s)
       if (px) {
         const now = performance.now(), spots = findBlobs(px)
         if (import.meta.env.DEV) note(spots, now)
@@ -50,7 +50,7 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem }) => {
         if (layer.current && layer.current.innerHTML !== drawn) layer.current.innerHTML = drawn
         layer.current?.toggleAttribute('data-cube-seen', drawn !== '')
       }
-      timer = setTimeout(look, PAUSE_MS)
+      timer = setTimeout(look, Math.min(PAUSE_MS.most, Math.max(PAUSE_MS.least, (performance.now() - began) * PAUSE_MS.part)))
     }
     const open = () => {
       if (!video.current || document.hidden) return
