@@ -33,6 +33,9 @@ export interface CubeScanProps {
 /** No new side for this long: ask for one of those still missing, and again after the longer time. */
 const ASK_MS = 6000
 const QUIET_MS = 14000
+/** Said so often without an answer, nobody is there: it is quiet until a side is seen again after a while. */
+const REMINDERS = 3
+const AWAY_MS = 5000
 /** One blurred picture must not make the marks blink. */
 const HOLD_MS = 260
 
@@ -45,7 +48,7 @@ const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap, onBac
   const ended = useRef(false)
   /** What helps now, said when it has been quiet; null = ask for a side. */
   const help = useRef<string | null>(SCAN_LINE)
-  const quiet = useRef({ from: 0, wait: QUIET_MS })
+  const quiet = useRef({ from: 0, wait: QUIET_MS, times: 0 })
   const drawn = useRef({ grid: null as Grid | null, at: 0 })
 
   useEffect(() => {
@@ -58,7 +61,7 @@ const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap, onBac
   const end = (fn: () => void, ms: number) => { ended.current = true; stop(); later(fn, ms) }
   const onEvent = (e: ScanEvent, now: number) => {
     if (e.type === 'none') return
-    quiet.current = { from: now, wait: e.type === 'side' ? ASK_MS : QUIET_MS }
+    quiet.current = { from: now, wait: e.type === 'side' ? ASK_MS : QUIET_MS, times: 0 }
     if (e.type === 'tilt') { stop(); say(TILT_LINE); return }
     sfx.play(e.type === 'redo' || e.type === 'restart' ? 'tap' : 'correct')
     setSeen({ sides: session.sides, names: session.names })
@@ -76,8 +79,9 @@ const CubeScan: React.FC<CubeScanProps> = ({ audio, intro, onKnown, onTap, onBac
       onEvent(session.follow(spots, width, height, now), now)
       const q = quiet.current
       q.from ||= now
-      if (!ended.current && now - q.from > q.wait) {
-        quiet.current = { from: now, wait: QUIET_MS }
+      if (session.grid && now - drawn.current.at > AWAY_MS) q.times = 0
+      if (!ended.current && now - q.from > q.wait && q.times < REMINDERS) {
+        quiet.current = { from: now, wait: QUIET_MS, times: q.times + 1 }
         const side = session.wanted
         if (help.current || !side) tell(help.current ?? SCAN_LINE)
         else { setAsked(side); tell(wantLine(side)) }

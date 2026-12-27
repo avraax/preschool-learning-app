@@ -171,3 +171,9 @@ test('back goes one step inside "Min egen terning", and the next turn is shown b
 test('nothing the cube shows or says is called Rubik', () => {
   for (const s of [...sources(HERE), ...sources(path.join(SRC, 'config', 'cube'))]) assert.doesNotMatch(s.code, /rubik/i, s.rel)
 })
+
+test('the scan asks a few times and is then quiet: it once talked to an empty room for 17 minutes', () => {
+  const scan = readFileSync(new URL('./CubeScan.tsx', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
+  assert.match(scan, /now - q\.from > q\.wait && q\.times < REMINDERS\)/)
+  assert.match(scan, /times: q\.times \+ 1 \}/)
+})
