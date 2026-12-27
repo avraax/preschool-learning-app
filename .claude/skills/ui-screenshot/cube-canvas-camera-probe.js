@@ -8,7 +8,7 @@
   const upright = innerHeight > innerWidth, W = upright ? 240 : 320, H = upright ? 320 : 240, lens = l.lensOf(W, H)
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H
   const g = cv.getContext('2d')
-  const draw = (cube, pose) => { const px = k.fakeCube(cube, pose, lens, W, H, { random: Math.random, mark: true }); g.putImageData(new ImageData(px.data, W, H), 0, 0) }
+  const draw = (cube, pose) => { const px = k.fakeCube(cube, pose, lens, W, H, { random: Math.random, mark: true }); for (let i = 3; i < px.data.length; i += 4) px.data[i] = 255; g.putImageData(new ImageData(px.data, W, H), 0, 0) }
   const out = { stub: !cv.captureStream }
   if (!cv.captureStream) {
     // WebKit on Windows has no streams at all: stand in at the video element instead (opening is then not tested).
@@ -33,12 +33,15 @@
   await wait(300); btn('show').click()
   await until(() => $('[data-cube-camera] video')?.videoWidth, 8000)
   let i = 0
+  const came = [], begun = performance.now()
   for (const [ax, ay] of [[0, 0], [90, 0], [0, 90], [0, 180], [0, -90], [-90, 0]]) {
     if (window.__sides === i) return JSON.stringify({ taken: $('[data-cube-taken]')?.dataset.cubeTaken })
     i++
     await until(() => { draw(cube, k.poseAt(ax + Math.random() * 10 - 5, ay + Math.random() * 10 - 5, 8, [0.3, 0, 10])); return btn('solve') || +($('[data-cube-taken]')?.dataset.cubeTaken ?? 9) >= i }, 9000)
+    came.push(`${((performance.now() - begun) / 1000).toFixed(1)}:${$('[data-cube-taken]')?.dataset.cubeTaken ?? '-'}`)
   }
-  await until(() => btn('solve') && !btn('solve').disabled, 15000)
+  out.sides = came.join(' ')
+  if (!(await until(() => btn('solve') && !btn('solve').disabled, 15000))) return JSON.stringify({ ...out, stuck: 'scan', wanted: $('[data-cube-wanted]')?.dataset.cubeWanted, grid: !!$('[data-cube-grid]'), video: $('[data-cube-camera] video')?.videoWidth })
   out.right = $('[data-cube-stage]')?.dataset.cubeState === cube
   btn('solve').click(); await until(() => btn('next'), 5000); await wait(400)
   $('[data-cube-ui=mode-kamera]').click(); await until(() => $('[data-cube-camera] video')?.videoWidth, 8000)
@@ -54,6 +57,7 @@
     seen++; slow.push(((performance.now() - t) / 1000).toFixed(1))
   }
   if (!window.__stay) await until(() => btn('new') || seen < turns.length, 9000)
-  Object.assign(out, { turns: turns.length, seen, arrows, seconds: slow.join(' '), live: streams.flatMap((x) => x.getTracks()).filter((t) => t.readyState === 'live').length })
+  await wait(600)
+  Object.assign(out, { turns: turns.length, seen, over: !!btn('new'), arrows, seconds: slow.join(' '), live: streams.flatMap((x) => x.getTracks()).filter((t) => t.readyState === 'live').length })
   return JSON.stringify(out)
 })()

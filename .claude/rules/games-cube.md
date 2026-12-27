@@ -49,6 +49,7 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 
 ## Trying it without a cube
 `cube-camera-film.mjs` draws a film; `cdp.mjs --camera <film> --webgl` + `cube-camera-probe.js` play it
-(rung 1: drawn stickers prove the logic, not a real lens). `cube-canvas-camera-probe.js` does it in WebKit too;
+(rung 1: drawn stickers prove the logic, not a real lens). `cube-canvas-camera-probe.js` does it in WebKit too; there a WebGL canvas goes blank once
+RESIZED (a bare red square does too: the Windows build, not Safari);
 `cube-live-monitor.mjs` logs a person with a real cube (numbers, never pictures). Other probes: `cube-probe.js`,
 `cube-lesson-probe.js`, `cube-own-probe.js`.
