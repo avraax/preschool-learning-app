@@ -14,9 +14,8 @@ export interface Shape { width: number; height: number }
 export const WIDE: Shape = { width: 320, height: 240 }
 export const TALL: Shape = { width: 240, height: 320 }
 const MUTED_MS = 4000
-
-export const cameraPossible = (): boolean =>
-  typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function'
+/** So long after it is opened there has to be a picture. */
+const FIRST_MS = 9000
 
 export interface CubeCamera {
   /** Everything the preview shows, cut to its shape; NOT mirrored. Null until the first picture is there. */
@@ -57,8 +56,11 @@ export async function openCubeCamera(video: HTMLVideoElement, onEnded: () => voi
     t.onunmute = () => clearTimeout(silent)
   })
   video.srcObject = stream
+  // Opened, and nothing comes: some cameras do that, and the child would look at a black square for ever.
+  silent = setTimeout(taken, FIRST_MS)
   try {
     await video.play()
+    clearTimeout(silent)
   } catch (err) {
     // Closed again before the first picture, or the browser refuses to play it.
     if (open) { stop(); throw err }

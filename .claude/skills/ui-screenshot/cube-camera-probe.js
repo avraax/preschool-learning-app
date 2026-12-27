@@ -1,62 +1,26 @@
-// Min egen terning through the camera (rung 1). With `cdp.mjs --camera <film>` on /math/terning/egen?nogate=1:
-//   window.__film = 'scan' | 'near' | 'none' | 'solve' (then window.__save = the film's `page`), window.__cube = its cube.
-// Reports what was asked for, whether the cube came out right, and whether the camera was off afterwards.
+// Min egen terning with Chrome's own camera (rung 1): the way in and out, which a drawn canvas cannot test.
+// With `cdp.mjs --camera <film|none>` on /math/terning?nogate=1; window.__cube = the film's cube.
+//   window.__film = 'scan' (asked, explained, read) | 'leave' (goes back in the middle) | 'none' (no camera: one calm screen)
 (async () => {
-  const wait = (ms) => new Promise((r) => setTimeout(r, ms))
-  const $ = (s) => document.querySelector(s)
-  const btn = (n) => $(`[data-cube-control=${n}] button`)
+  const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), btn = (n) => $(`[data-cube-control=${n}] button`)
   const until = async (f, ms) => { for (let i = 0; i < ms / 50; i++) { const v = f(); if (v) return v; await wait(50) } return null }
-  const film = window.__film, out = { film }
-  const streams = [], asked = []
+  const film = window.__film, out = { film }, streams = [], asked = []
   const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices)
   navigator.mediaDevices.getUserMedia = async (c) => { asked.push(JSON.stringify(c)); const s = await gum(c); streams.push(s); return s }
   const live = () => streams.flatMap((s) => s.getTracks()).filter((t) => t.readyState === 'live').length
-  if (film === 'solve') {
-    const session = (await import(performance.getEntriesByType('resource').map((e) => e.name).find((n) => /cubeSession/.test(n)))).cubeSession
-    localStorage.setItem('bl-cube-camera', '1')
-    session.saveOwn(window.__save); session.setMode('kamera')
-    const go = async (p) => { history.pushState({}, '', p); dispatchEvent(new PopStateEvent('popstate')); await wait(600) }
-    await go('/math/terning'); await go('/math/terning/egen?nogate=1')
-    const steps = [], t0 = performance.now(), arrow = { on: 0, of: 0 }
-    const said = [], play = HTMLMediaElement.prototype.play
-    HTMLMediaElement.prototype.play = function () { const n = (this.src || this.currentSrc || '').split('/').pop(); if (/mp3/.test(n)) said.push(`${((performance.now() - t0) / 1000).toFixed(1)} ${n}`); return play.call(this) }
-    const count = setInterval(() => { if (!$('[data-cube-camera]')) return; arrow.of++; if ($('[data-cube-real-arrow]')) arrow.on++ }, 100)
-    let last = ''
-    const looks = [] // every resting look of the cube: a wrong turn comes back to one already seen
-    await until(() => {
-      const c = $('[data-cube-count]')?.textContent, h = $('[data-cube-stage]')?.dataset.cubeHint
-      const state = $('[data-cube-stage]')?.dataset.cubeState
-      if (h && state !== looks[looks.length - 1]) looks.push(state)
-      const now = `${c}|${h}`
-      if (h && now !== last) { last = now; steps.push(`${((performance.now() - t0) / 1000).toFixed(0)}s ${now}`) }
-      return btn('new') || performance.now() - t0 > (window.__max || 85000)
-    }, 100000)
-    clearInterval(count)
-    out.arrow = arrow; out.said = said
-    out.steps = steps
-    out.looks = looks.length
-    out.detours = looks.length - new Set(looks).size
-    out.whole = /^U{9}R{9}F{9}D{9}L{9}B{9}$/.test($('[data-cube-stage]')?.dataset.cubeState)
-    await wait(300)
-  } else {
-    await until(() => btn('show'), 4000); await wait(400)
-    btn('show').click()
-    const yes = await until(() => $('[data-cube-consent=yes]'), 3000)
-    out.explained = $('[role=dialog]')?.textContent
-    out.beforeYes = asked.length
-    yes?.click()
-    if (film === 'none') { await until(() => $('[data-cube-palette]'), 6000); out.palette = !!$('[data-cube-palette]') } else {
-      const count = await until(() => $('[data-cube-taken]')?.dataset.cubeTaken === '3', 20000)
-      out.three = !!count
-      out.excluded = !!$('[data-cube-camera][data-capture-exclude] video')
-      if (window.__stopAt === 'scan') return JSON.stringify(out)
-      if (window.__stopAt === 'leave') { $('[aria-label="Tilbage"], header button, button').click(); await wait(1500); out.url = location.pathname; out.liveAfter = live(); return JSON.stringify(out) }
-      await until(() => btn('solve') || $('[data-cube-palette]'), 60000)
-      out.landed = btn('solve') ? 'found' : $('[data-cube-palette]') ? 'fill' : 'nowhere'
-      out.right = $('[data-cube-stage]')?.dataset.cubeState === window.__cube
-    }
+  localStorage.removeItem('bl-cube-camera')
+  history.pushState({}, '', '/math/terning/egen?nogate=1'); dispatchEvent(new PopStateEvent('popstate'))
+  const yes = await until(() => $('[data-cube-consent=yes]'), 9000)
+  out.explained = $('[role=dialog]')?.textContent.slice(0, 160)
+  out.beforeYes = asked.length
+  yes?.click()
+  if (film === 'none') { out.tried = !!(await until(() => $('[data-cube-live]'), 4000)); const t = performance.now(); out.calm = !!(await until(() => btn('camera') && !$('[data-cube-camera]'), 20000)); out.after = Math.round(performance.now() - t); await wait(700); return JSON.stringify(out) }
+  out.taken = await until(() => +$('[data-cube-taken]')?.dataset.cubeTaken >= 2, 25000)
+  out.excluded = !!$('[data-cube-camera][data-capture-exclude] video')
+  if (film === 'leave') { $('[data-game-header] button').click(); await wait(1500); out.url = location.pathname } else {
+    await until(() => $('[data-cube-live]')?.dataset.cubeLive === 'turn', 50000)
+    out.phase = $('[data-cube-live]')?.dataset.cubeLive; out.right = $('[data-cube-live]')?.dataset.cubeState === window.__cube
   }
-  out.asked = asked
-  out.liveAfter = live()
+  out.asked = asked; out.liveAfter = live()
   return JSON.stringify(out)
 })()

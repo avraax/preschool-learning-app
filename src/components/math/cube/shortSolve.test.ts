@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync, readFileSync } from 'node:fs'
-import { ALL_HOLDS, SOLVED, isSolved, scrambleTurns, turnAll, type Turn } from './cubeModel.ts'
+import { SOLVED, isSolved, scrambleTurns, turnAll, type Turn } from './cubeModel.ts'
 import { MAX_TURNS, awkwardTurns, chooseRoute, shortRoutes, shortSolve } from './shortSolve.ts'
 import { seededRng } from './seededRng.ts'
 
@@ -15,27 +15,28 @@ test('≤ 22 turns, and every route really solves the cube', () => {
       assert.ok(isSolved(turnAll(cube, r)))
     }
     const best = shortSolve(cube)
-    assert.ok(best.turns.length <= MAX_TURNS && isSolved(turnAll(cube, best.turns)))
+    assert.ok(best.length <= MAX_TURNS && isSolved(turnAll(cube, best)))
   }
 })
 
-test('the hold saves the hands: fewer front/back turns than just holding white up, green front', () => {
+test('the whole cube has to come round less often than with the first route that is found', () => {
   let plain = 0, chosen = 0
   for (const cube of cubes) {
     const routes = shortRoutes(cube)
-    plain += awkwardTurns(routes[0], { up: 'U', front: 'F' })
+    plain += awkwardTurns(routes[0])
     const best = chooseRoute(routes)
-    chosen += awkwardTurns(best.turns, best.hold)
-    for (const hold of ALL_HOLDS) assert.ok(best.turns.length + 2 * awkwardTurns(best.turns, best.hold) <= best.turns.length + 2 * awkwardTurns(best.turns, hold))
+    chosen += awkwardTurns(best)
+    for (const r of routes) assert.ok(best.length + 2 * awkwardTurns(best) <= r.length + 2 * awkwardTurns(r))
   }
-  assert.ok(chosen < plain * 0.75, `${chosen} against ${plain}`)
+  assert.ok(chosen < plain * 0.8, `${chosen} against ${plain}`)
 })
 
 test('a cube one or two turns away gets a one or two turn route, and a solved one none', () => {
   for (const turns of [['R'], ["U'"], ['F2'], ['R', 'U'], ['L2', "B'"]] as Turn[][]) {
-    assert.equal(shortSolve(turnAll(SOLVED, turns)).turns.length, turns.length, turns.join(' '))
+    assert.equal(shortSolve(turnAll(SOLVED, turns)).length, turns.length, turns.join(' '))
   }
-  assert.deepEqual(shortSolve(SOLVED).turns, [])
+  assert.deepEqual(shortSolve(SOLVED), [])
+  assert.equal(awkwardTurns(['F', 'U2', 'B', 'R', 'L', 'D']), 2)
   assert.throws(() => shortSolve(SOLVED.replace('U', 'R')))
 })
 

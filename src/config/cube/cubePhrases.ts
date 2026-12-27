@@ -13,7 +13,7 @@
  *
  * Never grades, never counts mistakes; a wrong turn is "Hovsa". The word "Rubik" is never used (D2).
  */
-import { CUBE_COLORS, FACES, type Face } from './cubeColors.ts'
+import { CUBE_COLORS, FACES, OPPOSITE, type Face } from './cubeColors.ts'
 
 export const CUBE_TITLE = 'Professorterning'
 
@@ -33,7 +33,6 @@ export const LEARN_WELCOME = 'Lær terningen. Vælg et billede.'
 export const FREE_WELCOME = 'Fri terning. Drej, lige som du vil.'
 export const FREE_MIX_LINE = 'Nu blander vi terningen.'
 export const FREE_SOLVE_LINE = 'Se, nu løser terningen sig selv.'
-export const OWN_WELCOME = 'Min egen terning. Vis mig, hvordan den ser ud.'
 export const ALL_SAME_LINE = 'Nu er alle sider ens.'
 
 // ── Turning one side ────────────────────────────────────────────────────────────────────────────────
@@ -57,19 +56,13 @@ export const TURN_WORDS = { op: 'Op', hen: 'hen', ned: 'ned', hjem: 'hjem', henh
 
 // ── The child's own cube ────────────────────────────────────────────────────────────────────────────
 
-export const FILL_LINE = 'Vælg en farve, og tryk på felterne.'
-export const FOUND_LINE = 'Nu kender jeg din terning. Vil du løse den eller lære den?'
-export const NINE_LINE = 'Der skal være ni felter af hver farve.'
-export const ODD_LINE = 'Kig på de felter, der blinker. Passer farverne?'
-/** Every piece is real and it still cannot be solved. */
-export const APART_LINE = 'Den her terning kan ikke løses. Måske har den været skilt ad. Kig på felterne en gang til.'
 export const ALREADY_LINE = 'Alle sider er ens. Nu kan du blande din terning og vise mig den igen.'
-export const CHECK_LINE = 'Vis mig, hvordan terningen ser ud nu.'
-export const RESUME_LINE = 'Vi fortsætter, hvor vi slap.'
 export const OWN_SOLVED_LINE = 'Alle sider er ens. Du har løst din egen terning.'
+/** Before an adult has said yes, and when the camera cannot be used. */
+export const NO_CAMERA_LINE = 'Jeg skal bruge kameraet for at se din terning. Spørg en voksen.'
 
-// The camera (cube PRD §4.3–4.5). It stands on the table and sees the side facing away from the child.
-// Any side is welcome in any order; one is only asked for, by the colour in the middle, when no new one comes.
+// The camera (cube PRD §4.3–4.5) sees the side facing away from the child. Any side is welcome in any order; one is only
+// asked for, by the colour in the middle, when no new one comes.
 export const SCAN_LINE = 'Hold terningen op foran kameraet. Drej hele terningen langsomt rundt.'
 export const wantLine = (f: Face): string => `Vis mig ${side(f)}.`
 /** The lamp shines in a sticker, or a finger is in the way. */
@@ -77,14 +70,14 @@ export const TILT_LINE = 'Hold terningen lidt skråt, så lampen ikke skinner i 
 /** This side does not fit the five others. */
 export const redoLine = (f: Face): string => `Jeg fik ikke set hele ${side(f)}. Vis mig den igen.`
 export const RESTART_LINE = 'Det passer ikke sammen. Vi begynder forfra.'
-export const NO_CAMERA_LINE = 'Jeg kan ikke se noget. Vi trykker farverne ind i stedet.'
-export const WATCHING_LINE = 'Nu kigger jeg med. Hold terningen op foran kameraet.'
-/** This turn cannot be seen from in front or from behind: a corner of the cube has to come round first. */
-export const ROUND_LINE = 'Drej hele terningen lidt. Følg pilen.'
-export const LOST_LINE = 'Den kender jeg ikke igen. Prøv at trykke på Vis terningen igen.'
 /** A nearly solved cube fits several: where two sides meet tells which. */
 export const PAIR_LINE = 'Vis mig to sider på én gang.'
-export const TAP_NEXT_LINE = 'Den kan jeg ikke se herfra. Tryk på Næste, når du har drejet.'
+export const KNOWN_LINE = 'Nu kender jeg din terning. Følg pilen.'
+/** The turn that is next cannot be seen from here: the whole cube comes round first. */
+export const bringLine = (f: Face): string => `Drej hele terningen, så jeg kan se ${side(f)}.`
+export const SEE_ME_LINE = 'Hold terningen op foran kameraet, så jeg kan se den.'
+/** It is not the cube it was: turned out of sight, or another one. */
+export const AGAIN_LINE = 'Jeg kigger på terningen igen. Drej hele terningen langsomt rundt.'
 
 // ── The three steps of a lesson ─────────────────────────────────────────────────────────────────────
 
@@ -170,16 +163,14 @@ export const TRICK_LINES = {
 export function allCubeLines(): string[] {
   const lines = new Set<string>([
     CUBE_TITLE, CUBE_WELCOME, LEARN_WELCOME, FREE_WELCOME, FREE_MIX_LINE, FREE_SOLVE_LINE, ALL_SAME_LINE,
-    OWN_WELCOME, FILL_LINE, FOUND_LINE, NINE_LINE, ODD_LINE, APART_LINE, ALREADY_LINE, CHECK_LINE, RESUME_LINE, OWN_SOLVED_LINE,
-    SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, NO_CAMERA_LINE, WATCHING_LINE, ROUND_LINE, LOST_LINE, TAP_NEXT_LINE,
+    ALREADY_LINE, OWN_SOLVED_LINE, NO_CAMERA_LINE, SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, KNOWN_LINE, SEE_ME_LINE, AGAIN_LINE,
     WRONG_WAY_LINE, TURN_BACK_LINE, MORE_LINE, WATCH_LINE, TOGETHER_LINE, ALONE_LINE,
     ...Object.values(CUBE_PARTS).map((p) => p.title),
     ...Object.values(TURN_WORDS),
     ...Object.values(TRICK_LINES),
   ])
-  for (const f of FACES) for (const line of [turnLine, followLine, twiceLine, upLine, downLine, findLine, wantLine, redoLine]) lines.add(line(f))
-  // All thirty: some cubes are sold with the colours in other places.
-  for (const up of FACES) for (const front of FACES) if (front !== up) lines.add(holdLine(up, front))
+  for (const f of FACES) for (const line of [turnLine, followLine, twiceLine, upLine, downLine, findLine, wantLine, redoLine, bringLine]) lines.add(line(f))
+  for (const up of FACES) for (const front of FACES) if (front !== up && front !== OPPOSITE[up]) lines.add(holdLine(up, front))
   for (const w of Object.values(LESSON_WORDS) as LessonWords[]) {
     for (const text of [w.title, w.goal, w.done, w.warn]) if (text) lines.add(text)
   }

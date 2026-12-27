@@ -28,10 +28,12 @@ export interface CubeScreenProps {
   controls?: React.ReactNode
   /** No cube and no controls: the children have the whole body (the path). */
   whole?: boolean
+  /** The camera's picture: as large as it gets. Lying down, the controls stand beside what is above, not beside the picture. */
+  picture?: boolean
   children: React.ReactNode
 }
 
-export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guideReaction, onBack, above, controls, whole, children }) => {
+export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guideReaction, onBack, above, controls, whole, picture, children }) => {
   const { goBack } = useTransitionNav()
   return (
     <GameShell
@@ -64,6 +66,7 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guid
             gridTemplateAreas: '"above above" "stage controls"',
             gridTemplateColumns: 'minmax(0, 1fr) clamp(148px, 19vw, 230px)',
             gridTemplateRows: 'auto minmax(0, 1fr)',
+            ...(picture && { '--cube-side': '0px', gridTemplateAreas: '". above controls" "stage stage stage"', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)' }),
           },
         }}
       >
@@ -80,15 +83,17 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guid
             justifyContent: 'center',
             gap: 'clamp(8px, 1.8vmin, 16px)',
             minHeight: 60,
-            '@media (orientation: landscape)': { flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'stretch', minHeight: 0 },
-            // The companion stands under the buttons, in room of its own.
-            '@media (orientation: landscape) and (min-height: 481px)': { pb: `${MASCOT_CORNER_SIZE.md}px` },
             [PHONE_LANDSCAPE]: { gap: '6px' },
+            ...(picture ? { '@media (orientation: landscape)': { flexWrap: 'nowrap', justifyContent: 'flex-start', minHeight: 0 } } : {
+              '@media (orientation: landscape)': { flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'stretch', minHeight: 0 },
+              // The companion stands under the buttons, in room of its own.
+              '@media (orientation: landscape) and (min-height: 481px)': { pb: `${MASCOT_CORNER_SIZE.md}px` },
+            }),
           }}
         >
           {controls}
         </Box>
-        <Companion />
+        <Companion inStage={picture} />
       </Box>}
     </GameShell>
   )
@@ -99,11 +104,11 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guid
  * buttons (room reserved above); in portrait in the stage's lower corner, which the cube, a hexagon on
  * screen, never reaches. Phones: the cube first.
  */
-const Companion: React.FC = () => {
+const Companion: React.FC<{ inStage?: boolean }> = ({ inStage }) => {
   const landscape = useMediaQuery('(orientation: landscape)')
   if (useMediaQuery(PHONE_ANY.replace('@media ', ''))) return null
   return (
-    <Box data-cube-companion sx={{ gridArea: landscape ? 'controls' : 'stage', alignSelf: 'end', justifySelf: landscape ? 'end' : 'start', position: 'relative', width: MASCOT_CORNER_SIZE, height: MASCOT_CORNER_SIZE, pointerEvents: 'none' }}>
+    <Box data-cube-companion sx={{ gridArea: landscape && !inStage ? 'controls' : 'stage', alignSelf: 'end', justifySelf: landscape ? 'end' : 'start', position: 'relative', width: MASCOT_CORNER_SIZE, height: MASCOT_CORNER_SIZE, pointerEvents: 'none' }}>
       <Mascot bubbleToward={landscape ? 'left' : 'right'} sx={{ position: 'absolute', left: 0, bottom: 0 }} />
     </Box>
   )

@@ -9,35 +9,15 @@
 export const CUBE_KEY_PREFIX = 'bornelaering-cube:'
 export const cubeKeyFor = (profileId: string): string => `${CUBE_KEY_PREFIX}${profileId}`
 
-/** The child's own cube, half way (`ownCube.ts` makes and checks it; here it is only kept). */
-export interface OwnSave {
-  kind: 'solve' | 'learn'
-  start: string
-  at: number
-  pays: boolean
-  layout: string
-  hold?: string
-  turns?: string
-}
-export type OwnMode = 'knap' | 'kamera'
-
 export interface CubeRecord {
   /** Lesson ids whose Selv has been done. */
   lessons: string[]
-  own?: OwnSave
-  /** How the child goes on with their own cube; Knap until they choose otherwise (D9). */
-  mode?: OwnMode
+  /** A cube that was really mixed is on its way home: solving it pays, however near the end it is taken up again. */
+  mixed?: boolean
   /** The voice is off while they solve their own cube. */
   quiet?: boolean
 }
 const EMPTY: CubeRecord = { lessons: [] }
-
-const ownOf = (o: unknown): OwnSave | undefined => {
-  const s = o as OwnSave | null | undefined
-  const good = !!s && (s.kind === 'solve' || s.kind === 'learn') && typeof s.start === 'string' && typeof s.layout === 'string' &&
-    Number.isInteger(s.at) && (s.turns === undefined || typeof s.turns === 'string') && (s.hold === undefined || typeof s.hold === 'string')
-  return good ? { ...s, pays: s.pays === true } : undefined
-}
 
 const storage = (): Storage | null => {
   try {
@@ -50,11 +30,9 @@ const storage = (): Storage | null => {
 function read(profileId: string): CubeRecord {
   try {
     const raw = JSON.parse(storage()?.getItem(cubeKeyFor(profileId)) ?? 'null') as Partial<CubeRecord> | null
-    const own = ownOf(raw?.own)
     return {
       lessons: Array.isArray(raw?.lessons) ? raw.lessons.filter((x): x is string => typeof x === 'string') : [],
-      ...(own ? { own } : {}),
-      ...(raw?.mode === 'kamera' ? { mode: 'kamera' as const } : {}),
+      ...(raw?.mixed === true ? { mixed: true } : {}),
       ...(raw?.quiet === true ? { quiet: true } : {}),
     }
   } catch {
@@ -110,23 +88,12 @@ export class CubeSession {
     if (!this.record.lessons.includes(id)) this.save({ ...this.record, lessons: [...this.record.lessons, id] })
   }
 
-  own(): OwnSave | null {
-    return this.record.own ?? null
+  mixed(): boolean {
+    return this.record.mixed ?? false
   }
 
-  /** `null` = nothing is under way. */
-  saveOwn(own: OwnSave | null): void {
-    const record = { ...this.record }
-    delete record.own
-    this.save(own ? { ...record, own } : record)
-  }
-
-  mode(): OwnMode {
-    return this.record.mode ?? 'knap'
-  }
-
-  setMode(mode: OwnMode): void {
-    this.save({ ...this.record, mode })
+  setMixed(mixed: boolean): void {
+    if (mixed !== this.mixed()) this.save({ ...this.record, mixed })
   }
 
   quiet(): boolean {

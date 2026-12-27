@@ -30,8 +30,8 @@ const IN_PAGE = `(() => {
   // The camera screen's own diary: where the sticker-shaped spots were and their mean colours, never a picture.
   setInterval(() => { for (const r of (window.__cubeTrack || []).splice(0)) put('track', r) }, 300)
   setInterval(() => {
-    const q = (s) => document.querySelector(s), st = q('[data-cube-stage]')
-    const now = { path: location.pathname, taken: q('[data-cube-taken]')?.dataset.cubeTaken, wanted: q('[data-cube-taken]')?.dataset.cubeWanted, have: [...document.querySelectorAll('[data-cube-shown]')].map((e) => e.dataset.cubeShown).join('') || undefined, lit: document.querySelectorAll('[data-cube-lit]').length || undefined, step: q('[data-cube-count]')?.textContent, hint: st?.dataset.cubeHint, cube: st?.dataset.cubeState, fill: !!q('[data-cube-palette]') || undefined, seen: q('[data-cube-camera] [data-cube-seen]') ? 1 : undefined, mode: q('[data-cube-ui=mode-kamera]')?.getAttribute('aria-pressed') === 'true' ? 'kamera' : undefined, view: q('[data-cube-camera]')?.dataset.cubeCamera, arrow: q('[data-cube-real-arrow]') ? 1 : undefined, mute: q('[data-cube-ui=voice]')?.getAttribute('aria-pressed') === 'true' ? 1 : undefined, face: q('[data-cube-side][aria-pressed=true]')?.dataset.cubeSide }
+    const q = (s) => document.querySelector(s), live = q('[data-cube-live]')?.dataset
+    const now = { path: location.pathname, taken: q('[data-cube-taken]')?.dataset.cubeTaken, wanted: q('[data-cube-taken]')?.dataset.cubeWanted, have: [...document.querySelectorAll('[data-cube-shown]')].map((e) => e.dataset.cubeShown).join('') || undefined, lit: document.querySelectorAll('[data-cube-lit]').length || undefined, step: q('[data-cube-count]')?.textContent, phase: live?.cubeLive, next: live?.cubeNext, cube: live?.cubeState, ask: q('[data-cube-ask]')?.dataset.cubeAsk, seen: q('[data-cube-camera] [data-cube-seen]') ? 1 : undefined, whole: q('[data-cube-control=new]') ? 1 : undefined, mute: q('[data-cube-ui=voice]')?.getAttribute('aria-pressed') === 'true' ? 1 : undefined }
     const s = JSON.stringify(now)
     if (s !== was) { was = s; put('screen', now) }
   }, 100)

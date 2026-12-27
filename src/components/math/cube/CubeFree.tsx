@@ -73,7 +73,7 @@ const CubeFree: React.FC = () => {
     landed(() => {
       const back = undoPath(way.current)
       if (back.length <= LONG_WAY) { setThinking(false); player.play(back, { ...SOLVE, lead: 500 }); return }
-      void solveShort(stage.current?.getCube() ?? SOLVED).then((r) => r.turns, () => back).then((turns) => {
+      void solveShort(stage.current?.getCube() ?? SOLVED).catch(() => back).then((turns) => {
         if (!here.current) return
         setThinking(false)
         player.play(turns, SOLVE)

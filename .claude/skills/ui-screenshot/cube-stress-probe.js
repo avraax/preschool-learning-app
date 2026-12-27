@@ -50,6 +50,7 @@
   if (cfg.kind === 'saves') {
     const s = (await import(performance.getEntriesByType('resource').map((e) => e.name).find((n) => /cubeSession/.test(n)))).cubeSession
     const id = s.profileId, key = `bornelaering-cube:${id}`, solved = 'UUUUUUUUURRRRRRRRRFFFFFFFFFDDDDDDDDDLLLLLLLLLBBBBBBBBB'
+    // `own` was the cube of older versions: nothing reads it now, and nothing may fall over it.
     const good = { kind: 'solve', start: solved, at: 0, pays: true, layout: 'URFDLB', hold: 'UF', turns: 'R U' }
     const bad = { text: '{{{', nul: 'null', list: '[]', lessons: { lessons: 5 }, unknownLesson: { lessons: ['nope'] }, wrongStart: { own: { ...good, start: 'xyz' } }, wrongTurns: { own: { ...good, turns: 'Q9 !!' } }, tooFar: { own: { ...good, at: 99 } }, negative: { own: { ...good, at: -1 } }, layout: { own: { ...good, layout: 'UUUUUU' } }, hold: { own: { ...good, hold: 'UD' } }, solvedLearn: { own: { ...good, kind: 'learn' } }, noTurns: { own: { ...good, turns: undefined } }, impossible: { own: { ...good, kind: 'learn', start: solved.replace('UR', 'RU') } } }
     out.id = !!id; out.results = {}

@@ -35,10 +35,9 @@ const SURE = 0.72
 const LEARN = 0.12
 /**
  * And no further than this from where they began: learnt without an end, ten seconds in a bright hand had made green
- * into turquoise, and the right cube was a stranger for the rest of the solve (owner's try, 2026-12-27). Colours the
- * scan saw are nearly right; the ones of a cube tapped in are only a guess.
+ * into turquoise, and the right cube was a stranger for the rest of the solve (owner's try, 2026-12-27).
  */
-const LEASH = { seen: 10, guessed: 40 }
+const LEASH = 10
 
 export class CubeTracker {
   /** What it can look like now: as it was, and as it is after the turn that is waited for. */
@@ -50,13 +49,11 @@ export class CubeTracker {
   /** It is this cube, but it could be held in several ways. */
   unclear = false
   private readonly first: Palette
-  private readonly leash: number
   private last: { pose: Pose; at: number } | null = null
 
   constructor(cube: CubeState, palette: Palette = NOMINAL) {
     this.could = [cube]
     this.palette = this.first = palette
-    this.leash = palette === NOMINAL ? LEASH.guessed : LEASH.seen
   }
 
   /** The cube, in colours as the camera sees them; several while a turn is waited for. */
@@ -99,9 +96,9 @@ export class CubeTracker {
     return Math.max(...NAMES.map((n) => fitOf(look, n, cube, this.palette)))
   }
 
-  /** The lamp changes, and a cube tapped in was never seen at all: the colours follow. */
+  /** The lamp changes: the colours follow. */
   learn({ fit, stickers }: Tracked, cube: CubeState): void {
     if (fit < SURE) return
-    this.palette = held(learned(this.palette, stickers, cube, LEARN), this.first, this.leash)
+    this.palette = held(learned(this.palette, stickers, cube, LEARN), this.first, LEASH)
   }
 }

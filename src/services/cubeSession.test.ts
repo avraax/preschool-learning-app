@@ -44,26 +44,28 @@ test('clear forgets one child; adopt moves the guest and never overwrites', () =
   assert.equal(store.has(cubeKeyFor('child')), false)
 })
 
-test('the own cube and its mode are kept beside the lessons, per child', () => {
+test('a mixed cube on its way home and a voice that is off are kept beside the lessons, per child', () => {
   const s = new CubeSession()
   s.attach('a')
   s.markLesson('et')
-  assert.equal(s.mode(), 'knap')
-  const own = { kind: 'solve' as const, start: 'x', at: 3, pays: true, layout: 'URFDLB', hold: 'UF', turns: "R U'" }
-  s.saveOwn(own)
-  s.setMode('kamera')
-  assert.equal(s.quiet(), false)
+  assert.deepEqual([s.mixed(), s.quiet()], [false, false])
+  s.setMixed(true)
   s.setQuiet(true)
   const again = new CubeSession()
   again.attach('a')
-  assert.deepEqual([again.own(), again.mode(), again.lessons()], [own, 'kamera', ['et']])
-  again.saveOwn(null)
-  assert.deepEqual([again.own(), again.mode(), again.lessons(), again.quiet()], [null, 'kamera', ['et'], true])
-  again.attach('b')
-  assert.deepEqual([again.own(), again.mode(), again.quiet()], [null, 'knap', false])
-  store.set(cubeKeyFor('c'), JSON.stringify({ lessons: ['et'], own: { kind: 'solve', start: 7 }, mode: 'x' }))
-  again.attach('c')
-  assert.deepEqual([again.own(), again.mode(), again.lessons()], [null, 'knap', ['et']])
+  assert.deepEqual([again.mixed(), again.quiet(), again.lessons()], [true, true, ['et']])
+  again.setMixed(false)
+  const third = new CubeSession()
+  third.attach('a')
+  assert.deepEqual([third.mixed(), third.quiet(), third.lessons()], [false, true, ['et']])
+  third.attach('b')
+  assert.deepEqual([third.mixed(), third.quiet()], [false, false])
+  // As written by a build that still kept the cube itself: it is left out, and gone with the next thing kept.
+  store.set(cubeKeyFor('c'), JSON.stringify({ lessons: ['et'], own: { kind: 'solve', start: 'x' }, mode: 'kamera' }))
+  third.attach('c')
+  assert.deepEqual([third.mixed(), third.lessons()], [false, ['et']])
+  third.markLesson('to')
+  assert.deepEqual(JSON.parse(store.get(cubeKeyFor('c'))!), { lessons: ['et', 'to'] })
 })
 
 test('a broken record is an empty one', () => {

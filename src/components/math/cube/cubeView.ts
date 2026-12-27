@@ -101,16 +101,6 @@ export function ribbon(side: Face, quarters: 1 | 2 | 3, top: Vec, kind: ArrowKin
   }
 }
 
-/** A straight arrow lying on the side `on`, along the row that goes with `turning`, the way that row moves. */
-const BAND = { half: 0.14, head: 0.36, headLength: 0.62, reach: { 1: 1.15, 2: 1.45, 3: 1.15 } } as const
-export function band(on: Face, turning: Face, quarters: 1 | 2 | 3, part = 1): Vec[] {
-  const m = NORMAL[on], n = NORMAL[turning], c = cross(m, n), way = quarters === 3 ? -1 : 1
-  const { half, head, headLength, reach } = BAND
-  const from = -reach[quarters], to = from + 2 * reach[quarters] * part, neck = to - headLength
-  return ([[from, half], [neck, half], [neck - 0.08, head], [to, 0], [neck - 0.08, -head], [neck, -half], [from, -half]] as const)
-    .map(([along, across]) => [0, 1, 2].map((i) => m[i] * RIBBON.height + n[i] * (1 + across) + c[i] * way * along) as unknown as Vec)
-}
-
 /** The four directions along a side. */
 export const tangentsOf = (side: Face): Vec[] =>
   (Object.values(NORMAL) as Vec[]).filter((v) => v[0] * NORMAL[side][0] + v[1] * NORMAL[side][1] + v[2] * NORMAL[side][2] === 0)

@@ -60,10 +60,12 @@ One new tile, **Professorterning**, in **Tal og regning**. It opens a choice scr
 - **D5** Lessons sit on a path, the next one glows, **nothing is locked**.
 - **D6** Tricks have a **name and a short rhyme**. The main trick is **Elevatoren: "Op, hen, ned, hjem"**.
   The owner approves the words by ear before release.
-- **D7** Own cube offers **both** routes after the scan: Løs den and Lær den (stop after any stage).
+- **D7** ~~Own cube offers **both** routes after the scan: Løs den and Lær den (stop after any stage).~~ (Owner, 2026-12-27:
+  the own cube is only the camera and the way home. It starts in the camera, and nothing has to be tapped.)
 - **D8** The iPad stands on the table; **front camera**; both hands free.
-- **D9** A toggle switches between **Knap** (tap "Næste") and **Kamera** (the app watches). **Starts in Knap**
-  and remembers the choice.
+- **D9** ~~A toggle switches between **Knap** (tap "Næste") and **Kamera** (the app watches). **Starts in Knap**
+  and remembers the choice.~~ (Owner, 2026-12-27: Knap is gone, with Næste, Tilbage, tapping colours in and the saved
+  cube. Whatever below still speaks of them is history; `.claude/rules/games-cube.md` is what holds.)
 - **D10** ~~Unsure colours blink and are fixed by tapping.~~ (Owner, 2026-12-26: a scan is never mended by hand; the
   side is shown again.) With no camera, or permission refused, the whole cube
   can be filled in by tapping.

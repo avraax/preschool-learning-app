@@ -168,7 +168,7 @@ const SEAM_GAMES = [
   'components/math/MathOperationGame.tsx',
   'components/math/ComparisonGame.tsx',
   'components/math/cube/CubeLearn.tsx',
-  'components/math/cube/CubeOwnRun.tsx',
+  'components/math/cube/CubeOwn.tsx',
   'components/ordleg/SpellingGame.tsx',
   'components/farver/FarvejagtGame.tsx',
   'components/farver/RamFarvenGame.tsx',

@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T15:18:53.719Z",
+  "updatedAt": "2026-12-27T17:07:38.679Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -47432,6 +47432,86 @@
       "text": "Drej den én gang til.",
       "group": "math",
       "updatedAt": 1798384733719
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Jeg skal bruge kameraet for at se din terning. Spørg en voksen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Jeg skal bruge kameraet for at se din terning. Spørg en voksen.",
+      "group": "math",
+      "updatedAt": 1798391258679
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu kender jeg din terning. Følg pilen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu kender jeg din terning. Følg pilen.",
+      "group": "math",
+      "updatedAt": 1798391258679
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold terningen op foran kameraet, så jeg kan se den.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hold terningen op foran kameraet, så jeg kan se den.",
+      "group": "math",
+      "updatedAt": 1798391258679
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Jeg kigger på terningen igen. Drej hele terningen langsomt rundt.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Jeg kigger på terningen igen. Drej hele terningen langsomt rundt.",
+      "group": "math",
+      "updatedAt": 1798391258679
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej hele terningen, så jeg kan se den hvide side.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drej hele terningen, så jeg kan se den hvide side.",
+      "group": "math",
+      "updatedAt": 1798391258679
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej hele terningen, så jeg kan se den røde side.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drej hele terningen, så jeg kan se den røde side.",
+      "group": "math",
+      "updatedAt": 1798391258679
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej hele terningen, så jeg kan se den grønne side.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drej hele terningen, så jeg kan se den grønne side.",
+      "group": "math",
+      "updatedAt": 1798391258679
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej hele terningen, så jeg kan se den gule side.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drej hele terningen, så jeg kan se den gule side.",
+      "group": "math",
+      "updatedAt": 1798391258679
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej hele terningen, så jeg kan se den orange side.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drej hele terningen, så jeg kan se den orange side.",
+      "group": "math",
+      "updatedAt": 1798391258679
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej hele terningen, så jeg kan se den blå side.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drej hele terningen, så jeg kan se den blå side.",
+      "group": "math",
+      "updatedAt": 1798391258679
     }
   }
 }

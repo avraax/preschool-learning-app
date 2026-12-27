@@ -25,7 +25,7 @@ export type SeenEvent =
   | { wrong: Turn }
   /** The first quarter of a half turn, whichever way it went. */
   | { half: Turn }
-  /** It stands at another step of the way: Næste was tapped too often, or a turn went by unseen. */
+  /** It stands at another step of the way: turns went by unseen. */
   | { at: number }
 
 /** Pictures in a row that have to say the same; a turn nobody asked for has to show for longer. */
@@ -178,6 +178,9 @@ export class TurnSeer {
     const top = Math.max(...sum), at = sum.indexOf(top), other = Math.max(0, ...sum.filter((_, i) => i !== at))
     return n >= PLACE_LOOKS && top / n > SURE_PLACE && top - other > LEAD_PLACE ? at : -1
   }
+
+  /** A side of a cube is in sight, and it is not this one. */
+  get stranger(): boolean { return this.strangeFrom > 0 }
 
   /** Can the turn be told from what is in sight? */
   get telling(): boolean {

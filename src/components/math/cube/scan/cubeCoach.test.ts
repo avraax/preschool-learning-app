@@ -1,0 +1,39 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { CubeCoach } from './cubeCoach.ts'
+
+/** What is said while these keys come in, one every 100 ms. */
+const heard = (c: CubeCoach, from: number, until: number, key: (now: number) => string, seen: (now: number) => boolean = () => true) => {
+  const out: [string, number][] = []
+  for (let now = from; now < until; now += 100) if (c.hears(key(now), now, seen(now))) out.push([key(now), now])
+  return out
+}
+
+test('a new step is said at once, twice more while nothing happens, and then never again', () => {
+  const c = new CubeCoach(), all = heard(c, 1000, 1_000_000, () => 'turn')
+  assert.deepEqual(all.map(([, now]) => now), [1000, 15000, 29000])
+  c.fresh()
+  assert.equal(c.hears('turn', 1_000_000, true), true)
+})
+
+test('somebody who was away and comes back is told again; an empty room is not talked to', () => {
+  const c = new CubeCoach(), back = 300_000
+  assert.equal(heard(c, 0, back, () => 'scan', () => false).length, 3)
+  assert.equal(heard(c, back, back + 60_000, () => 'scan').length, 2)
+})
+
+test('a shaking hand does not make it talk: something else to do has to stay, and is not said twice in a row', () => {
+  const c = new CubeCoach()
+  assert.equal(c.hears('turn', 0, true), true)
+  assert.deepEqual(heard(c, 100, 8000, (now) => (Math.floor(now / 200) % 2 ? 'bringR' : 'turn')), [])
+  c.fresh()
+  c.hears('turn', 10_000, true)
+  const all = heard(c, 10_100, 14_000, (now) => (now < 11_000 || now > 12_500 ? 'turn' : 'bringR'))
+  assert.deepEqual(all, [['bringR', 11_500]], 'back to the turn: the arrow is enough')
+})
+
+test('what was said in other words is only said after its own time', () => {
+  const c = new CubeCoach()
+  c.mark('wantR', 0, 6000)
+  assert.deepEqual(heard(c, 100, 30_000, () => 'wantR').map(([, now]) => now), [6000, 20000])
+})

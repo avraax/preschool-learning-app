@@ -1,5 +1,4 @@
-import type { CubeState } from './cubeModel'
-import type { ShortRoute } from './shortSolve'
+import type { CubeState, Turn } from './cubeModel'
 import type { SolveAsk } from './shortSolve.worker'
 
 // The one way the screens ask for a short route. A worker where there is one; the same code on the page
@@ -8,7 +7,7 @@ import type { SolveAsk } from './shortSolve.worker'
 let worker: Worker | null = null
 let refused = false
 let nextId = 1
-const waiting = new Map<number, { ok: (r: ShortRoute) => void; no: (e: Error) => void }>()
+const waiting = new Map<number, { ok: (r: Turn[]) => void; no: (e: Error) => void }>()
 
 function getWorker(): Worker | null {
   if (worker || refused) return worker
@@ -18,7 +17,7 @@ function getWorker(): Worker | null {
     refused = true
     return null
   }
-  worker.onmessage = (e: MessageEvent<{ id: number; route?: ShortRoute; error?: string }>) => {
+  worker.onmessage = (e: MessageEvent<{ id: number; route?: Turn[]; error?: string }>) => {
     const w = waiting.get(e.data.id)
     waiting.delete(e.data.id)
     if (e.data.route) w?.ok(e.data.route)
@@ -34,18 +33,18 @@ function getWorker(): Worker | null {
   return worker
 }
 
-const onPage = async (cube: CubeState): Promise<ShortRoute> => (await import('./shortSolve')).shortSolve(cube)
+const onPage = async (cube: CubeState): Promise<Turn[]> => (await import('./shortSolve')).shortSolve(cube)
 
 /** Get the tables ready while the child is still showing the cube. */
 export function warmSolver(): void {
   getWorker()?.postMessage({ id: 0, cube: null } satisfies SolveAsk)
 }
 
-export function solveShort(cube: CubeState): Promise<ShortRoute> {
+export function solveShort(cube: CubeState): Promise<Turn[]> {
   const w = getWorker()
   if (!w) return onPage(cube)
   const id = nextId++
-  return new Promise<ShortRoute>((ok, no) => {
+  return new Promise<Turn[]>((ok, no) => {
     waiting.set(id, { ok, no })
     w.postMessage({ id, cube } satisfies SolveAsk)
   }).catch((err) => {

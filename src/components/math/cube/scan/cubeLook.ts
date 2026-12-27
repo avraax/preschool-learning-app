@@ -158,6 +158,9 @@ export function learned(palette: Palette, stickers: readonly Sticker[], cube: Cu
   }
   return next
 }
+/** Halfway from one palette to the other. */
+export const halfway = (a: Palette, b: Palette): Palette =>
+  Object.fromEntries((Object.keys(a) as Face[]).map((f) => [f, a[f].map((v, c) => (v + b[f][c]) / 2)])) as unknown as Palette
 /** The same palette, no colour of it further than `leash` from where it began. */
 export function held(palette: Palette, first: Palette, leash: number): Palette {
   return Object.fromEntries((Object.keys(palette) as Face[]).map((f) => {

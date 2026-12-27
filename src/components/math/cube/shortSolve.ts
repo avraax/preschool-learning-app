@@ -1,23 +1,20 @@
 /**
  * The short way home for a real cube (cube PRD §4.3, §4.6): `min2phase.js` finds routes of ≤ 22 turns, and
- * this picks the ROUTE and the HOLD together.
+ * this picks the one that is easiest to be shown.
  *
- * The child holds the front towards himself and the camera sees the back. A turn of the front can't be seen,
- * and a turn of the back is hard for small hands, so the best of several routes over all 24 holds is the one
- * with the fewest front/back turns. The hold is kept the whole way.
+ * A cube is held with one side to the camera, and a turn of that side, or of the one behind it, cannot be seen: the
+ * whole cube has to come round first. So the best of several routes has few turns of one pair of opposite sides.
  *
  * Slow the first time (tables): run it through `shortSolve.worker.ts`.
  */
 import min2phase from 'min2phase.js'
-import { ALL_HOLDS, cubeProblem, heldFaces, isSolved, simplifyTurns, turnAll, turnFace, type CubeState, type Hold, type Turn } from './cubeModel.ts'
+import { cubeProblem, isSolved, simplifyTurns, turnAll, turnFace, type CubeState, type Turn } from './cubeModel.ts'
 
 export const MAX_TURNS = 22
 /** Search effort per try: bounded, so no cube can hang the worker. */
 const PROBES = 20000
 /** A child is waiting: with one good route in hand, stop looking for nicer ones after this. */
 const ENOUGH_MS = 1500
-
-export interface ShortRoute { hold: Hold; turns: Turn[] }
 
 const parse = (text: string): Turn[] => (text.match(/[URFDLB][2']?/g) ?? []) as Turn[]
 
@@ -43,20 +40,14 @@ export function shortRoutes(cube: CubeState): Turn[][] {
 /** Which axis the route may not begin or end on: the cheap way to get different routes. */
 const FILTERS: readonly (readonly [number, number])[] = [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [0, 2], [1, 2], [2, 2]]
 
-/** Turns of the two sides that are awkward in this hold. */
-export const awkwardTurns = (turns: readonly Turn[], hold: Hold): number => {
-  const held = heldFaces(hold)
-  return turns.filter((t) => turnFace(t) === held.F || turnFace(t) === held.B).length
-}
+/** Turns of the pair of opposite sides that is turned least: those the child has to bring the whole cube round for. */
+export const awkwardTurns = (turns: readonly Turn[]): number =>
+  Math.min(...['FB', 'RL', 'UD'].map((pair) => turns.filter((t) => pair.includes(turnFace(t))).length))
 
-/** Among equally good holds the plain one: white up, then yellow up. */
-const plainness = (hold: Hold): number => (hold.up === 'U' ? 0 : hold.up === 'D' ? 1 : 2) + (hold.front === 'F' ? 0 : 0.5)
-
-export function chooseRoute(routes: readonly Turn[][], holds: readonly Hold[] = ALL_HOLDS): ShortRoute {
+export function chooseRoute(routes: readonly Turn[][]): Turn[] {
   // A route may be a little longer if it saves the hands more than that.
-  const score = (r: ShortRoute) => awkwardTurns(r.turns, r.hold) * 2 + r.turns.length + plainness(r.hold) / 10
-  return routes.flatMap((turns) => holds.map((hold): ShortRoute => ({ hold, turns })))
-    .reduce((best, r) => (score(r) < score(best) ? r : best))
+  const score = (r: readonly Turn[]) => awkwardTurns(r) * 2 + r.length
+  return routes.reduce((best, r) => (score(r) < score(best) ? r : best))
 }
 
-export const shortSolve = (cube: CubeState): ShortRoute => chooseRoute(shortRoutes(cube))
+export const shortSolve = (cube: CubeState): Turn[] => chooseRoute(shortRoutes(cube))

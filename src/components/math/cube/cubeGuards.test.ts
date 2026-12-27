@@ -75,7 +75,7 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   assert.deepEqual(all.filter((s) => /openCubeCamera/.test(s.code)).map((s) => s.rel).sort(), ['components/math/cube/CubeMirror.tsx', 'components/math/cube/scan/cubeCamera.ts'])
   const view = read('CubeMirror.tsx')
   assert.match(view, /<Box\s+\{\.\.\.captureExcludeProps\}\s+data-cube-camera[\s\S]*<video/, 'a feedback screenshot could show the child')
-  assert.match(view, /transform: mirrored \? 'scaleX\(-1\)' : 'none'/, 'the preview is mirrored in CSS only')
+  assert.match(view, /transform: 'scaleX\(-1\)' \}/, 'the preview is mirrored, in CSS only (owner, 2026-12-27: always)')
   assert.match(view, /document\.hidden \? close\(\) : open\(\)/)
   assert.match(view, /removeEventListener\('visibilitychange', onVisible\)\s+close\(\)/)
   assert.match(view, /if \(mine !== turn\) \{ c\.stop\(\); return \}/, 'opened too late: closed at once')
@@ -83,32 +83,40 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   assert.match(camera, /getTracks\(\)\.forEach\(\(t\) => \{ t\.onended = t\.onmute = t\.onunmute = null; t\.stop\(\) \}\)/)
   assert.match(camera, /if \(video\.srcObject === stream\) video\.srcObject = null/, 'a cancelled opening would black out the next one')
   assert.doesNotMatch(camera, /scale\(/, 'the picture that is read is never mirrored')
-  // Only two screens show it, and each is reached through the gate.
-  assert.deepEqual(all.filter((s) => /<CubeMirror /.test(s.code)).map((s) => s.rel).sort(), ['components/math/cube/CubeOwnRun.tsx', 'components/math/cube/CubeScan.tsx'])
+  // Only one screen shows it, and it is reached through the gate.
+  assert.deepEqual(all.filter((s) => /<CubeMirror /.test(s.code)).map((s) => s.rel).sort(), ['components/math/cube/CubeLive.tsx'])
+  assert.deepEqual(all.filter((s) => /<CubeLive /.test(s.code)).map((s) => s.rel), ['components/math/cube/CubeOwn.tsx'])
   assert.match(read('useCameraGate.ts'), /if \(cameraAllowed\(\)\) \{ then\(\); return \}[\s\S]*requirePin\('camera', \{ force: true \}\)[\s\S]*rememberCameraAllowed\(\)/)
-  assert.match(read('CubeOwnRun.tsx'), /cameraPossible\(\) && cameraAllowed\(\) \? cubeSession\.mode\(\) : 'knap'/)
-  assert.match(read('CubeOwnRun.tsx'), /if \(to === 'kamera'\) void gate\.withCamera\(go\)/)
   const own = read('CubeOwn.tsx')
-  assert.match(own, /gate\.withCamera\(onShow\)/)
-  assert.equal(count(own, /at: 'scan'/g), 5, 'a new way to the camera: does it pass the gate?')
-  // "Vis terningen igen": the colours of the lamp are only known after a scan, and that one passed the gate.
-  assert.match(own, /onAgain=\{\(\) => go\(screen\.known\.palette \? \{ at: 'scan'/)
-  // A scan is shown again, never mended by hand (owner, 2026-12-26).
-  assert.doesNotMatch(own + read('CubeScan.tsx') + read('CubeFill.tsx'), /unsure|bestGuess/i)
+  assert.match(own, /=> \(cameraAllowed\(\) \? 'live' : 'gate'\)\)/)
+  assert.equal(count(own, /setAt\('live'\)/g), 2, 'a new way to the camera: does it pass the gate?')
+  assert.match(own, /onCamera=\{\(\) => setAt\('live'\)\}/)
+  assert.equal(count(own, /onCamera\b(?!=)/g) - count(own, /go\.current = onCamera|useRef\(onCamera\)|onCamera: \(\)|, onCamera \}/g), 1)
+  assert.match(own, /ask\.current\(\(\) => go\.current\(\)\)/)
+  assert.match(own, /ask\.current = gate\.withCamera/)
+  assert.match(own, /void gate\.withCamera\(onCamera\)/)
+})
+
+test('Min egen terning is the camera and nothing else: it starts there, always mirrored, and nothing has to be tapped (owner, 2026-12-27)', () => {
+  const live = read('CubeLive.tsx'), all = read('CubeOwn.tsx') + live + read('CubeMirror.tsx')
+  assert.doesNotMatch(all, /mirrored|asMirror|'knap'|Næste|Tilbage|Tryk selv|Vis terningen igen|onSticker/)
+  // What can be pressed while it is played: hear it again, and the voice on or off.
+  assert.deepEqual([...live.matchAll(/<(CubeButton|HearAgain|VoiceSwitch|ButtonBase) /g)].map((m) => m[1]).sort(), ['HearAgain', 'VoiceSwitch'])
+  assert.equal(count(live, /onClick=/g), 1)
+  // A stranger is looked at again, by itself.
+  assert.match(live, /if \(e\.type === 'lost'\) \{ looks\(\[AGAIN_LINE\]\); return \}/)
+  assert.match(live, /else \{ guide\.lookAgain\(\); looks\(\[AGAIN_LINE\]\) \}/)
 })
 
 test('what once broke it stays mended (review 2026-12-26; cube-race-probe.js plays the same sequences)', () => {
-  const stage = read('CubeStage.tsx'), free = read('CubeFree.tsx'), run = read('CubeOwnRun.tsx'), fill = read('CubeFill.tsx'), own = read('CubeOwn.tsx')
+  const stage = read('CubeStage.tsx'), free = read('CubeFree.tsx'), live = read('CubeLive.tsx'), own = read('CubeOwn.tsx')
   assert.match(stage, /if \(gesture\.current\?\.mode === 'row'\) gesture\.current = null/, 'a held row froze the buttons for good')
   assert.match(stage, /!cancelled && live\.current\.enabled && Math\.abs/, 'a row let go in the middle of "Løs den" spoiled it')
   assert.match(stage, /else if \(!turning\.current\) scene\.animateSwing/)
   assert.equal(count(free, /landed\(\(\) => \{/g), 2, 'Fortryd and Løs den wait for the turn still landing')
-  assert.match(run, /if \(isSolved\(real\(\)\)\) onNew\(\); else onBack\(real\(\)\)/, 'a whole cube was offered a solve, and that crashed')
-  assert.match(run, /onCheck\(real\(\)\)/, 'a wrong turn the camera saw was forgotten')
-  assert.match(run, /lost\.current\.times < REMINDERS && now - lost\.current\.at > LOST_AGAIN_MS/, 'the line restarted several times a second, and later went on for a minute')
-  assert.match(run, /if \(moving\.current\) return\s+moving\.current = true/, 'a turn seen twice before the next drawing began twice, and the end was stuck')
-  assert.match(run, /if \(rest \|\| busy \|\| moving\.current\) return ''/)
-  assert.match(fill, /const goTo = \(s: Face\) => \{\s+stop\(\)/, 'the hold of another side was still said')
+  assert.match(live, /if \(e\.type === 'home'\) \{ over\.current = true;/, 'the end could come twice')
+  assert.match(live, /const onLook = [^\n]*\n\s+if \(over\.current\) return ''/)
+  assert.match(live, /if \(over\.current\) return\s+guide\.take\(cube, turns\)/, 'a way found after the screen was left')
   assert.match(own, /key=\{useProfiles\(\)\.activeProfileId\}/, "one child's cube was saved over another's")
   assert.match(read('CubeLearn.tsx'), /key=\{useProfiles\(\)\.activeProfileId\}/)
   assert.match(read('scan/cubeCamera.ts'), /t\.onmute = \(\) => \{ clearTimeout\(silent\); silent = setTimeout\(taken, MUTED_MS\) \}/, 'a call froze the picture')
@@ -145,26 +153,15 @@ test('a cube tipped to show its underside keeps its shadow, on a table that stay
   floor.dispose()
 })
 
-test('a swipe goes to the side it brings round, and no child is shown a minus (owner, 2026-12-26)', () => {
-  assert.match(read('CubeFill.tsx'), /onSwipe=\{goTo\}/)
-  assert.match(read('CubeStage.tsx'), /front !== live\.current\.hold\.front\) \{ live\.current\.onSwipe\(front\); return \}/)
-  assert.match(read('CubeFill.tsx'), /Math\.max\(0, EVERY - countOf\(painted, c\)\)/)
-})
-
-test('back goes one step inside "Min egen terning", and the next turn is shown before its arrow (owner, 2026-12-26)', () => {
-  const own = read('CubeOwn.tsx'), stage = read('CubeStage.tsx')
-  assert.equal(count(own, /onBack=\{back( \?\? blank)?\}/g), 3, 'the scan, tapping in and the found cube')
-  assert.match(own, /screen\.back \?\? \(cameraPossible\(\) \? \{ at: 'start' \} : undefined\)/)
-  assert.equal(count(own, /back: way/g), 2, 'a run that was left to show the cube is still there')
-  for (const f of ['CubeFill.tsx', 'CubeScan.tsx']) assert.match(read(f), /onBack=\{onBack\}/, f)
+test('the next turn is shown before its arrow (owner, 2026-12-26)', () => {
+  const stage = read('CubeStage.tsx')
   // Nothing lies on a cube that is not drawn yet: WebKit showed the arrow up to a second before it.
-  assert.equal(count(stage, /!scene\?\.drawn \|\| /g), 3)
+  assert.equal(count(stage, /!scene\?\.drawn \|\| /g), 2)
   assert.match(read('engine/CubeScene.ts'), /if \(this\.frames === 1\) this\.opts\.onSettle\(\)/)
   // A finger or a real turn ends it, and it is never a turn itself.
   assert.match(stage, /endShowing\(\)\s+const p = at\(e\)/)
   assert.match(stage, /const shownTo = showing\.current \?/)
   assert.match(stage, /if \(live\.current\.reduce\) return/)
-  assert.match(read('CubeOwnRun.tsx'), /stage\.current\?\.showHow\(\)/)
   assert.match(read('useCubeCoach.ts'), /preview: mode === 'do'[\s\S]*/)
 })
 
@@ -172,8 +169,9 @@ test('nothing the cube shows or says is called Rubik', () => {
   for (const s of [...sources(HERE), ...sources(path.join(SRC, 'config', 'cube'))]) assert.doesNotMatch(s.code, /rubik/i, s.rel)
 })
 
-test('the scan asks a few times and is then quiet: it once talked to an empty room for 17 minutes', () => {
-  const scan = readFileSync(new URL('./CubeScan.tsx', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\/|\/\/.*$/gm, '')
-  assert.match(scan, /now - q\.from > q\.wait && q\.times < REMINDERS\)/)
-  assert.match(scan, /times: q\.times \+ 1 \}/)
+test('every line that is said while it is played goes through the coach or answers something that happened', () => {
+  // It once talked to an empty room for 17 minutes. `CubeCoach` counts; its own test has the numbers.
+  const look = read('CubeLive.tsx').match(/const onLook = [\s\S]*?\n {2}\}/)![0]
+  assert.equal(count(look, /\bsay\(/g), 2)
+  assert.equal(count(look, /!talking\.current && coach\.hears\(/g), 2)
 })
