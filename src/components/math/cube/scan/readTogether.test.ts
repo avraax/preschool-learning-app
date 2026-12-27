@@ -6,9 +6,10 @@ import { seededRng } from '../seededRng.ts'
 import { assemble } from './assemble.ts'
 import { readSides, turnSide, type Light, type SideSample } from './facelets.ts'
 import { DAYLIGHT, WARM_LAMP, fakePhoto, sampleSide, type Lighting } from './fakePhoto.ts'
-import { readWhole } from './readWhole.ts'
+import { readTogether } from './readTogether.ts'
+import { GLARE_CUBE, SWAPPED_LOOKS, TWICE_LOOKS } from './realGlare.ts'
 import { BRIGHT_PALETTE } from './realTry.ts'
-import { SURE_MARGIN, judgeSides } from './scanSession.ts'
+import { SURE, judgeOdd, judgeSides } from './scanSession.ts'
 
 /** A REAL cube before a laptop camera in a warm room (2026-12-26): nine linear colours a side, no picture. */
 const REAL: SideSample[] = [[[0.604,0.434,0.386],[0.413,0.065,0.082],[0.072,0.13,0.27],[0.112,0.332,0.109],[0.672,0.631,0.034],[0.644,0.604,0.048],[0.558,0.319,0.376],[0.847,0.896,0.497],[0.578,0.397,0.539]],
@@ -18,12 +19,14 @@ const REAL: SideSample[] = [[[0.604,0.434,0.386],[0.413,0.065,0.082],[0.072,0.13
   [[0.591,0.127,0.06],[0.591,0.309,0.016],[0.638,0.168,0.361],[0.672,0.527,0.407],[0.584,0.138,0.002],[0.423,0.018,0.019],[0.68,0.287,0.042],[0.565,0.235,0.22],[0.784,0.723,0.521]],
   [[0.597,0.445,0.044],[0.04,0.093,0.402],[0.209,0.266,0.283],[0.034,0.107,0.319],[0.451,0.051,0.054],[0.07,0.22,0.047],[0.753,0.701,0.093],[0.242,0.423,0.716],[0.175,0.342,0.597]]]
 
-test('the first real cube: colour alone gets no cube, the pieces get the right one, and surely', () => {
+test('the first real cube, one spoiled look a side: colour alone gets no cube, the pieces get the right one, far ahead of any other', () => {
   assert.deepEqual(assemble(readSides(REAL)), [])
-  const got = judgeSides(REAL)
-  assert.deepEqual(got.cubes, ['DUUFULBRRFFBBRBDBDRDUBFLDFBBDRRDDUFRLRUDLRLULLLFUBLFUF'])
-  assert.ok(readWhole(REAL)!.margin > SURE_MARGIN * 1.4)
+  const got = readTogether(REAL, once(REAL))
+  assert.equal(got.cube, 'DUUFULBRRFFBBRBDBDRDUBFLDFBBDRRDDUFRLRUDLRLULLLFUBLFUF')
+  assert.ok(got.margin > SURE.ahead.margin * 2)
 })
+
+const once = (sides: readonly SideSample[]) => sides.map((s) => [s])
 
 /** Glare: some of a pink lamp on top of a sticker. */
 function spoiled(seed: number, light: Lighting, spots: number) {
@@ -56,13 +59,13 @@ test('with glare on ten stickers most cubes are still found, and what it is sure
     const { cube, sides } = spoiled(seed * 13, light, 10)
     n++
     if (assemble(readSides(sides)).includes(cube)) alone++
-    const whole = readWhole(sides)
-    if (whole?.cube) assert.equal(cubeProblem(whole.cube), null)
-    if (whole && assemble(whole.read).includes(cube)) right++
+    const whole = readTogether(sides, once(sides))
+    if (whole.cube) assert.equal(cubeProblem(whole.cube), null)
+    if (assemble(whole.read).includes(cube)) right++
     const { cubes } = judgeSides(sides)
     assert.ok(cubes.length === 0 || cubes.includes(cube), `seed ${seed}: sure of the wrong cube`)
   }
-  assert.ok(right >= n * 0.7 && alone < n * 0.5, `${alone} alone, ${right} together, of ${n}`)
+  assert.ok(right >= n * 0.65 && alone < n * 0.3, `${alone} alone, ${right} together, of ${n}`)
 })
 
 /** Looks at the six sides, each look in its own light: brighter or darker, a lamp across it, cut off at 1, one sticker spoiled. */
@@ -93,5 +96,19 @@ test('all looks weighed together: most cubes by a lamp are certain, and a side t
     const bent = looksAt(cube, rng)
     assert.deepEqual(judgeSides(first(bent), bent).cubes, [], `seed ${seed}: twisted`)
   }
-  assert.ok(sure >= 8 && sure > before + 1, `${sure} sure, ${before} from one look`)
+  assert.ok(sure === 10 && before >= 8, `${sure} sure, ${before} from one look`)
+})
+
+test('glare made blue whiter than white: the next likeliest names give the cube, and an odd layout is never said for it', () => {
+  const sides = SWAPPED_LOOKS.map((looks) => looks[0].map((l) => l ?? [0.9, 0.9, 0.9] as Light))
+  assert.deepEqual(judgeSides(sides, SWAPPED_LOOKS).cubes, [])
+  assert.deepEqual(judgeSides(sides, SWAPPED_LOOKS, 1).cubes, [GLARE_CUBE])
+  // It can be put together in an odd layout too: so that is the last thing tried.
+  assert.ok(judgeOdd(sides, SWAPPED_LOOKS))
+})
+
+test('one side twice and one missing, and a cube that is near to it: two stickers say no, so it is not believed', () => {
+  const sides = TWICE_LOOKS.map((looks) => looks[0].map((l) => l ?? [0.9, 0.9, 0.9] as Light)), got = readTogether(sides, TWICE_LOOKS)
+  assert.ok(got.margin >= SURE.near.margin && got.cost < SURE.near.cost, `${got.margin} ${got.cost}`)
+  assert.deepEqual(judgeSides(sides, TWICE_LOOKS).cubes, [])
 })

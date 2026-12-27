@@ -47,8 +47,11 @@ const permutations = <T,>(xs: readonly T[]): T[][] =>
 const ORDERS = permutations(FACES)
 
 /** Which centre is which colour, and the light they stand in: the one that makes one of them white. */
-function readCentres(centres: readonly Light[]): { letters: Face[]; gain: Light } {
-  let best = { cost: Infinity, letters: ORDERS[0], gain: [1, 1, 1] as Light }
+function readCentres(centres: readonly Light[]): Named { return namesOf(centres, 1)[0] }
+interface Named { letters: Face[]; gain: Light; cost: number }
+/** The likeliest ways to name six middles, the best first: a glare on blue once made it whiter than white (his try). */
+function namesOf(centres: readonly Light[], most: number): Named[] {
+  const best: Named[] = []
   const goal = Object.fromEntries(FACES.map((c) => [c, labOf(NOMINAL[c])])) as Record<Face, Lab>
   for (let w = 0; w < 6; w++) {
     const gain = centres[w].map((v, c) => NOMINAL.U[c] / Math.max(v, 0.004)) as unknown as Light
@@ -57,11 +60,19 @@ function readCentres(centres: readonly Light[]): { letters: Face[]; gain: Light 
     for (const letters of ORDERS) {
       if (letters[w] !== 'U') continue
       const cost = letters.reduce((s, c, i) => s + table[i][FACES.indexOf(c)], 0)
-      if (cost < best.cost) best = { cost, letters, gain }
+      if (best.length === most && cost >= best[most - 1].cost) continue
+      const same = best.findIndex((b) => b.letters === letters)
+      if (same >= 0) { if (best[same].cost <= cost) continue; best.splice(same, 1) }
+      best.push({ cost, letters, gain })
+      best.sort((a, b) => a.cost - b.cost)
+      if (best.length > most) best.pop()
     }
   }
   return best
 }
+
+/** How unlike the six colours these six middles are. */
+export const centresCost = (centres: readonly Light[]): number => readCentres(centres).cost
 
 /**
  * The sides shown SO FAR, by their middles, so the screen can say which are still wanted. A white one tells
@@ -124,9 +135,10 @@ export interface ReadSide {
   colors: Face[]
 }
 
-export function readSides(sides: readonly SideSample[]): ReadSide[] {
+/** `nth`: with the middles named in the next likeliest way. */
+export function readSides(sides: readonly SideSample[], nth = 0): ReadSide[] {
   if (sides.length !== 6) throw new Error('six sides are needed')
-  const { letters, gain } = readCentres(sides.map((s) => s[4]))
+  const { letters, gain } = namesOf(sides.map((s) => s[4]), nth + 1)[nth]
   const labs = sides.map((s) => s.map((l) => labOf(l.map((v, c) => v * gain[c]) as unknown as Light)))
   let anchors = FACES.map((c) => labs[letters.indexOf(c)][4])
   const loose = sides.flatMap((_, s) => [0, 1, 2, 3, 5, 6, 7, 8].map((i) => ({ s, i, lab: labs[s][i] })))

@@ -1,0 +1,76 @@
+/**
+ * What is asked of the child at this moment, on the way home, and where on the cube it is drawn — pure, so a drawn child
+ * can play the whole game in a test: the guide's belief in, one thing to do out.
+ */
+import type { Face } from '../../../config/cube/cubeColors.ts'
+import { facingOf, sideToBring, steadied } from './cubeArrow.ts'
+import { sideToShow } from './scan/cubeBelief.ts'
+import type { CubeGuide } from './scan/cubeGuide.ts'
+import { turnBetween, type Pose } from './scan/cubePose.ts'
+
+/** Out of sight: the arrow stands, then fades. A cube does not flip over between two pictures. */
+const ARROW = { stands: 180, gone: 480, flip: 40, looks: 4 }
+/** What to do is said when it is seen how the cube is held, or after this long. */
+const BLIND_MS = 1800
+/** Nobody is holding it up. */
+const GONE_MS = 9000
+/** The cube is seen, but not where the turn is: the ring asks for a side that shows it, until it is seen this well. */
+const HIDDEN = { ms: 2600, facing: 0.5 }
+
+/** `bring`: turn the whole cube until this side comes. `turn`: the next turn. `gone`: hold it up. */
+export type Asked = { what: 'bring'; side: Face } | { what: 'turn' } | { what: 'gone' }
+
+export class CubeAsks {
+  /** Where the arrow lies, and how much of it is there. */
+  arrow: { pose: Pose; fade: number } | null = null
+  /** The side that has to come round first. */
+  bring: Face | null = null
+  private readonly guide: CubeGuide
+  private held: { at: number; pose: Pose; flips: number } | null = null
+  /** A side that would tell whether the turn is made. */
+  private show: Face | null = null
+  private hidden = 0
+  private found = 0
+  constructor(guide: CubeGuide) { this.guide = guide }
+
+  /** Another turn is asked for. */
+  fresh(): void {
+    this.bring = this.show = null
+    this.hidden = 0
+  }
+  /** A new way home. */
+  begin(): void { this.fresh(); this.found = 0 }
+
+  /** After every picture. Null while there is nothing to go by; `told`: something has been asked for already. */
+  look(now: number, told: boolean): Asked | null {
+    const { tracked } = this.guide.belief!
+    this.place(tracked?.pose ?? null, now)
+    if (tracked) this.bring = this.toBring(tracked.pose, now)
+    const old = this.held ? now - this.held.at : Infinity
+    this.arrow = this.held ? { pose: this.held.pose, fade: Math.max(0, Math.min(1, (ARROW.gone - old) / (ARROW.gone - ARROW.stands))) } : null
+    const plain: Asked = this.bring ? { what: 'bring', side: this.bring } : { what: 'turn' }
+    this.found ||= now
+    if (tracked) { this.found = now; return plain }
+    if (now - this.found > GONE_MS) return { what: 'gone' }
+    return !told && now - this.found > BLIND_MS ? plain : null
+  }
+
+  /** A reading that flips the cube over has to say so a few times. */
+  private place(next: Pose | null, now: number): void {
+    if (this.held && now - this.held.at > ARROW.gone) this.held = null
+    if (!next) return
+    if (this.held && turnBetween(this.held.pose, next) > ARROW.flip && this.held.flips < ARROW.looks) { this.held.flips++; return }
+    this.held = { at: now, pose: steadied(this.held?.pose ?? null, next), flips: 0 }
+  }
+
+  /** The side that has to come round, or null: the row that turns, and stickers that change with it, have to be in sight. */
+  private toBring(at: Pose, now: number): Face | null {
+    const turn = this.guide.rest[0]
+    // None of what is seen changes colour with this turn, or it may be made and this side does not say.
+    if (!this.guide.doubt && this.guide.belief!.telling(turn)) this.hidden = 0
+    else this.hidden ||= now
+    if (this.hidden && now - this.hidden > HIDDEN.ms) this.show ??= sideToShow(this.guide.cube, turn)
+    if (this.show && facingOf(at, this.show) > HIDDEN.facing) { this.show = null; this.hidden = 0 }
+    return this.show ?? sideToBring(at, turn, this.bring)
+  }
+}

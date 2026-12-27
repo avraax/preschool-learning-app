@@ -11,7 +11,17 @@
   const upright = innerHeight > innerWidth, W = upright ? 240 : 320, H = upright ? 320 : 240, lens = l.lensOf(W, H), stop = window.__stop
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H
   const g = cv.getContext('2d')
-  const draw = (cube, pose, empty = false) => { const px = k.fakeCube(cube, pose, lens, W, H, { random: Math.random, mark: true, empty }); for (let i = 3; i < px.data.length; i += 4) px.data[i] = 255; g.putImageData(new ImageData(px.data, W, H), 0, 0) }
+  const draw = (cube, pose, empty = false) => { if (!shown()) return; const px = k.fakeCube(cube, pose, lens, W, H, { random: Math.random, mark: true, empty }); for (let i = 3; i < px.data.length; i += 4) px.data[i] = 255; g.putImageData(new ImageData(px.data, W, H), 0, 0) }
+  // A big page in headless Chrome shows a stream slower than it is drawn, and the pictures queue up (14 s once): the next
+  // one is drawn when the last one has been shown.
+  let waiting = 0
+  const shown = () => {
+    const v = $('[data-cube-camera] video'), t = performance.now()
+    if (waiting && t - waiting < 1500) return false
+    waiting = 0
+    if (v?.srcObject?.getVideoTracks && v.requestVideoFrameCallback) { waiting = t; v.requestVideoFrameCallback(() => { waiting = 0 }) }
+    return true
+  }
   const out = { stub: !cv.captureStream }
   if (!cv.captureStream) {
     // WebKit on Windows has no streams at all: stand in at the video element instead (opening is then not tested).
@@ -51,7 +61,7 @@
   const begun = performance.now()
   if (!(await show(next))) return JSON.stringify({ ...out, taken: $('[data-cube-taken]')?.dataset.cubeTaken, grid: !!$('[data-cube-grid]') })
   out.scan = ((performance.now() - begun) / 1000).toFixed(1); out.right = live().cubeState === cube; out.turns = count()
-  const straight = { F: [0, 0], R: [0, -90], B: [0, 180], L: [0, 90], U: [-90, 0], D: [90, 0] }
+  const straight = { F: [0, 0], R: [0, 90], B: [0, 180], L: [0, -90], U: [90, 0], D: [-90, 0] }
   const hold = () => { n++; draw(now, k.poseAt(24 + 10 * Math.sin(n / 9), 35 + n * 5, 6, [Math.sin(n / 8), 0.3 * Math.cos(n / 5), 10.5])) }
   if (stop === 'bring' || stop === 'row') {
     const f = next()[0], [ax, ay] = straight[f], z = 10.5

@@ -6,8 +6,10 @@ import { seededRng } from '../seededRng.ts'
 import { lensOf } from './cubePose.ts'
 import type { Light } from './facelets.ts'
 import { fakeCube, poseAt, type Room } from './fakeCube.ts'
-import { BRIGHT_CUBE, LAMP_SPOTS, LAMP_TIMES, REAL_CUBE, REAL_SPOTS } from './realTry.ts'
+import { GLARE_CUBE, GLARE_SPOTS, GLARE_TIMES, SWAPPED_LOOKS } from './realGlare.ts'
+import { BRIGHT_CUBE, BRIGHT_PALETTE, LAMP_SPOTS, LAMP_TIMES, REAL_CUBE, REAL_SPOTS } from './realTry.ts'
 import { ASK_ORDER, ScanSession, type ScanEvent } from './scanSession.ts'
+import { alike } from './sideFinder.ts'
 import { findBlobs, type Blob } from './stickerBlobs.ts'
 
 const W = 320, H = 240, lens = lensOf(W, H)
@@ -185,4 +187,98 @@ test('the cube was turned between two sides: the older look at that side gives w
   let e: ScanEvent = { type: 'none' }
   for (const f of ['R', 'U', 'B', 'D', 'L', 'F'] as Face[]) e = t.show(after, f, 8)
   assert.ok(e.type === 'known' && e.cube === after, e.type)
+})
+
+test('glare makes one side look like two: it moves on to the cube all the same, in whatever order and at half the pictures', () => {
+  const play = (pictures: readonly (readonly Blob[])[], times: readonly number[]): ScanEvent[] => {
+    const scan = new ScanSession(), said: ScanEvent[] = []
+    for (const [i, spots] of pictures.entries()) {
+      const e = scan.follow(spots, W, H, times[i])
+      if (e.type !== 'none') said.push(e)
+      if (e.type === 'known') break
+    }
+    return said
+  }
+  const known = (said: ScanEvent[]) => { const e = said[said.length - 1]; assert.ok(e?.type === 'known' && e.cube === GLARE_CUBE, said.map((x) => x.type).join()) }
+  const said = play(GLARE_SPOTS, GLARE_TIMES)
+  known(said)
+  assert.deepEqual(said.map((e) => e.type), ['side', 'side', 'side', 'side', 'side', 'known'])
+  // The other way round, and then once more: what was seen the first time still counts.
+  const end = GLARE_TIMES[GLARE_TIMES.length - 1], back = GLARE_TIMES.map((t) => end - t).reverse()
+  const twice = [...[...GLARE_SPOTS].reverse(), ...GLARE_SPOTS], times = [...back, ...GLARE_TIMES.map((t) => end + 100 + t)]
+  known(play(twice, times))
+  known(play(twice.filter((_, i) => i % 2 === 0), times.filter((_, i) => i % 2 === 0)))
+})
+
+test('a white side with a mark in its middle is never taken for another side, however pale that one is', () => {
+  const side = SWAPPED_LOOKS[0][0], bare = side.map((l, i) => (i === 4 ? null : l))
+  assert.ok(alike(side, side.map((l) => l && l.map((v, c) => Math.min(1, v * 1.1 + 0.3 - c * 0.02)) as unknown as Light)).same)
+  assert.ok(!alike(side, bare.map((l) => l && l.map((v, c) => Math.min(1, v * 1.1 + 0.3 - c * 0.02)) as unknown as Light)).same)
+})
+
+test('a sloppy child by a lamp: any side, some twice, tilted between, a shine that wanders. It always ends with the cube', () => {
+  for (let seed = 1; seed <= 4; seed++) {
+    const t = new Table(seed + 60, LAMPS[seed % 2]), cube = turnAll(SOLVED, scrambleTurns(25, t.rng))
+    const pictures = Object.fromEntries(FACES.map((f) => [f, [0, 1].map(() => findBlobs(fakeCube(cube, poseAt(SHOW[f][0] + t.rng() * 16 - 8, SHOW[f][1] + t.rng() * 16 - 8, t.rng() * 20, [0, 0, 10]), lens, W, H, { random: t.rng, lamp: t.lamp, mark: true })))])) as Record<Face, Blob[][]>
+    let end: ScanEvent = { type: 'none' }, shown = 0
+    for (; shown < 40 && end.type !== 'known'; shown++) {
+      const f = shown < 6 ? FACES[(shown * 5 + seed) % 6] : t.rng() < 0.6 && t.scan.wanted || FACES[Math.floor(t.rng() * 6)]
+      const spots = pictures[f][shown % 2], shine = t.rng() < 0.5 ? 0 : t.rng() * 0.6, a = t.rng() * 6.28
+      for (let i = 0; i < 9 && end.type !== 'known'; i++) {
+        end = t.scan.follow(spots.map((b) => { const v = Math.max(0, Math.min(1, 0.5 + ((b.x - W / 2) * Math.cos(a) + (b.y - H / 2) * Math.sin(a)) / 90)) * shine * (1 + 0.1 * Math.sin(i)); return { ...b, light: b.light.map((x, c) => Math.min(1, x * 1.3 + v * t.lamp[c])) as unknown as Light } }), W, H, t.now += 95)
+      }
+    }
+    assert.ok(end.type === 'known' && end.cube === cube, `seed ${seed}: ${end.type} after ${shown}`)
+  }
+})
+
+/** Nine stickers straight before the camera, in these lights. */
+const nine = (lights: readonly (Light | null)[]): Blob[] => lights.flatMap((light, i) => (light ? [{ x: 134 + (i % 3) * 26, y: 94 + Math.floor(i / 3) * 26, area: 400, xx: 33, xy: 0, yy: 33, light }] : []))
+
+test('two middles with each other\'s names, by glare: it finds that out by itself, and it is no odd cube', () => {
+  const scan = new ScanSession()
+  let now = 0, end: ScanEvent = { type: 'none' }
+  // Mostly the look that is named wrongly, and a glimpse of the others.
+  for (const looks of SWAPPED_LOOKS) for (const [k, look] of looks.entries()) for (let i = 0; i < (k ? 1 : 12) && end.type !== 'known'; i++) { end = scan.follow(nine(look), W, H, now += 95); assert.notEqual(end.type, 'ask') }
+  for (let i = 0; i < 40 && end.type !== 'known'; i++) { end = scan.follow([], W, H, now += 95); assert.notEqual(end.type, 'ask') }
+  assert.ok(end.type === 'known' && end.cube === GLARE_CUBE, end.type)
+  assert.ok(FACES.every((f) => end.type === 'known' && end.layout[f] === f))
+})
+
+const sideOf = (cube: CubeState, f: Face): Light[] => [...cube.slice(FACES.indexOf(f) * 9, FACES.indexOf(f) * 9 + 9)].map((c) => BRIGHT_PALETTE[c as Face].map((v) => v * 0.7) as unknown as Light)
+
+test('a later look with the same middle and nonsense round it takes the place of the good one, but the good one still counts', () => {
+  const cube = turnAll(SOLVED, scrambleTurns(30, seededRng(9))), scan = new ScanSession(), nonsense = turnAll(cube, ['R', 'U', 'L', 'B', 'D'])
+  let now = 0, end: ScanEvent = { type: 'none' }
+  const show = (of: CubeState, f: Face) => { for (let i = 0; i < 8 && end.type !== 'known'; i++) end = scan.follow(nine(sideOf(of, f)), W, H, now += 95) }
+  show(cube, 'F')
+  show(nonsense, 'F')
+  assert.equal(scan.count, 1)
+  for (const f of ['U', 'B', 'D', 'L', 'R'] as Face[]) show(cube, f)
+  for (let i = 0; i < 10 && end.type !== 'known'; i++) end = scan.follow([], W, H, now += 95)
+  assert.ok(end.type === 'known' && end.cube === cube, end.type)
+})
+
+test('half read, turned away and back again: it goes on where it was', () => {
+  const scan = new ScanSession(), spots = nine(sideOf(turnAll(SOLVED, scrambleTurns(30, seededRng(9))), 'F'))
+  assert.equal(scan.follow(spots, W, H, 95).type, 'none')
+  assert.equal(scan.follow(spots, W, H, 190).type, 'none')
+  for (let t = 300; t < 3000; t += 100) scan.follow([], W, H, t)
+  assert.equal(scan.follow(spots, W, H, 3000).type, 'side')
+})
+
+test('one side once taken for another: that one gets in all the same, after a while', () => {
+  const cube = turnAll(SOLVED, scrambleTurns(30, seededRng(9))), scan = new ScanSession()
+  const side = (f: Face) => sideOf(cube, f)
+  let now = 0, found = ''
+  const show = (lights: readonly Light[], looks: number) => { for (let i = 0; i < looks && !found; i++) { const e = scan.follow(nine(lights), W, H, now += 95); if (e.type === 'known') found = e.cube } }
+  show(side('F'), 8)
+  // What a rare glare does: a look at red was noted as one of green.
+  ;(scan as unknown as { met: { views: Light[][] }[] }).met[0].views.push(side('R'))
+  show(side('R'), 8)
+  assert.equal(scan.count, 1, 'red is taken for green')
+  for (const f of ['U', 'B', 'D', 'L'] as Face[]) show(side(f), 8)
+  assert.equal(scan.count, 5)
+  for (let round = 0; round < 12 && !found; round++) show(side((['R', 'F', 'R', 'U'] as Face[])[round % 4]), 14)
+  assert.equal(found, cube)
 })

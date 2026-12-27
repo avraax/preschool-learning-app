@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from 'react'
-import { Box, useMediaQuery } from '@mui/material'
+import { Box, Typography, useMediaQuery } from '@mui/material'
 import { CUBE_LOOK } from '../../../config/cube/cubeColors'
+import { getCategoryTheme } from '../../../config/categoryThemes'
 import { captureExcludeProps } from '../../../services/captureExclude'
 import { PICTURE_PLACE, UPRIGHT } from './cameraPlace'
 import { TALL, WIDE, openCubeCamera, type CubeCamera, type Shape } from './scan/cubeCamera'
@@ -16,13 +17,16 @@ import { findBlobs, type Blob } from './scan/stickerBlobs'
 const PAUSE_MS = { least: 8, most: 60, part: 0.5 }
 
 export interface CubeMirrorProps {
+  /** What to do now, written at the foot of the picture. */
+  words: string
   /** The sticker-shaped spots of one picture; returns what to draw on it, as SVG in the picture's own measure. */
   onLook: (spots: readonly Blob[], now: number, shape: Shape) => string
   /** Refused, missing, or taken by another app. */
   onProblem: () => void
 }
 
-const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem }) => {
+const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, onProblem }) => {
+  const theme = getCategoryTheme('math')
   const video = useRef<HTMLVideoElement>(null)
   const layer = useRef<SVGSVGElement>(null)
   const shape = useMediaQuery(UPRIGHT, { noSsr: true }) ? TALL : WIDE
@@ -86,6 +90,12 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem }) => {
           <video ref={video} muted playsInline autoPlay style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
           <Box component="svg" ref={layer} data-cube-layer viewBox={`0 0 ${shape.width} ${shape.height}`} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
         </Box>
+        <Typography
+          data-cube-words
+          sx={{ position: 'absolute', left: '50%', bottom: 'clamp(6px, 2.4cqh, 20px)', transform: 'translateX(-50%)', width: 'max-content', maxWidth: '94%', px: 'clamp(12px, 2.4cqw, 24px)', py: 'clamp(4px, 1cqh, 10px)', borderRadius: '18px', background: `${theme.tileSurface}, #FFFFFF`, color: theme.onTileColor, fontWeight: 700, fontSize: 'clamp(0.9rem, 2.7cqmin, 1.4rem)', lineHeight: 1.2, textAlign: 'center', textWrap: 'balance', pointerEvents: 'none' }}
+        >
+          {words}
+        </Typography>
       </Box>
     </Box>
   )

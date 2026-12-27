@@ -20,14 +20,18 @@ export const toPicture = (lens: Lens, p: Vec): { x: number; y: number } => ({ x:
 
 /** Sticker middles ON the surface. */
 const SPOT: Vec[] = FACELETS.map((f) => [0, 1, 2].map((i) => f.pos[i] + f.normal[i] * 0.5) as unknown as Vec)
+/** 1 = a place with this outward direction is seen straight on, 0 = edge-on, less = from behind. */
+export function facingFrom(pose: Pose, spot: Vec, normal: Vec): number {
+  const p = placeOf(pose, spot), n = turnBy(pose.r, normal)
+  return -(n[0] * p[0] + n[1] * p[1] + n[2] * p[2]) / Math.hypot(...p)
+}
 
 export interface Sight { index: number; x: number; y: number; /** 1 = seen straight on. */ facing: number }
 /** The stickers that can be seen, and where. */
 export function sightsOf(pose: Pose, lens: Lens, least = 0.22): Sight[] {
   const out: Sight[] = []
   for (const f of FACELETS) {
-    const p = placeOf(pose, SPOT[f.index]), n = turnBy(pose.r, f.normal)
-    const facing = -(n[0] * p[0] + n[1] * p[1] + n[2] * p[2]) / Math.hypot(...p)
+    const p = placeOf(pose, SPOT[f.index]), facing = facingFrom(pose, SPOT[f.index], f.normal)
     if (facing < least || p[2] < 1) continue
     out.push({ index: f.index, ...toPicture(lens, p), facing })
   }

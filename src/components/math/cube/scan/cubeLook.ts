@@ -88,7 +88,6 @@ const CLIPPED = 0.93
 const LIT = { least: 0.2, most: 4, veil: 0.4 }
 /** Channels of a colour that carry it, and those that are as good as dark: only the lamp shows in them. */
 const STRONG = 0.15, DARK = 0.12
-const COLOURS = 3
 export const white = (palette: Palette): Light => { const l = lumaOf(palette.U); return [palette.U[0] / l, palette.U[1] / l, palette.U[2] / l] }
 
 // Asked some thousand times in one picture, so nothing is made anew here: numbers go into one row, sorted as they come.
@@ -110,8 +109,8 @@ export function litOf(side: readonly Sticker[], cube: CubeState, palette: Palett
     return 1
   }
   let k = brightness(0), veil = 0
-  // With the lamp's part free, a side of one colour could be nearly any other.
-  if (new Set(side.map((s) => cube[s.index])).size < COLOURS) return { k, veil }
+  // Also for a side of one colour, as most are near the end. When only sides of three could shine, a wrong cube with one
+  // other sticker there fitted better than the right one.
   for (let round = 0; round < 2; round++) {
     filled = 0
     for (const { index, light } of side) {

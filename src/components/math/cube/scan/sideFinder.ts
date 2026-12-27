@@ -5,6 +5,7 @@
  * 2026-12-27: every side was clear, but only two were taken while the others had to be reached without a break).
  */
 import { apart, labOf, lumaOf, turnSide, type Light } from './facelets.ts'
+import { shineBetween, under } from './lampLight.ts'
 import { findLattices, type Blob, type Lattice } from './stickerBlobs.ts'
 
 /** Nine stickers in reading order; null under a finger or a glint, and where the middle carries the maker's mark. */
@@ -74,35 +75,28 @@ export function likeness(a: Cells, b: Cells): Likeness {
   return { quarters, off, same: off < 14 && third < 18 && centre < 21, other: off >= 20 || third >= 20 || centre >= 21 }
 }
 
-/** The lamp's shine on a side, tried in steps: it lies on every sticker alike, and makes the colours pale. */
-const SHINES = [0, 0.03, 0.06, 0.1, 0.15, 0.2, 0.27, 0.35]
-const CLIPPED = 0.93
 /**
- * Whether one of these can be the other in stronger light: brighter, paler, and clipped at 1. By a lamp the same side was
- * up to 35 off itself (owner's try, 2026-12-27: yellow, red and green were each taken twice, and six sides that held
- * only four never made a cube). Two different sides were never nearer than 15 this way. `a` is like `turnSide(b, quarters)`.
+ * The same side in another shine? One lamp slanting over it is taken off first (`lampLight`). By a lamp the same side was up to
+ * 35 off itself, and yellow, red and green were each taken twice (owner's tries, 2026-12-27). Two different sides were never
+ * nearer than 9.8 (drawn, 1 of 5760 under 10) or 20 (his cube).
  */
-export function faded(a: Cells, b: Cells): { off: number; quarters: number; centre: number; third: number } {
+export function slanted(a: Cells, b: Cells): { off: number; quarters: number; centre: number; third: number } {
+  const lamp: Light = [1, 0.9, 0.75]
   let least = { off: Infinity, quarters: 0, centre: 0, third: 0 }
   for (let quarters = 0; quarters < 4; quarters++) {
     const t = turnSide(b, quarters)
     for (const [from, to] of [[a, t], [t, a]]) {
-      const both = from.flatMap((x, i) => { const y = to[i]; return x && y ? [{ i, x, y }] : [] })
-      if (both.length < ENOUGH) continue
-      const scale = Math.max(0.05, middle(both.map(({ y }) => lumaOf(y)))) / 0.4
-      const seen = both.map(({ y }) => labOf([y[0] / scale, y[1] / scale, y[2] / scale]))
-      for (const shine of SHINES) {
-        const ks = both.flatMap(({ x, y }) => { const c = x.indexOf(Math.max(...x)); return x[c] < CLIPPED && y[c] < CLIPPED ? [(y[c] - shine) / Math.max(0.02, x[c])] : [] })
-        if (ks.length < 3) continue
-        const k = middle(ks)
-        if (k < 0.25 || k > 4) continue
-        const far = both.map(({ i, x }, n) => ({ i, d: Math.min(60, apart(labOf([Math.min(1, k * x[0] + shine) / scale, Math.min(1, k * x[1] + shine) / scale, Math.min(1, k * x[2] + shine) / scale]), seen[n])) }))
-        // The middle tells sides apart when all the rest is alike: a nearly solved cube.
-        const centre = far.find((f) => f.i === 4)?.d ?? 0
-        if (centre >= 21) continue
-        const off = far.reduce((sum, f) => sum + f.d, 0) / far.length
-        if (off < least.off) least = { off, quarters, centre, third: far.map((f) => f.d).sort((p, q) => q - p)[2] }
-      }
+      const s = shineBetween(from, to, lamp)
+      if (!s || s.k < 0.2 || s.k > 5) continue
+      const far = from.flatMap((x, i) => {
+        const y = to[i]
+        if (!x || !y) return []
+        const u = under(s, i, x, lamp), scale = Math.max(0.05, lumaOf(y)) / 0.4
+        return [{ i, d: Math.min(60, apart(labOf([u[0] / scale, u[1] / scale, u[2] / scale]), labOf([y[0] / scale, y[1] / scale, y[2] / scale]))) }]
+      })
+      if (far.length < ENOUGH) continue
+      const off = far.reduce((sum, f) => sum + f.d, 0) / far.length
+      if (off < least.off) least = { off, quarters, centre: far.find((f) => f.i === 4)?.d ?? 0, third: far.map((f) => f.d).sort((p, q) => q - p)[2] }
     }
   }
   return least
@@ -112,4 +106,14 @@ export const isColourful = (cells: Cells): boolean => {
   const kinds: ReturnType<typeof labOf>[] = []
   for (const l of cells) if (l) { const lab = labOf(l); if (kinds.every((k) => apart(k, lab) > 25)) kinds.push(lab) }
   return kinds.length >= 3
+}
+/** Both together: alike as it is, or alike when the shine is taken off. */
+export function alike(a: Cells, b: Cells): Likeness {
+  const plain = likeness(a, b)
+  if (plain.same || !isColourful(a) || !isColourful(b)) return plain
+  // Only white carries a mark in its middle. Without a middle to compare, white was once taken for green for good.
+  if (!a[4] || !b[4]) return plain
+  const s = slanted(a, b)
+  if (s.off < 10 && s.centre < 12 && s.third < 16) return { quarters: s.quarters, off: s.off, same: true, other: false }
+  return { ...plain, other: plain.other && s.off > 12 }
 }

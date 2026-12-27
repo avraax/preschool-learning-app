@@ -1,5 +1,11 @@
 import { CUBE_LOOK } from '../../../../config/cube/cubeColors.ts'
+import { FACELETS, tangentPair, type Vec } from '../cubeModel.ts'
+import { facingFrom, lensOf, placeOf, toPicture, type Lens, type Pose } from './cubePose.ts'
 import type { Grid } from './scanSession.ts'
+
+/** "Yes, I saw it." The layer is mirrored; the tick is not. */
+const tick = (x: number, y: number, r: number): string =>
+  `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(-r).toFixed(1)} ${r.toFixed(1)})"><circle r="1" fill="${CUBE_LOOK.arrow}" stroke="#fff" stroke-width="0.14"/><path d="M-0.42 0.02L-0.12 0.34L0.44 -0.32" fill="none" stroke="#fff" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round"/></g>`
 
 /** A frame round each sticker that is found, stronger as it becomes certain; a tick when the side is in. SVG in the picture's own measure. */
 export function marksOf({ spots, along, down, lit, done }: Grid): string {
@@ -14,6 +20,26 @@ export function marksOf({ spots, along, down, lit, done }: Grid): string {
   }).join('')
   if (!done) return `<g data-cube-grid>${frames}</g>`
   const { x, y } = spots[4], r = Math.hypot(along[0], along[1]) * 0.42
-  // The layer is mirrored; the tick is not.
-  return `<g data-cube-grid data-cube-done>${frames}<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(-r).toFixed(1)} ${r.toFixed(1)})"><circle r="1" fill="${CUBE_LOOK.arrow}" stroke="#fff" stroke-width="0.14"/><path d="M-0.42 0.02L-0.12 0.34L0.44 -0.32" fill="none" stroke="#fff" stroke-width="0.2" stroke-linecap="round" stroke-linejoin="round"/></g></g>`
+  return `<g data-cube-grid data-cube-done>${frames}${tick(x, y, r)}</g>`
+}
+
+/** The turn is seen: a tick in the middle of the cube, before the next arrow comes. `part` 0–1: how far it has got. */
+export function seenOn(pose: Pose, lens: Lens, part: number): string {
+  const { x, y } = toPicture(lens, pose.t), grown = Math.min(1, part * 5)
+  return `<g data-cube-turn-seen opacity="${Math.min(1, (1 - part) * 4).toFixed(2)}">${tick(x, y, ((lens.f / pose.t[2]) * 0.8) * (0.6 + 0.4 * grown))}</g>`
+}
+
+/** Nobody holds a cube up: where it belongs, as a drawing of one, breathing slowly. */
+const HERE = { at: [0, 0, 10] as Vec, r: [0.819, 0, 0.574, -0.233, -0.914, 0.333, 0.524, -0.407, -0.748], half: 0.4 }
+export function holdHere(width: number, height: number, now: number, shown: number): string {
+  const lens = lensOf(width, height), pose: Pose = { r: HERE.r, t: HERE.at }
+  const frames = FACELETS.filter((f) => facingFrom(pose, f.pos, f.normal) > 0).map((f) => {
+    const [a, b] = tangentPair(f.face), at = (u: number, v: number) => {
+      const p = toPicture(lens, placeOf(pose, [0, 1, 2].map((i) => f.pos[i] + f.normal[i] * 0.5 + (a[i] * u + b[i] * v) * HERE.half) as unknown as Vec))
+      return `${p.x.toFixed(1)} ${p.y.toFixed(1)}`
+    }
+    return `<path d="M${at(-1, -1)}L${at(1, -1)}L${at(1, 1)}L${at(-1, 1)}Z"/>`
+  }).join('')
+  const line = (color: string, wide: number, opacity: number) => `<g stroke="${color}" stroke-width="${wide}" stroke-opacity="${opacity}">${frames}</g>`
+  return `<g data-cube-here fill="#fff" fill-opacity="0.12" stroke-linejoin="round" opacity="${(shown * (0.8 + 0.2 * Math.sin(now / 520))).toFixed(2)}">${line(CUBE_LOOK.arrow, 4.2, 0.55)}${line('#fff', 2, 1)}</g>`
 }

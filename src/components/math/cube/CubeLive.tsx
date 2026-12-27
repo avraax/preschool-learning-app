@@ -12,16 +12,16 @@ import { sfx } from '../../../services/sfxClient'
 import CubeMirror from './CubeMirror'
 import { CubeScreen, HearAgain } from './CubeScreen'
 import CubeSides from './CubeSides'
-import { arrowOn, facingOf, sideToBring, steadied } from './cubeArrow'
+import { arrowOn } from './cubeArrow'
+import { CubeAsks, type Asked } from './cubeAsks'
 import { turnFace, type CubeState, type Turn } from './cubeModel'
 import { isMixed } from './ownCube'
-import { sideToShow } from './scan/cubeBelief'
 import { CubeCoach } from './scan/cubeCoach'
 import type { Shape } from './scan/cubeCamera'
 import { CubeGuide, type GuideEvent } from './scan/cubeGuide'
-import { lensOf, turnBetween, type Pose } from './scan/cubePose'
+import { lensOf } from './scan/cubePose'
 import type { SideSample } from './scan/facelets'
-import { marksOf } from './scan/scanMarks'
+import { holdHere, marksOf, seenOn } from './scan/scanMarks'
 import type { Grid } from './scan/scanSession'
 import type { Blob } from './scan/stickerBlobs'
 import { solveShort } from './shortSolveClient'
@@ -33,17 +33,12 @@ import { useCubeLines, type CubeAudio } from './useCubeLines'
 
 /** After a new side the child finds the next one alone; then one is asked for. */
 const ASK_MS = 6000
+/** The tick on the cube when a turn is seen: the next arrow comes after it, or the same arrow twice looks like one that was not heard. */
+const TICK_MS = 700
+/** No cube to be seen for so long: a drawing shows where it belongs, and comes up slowly. */
+const HERE = { after: 1400, slow: 700 }
 /** One blurred picture must not make the marks blink. */
 const GRID_MS = 260
-/** Out of sight: the arrow stands, then fades. A cube does not flip over between two pictures. */
-const ARROW = { stands: 180, gone: 480, flip: 40, looks: 4 }
-/** What to do is said when it is seen how the cube is held, or after this long. */
-const BLIND_MS = 1800
-/** Nobody is holding it up. */
-const GONE_MS = 9000
-/** The cube is seen, but not where the turn is: the ring asks for a side that shows it, until it is seen this well. */
-const HIDDEN = { ms: 2600, facing: 0.5 }
-
 interface Ask { key: string; line: string }
 
 export interface CubeLiveProps {
@@ -57,6 +52,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
   const lines = useCubeLines(audio), { stop, later } = lines
   const [guide] = useState(() => new CubeGuide())
   const [coach] = useState(() => new CubeCoach())
+  const [asks] = useState(() => new CubeAsks(guide))
   const [seen, setSeen] = useState(() => ({ sides: [] as readonly SideSample[], names: [] as readonly Face[] }))
   /** The side asked for by name, ringed above. */
   const [asked, setAsked] = useState<Face | null>(null)
@@ -70,19 +66,25 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
   /** Looking: what helps now. */
   const help = useRef<Ask>({ key: 'scan', line: SCAN_LINE })
   const grid = useRef({ grid: null as Grid | null, at: 0 })
-  const pose = useRef<{ at: number; pose: Pose; flips: number } | null>(null)
-  const bring = useRef<Face | null>(null)
-  /** A side that would tell whether the turn is made. */
-  const show = useRef<Face | null>(null)
+  /** When a cube, and a turn that was asked for, was seen last. */
+  const sight = useRef({ cube: 0, turn: -Infinity })
+  /** What to do now, in writing: for the one who reads along, and when the voice is off. */
+  const [words, setWords] = useState(SCAN_LINE)
   /** The turn that is asked for, and whether it is the same as the one just made. */
   const next = useRef({ turn: null as Turn | null, more: false })
-  const last = useRef({ found: 0, hidden: 0, ask: { key: 'scan', line: SCAN_LINE } as Ask })
+  const last = useRef<Ask>({ key: 'scan', line: SCAN_LINE })
 
-  const say = (...words: (string | null)[]) => { stop(); talking.current = false; if (!quiet.current) lines.sayAll(words) }
+  const say = (line: string | null) => {
+    stop()
+    talking.current = false
+    if (line) setWords(line)
+    if (!quiet.current) lines.sayAll([line])
+  }
   /** Said to the end, and then `after`: the next thing to do. */
   const sayFirst = (words: readonly string[], after: () => void = () => {}) => {
     stop()
     talking.current = true
+    setWords(words[words.length - 1])
     lines.sayAll(quiet.current ? [] : words, () => { talking.current = false; after() })
   }
 
@@ -96,7 +98,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     solveShort(cube).then((turns) => {
       if (over.current) return
       guide.take(cube, turns)
-      last.current.found = last.current.hidden = 0
+      asks.begin()
       next.current = { turn: guide.rest[0] ?? null, more: false }
       setLeft(guide.rest.length)
     }, (err) => {
@@ -118,6 +120,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
 
   const onEvent = (e: GuideEvent, now: number): void => {
     if (e.type === 'none') return
+    if (e.type === 'turned' && e.how === 'done') sight.current.turn = now
     if (e.type === 'tilt') { say(TILT_LINE); coach.mark(coach.key, now); return }
     if (e.type === 'side' || e.type === 'ask' || e.type === 'redo') {
       sfx.play(e.type === 'redo' ? 'tap' : 'correct')
@@ -125,6 +128,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       const next = e.type === 'redo' ? e.side : guide.scan.wanted
       help.current = e.type === 'ask' || !next ? { key: 'pair', line: PAIR_LINE } : { key: `want${next}`, line: wantLine(next) }
       setAsked(e.type === 'redo' ? e.side : null)
+      setWords(SCAN_LINE)
       // A new side answers what was being said; its sound is enough.
       say(e.type === 'ask' ? PAIR_LINE : e.type === 'redo' ? redoLine(e.side) : null)
       coach.mark(help.current.key, now, e.type === 'side' ? ASK_MS : undefined)
@@ -145,8 +149,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     }
     if (e.type === 'home') { over.current = true; stop(); setLeft(0); sfx.play('correct'); later(onHome, 500); return }
     setLeft(guide.rest.length)
-    bring.current = show.current = null
-    last.current.hidden = 0
+    asks.fresh()
     const was = next.current.turn, turn = guide.rest[0]
     next.current = { turn, more: false }
     if (e.type === 'again') { sfx.play('correct'); say(null); coach.fresh(); return }
@@ -164,40 +167,12 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     coach.mark('turn', now)
   }
 
-  /** Where the arrow lies. A reading that flips the cube over has to say so a few times. */
-  const place = (next: Pose | null, now: number) => {
-    const was = pose.current
-    if (was && now - was.at > ARROW.gone) pose.current = null
-    if (!next) return
-    if (pose.current && turnBetween(pose.current.pose, next) > ARROW.flip && pose.current.flips < ARROW.looks) { pose.current.flips++; return }
-    pose.current = { at: now, pose: steadied(pose.current?.pose ?? null, next), flips: 0 }
-  }
-
   const named = (f: Face): Face => guide.layout[f]
-  /** The next turn in words; null while there is nothing to go by. */
-  const turnAsk = (now: number): Ask | null => {
-    const turn = guide.rest[0], l = last.current, found = !!guide.belief!.tracked
-    const plain: Ask = bring.current
-      ? { key: `bring${bring.current}`, line: bringLine(named(bring.current)) }
-      : { key: 'turn', line: next.current.more ? MORE_LINE : followLine(named(turnFace(turn))) }
-    l.found ||= now
-    if (!found) {
-      if (now - l.found > GONE_MS) return { key: 'gone', line: SEE_ME_LINE }
-      return !coach.key && now - l.found > BLIND_MS ? plain : null
-    }
-    l.found = now
-    return plain
-  }
-  /** The side that has to come round, or null: the row that turns, and stickers that change with it, have to be in sight. */
-  const toBring = (at: Pose, now: number): Face | null => {
-    const turn = guide.rest[0], l = last.current
-    // None of what is seen changes colour with this turn, or it may be made and this side does not say.
-    if (!guide.doubt && guide.belief!.telling(turn)) l.hidden = 0
-    else l.hidden ||= now
-    if (l.hidden && now - l.hidden > HIDDEN.ms) show.current ??= sideToShow(guide.cube, turn)
-    if (show.current && facingOf(at, show.current) > HIDDEN.facing) { show.current = null; l.hidden = 0 }
-    return show.current ?? sideToBring(at, turn, bring.current)
-  }
+  /** What is asked, in words. */
+  const inWords = (asked: Asked): Ask =>
+    asked.what === 'gone' ? { key: 'gone', line: SEE_ME_LINE }
+      : asked.what === 'bring' ? { key: `bring${asked.side}`, line: bringLine(named(asked.side)) }
+        : { key: 'turn', line: next.current.more ? MORE_LINE : followLine(named(turnFace(guide.rest[0]))) }
 
   const onLook = (spots: readonly Blob[], now: number, shape: Shape): string => {
     if (over.current) return ''
@@ -205,25 +180,30 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     if (over.current || guide.phase === 'wait') return ''
     if (guide.phase === 'look') {
       const g = guide.scan.grid, drawn = grid.current
-      if (g) grid.current = { grid: g, at: now }
-      last.current.ask = help.current
+      if (g) { grid.current = { grid: g, at: now }; sight.current.cube = now }
+      last.current = help.current
       if (!talking.current && coach.hears(help.current.key, now, !!g)) {
         if (help.current.key.startsWith('want')) setAsked(help.current.key.slice(4) as Face)
         say(help.current.line)
       }
-      return g ? marksOf(g) : drawn.grid && now - drawn.at < GRID_MS ? marksOf(drawn.grid) : ''
+      return g ? marksOf(g) : drawn.grid && now - drawn.at < GRID_MS ? marksOf(drawn.grid) : missing(now, shape)
     }
-    const { tracked } = guide.belief!, turn = guide.rest[0]
-    place(tracked?.pose ?? null, now)
-    if (tracked) bring.current = toBring(tracked.pose, now)
-    const ask = turnAsk(now)
-    if (ask) {
-      last.current.ask = ask
-      if (!talking.current && coach.hears(ask.key, now, !!tracked)) say(ask.line)
+    const asked = asks.look(now, !!coach.key), { arrow, bring } = asks
+    if (asked) {
+      const ask = last.current = inWords(asked)
+      if (!talking.current) setWords(ask.line)
+      if (!talking.current && coach.hears(ask.key, now, !!guide.belief!.tracked)) say(ask.line)
     }
-    if (!pose.current) return ''
-    const old = now - pose.current.at, fade = Math.max(0, Math.min(1, (ARROW.gone - old) / (ARROW.gone - ARROW.stands)))
-    return arrowOn({ pose: pose.current.pose, lens: lensOf(shape.width, shape.height), turn, now, bring: bring.current, color: bring.current ? CUBE_COLORS[named(bring.current)].hex : undefined, fade })
+    if (guide.belief!.tracked) sight.current.cube = now
+    if (!arrow) return missing(now, shape)
+    const lens = lensOf(shape.width, shape.height), ticked = (now - sight.current.turn) / TICK_MS
+    if (ticked < 1) return seenOn(arrow.pose, lens, ticked)
+    return arrowOn({ ...arrow, lens, turn: guide.rest[0], now, bring, color: bring ? CUBE_COLORS[named(bring)].hex : undefined })
+  }
+  /** Nothing to draw on: after a while, where the cube belongs. */
+  const missing = (now: number, { width, height }: Shape): string => {
+    const gone = now - (sight.current.cube ||= now) - HERE.after
+    return gone > 0 ? holdHere(width, height, now, Math.min(1, gone / HERE.slow)) : ''
   }
 
   const hush = () => {
@@ -238,8 +218,8 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     audio.updateUserInteraction()
     stop()
     talking.current = false
-    coach.mark(last.current.ask.key, performance.now())
-    lines.say(last.current.ask.line)
+    coach.mark(last.current.key, performance.now())
+    lines.say(last.current.line)
   }
 
   return (
@@ -254,7 +234,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       }
       controls={<><HearAgain onPress={repeat} /><VoiceSwitch mute={mute} onPress={hush} /></>}
     >
-      <CubeMirror onLook={onLook} onProblem={() => { if (!over.current) { over.current = true; stop(); onProblem() } }} />
+      <CubeMirror words={words} onLook={onLook} onProblem={() => { if (!over.current) { over.current = true; stop(); onProblem() } }} />
       {import.meta.env.DEV && <span hidden data-cube-live={left === null ? 'look' : 'turn'} data-cube-next={left ? guide.rest[0] : undefined} data-cube-state={guide.cube} />}
     </CubeScreen>
   )
