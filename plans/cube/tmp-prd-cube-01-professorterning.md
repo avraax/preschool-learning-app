@@ -239,17 +239,17 @@ renderer lifecycle rules at the top of `krea/blocks/engine/BlockScene.ts`; don't
 and an easy mute.)*
 - `scan/stickerBlobs.ts` finds sticker-shaped spots (even, darker all round, a parallelogram) and lays 3×3 grids on
   them; `scan/cubePose.ts` makes a grid into the 24 × 2 ways a cube could be held and settles the best on the spots;
-  `scan/cubeTracker.ts` picks the way by the KNOWN colours. Every picture is searched from nothing, so a cube that
-  left and came back is simply found again.
+  `scan/cubeEyes.ts` says how well each cube, held each way, has the colours that are seen. Every picture is searched from
+  nothing, so a cube that left and came back is simply found again.
 - The whole picture is read at 320 × 240 (`grab`), on the same one canvas; nothing is kept.
-- `scan/turnSeer.ts` decides the turn: which cube looks like this picture, the one before, or the one after ANY single
-  turn, each tried however it could be held (one side turned plus the whole cube tipped is so like the opposite side
-  turned that asking only "as held before" called wrong turns right). Skipped steps are found along the whole route.
+- `scan/cubeBelief.ts` follows the turns *(2026-12-27, instead of `turnSeer.ts`, which decided turn by turn: one it missed
+  was made four times, and two quick ones in the wrong order lost the cube)*. All cubes within two turns are believed in
+  a little, each held some way, and every picture speaks for or against them; what is ahead by enough is what happened.
 - `cubeArrow.ts` lays ONE arrow on the row to turn, on the side the camera sees, and nothing else is drawn *(owner,
   2026-12-27: a second cube painted over the real one was disturbing, "I liked just the arrows better")*. The picture is
   shown un-mirrored while solving, to try whether that is easier for the hands; a DEV button turns it round, and the
   owner decides. The scan stays a mirror.
-- A half turn is asked for one quarter at a time, either way round; after the first: `MORE_LINE`.
+- One arrow is one quarter turn and one less in the count *(owner, 2026-12-27)*; the same arrow again: `MORE_LINE`.
 - Near a lamp the camera clips: orange is seen as yellow, yellow as white. So a colour is compared with how it WOULD look
   in the light of that side, and the colours learnt on the way stay near the ones from the scan.
 - `LOST_LINE` is said twice in a step at most.

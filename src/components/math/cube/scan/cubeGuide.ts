@@ -4,17 +4,19 @@
  *
  * LOOK: the six sides are read. WAIT: a way home is being found. TURN: the next turn is asked for, and every turn that
  * IS made counts, the right one or not: the way home is always "undo it, then the rest" with everything joined that can
- * be. When the cube is a stranger (many turns out of sight, taken apart, another cube) it simply looks again. So nobody
- * has to tell it anything, and nothing has to be tapped (owner, 2026-12-27).
+ * be. When the cube is a stranger (many turns out of sight, taken apart, another cube) it looks at the sides again. So
+ * nobody has to tell it anything, and nothing has to be tapped (owner, 2026-12-27).
+ *
+ * One turn is always one QUARTER: one arrow, one less to go. A half turn that counted as one had two arrows, and the
+ * number stood still after the first (owner, 2026-12-27).
  */
-import type { Face } from '../../../../config/cube/cubeColors.ts'
-import { invertTurn, isSolved, simplifyTurns, turnCube, type CubeState, type Turn } from '../cubeModel.ts'
+import { ALL_TURNS, invertTurn, isSolved, makeTurn, simplifyTurns, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from '../cubeModel.ts'
 import { STANDARD, type Layout } from './assemble.ts'
+import { CubeBelief } from './cubeBelief.ts'
 import { halfway } from './cubeLook.ts'
 import { NOMINAL } from './facelets.ts'
 import { ScanSession, type ScanEvent } from './scanSession.ts'
 import type { Blob } from './stickerBlobs.ts'
-import { TurnSeer } from './turnSeer.ts'
 
 export type GuideEvent =
   | Exclude<ScanEvent, { type: 'known' }>
@@ -22,43 +24,71 @@ export type GuideEvent =
   | { type: 'solve'; cube: CubeState }
   /** A cube with nothing to do on it. */
   | { type: 'whole' }
-  /** `done` = one step nearer, `more` = half of a half turn, `other` = a turn that has to be made good. */
-  | { type: 'turned'; how: 'done' | 'more' | 'other'; turn: Turn | null }
+  /** `done` = nearer home, `other` = a turn that has to be made good. `turns`: what was made. */
+  | { type: 'turned'; how: 'done' | 'other'; turns: readonly Turn[] }
   /** The last turn is made. */
   | { type: 'home' }
   /** It is not the cube it was: all sides are looked at again. */
   | { type: 'lost' }
-  /** While looking: it is the same cube after all. */
+  /** While looking: it is known again, the same or a few turns on. */
   | { type: 'again' }
 
-/** Longer than any cube is from home: the way is found afresh. */
-const TOO_LONG = 24
-/** So many sides, each so clearly and so often, before a stranger is the old friend again: two wrong turns can leave two sides as they were. */
-const FRIEND = { sides: 3, looks: 4, fit: 0.7, stickers: 7 }
+/** So many turns more than the way had when it was found: it is found afresh. */
+const MORE = 6
+/** So far ahead of every other cube (in stickers) before it is said: on the way home, and anywhere else. */
+const AHEAD = { way: 1.5, other: 2.4, again: 2.6 }
+/**
+ * And it has to look like it too: now, and lately when it is more than one turn from where it was, so well and not much
+ * under how it fits as a rule. A cube with only three pieces wrong was believed for a minute, for every turn on it is seen.
+ */
+const FITS = { now: 0.55, far: 0.6, farUnder: 0.1, again: 0.66, againUnder: 0.07 }
+/** Known again after so many different sides of it: two wrong turns can leave two sides as they were. */
+const SIDES = 3
+/** It has looked like none of them for so long (of new pictures): badly, or only half well. */
+const LOST = [{ fit: 0.48, ms: 4500 }, { fit: 0.56, ms: 10000 }]
+/**
+ * Or it fits so much worse than this cube has done in this light. A wrong cube a few turns from the right one can fit 0.6,
+ * as good as the right one by a bad lamp; but that one was 0.6 all along (his: 0.13 under at most; a wrong one: 0.2).
+ */
+const WORSE = { by: 0.165, first: 2500, now: 5000, usual: 30_000, slow: 90_000 }
 const NOTHING: GuideEvent = { type: 'none' }
+
+/** Every half turn as two quarters. */
+export const quartersOf = (turns: readonly Turn[]): Turn[] =>
+  turns.flatMap((t) => (turnQuarters(t) === 2 ? [makeTurn(turnFace(t), 1), makeTurn(turnFace(t), 1)] : [t]))
 
 export class CubeGuide {
   phase: 'look' | 'wait' | 'turn' | 'home' = 'look'
   scan = new ScanSession()
-  seer: TurnSeer | null = null
+  belief: CubeBelief | null = null
   /** The cube in the child's hands, in places. */
   cube: CubeState = ''
   layout: Layout = STANDARD
-  /** The turns that are left. */
+  /** The turns that are left, in quarters. */
   rest: readonly Turn[] = []
   /** The cube now, and after each turn that is left. */
   private way: CubeState[] = []
-  private friend = new Map<Face, number>()
+  /** How many turns the way had when it was found. */
+  private long = 0
+  /** Since when it has fitted worse than each of `LOST`. */
+  private strange: (number | null)[] = []
+  /** How well it fits as a rule, and these last seconds; after how long a look. */
+  private fits = { usual: 0, now: 0, looked: 0, since: 0 }
+  /** While looking: the sides that fitted the likeliest cube. */
+  private seen = { cube: '' as CubeState, sides: new Set<number>() }
 
   follow(spots: readonly Blob[], width: number, height: number, now: number): GuideEvent {
+    if (this.phase === 'home') return NOTHING
+    this.belief?.follow(spots, width, height, now)
     if (this.phase === 'look') return this.look(spots, width, height, now)
-    return this.phase === 'turn' ? this.watch(spots, width, height, now) : NOTHING
+    return this.phase === 'turn' ? this.watch() : NOTHING
   }
 
   /** The way home for `cube`; too late if it is another one by now. */
   take(cube: CubeState, turns: readonly Turn[]): void {
     if (this.phase !== 'wait' || cube !== this.cube) return
-    this.go(cube, turns)
+    this.go(cube, quartersOf(turns))
+    this.long = this.rest.length
     this.phase = turns.length ? 'turn' : 'home'
   }
 
@@ -66,8 +96,13 @@ export class CubeGuide {
   lookAgain(): void {
     this.phase = 'look'
     this.scan = new ScanSession()
-    this.friend.clear()
+    this.strange = []
+    this.fits.now = this.fits.usual
+    this.seen = { cube: '', sides: new Set() }
   }
+
+  /** The turn that is asked for may well be made: the cube after it looks as likely as the cube before it. */
+  get doubt(): boolean { return !!this.belief && this.way.length > 1 && this.belief.best.cube === this.cube && this.belief.behind(this.way[1]) < AHEAD.way }
 
   private go(cube: CubeState, turns: readonly Turn[]): void {
     this.cube = cube
@@ -78,17 +113,26 @@ export class CubeGuide {
   private look(spots: readonly Blob[], width: number, height: number, now: number): GuideEvent {
     const e = this.scan.follow(spots, width, height, now)
     if (e.type !== 'known') {
-      if (!this.seer || !this.rest.length || !this.isFriend(spots, width, height, now)) return e
+      if (!this.belief || !this.rest.length) return e
+      const { best: { cube, ahead }, tracked, lately } = this.belief
+      if (cube !== this.seen.cube) this.seen = { cube, sides: new Set() }
+      if (!tracked || tracked.fit < FITS.again) return e
+      for (const s of tracked.stickers) this.seen.sides.add(Math.floor(s.index / 9))
+      if (this.seen.sides.size < SIDES || ahead < AHEAD.again || lately < Math.max(FITS.again, this.fits.usual - FITS.againUnder)) return e
+      if (cube !== this.cube) { const way = this.madeFor(cube); return way ? this.moved(cube, way, 'again') : e }
+      this.fits.looked = this.belief.looked
       this.phase = 'turn'
       return { type: 'again' }
     }
     // The six sides stood each in its own light, and pale ones make every colour paler: halfway to the plain colours fits
     // what is seen next better than either (both of the owner's long tries).
-    this.seer = new TurnSeer(halfway(e.palette, NOMINAL))
+    this.belief = new CubeBelief(e.cube, e.layout, halfway(e.palette, NOMINAL))
+    this.fits = { usual: 0, now: 0, looked: 0, since: 0 }
     this.layout = e.layout
     if (isSolved(e.cube)) {
       if (this.rest.length) { this.go(e.cube, []); this.phase = 'home'; return { type: 'home' } }
       this.lookAgain()
+      this.belief = null
       return { type: 'whole' }
     }
     const at = this.way.indexOf(e.cube)
@@ -102,38 +146,61 @@ export class CubeGuide {
     return { type: 'solve', cube }
   }
 
-  private isFriend(spots: readonly Blob[], width: number, height: number, now: number): boolean {
-    const seer = this.seer!
-    seer.want(this.cube, this.rest[0], this.layout, this.way)
-    const e = seer.follow(spots, width, height, now), t = seer.tracked
-    if (e !== 'none' || seer.stranger) { this.friend.clear(); return false }
-    if (!t || t.fit < FRIEND.fit) return false
-    const clear = new Map<Face, number>()
-    for (const s of t.stickers) if (s.clear) { const f = 'URFDLB'[Math.floor(s.index / 9)] as Face; clear.set(f, (clear.get(f) ?? 0) + 1) }
-    clear.forEach((n, f) => { if (n >= FRIEND.stickers) this.friend.set(f, (this.friend.get(f) ?? 0) + 1) })
-    return [...this.friend.values()].filter((n) => n >= FRIEND.looks).length >= FRIEND.sides
+  private watch(): GuideEvent {
+    const { best: { cube, ahead, fit }, lately, looked } = this.belief!
+    this.strange = LOST.map((l, i) => (lately >= l.fit ? null : this.strange[i] ?? looked))
+    if (LOST.some((l, i) => looked - (this.strange[i] ?? looked) > l.ms) || this.worse(lately, looked)) { this.lookAgain(); return { type: 'lost' } }
+    if (cube === this.cube || fit < FITS.now || ahead < AHEAD.way) return NOTHING
+    const near = this.way[1] === cube || ALL_TURNS.some((t) => turnCube(this.cube, t) === cube)
+    if (!near && lately < Math.max(FITS.far, this.fits.usual - FITS.farUnder)) return NOTHING
+    if (!this.way.includes(cube) && ahead < AHEAD.other) return NOTHING
+    const made = this.madeFor(cube)
+    if (made) return this.moved(cube, made, 'turned')
+    // Further than anybody turns it between two looks: only when it could hardly fit better.
+    return ahead >= AHEAD.again && lately >= this.fits.usual - FITS.againUnder ? this.ask(cube) : NOTHING
   }
 
-  private watch(spots: readonly Blob[], width: number, height: number, now: number): GuideEvent {
-    const seer = this.seer!, next = this.rest[0]
-    seer.want(this.cube, next, this.layout, this.way)
-    const e = seer.follow(spots, width, height, now)
-    if (e === 'none') return NOTHING
-    if (e === 'lost') { this.lookAgain(); return { type: 'lost' } }
-    if (e !== 'done' && 'at' in e) {
-      this.go(this.way[e.at], this.rest.slice(e.at))
-      return this.arrived('done', null)
+  private worse(lately: number, looked: number): boolean {
+    const f = this.fits, dt = looked - f.looked
+    f.looked = looked
+    f.since += dt
+    if (f.since < WORSE.first) { f.usual = f.now = lately; return false }
+    f.now += ((lately - f.now) * dt) / WORSE.now
+    f.usual += ((lately - f.usual) * dt) / (lately < f.usual - WORSE.by / 2 ? WORSE.slow : WORSE.usual)
+    return f.now < f.usual - WORSE.by
+  }
+
+  /** How it got from the cube it was to this one; null = too far. */
+  private madeFor(cube: CubeState): readonly Turn[] | null {
+    const at = this.way.lastIndexOf(cube)
+    return at > 0 ? this.rest.slice(0, at) : turnsBetween(this.cube, cube)
+  }
+  /** It is another cube now: what is left? */
+  private moved(cube: CubeState, made: readonly Turn[], as: 'turned' | 'again'): GuideEvent {
+    this.phase = 'turn'
+    this.fits.looked = this.belief!.looked
+    const at = this.way.lastIndexOf(cube), before = this.rest.length
+    const rest = at > 0 ? this.rest.slice(at) : simplifyTurns([...made.map(invertTurn).reverse(), ...this.rest])
+    const left = quartersOf(rest)
+    if (left.length > this.long + MORE) return this.ask(cube)
+    this.go(cube, left)
+    if (!this.rest.length) { this.phase = 'home'; return { type: 'home' } }
+    return as === 'again' ? { type: 'again' } : { type: 'turned', how: this.rest.length < before ? 'done' : 'other', turns: made }
+  }
+}
+
+/** The fewest turns from one cube to the other, up to three; null when it is further. */
+export function turnsBetween(from: CubeState, to: CubeState): Turn[] | null {
+  let ways: { cube: CubeState; turns: Turn[] }[] = [{ cube: from, turns: [] }]
+  for (let far = 0; far < 3; far++) {
+    const next: typeof ways = []
+    for (const w of ways) for (const t of ALL_TURNS) {
+      if (w.turns.length && turnFace(w.turns[w.turns.length - 1]) === turnFace(t)) continue
+      const cube = turnCube(w.cube, t), turns = [...w.turns, t]
+      if (cube === to) return turns
+      if (far < 2) next.push({ cube, turns })
     }
-    const turn = e === 'done' ? next : 'half' in e ? e.half : e.wrong, before = this.rest.length
-    this.go(turnCube(this.cube, turn), simplifyTurns([invertTurn(turn), ...this.rest]))
-    if (this.rest.length > TOO_LONG) return this.ask(this.cube)
-    // The turn after the next one, made first: opposite sides do not mind.
-    return this.arrived(e !== 'done' && 'half' in e ? 'more' : this.rest.length < before ? 'done' : 'other', turn)
+    ways = next
   }
-
-  private arrived(how: 'done' | 'more' | 'other', turn: Turn | null): GuideEvent {
-    if (this.rest.length) return { type: 'turned', how, turn }
-    this.phase = 'home'
-    return { type: 'home' }
-  }
+  return null
 }

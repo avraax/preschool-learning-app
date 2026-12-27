@@ -10,9 +10,9 @@
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import type { CubeState } from '../cubeModel.ts'
 import { STANDARD, assemble, assembleAnyLayout, type Layout } from './assemble.ts'
-import { NAMES, fitOf, looksIn, type Look, type Palette } from './cubeLook.ts'
+import { NAMES, fitOf, halfway, looksIn, type Look, type Palette } from './cubeLook.ts'
 import { lensOf } from './cubePose.ts'
-import { apart, labOf, lumaOf, nameCentres, readSides, turnSide, type Light, type Pixels, type ReadSide, type SideSample } from './facelets.ts'
+import { NOMINAL, apart, labOf, lumaOf, nameCentres, readSides, turnSide, type Light, type Pixels, type ReadSide, type SideSample } from './facelets.ts'
 import { oddestSides, readViews, readWhole } from './readWhole.ts'
 import { faded, flatSides, isColourful, likeness, layOf, spotsOf, type Cells } from './sideFinder.ts'
 import { findBlobs, findLattices, type Blob, type Lattice } from './stickerBlobs.ts'
@@ -71,6 +71,13 @@ interface Met { notes: Note[][]; cells: Cells; views: Cells[]; at: number; in: b
 interface Doubt { cubes: CubeState[]; layout: Layout; palette: Palette; sums: number[] }
 
 const middle = (xs: number[]) => xs.sort((a, b) => a - b)[xs.length >> 1]
+/** How well a cube with these colours would look like this, held the best way. */
+const bestFit = (look: Look, cube: CubeState, layout: Layout, palette: Palette): number => {
+  const seen = [...cube].map((f) => layout[f as Face]).join('')
+  return Math.max(...NAMES.map((n) => fitOf(look, n, seen, palette)))
+}
+/** A cube with an odd layout has to look like the pairs of sides that were seen. */
+const ODD = { looks: 4, fit: 0.56 }
 const NONE_LIT: readonly boolean[] = Array<boolean>(9).fill(false)
 /** How pale a look is: of one side the least pale has the truest colours. */
 const pale = (cells: Cells) => { const own = cells.flatMap((l) => (l ? [Math.min(...l) / Math.max(0.01, ...l)] : [])); return own.reduce((s, v) => s + v, 0) / own.length }
@@ -191,8 +198,8 @@ export class ScanSession {
     if (this.judgedAt && now - this.judgedAt < JUDGE_MS) return { type: 'none' }
     this.judgedAt = now
     const sides = this.sides, { read, cubes, layout } = judgeSides(sides, this.met.filter((m) => m.in).map((m) => [m.cells, ...m.views]))
-    if (cubes.length > 0) {
-      const palette = paletteOf(sides, read)
+    const palette = paletteOf(sides, read)
+    if (cubes.length > 0 && (FACES.every((f) => layout[f] === f) || this.believable(cubes, layout, palette))) {
       this.doubt = { cubes, layout, palette, sums: cubes.map(() => 0) }
       if (cubes.length > 1) this.pairs.forEach((l) => this.add(l))
       return this.weigh(true)
@@ -214,6 +221,16 @@ export class ScanSession {
     this.names = read.map((r) => r.centre).filter((f) => f !== side)
     this.fullAt = this.judgedAt = 0
     return { type: 'redo', side }
+  }
+
+  /**
+   * Other colours opposite each other than on nearly every cube: rather one side was taken twice, in two lights. The
+   * looks at two sides at once tell (his try begun 3 s later: such a cube fitted them 0.46, the right one 0.62).
+   */
+  private believable(cubes: readonly CubeState[], layout: Layout, palette: Palette): boolean {
+    if (this.pairs.length < ODD.looks) return true
+    const plain = halfway(palette, NOMINAL)
+    return cubes.some((c) => middle(this.pairs.map((l) => bestFit(l, c, layout, plain))) > ODD.fit)
   }
 
   private forget(): void {
@@ -239,7 +256,7 @@ export class ScanSession {
   /** How well each of the cubes would look like this. */
   private add(look: Look): void {
     const { cubes, layout, palette, sums } = this.doubt!
-    const fits = cubes.map((c) => { const seen = [...c].map((f) => layout[f as Face]).join(''); return Math.max(...NAMES.map((n) => fitOf(look, n, seen, palette))) })
+    const fits = cubes.map((c) => bestFit(look, c, layout, palette))
     // A look at something else, or a blur, tells nothing.
     if (Math.max(...fits) > 0.75) fits.forEach((f, i) => { sums[i] += f })
   }

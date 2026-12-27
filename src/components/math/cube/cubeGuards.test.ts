@@ -106,6 +106,10 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   // A stranger is looked at again, by itself.
   assert.match(live, /if \(e\.type === 'lost'\) \{ looks\(\[AGAIN_LINE\]\); return \}/)
   assert.match(live, /else \{ guide\.lookAgain\(\); looks\(\[AGAIN_LINE\]\) \}/)
+  // One arrow is one turn is one less to go: a half turn is never asked for as one (it was then made four times).
+  assert.doesNotMatch(live, /twiceLine|turnQuarters/)
+  assert.match(live, /next\.current\.more = e\.turns\[e\.turns\.length - 1\] === turn/)
+  assert.match(live, /next\.current\.more \? MORE_LINE : followLine/)
 })
 
 test('what once broke it stays mended (review 2026-12-26; cube-race-probe.js plays the same sequences)', () => {

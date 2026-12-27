@@ -72,12 +72,14 @@
   }
   if (window.__wrong) for (const t of ["U'", 'L']) await make(t)
   if (window.__mess) {
+    // It has to have seen for a moment how well this cube fits, to know a worse one.
+    await until(() => { hold() }, 4000)
     for (let i = 0; i < 12; i++) { draw(now, k.poseAt(0, 0, 0, [0, 0, 10]), true); await wait(60) }
     now = m.turnAll(now, ['F', 'U', "L'", 'B2', 'D'])
-    const again = await until(() => { hold(); return live()?.cubeLive === 'look' }, 20000)
-    note(again ? 'looks again' : 'DID NOT NOTICE')
+    const again = await until(() => { hold(); return live()?.cubeLive === 'look' ? 'looks again' : live()?.cubeState === now && 'found it by itself' }, 20000)
+    note(again ?? 'DID NOT NOTICE')
     if (stop === 'look') { await wait(800); return JSON.stringify({ ...out, events }) }
-    if (!(await show(next))) return JSON.stringify({ ...out, events, stuck: 'second look' })
+    if (again === 'looks again' && !(await show(next))) return JSON.stringify({ ...out, events, stuck: 'second look' })
     note(`knows it: ${live().cubeState === now}, ${count()} left`)
   }
   let arrows = 0, asked = 0

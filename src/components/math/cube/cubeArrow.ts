@@ -33,13 +33,14 @@ const ROW = 0.3
 const ROUND = 0.5
 /** Turning it to one side is easier for two hands than tipping it. */
 const LEVEL = 0.15
-/** And the one that was asked for stays the one. */
-const STAY = 0.25
 /** The side that has to come round to the camera before this turn can be shown, or null. `asked`: the one asked for until now. */
 export function sideToBring(pose: Pose, turn: Turn, asked: Face | null): Face | null {
   const ways = beside(turn).map((f) => ({ f, v: facingOf(pose, f), level: Math.abs(turnBy(pose.r, NORMAL[f])[0]) }))
   if (Math.max(...ways.map((w) => w.v)) >= (asked ? ROUND : ROW)) return null
-  const worth = (w: (typeof ways)[number]) => w.v + LEVEL * w.level + (w.f === asked ? STAY : 0)
+  // The one that was asked for stays the one, however the cube is turned meanwhile: any other that comes round will do
+  // too, but three sides named in five seconds helped nobody (owner's try, 2026-12-27).
+  if (asked && ways.some((w) => w.f === asked)) return asked
+  const worth = (w: (typeof ways)[number]) => w.v + LEVEL * w.level
   return ways.reduce((a, b) => (worth(b) > worth(a) ? b : a)).f
 }
 

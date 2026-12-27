@@ -45,8 +45,8 @@ export const awkwardTurns = (turns: readonly Turn[]): number =>
   Math.min(...['FB', 'RL', 'UD'].map((pair) => turns.filter((t) => pair.includes(turnFace(t))).length))
 
 export function chooseRoute(routes: readonly Turn[][]): Turn[] {
-  // A route may be a little longer if it saves the hands more than that.
-  const score = (r: readonly Turn[]) => awkwardTurns(r) * 2 + r.length
+  // Counted in quarters, as the child counts them. It may be a little longer if it saves the hands more than that.
+  const score = (r: readonly Turn[]) => awkwardTurns(r) + r.reduce((n, t) => n + (t[1] === '2' ? 2 : 1), 0)
   return routes.reduce((best, r) => (score(r) < score(best) ? r : best))
 }
 

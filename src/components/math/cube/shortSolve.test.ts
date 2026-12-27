@@ -21,14 +21,20 @@ test('≤ 22 turns, and every route really solves the cube', () => {
 
 test('the whole cube has to come round less often than with the first route that is found', () => {
   let plain = 0, chosen = 0
+  const arrows = (r: readonly Turn[]) => r.reduce((n, t) => n + (t[1] === '2' ? 2 : 1), 0)
   for (const cube of cubes) {
     const routes = shortRoutes(cube)
     plain += awkwardTurns(routes[0])
     const best = chooseRoute(routes)
     chosen += awkwardTurns(best)
-    for (const r of routes) assert.ok(best.length + 2 * awkwardTurns(best) <= r.length + 2 * awkwardTurns(r))
+    for (const r of routes) assert.ok(arrows(best) + awkwardTurns(best) <= arrows(r) + awkwardTurns(r))
   }
   assert.ok(chosen < plain * 0.8, `${chosen} against ${plain}`)
+})
+
+test('of two routes the one with fewer arrows: a half turn is two of them', () => {
+  const halves: Turn[] = ['R2', 'U2', 'F2', 'R2'], quarters: Turn[] = ['R', 'U', 'F', 'R', 'U']
+  assert.deepEqual(chooseRoute([halves, quarters]), quarters)
 })
 
 test('a cube one or two turns away gets a one or two turn route, and a solved one none', () => {

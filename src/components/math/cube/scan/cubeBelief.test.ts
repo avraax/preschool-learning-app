@@ -1,0 +1,180 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { ALL_TURNS, SOLVED, invertTurn, scrambleTurns, turnAll, turnCube, type CubeState, type Turn } from '../cubeModel.ts'
+import { seededRng } from '../seededRng.ts'
+import { CubeBelief, sideToShow, type Tracked } from './cubeBelief.ts'
+import { lensOf, turnBetween, type Pose } from './cubePose.ts'
+import { fakeCube, poseAt, type Room } from './fakeCube.ts'
+import { BRIGHT_CUBE, FLEETING_PALETTE, FLEETING_SPOTS, REAL_CUBE, REAL_SPOTS } from './realTry.ts'
+import { AGAIN, AGAIN_FROM, LAMP_PALETTE, QUICK, QUICK_FROM } from './realTurns.ts'
+import { findBlobs } from './stickerBlobs.ts'
+
+const W = 320, H = 240, lens = lensOf(W, H)
+const CUBE = turnAll(SOLVED, ['R', 'U', "F'", 'L2', 'D', 'B', "R'", 'U2', 'F', "L'", 'D2', 'B'] as Turn[])
+/** Nearly whole: many turns look alike on it. */
+const NEAR = turnAll(SOLVED, ['R2', 'F2'] as Turn[])
+/** So far ahead before the game says anything. */
+const SURE = 1.5
+/** Turned slowly round in the hands. */
+const round = (i: number): Pose => poseAt(24 + 10 * Math.sin(i / 9), 35 + i * 6, 6, [Math.sin(i / 8), 0.3 * Math.cos(i / 5), 10.5])
+
+class Eyes {
+  readonly b: CubeBelief
+  now = 0
+  i = 0
+  private readonly rng: () => number
+  constructor(cube: CubeState, seed = 3) { this.b = new CubeBelief(cube); this.rng = seededRng(seed) }
+  look(cube: CubeState, pose: Pose = round(this.i++), room: Partial<Room> = {}): void {
+    this.now += 100
+    this.b.follow(findBlobs(fakeCube(cube, pose, lens, W, H, { random: this.rng, mark: true, ...room })), W, H, this.now)
+  }
+  /** Certain of this cube. */
+  is(cube: CubeState): boolean { const { best } = this.b; return best.cube === cube && best.ahead >= SURE }
+  /** After how many pictures it is certain of the cube; -1 = never. `not`: said meanwhile, which it may not. */
+  until(cube: CubeState, most = 45, may: readonly CubeState[] = []): number {
+    for (let n = 1; n <= most; n++) {
+      this.look(cube)
+      if (this.is(cube)) return n
+      const { best } = this.b
+      assert.ok(best.ahead < SURE || may.includes(best.cube), 'it was certain of a cube that never was')
+    }
+    return -1
+  }
+}
+
+test('each of the 18 turns, on a mixed cube and on one that is nearly whole: seen when made, never before, never as another', () => {
+  for (const cube of [CUBE, NEAR]) for (const turn of ALL_TURNS) {
+    const e = new Eyes(cube)
+    for (let i = 0; i < 6; i++) { e.look(cube); assert.ok(e.b.best.cube === cube, `${turn} before it was made`) }
+    const n = e.until(turnCube(cube, turn), 45, [cube])
+    assert.ok(n > 1, `${turn}: ${n}`)
+  }
+})
+
+test('two quick turns, whichever came first, and the same side four times over', () => {
+  for (const [a, b] of [["F'", 'U'], ['U', "F'"], ['R', 'B'], ['B2', 'L'], ['D', "R'"]] as Turn[][]) {
+    const e = new Eyes(CUBE), end = turnAll(CUBE, [a, b])
+    for (let i = 0; i < 5; i++) e.look(CUBE)
+    assert.ok(e.until(end, 60, [CUBE, turnCube(CUBE, a), turnCube(CUBE, b)]) > 0, `${a} ${b}`)
+  }
+  const e = new Eyes(CUBE)
+  let cube = CUBE
+  for (let i = 0; i < 5; i++) e.look(cube)
+  for (let k = 0; k < 4; k++) { const was = cube; cube = turnCube(cube, 'B'); assert.ok(e.until(cube, 45, [was]) > 0, `turn ${k + 1}`) }
+  assert.ok(e.is(CUBE))
+})
+
+test('the owner\'s real cube: no turn is seen while nothing is turned, and each of the 18 when it is made', () => {
+  // Six pictures of each side, and a moment to turn to the next one.
+  const when = (k: number, i: number): number => k * 12_000 + i * 100 + Math.floor(i / 6) * 1200
+  const still = new CubeBelief(REAL_CUBE)
+  for (let k = 0; k < 3; k++) REAL_SPOTS.forEach((spots, i) => { still.follow(spots, W, H, when(k, i)); assert.equal(still.best.cube, REAL_CUBE) })
+  for (const turn of ALL_TURNS) {
+    const was = turnCube(REAL_CUBE, invertTurn(turn)), b = new CubeBelief(was)
+    REAL_SPOTS.forEach((spots, i) => { b.follow(spots, W, H, when(0, i)); assert.ok(b.best.ahead < SURE || [was, REAL_CUBE].includes(b.best.cube), `${turn}, picture ${i}: a cube that never was`) })
+    assert.ok(b.best.cube === REAL_CUBE && b.best.ahead >= SURE, `${turn} was never seen`)
+  }
+})
+
+test('the owner\'s long try: each of three turns the same way is seen, and two within two seconds, in the right order', () => {
+  for (const [spots, from, turns] of [[AGAIN, AGAIN_FROM, ['B', 'B', 'B']], [QUICK, QUICK_FROM, ["F'", 'U']]] as [typeof AGAIN, CubeState, Turn[]][]) {
+    const b = new CubeBelief(from, undefined, LAMP_PALETTE), way = turns.reduce<CubeState[]>((all, t) => [...all, turnCube(all[all.length - 1], t)], [from])
+    let at = 0
+    for (const { at: now, spots: seen } of spots) {
+      b.follow(seen, W, H, now)
+      if (b.best.ahead < SURE || b.best.cube === way[at]) continue
+      const next = way.indexOf(b.best.cube, at)
+      assert.ok(next > at, `${turns}, ${now} ms: a cube that never was`)
+      at = next
+    }
+    assert.equal(at, turns.length, `${turns}: only ${at} seen`)
+  }
+})
+
+test('a moving hand, at the end a third of the side hidden: no turn is seen in that', () => {
+  const b = new CubeBelief(BRIGHT_CUBE, undefined, FLEETING_PALETTE)
+  FLEETING_SPOTS.forEach((spots, i) => { b.follow(spots, W, H, i * 90); assert.ok(b.best.cube === BRIGHT_CUBE || b.best.ahead < SURE, `picture ${i}`) })
+})
+
+test('one side to the camera, rolled round slowly, or gone and back rolled round: that looks like the side turned, and is not', () => {
+  const e = new Eyes(CUBE)
+  for (let i = 0; i < 24; i++) { e.look(CUBE, poseAt(0, 0, Math.min(90, i * 6), [0, 0, 10])); assert.ok(e.b.best.cube === CUBE || e.b.best.ahead < SURE, `picture ${i}`) }
+  for (const roll of [90, -90, 180]) {
+    const away = new Eyes(CUBE)
+    for (let i = 0; i < 4; i++) away.look(CUBE, poseAt(20, -25 + i * 7, 0, [0, 0, 10]))
+    for (let i = 0; i < 9; i++) away.look(CUBE, undefined, { empty: true })
+    for (let i = 0; i < 14; i++) { away.look(CUBE, poseAt(3 * Math.sin(i), 3 * Math.cos(i), roll, [0, 0, 10])); assert.ok(away.b.best.cube === CUBE || away.b.best.ahead < SURE, `rolled ${roll}`) }
+  }
+})
+
+test('held straight, one side to the camera, nearly whole: it was in sight a moment ago, so it was not turned upside down since', () => {
+  for (const cube of [NEAR, SOLVED]) for (const made of ['U', 'D', "U'"] as Turn[]) {
+    const e = new Eyes(cube), after = turnCube(cube, made)
+    for (let i = 0; i < 4; i++) e.look(cube, poseAt(25, 65 + i * 8, 0, [0, 0, 10]))
+    let n = 0
+    for (; n < 24 && !e.is(after); n++) { e.look(after, poseAt(4 * Math.sin(n), 90 + 4 * Math.cos(n), 0, [0, 0, 10])); assert.ok(e.b.best.ahead < SURE || [cube, after].includes(e.b.best.cube), `${made}: another one`) }
+    assert.ok(n < 24, made)
+  }
+})
+
+test('one side alone does not say whether the top was turned or the bottom of a whole cube; a second side does', () => {
+  for (const made of ['U', 'D', "D'"] as Turn[]) {
+    const e = new Eyes(SOLVED), after = turnCube(SOLVED, made)
+    for (let i = 0; i < 12; i++) { e.look(after, poseAt(0, 0, 0, [0, 0, 10])); assert.ok(e.b.best.ahead < SURE || e.b.best.cube === SOLVED || e.is(after), made) }
+    assert.ok(e.until(after, 45, [SOLVED, ...ALL_TURNS.map((t) => turnCube(SOLVED, t))]) > 0, made)
+  }
+})
+
+test('a glint that stays does not talk a turn into being, however long it is held still', () => {
+  const e = new Eyes(CUBE), here = poseAt(24, 35, 4, [0, 0, 10])
+  for (let i = 0; i < 5; i++) e.look(CUBE)
+  const before = e.b.looked
+  for (let i = 0; i < 90; i++) { e.look(CUBE, here, { lamp: [1.5, 1.5, 1.7] }); assert.ok(e.b.best.cube === CUBE, `picture ${i}`) }
+  // Nine seconds of the same picture count as two or three.
+  assert.ok(e.b.looked - before < 3000, `${e.b.looked - before}`)
+})
+
+test('turned twice while nobody looked: it is found again without a new scan', () => {
+  let found = 0
+  for (const seed of [1, 2, 3, 4]) {
+    const e = new Eyes(CUBE, seed), after = turnAll(CUBE, scrambleTurns(2, seededRng(seed)))
+    for (let i = 0; i < 6; i++) e.look(CUBE)
+    for (let i = 0; i < 15; i++) e.look(CUBE, undefined, { empty: true })
+    for (let i = 0; i < 80 && !e.is(after); i++) e.look(after)
+    if (e.is(after)) found++
+  }
+  assert.ok(found >= 3, `${found} of 4`)
+})
+
+test('another cube does not fit, and an empty room says nothing', () => {
+  const other = turnAll(SOLVED, ['B', 'L2', 'U', 'R', 'F2', "D'", 'R', 'B2', 'U'] as Turn[]), e = new Eyes(CUBE)
+  for (let i = 0; i < 50; i++) e.look(other)
+  assert.ok(e.b.lately < 0.5, `${e.b.lately}`)
+  const empty = new Eyes(CUBE)
+  for (let i = 0; i < 20; i++) empty.look(CUBE, undefined, { empty: true })
+  assert.ok(empty.b.best.cube === CUBE && !empty.b.tracked)
+})
+
+test('held any way, anywhere: it is found at once and drawn where it is, and again after it was gone', () => {
+  const random = seededRng(5)
+  let right = 0, wrong = 0
+  for (let i = 0; i < 40; i++) {
+    const z = 8 + random() * 7, p = poseAt(random() * 100 - 50, random() * 360, random() * 60 - 30, [(random() - 0.5) * z * 0.3, (random() - 0.5) * z * 0.2, z])
+    const e = new Eyes(CUBE, i + 1)
+    e.look(CUBE, p)
+    if (e.b.tracked && turnBetween(e.b.tracked.pose, p) < 12) right++
+    else if (e.b.tracked) wrong++
+  }
+  assert.ok(right >= 36 && wrong <= 2, `${right} right, ${wrong} wrong`)
+  const e = new Eyes(CUBE), there = poseAt(-25, 200, -15, [1.5, -0.8, 12])
+  e.look(CUBE, poseAt(20, 30, 5, [0, 0, 10]))
+  for (let i = 0; i < 8; i++) e.look(CUBE, undefined, { empty: true })
+  assert.ok(!e.b.tracked)
+  e.look(CUBE, there)
+  const back = e.b.tracked as Tracked | null
+  assert.ok(back && turnBetween(back.pose, there) < 8)
+})
+
+test('the side to show is one beside the turn, where it changes something', () => {
+  for (const turn of ALL_TURNS) assert.ok(sideToShow(CUBE, turn) && sideToShow(CUBE, turn) !== turn[0], turn)
+})

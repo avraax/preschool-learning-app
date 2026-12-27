@@ -63,7 +63,6 @@ function spotAt(px: Pixels, x: number, y: number): Light | null {
 
 /** This far from its colour a sticker says nothing more: a finger or a glint. */
 const FAR = 45
-const middle = (xs: number[]) => xs.sort((a, b) => a - b)[xs.length >> 1]
 export type Palette = Readonly<Record<Face, Light>>
 
 /** The stickers of a look that can be judged, by their place on the named cube. */
@@ -148,23 +147,6 @@ export function fitOf(look: Look, name: Name, cube: CubeState, palette: Palette)
   return all.length ? all.reduce((s, c) => s + c, 0) / all.length : 0
 }
 
-/** The palette moved a little towards the colours as they look in this picture, the light taken off them. */
-export function learned(palette: Palette, stickers: readonly Sticker[], cube: CubeState, part: number): Palette {
-  const lamp = white(palette), lit = sidesOf(stickers).map((side) => litOf(side, cube, palette, lamp)), next = { ...palette }
-  for (const f of Object.keys(palette) as Face[]) {
-    const mine = stickers.filter((s) => s.clear && cube[s.index] === f && s.light.every((v) => v < CLIPPED))
-    if (!mine.length) continue
-    next[f] = palette[f].map((v, c) => v * (1 - part) + part * middle(mine.map((s) => { const { k, veil } = lit[Math.floor(s.index / 9)]; return Math.max(0, (s.light[c] - veil * lamp[c]) / k) }))) as unknown as Light
-  }
-  return next
-}
 /** Halfway from one palette to the other. */
 export const halfway = (a: Palette, b: Palette): Palette =>
   Object.fromEntries((Object.keys(a) as Face[]).map((f) => [f, a[f].map((v, c) => (v + b[f][c]) / 2)])) as unknown as Palette
-/** The same palette, no colour of it further than `leash` from where it began. */
-export function held(palette: Palette, first: Palette, leash: number): Palette {
-  return Object.fromEntries((Object.keys(palette) as Face[]).map((f) => {
-    const far = apart(labOf(palette[f]), labOf(first[f]))
-    return [f, far <= leash ? palette[f] : first[f].map((v, c) => v + ((palette[f][c] - v) * leash) / far)]
-  })) as unknown as Palette
-}

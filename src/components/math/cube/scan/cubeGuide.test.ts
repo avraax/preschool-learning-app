@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { SOLVED, invertTurn, isSolved, turnAll, turnCube, type CubeState, type Turn } from '../cubeModel.ts'
 import { seededRng } from '../seededRng.ts'
-import { CubeGuide, type GuideEvent } from './cubeGuide.ts'
+import { CubeGuide, turnsBetween, type GuideEvent } from './cubeGuide.ts'
 import { lensOf, type Pose } from './cubePose.ts'
 import { fakeCube, poseAt } from './fakeCube.ts'
 import { findBlobs } from './stickerBlobs.ts'
@@ -49,21 +49,18 @@ const known = (cube = START, turns = ROUTE): Hands => {
   return h
 }
 
-test('from a cube nobody knows to a whole one, a half turn in two', () => {
+/** What the way home looks like, arrow by arrow. */
+const ARROWS: Turn[] = ['R', 'L', 'L', 'F', 'F', "U'", 'B', 'D']
+
+test('from a cube nobody knows to a whole one: one arrow is one turn, and each one made is one less', () => {
   const h = known()
-  for (const [i, turn] of ROUTE.entries()) {
-    assert.equal(h.guide.rest[0], turn)
-    if (turn[1] === '2') {
-      const q = turn[0] as Turn
-      h.make(q)
-      assert.deepEqual(h.until(['turned']), { type: 'turned', how: 'more', turn: q })
-      assert.equal(h.guide.rest[0], q)
-      h.make(q)
-    } else h.make(turn)
-    const e = h.until(['turned', 'home'])
-    if (i < ROUTE.length - 1) assert.equal(e.type === 'turned' && e.how, 'done', `${turn}: ${JSON.stringify(e)}`)
+  assert.deepEqual(h.guide.rest, ARROWS)
+  for (const [i, turn] of ARROWS.entries()) {
+    h.make(turn)
+    const e = h.until(['turned', 'home', 'lost'])
+    if (i < ARROWS.length - 1) assert.deepEqual(e, { type: 'turned', how: 'done', turns: [turn] })
     else assert.equal(e.type, 'home')
-    assert.equal(h.guide.rest.length, ROUTE.length - 1 - i)
+    assert.deepEqual(h.guide.rest, ARROWS.slice(i + 1))
   }
   assert.ok(isSolved(h.guide.cube))
 })
@@ -71,11 +68,11 @@ test('from a cube nobody knows to a whole one, a half turn in two', () => {
 test('wrong turns, one after the other: the way home always begins with undoing them, and it still ends whole', () => {
   const h = known()
   h.make("U'")
-  assert.deepEqual(h.until(['turned']), { type: 'turned', how: 'other', turn: "U'" })
-  assert.deepEqual(h.guide.rest, ['U', ...ROUTE])
+  assert.deepEqual(h.until(['turned']), { type: 'turned', how: 'other', turns: ["U'"] })
+  assert.deepEqual(h.guide.rest, ['U', ...ARROWS])
   h.make('B')
-  assert.deepEqual(h.until(['turned']), { type: 'turned', how: 'other', turn: 'B' })
-  assert.deepEqual(h.guide.rest, ["B'", 'U', ...ROUTE])
+  assert.deepEqual(h.until(['turned']), { type: 'turned', how: 'other', turns: ['B'] })
+  assert.deepEqual(h.guide.rest, ["B'", 'U', ...ARROWS])
   // Undone out of order is only another turn, and the way home still leads home.
   h.make('U')
   h.until(['turned'])
@@ -86,45 +83,83 @@ test('wrong turns, one after the other: the way home always begins with undoing 
   h.until(['turned'])
   h.make('U')
   h.until(['turned'])
-  assert.deepEqual(h.guide.rest, ROUTE)
+  assert.deepEqual(h.guide.rest, ARROWS)
   // The right side the wrong way round: then twice the right way.
   h.make("R'")
   assert.equal((h.until(['turned']) as { how: string }).how, 'other')
-  assert.equal(h.guide.rest[0], 'R2')
+  assert.deepEqual(h.guide.rest, ['R', 'R', ...ARROWS.slice(1)])
 })
 
 test('the turn after the next one made first: opposite sides do not mind, and it counts', () => {
   const h = known()
   h.make('L2')
-  assert.deepEqual(h.until(['turned']), { type: 'turned', how: 'done', turn: 'L2' })
-  assert.deepEqual(h.guide.rest, ['R', ...ROUTE.slice(2)])
+  assert.deepEqual(h.until(['turned']), { type: 'turned', how: 'done', turns: ['L2'] })
+  assert.deepEqual(h.guide.rest, ['R', ...ARROWS.slice(3)])
+})
+
+test('several turns of the way in one go, and two quick wrong ones: it is there at once, and knows the way back', () => {
+  const h = known()
+  h.make('R', 'L')
+  h.until(['turned'])
+  if (h.guide.cube !== h.cube) h.until(['turned'])
+  assert.deepEqual(h.guide.rest, ARROWS.slice(2))
+  h.make("F'", 'U')
+  for (let n = 0; n < 3 && h.guide.cube !== h.cube; n++) h.until(['turned'])
+  assert.equal(h.guide.cube, h.cube)
+  assert.ok(isSolved(turnAll(h.cube, h.guide.rest)))
+})
+
+test('one and the same side four times over, as when no one says it was seen: every turn is counted, and it never gets lost', () => {
+  const h = known()
+  for (let k = 0; k < 4; k++) { h.make('B'); assert.equal(h.until(['turned', 'lost']).type, 'turned', `turn ${k + 1}`); assert.equal(h.guide.cube, h.cube) }
+  assert.deepEqual(h.guide.rest, ARROWS)
+})
+
+test('the fewest turns between two cubes', () => {
+  assert.deepEqual(turnsBetween(START, turnCube(START, 'R2')), ['R2'])
+  assert.equal(turnsBetween(START, turnAll(START, ['R', 'U', "F'"]))?.length, 3)
+  assert.equal(turnsBetween(START, turnAll(START, ['R', 'U', "F'", 'L', 'D2', 'B'])), null)
 })
 
 test('many turns while nobody looked: it looks at all sides again and finds a way from there', () => {
   const h = known()
-  h.make('F', 'U', "L'", 'B2', 'D')
-  assert.equal(h.until(['lost', 'turned'], 120).type, 'lost')
+  h.make('F', 'U', "L'", 'B2', 'D', "R'", 'U2')
+  assert.equal(h.until(['lost', 'turned'], 150).type, 'lost')
   assert.equal(h.guide.phase, 'look')
   const e = h.show()
   assert.deepEqual(e, { type: 'solve', cube: h.cube })
+})
+
+test('five turns out of sight: no cube that only nearly looks like it is believed, however long that is held up', () => {
+  const h = known()
+  for (let n = 0; n < 45; n++) assert.equal(h.look(round(h.i++)).type, 'none')
+  h.make('F', 'U', "L'", 'B2', 'D')
+  for (let n = 0; n < 110; n++) {
+    const e = h.look(round(h.i++))
+    if (e.type === 'lost') return
+    assert.ok(e.type === 'none' || h.guide.cube === h.cube, `picture ${n}: ${JSON.stringify(e)}`)
+    if (h.guide.cube === h.cube) return
+  }
+  assert.fail('it was not noticed')
 })
 
 test('looked at again, and it is the cube it was, or one further on its way: the way goes on', () => {
   const h = known()
   h.guide.lookAgain()
   assert.equal(h.until(['again', 'solve', 'restart'], 120).type, 'again')
-  assert.deepEqual(h.guide.rest, ROUTE)
+  assert.deepEqual(h.guide.rest, ARROWS)
   h.guide.lookAgain()
   h.make('R', 'L2', 'F2')
   assert.equal(h.show().type, 'again')
-  assert.deepEqual(h.guide.rest, ROUTE.slice(3))
+  if (h.guide.cube !== h.cube) h.until(['turned'])
+  assert.deepEqual(h.guide.rest, ARROWS.slice(5))
   // Solved by somebody else meanwhile.
   h.guide.lookAgain()
   h.make("U'", 'B', 'D')
-  assert.equal(h.show().type, 'home')
+  if (h.show().type !== 'home') assert.equal(h.until(['home']).type, 'home')
 })
 
-test('two wrong turns can leave two sides as they were: that is not the same cube', () => {
+test('two wrong turns can leave two sides as they were: from those two alone it is not known again', () => {
   const h = known()
   h.guide.lookAgain()
   h.make('U', 'D2')

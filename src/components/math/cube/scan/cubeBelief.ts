@@ -1,0 +1,148 @@
+/**
+ * Which cube is it by now, and how is it held? (cube PRD §4.7) — pure: pictures in, a belief out.
+ *
+ * Nothing is decided picture by picture. Every cube a few turns away is believed in a little, each held some way, and
+ * every picture speaks for or against all of them. So two quick turns are found in the right order, and what one picture
+ * made look like another turn is taken back by the next ones. (It decided turn by turn before: a turn that was not seen
+ * was made again and again, and one wrong decision lost the cube for good; owner's try, 2026-12-27.)
+ *
+ * The colours are NOT learnt on the way: a cube believed in by mistake then taught its own colours.
+ */
+import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
+import { ALL_TURNS, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from '../cubeModel.ts'
+import { CubeEyes, changed, soundOf, type Judged, type Known } from './cubeEyes.ts'
+import { NAMES, looksIn, named, stickersOf, type Look, type Palette, type Sticker } from './cubeLook.ts'
+import { lensOf, turnBetween, type Lens, type Pose } from './cubePose.ts'
+import type { Layout } from './assemble.ts'
+import type { Blob } from './stickerBlobs.ts'
+
+export interface Tracked { pose: Pose; lens: Lens; /** How well the colours fit, 0–1. */ fit: number; matched: number; visible: number; stickers: readonly Sticker[]; look: Look }
+
+interface Belief { cube: Known; score: number; pose: Pose | null; at: number; fit: number; look: number; name: number }
+
+/** What a quarter turn costs, in stickers: that many have to speak for it. */
+const TURN = 4
+/** Two turns away is still believed in, or two quick ones are never found. */
+const KEPT = { behind: 2 * TURN + 0.5, grow: TURN + 0.2, most: 420, holds: 3 }
+/** A cube does not turn round between two pictures: free up to this, then dearer. */
+const HOLD = { free: 20, aSecond: 120, unit: 25, most: 4 }
+/** The same view says the same again: it counts less and less, or a glint that stays would talk a turn into being. */
+const STALE = { ms: 2400, least: 0.05, picture: 200 }
+/** How well it has fitted lately: so much of it is the last picture. */
+const LATELY = { part: 0.12, start: 0.72 }
+const FITS = 0.5
+const MOMENT_MS = 600
+
+const at = (cube: Known): Belief => ({ cube, score: 0, pose: null, at: 0, fit: 0, look: 0, name: 0 })
+
+export class CubeBelief {
+  tracked: Tracked | null = null
+  /** How well the likeliest cube has fitted lately, 0–1. */
+  lately = LATELY.start
+  /** For how long it has seen something NEW, in ms: a cube that lies still says nothing more. */
+  looked = 0
+  private readonly eyes: CubeEyes
+  private all: Belief[]
+  private view: { look: Look; at: number } | null = null
+  private last = 0
+  private poseAt = 0
+
+  constructor(cube: CubeState, layout?: Layout, palette?: Palette) {
+    this.eyes = new CubeEyes(layout, palette)
+    this.all = [at(this.eyes.know(cube))]
+  }
+
+  /** The likeliest cube, and how far it is ahead of every other one. */
+  get best(): { cube: CubeState; ahead: number; fit: number } {
+    const [top] = this.all, other = this.all.find((b) => b.cube !== top.cube)
+    return { cube: top.cube.state, ahead: other ? top.score - other.score : Infinity, fit: top.fit }
+  }
+  /** How far this cube is behind the likeliest one. */
+  behind(cube: CubeState): number { const b = this.all.find((x) => x.cube.state === cube); return b ? this.all[0].score - b.score : Infinity }
+
+  /** Could this turn be told from what is in sight? */
+  telling(turn: Turn): boolean {
+    const [{ cube: { state } }] = this.all, after = turnCube(state, turn), own = FACES.indexOf(turnFace(turn))
+    return !!this.tracked?.stickers.some((s) => s.clear && Math.floor(s.index / 9) !== own && state[s.index] !== after[s.index])
+  }
+
+  follow(spots: readonly Blob[], width: number, height: number, now: number): void {
+    const lens = lensOf(width, height), before = this.all[0].pose && now - this.poseAt < MOMENT_MS ? this.all[0].pose : null
+    const seen = looksIn(null, lens, spots, undefined, before), sound = soundOf(seen)
+    this.tracked = null
+    const weighed = !!sound.length && this.weigh(sound, now)
+    this.place(sound.length ? sound : seen.slice(0, 2), lens, now, weighed)
+    if (this.eyes.size > 6000) this.eyes.forget(this.all.map((b) => b.cube))
+  }
+
+  /** False: seen before, and it says nothing new. */
+  private weigh(looks: readonly Look[], now: number): boolean {
+    if (!this.view || looks.every((l) => changed(this.view!.look, l))) this.view = { look: looks[0], at: now }
+    const fresh = Math.exp((this.view.at - now) / STALE.ms), weight = fresh * Math.min(1, (now - this.last) / STALE.picture)
+    this.last = now
+    this.looked += weight * STALE.picture
+    if (fresh < STALE.least) return false
+    const judged = this.eyes.judge(looks), poses = looks.map((l) => NAMES.map((n) => named(l.pose, n)))
+    const next = new Map<Known, (Belief | undefined)[]>(), old = new Map<Pose, Float64Array>()
+    /** What it costs that the cube was held like that a moment ago. */
+    const heldCost = (b: Belief, j: Judged): number => {
+      if (!b.pose) return 0
+      let row = old.get(b.pose)
+      if (!row) old.set(b.pose, (row = new Float64Array(looks.length * 24).fill(-1)))
+      const i = j.look * 24 + j.name
+      if (row[i] < 0) row[i] = Math.min(HOLD.most, Math.max(0, turnBetween(b.pose, poses[j.look][j.name]) - HOLD.free - (HOLD.aSecond * (now - b.at)) / 1000) / HOLD.unit)
+      return row[i]
+    }
+    const add = (b: Belief, cube: Known, cost: number) => {
+      let mine = next.get(cube)
+      if (!mine) next.set(cube, (mine = []))
+      judged(cube).forEach((j, i) => {
+        const score = b.score - cost - heldCost(b, j) + weight * j.speaks, was = mine[i]
+        if (!was || score > was.score) mine[i] = { cube, score, pose: poses[j.look][j.name], at: now, fit: j.fit, look: j.look, name: j.name }
+      })
+    }
+    const top = this.all[0].score, grown = new Set<Known>()
+    for (const b of this.all) {
+      add(b, b.cube, 0)
+      // The best hold of a cube is enough to go on from.
+      if (top - b.score > KEPT.grow || grown.has(b.cube)) continue
+      grown.add(b.cube)
+      this.eyes.nextTo(b.cube).forEach((c, i) => add(b, c, (turnQuarters(ALL_TURNS[i]) === 2 ? 2 : 1) * TURN))
+    }
+    const best: Belief[] = []
+    let high = -Infinity
+    next.forEach((mine) => { for (const b of mine) if (b && b.score > high) high = b.score })
+    next.forEach((mine) => { mine.sort((a, b) => b!.score - a!.score); mine.slice(0, KEPT.holds).forEach((b, i) => { if (b!.score >= high - (i ? TURN : KEPT.behind)) best.push(b!) }) })
+    best.sort((a, b) => b.score - a.score)
+    if (best.length > KEPT.most) best.length = KEPT.most
+    for (const b of best) b.score -= high
+    this.all = best
+    this.lately += (best[0].fit - this.lately) * LATELY.part * fresh
+    return true
+  }
+
+  /** Where it is right now: for the arrow. */
+  private place(looks: readonly Look[], lens: Lens, now: number, weighed: boolean): void {
+    const [top] = this.all
+    if (!looks.length) return
+    let look = looks[top.look], name = top.name, fit = top.fit
+    if (!weighed) {
+      const near = !!top.pose && now - top.at < MOMENT_MS
+      const way = this.eyes.judge(looks)(top.cube).find((j) => !near || turnBetween(top.pose!, named(looks[j.look].pose, NAMES[j.name])) < 35)
+      if (!way) return
+      look = looks[way.look]; name = way.name; fit = way.fit
+      if (fit >= FITS) for (const b of this.all) if (b.cube === top.cube && b.pose === top.pose) { b.pose = named(look.pose, NAMES[name]); b.at = now }
+    }
+    if (fit < FITS) return
+    this.poseAt = now
+    this.tracked = { pose: named(look.pose, NAMES[name]), lens, fit, matched: look.matched, visible: look.visible, stickers: stickersOf(look, NAMES[name]), look }
+  }
+}
+
+/** The side beside the turning one where most stickers change, so the one to show; null when none does. */
+export function sideToShow(cube: CubeState, turn: Turn): Face | null {
+  const after = turnCube(cube, turn)
+  const changed = FACES.map((f, k) => ({ f, n: Array.from({ length: 9 }, (_, i) => cube[k * 9 + i] !== after[k * 9 + i]).filter(Boolean).length }))
+  const best = changed.filter((c) => c.f !== turnFace(turn)).reduce((a, b) => (b.n > a.n ? b : a))
+  return best.n ? best.f : null
+}

@@ -79,6 +79,8 @@ test('a side that faces the camera, or away from it, cannot be shown turning: on
   assert.equal(sideToBring(held(46), 'F', near), null)
   // A shaking hand does not change which one is asked for.
   for (const deg of [-6, -3, 3, 6]) assert.equal(sideToBring(held(deg), 'F', 'R'), 'R')
+  // And nothing else does either, while one is wanted: three sides were named in five seconds (owner's try, 2026-12-27).
+  for (const asked of ['R', 'L', 'U', 'D'] as const) for (const [ax, ay] of [[18, 0], [-18, 0], [0, 18], [0, -18]]) assert.equal(sideToBring(poseAt(ax, ay, 0, [0, 0, 10]), 'F', asked), asked)
 })
 
 test('the ring goes round the whole cube, from the side that is wanted and past the front; that colour stands where it comes from', () => {

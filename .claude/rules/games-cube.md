@@ -50,18 +50,21 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 - By a lamp one side soon looks like another: it was taken twice, the six never fitted, and good sides were thrown away.
   So a side keeps several looks (`views`), a paler copy is joined to it (`faded`), and the six are judged from ALL looks,
   each in its own light (`readViews`). `LAMP_SPOTS` is that scan; never average the looks into one before judging.
-- `CubeGuide` holds the whole way: look → wait (solver) → turn → home. Every turn it sees goes in front of the way home and
-  is shortened away, so a wrong one is undone first; more than 24 left asks the solver again; a stranger is looked at anew
-  (`lost`), and the same cube is known again from three sides (`isFriend`). `CubeLive` draws and says it; `CubeCoach` decides
-  when a line is said, and is quiet after two reminders (it once talked to an empty room for 17 minutes).
-- `TurnSeer` compares the picture with the cube after EVERY single turn, held in EVERY way. A shortcut that asks only "as
-  it was held" takes L for R'; the last CERTAIN hold only breaks a tie. It answers `none` when two are alike, and then
-  another side is asked for: a false "done" is worse than silence. Try a change against all 18 × 18 pairs, a
-  NEARLY SOLVED cube held straight, one that was away and came back upside down, and `realTry.ts`.
-- A half turn is TWO events (`half`, then `done`), each with its own arrow: left half way it was "unknown" for a minute.
+- `CubeGuide` holds the whole way: look → wait (solver) → turn → home. Every turn made goes in front of the way home and is
+  shortened away, so a wrong one is undone first; six more than the way had asks the solver again. `CubeLive` draws and says
+  it; `CubeCoach` decides when a line is said, and is quiet after two reminders (it once talked to an empty room).
+- One arrow = one QUARTER = one less in "drej tilbage" (owner): a half turn is two arrows, never "to gange".
+- `CubeBelief` decides nothing picture by picture: every cube within two turns is believed in a little, each held some way,
+  and every picture speaks for or against. Turn-by-turn decisions missed a turn (he made it four times) and took two quick
+  ones in the wrong order (cube lost). A view that stands still counts once (`STALE`), a turn costs `TURN` stickers, and
+  nothing is learnt about colours on the way: a wrong cube taught itself right.
+- A cube a few turns wrong can fit as well as the right one by a bad lamp. So `lost` also compares with how THIS cube
+  usually fits (`WORSE`), and a jump of several turns needs a usual fit. The belief goes on during the new scan (`again`).
+- Change it only with `realTurns.ts` and `realTry.ts` green, at a third of the pictures, and with turns made out of sight.
+- A scan with other colours opposite each other is believed only when two sides seen at once look like it (`ODD`).
 - Colours: ask what THIS colour would look like in that light (`closeness`: clipped at 1, plus the lamp's shine), never
-  which one it is: near a lamp orange IS yellow. Learnt colours stay on a leash (`LEASH`), or the cube becomes a stranger.
-- The seer starts from colours halfway between the scan's and the plain ones: the scan's alone were too pale (37 → 80 %).
+  which one it is: near a lamp orange IS yellow.
+- The belief starts from colours halfway between the scan's and the plain ones: the scan's alone were too pale (37 → 80 %).
 - On the real cube lies ONE arrow (`cubeArrow.ts`) and nothing else: a painted cube over it was in the way (owner). A row
   turns: a flat arrow on that row, with its shade. The side faces the camera, so no row shows it: a RING round the whole
   cube, with the colour that has to come round. The two must never look alike (owner took one for the other). Drawn in the

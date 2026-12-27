@@ -98,6 +98,25 @@ test('any order, any way up, and nothing between the sides: the cube is known wi
   })
 })
 
+test('other colours opposite each other: believed when two sides at once look like it too, or else a side was misread', () => {
+  // On this cube blue is under white and yellow is behind.
+  const ODD: Record<Face, Face> = { U: 'U', R: 'R', F: 'F', D: 'B', L: 'L', B: 'D' }
+  for (const [seed, seen, says] of [[1, true, true], [2, true, true], [1, false, false], [2, false, false]] as const) {
+    const t = new Table(seed, LAMPS[0]), cube = turnAll(SOLVED, scrambleTurns(30, t.rng)), odd = [...cube].map((f) => ODD[f as Face]).join('')
+    // Before that two sides at a time, never long enough to be read: of this cube, or of another.
+    const other = turnAll(SOLVED, scrambleTurns(30, t.rng))
+    for (let i = 0; i < 14; i++) { t.look(seen ? odd : other, () => poseAt(i % 2 ? 35 : -35, i * 50 + 30, 0, [0, 0, 10]), 1); t.now += 1600 }
+    assert.equal(t.scan.count, 0)
+    const e = FACES.map((f) => t.show(odd, f, 8, { mark: true })).pop()!
+    assert.equal(e.type === 'known', says, `seed ${seed}: ${e.type}`)
+    if (e.type !== 'known') continue
+    assert.equal(e.layout.D, 'B')
+    // Which side is called the front is free: side by side the same colours.
+    const sidesOf = (s: string): string[] => FACES.map((_, k) => s[k * 9 + 4] + [...s.slice(k * 9, k * 9 + 9)].sort().join('')).sort()
+    assert.deepEqual(sidesOf([...e.cube].map((f) => e.layout[f as Face]).join('')), sidesOf(odd))
+  }
+})
+
 test('with the white side in, each side is named as it comes', () => {
   LAMPS.forEach((lamp, n) => {
     const t = new Table(40 + n, lamp), cube = turnAll(SOLVED, scrambleTurns(30, t.rng))
