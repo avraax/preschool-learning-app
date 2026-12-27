@@ -110,6 +110,14 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   assert.doesNotMatch(live, /twiceLine|turnQuarters/)
   assert.match(live, /next\.current\.more = e\.turns\[e\.turns\.length - 1\] === turn/)
   assert.match(live, /next\.current\.more \? MORE_LINE : followLine/)
+  // A turn that was seen gets its tick before the next arrow; no cube to be seen gets a drawing of where it belongs.
+  assert.match(live, /if \(ticked < 1\) return seenOn\([\s\S]*return arrowOn\(/)
+  assert.match(live, /if \(!arrow\) return missing\(asks\.away, now, shape\)/)
+  // What is said is also written: the voice may be off.
+  assert.match(live, /<CubeMirror words=\{words\}/)
+  // Nobody touches the screen for minutes: an iPad would lock.
+  assert.match(live, /const mine = \(awake\.current = new StayAwake\(performance\.now\(\)\)\)\s+return \(\) => mine\.close\(\)/)
+  assert.match(live, /awake\.current\?\.tick\(now, /)
 })
 
 test('what once broke it stays mended (review 2026-12-26; cube-race-probe.js plays the same sequences)', () => {

@@ -101,6 +101,17 @@ export function slanted(a: Cells, b: Cells): { off: number; quarters: number; ce
   }
   return least
 }
+/** No light makes this of white. */
+export const isColour = (l: Light | null): boolean => !!l && Math.min(...l) < 0.25 * Math.max(...l)
+/**
+ * A look with what was under a finger filled in from the others, in its own shade. Two looks that each miss a sticker, the two
+ * where they differ, are alike in all the rest: yellow was so taken for white, and the sixth side never came.
+ */
+export const filled = (view: Cells, cells: Cells): Cells => {
+  if (view.every((l, i) => l || !cells[i])) return view
+  const k = middle(view.flatMap((l, i) => { const c = cells[i]; return l && c ? [lumaOf(l) / Math.max(0.01, lumaOf(c))] : [] }))
+  return view.map((l, i) => l ?? (cells[i]?.map((v) => v * k) as unknown as Light | undefined) ?? null)
+}
 /** So many colours that a shine cannot make another side of it. */
 export const isColourful = (cells: Cells): boolean => {
   const kinds: ReturnType<typeof labOf>[] = []

@@ -146,6 +146,31 @@ test('turned twice while nobody looked: it is found again without a new scan', (
   assert.ok(found >= 3, `${found} of 4`)
 })
 
+test('near the end most of a side is one colour, and it shines like any other: the right cube looks better than one turn on', () => {
+  // The shine was only taken off sides of three colours: a wrong cube with one other sticker there won.
+  let right = 0, all = 0
+  for (const route of [['R'], ['R', 'U'], ['F2']] as Turn[][]) for (let n = 0, cube = turnAll(SOLVED, route), rng = seededRng(8); n < 30; n++) {
+    const e = new Eyes(cube, 1), shine = { much: 0.15, angle: n, x: 160 + 30 * Math.cos(n), y: 120 + 25 * Math.sin(n), wide: 160 }
+    e.look(cube, poseAt(18 + 20 * rng(), 360 * rng(), 5, [0, 0, 10]), { shine, lamp: [1, 1, 1], random: rng })
+    const own = e.b.suits(cube)
+    if (!e.b.tracked) continue
+    all++
+    if (ALL_TURNS.every((t) => own >= e.b.suits(turnCube(cube, t)) - 0.05)) right++
+  }
+  assert.ok(all >= 45 && right >= all - 2, `${right} of ${all}`)
+})
+
+test('the cube it was and the one that is asked for are never given up, whatever some bad pictures say', () => {
+  const next = turnCube(CUBE, 'R' as Turn), e = new Eyes(CUBE)
+  for (let i = 0; i < 4; i++) e.look(CUBE)
+  e.b.keep([CUBE, next])
+  // Quite another cube for a while: both are far behind by now, but there.
+  const other = turnAll(CUBE, ['B', 'U', "L'"] as Turn[])
+  for (let i = 0; i < 25; i++) e.look(other)
+  assert.ok(e.b.behind(CUBE) < Infinity && e.b.behind(next) < Infinity)
+  assert.equal(e.b.behind(turnCube(CUBE, "D'" as Turn)), Infinity, 'one that nobody asked for is')
+})
+
 test('another cube does not fit, and an empty room says nothing', () => {
   const other = turnAll(SOLVED, ['B', 'L2', 'U', 'R', 'F2', "D'", 'R', 'B2', 'U'] as Turn[]), e = new Eyes(CUBE)
   for (let i = 0; i < 50; i++) e.look(other)

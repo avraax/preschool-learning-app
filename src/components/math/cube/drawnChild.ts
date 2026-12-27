@@ -1,0 +1,168 @@
+/**
+ * A child with a drawn cube before a drawn camera, who plays Min egen terning from the first look to the last turn: for
+ * the tests, and for `cube-many-solves.mjs`, which plays many at once. Every fault of the owner's long tries was found
+ * again this way, without the owner.
+ *
+ * The hands are not tidy: they shake, cover stickers, hold the cube any way at all, turn the wrong side or the wrong way,
+ * do two turns at once or the same one twice because nobody said it was seen, and now and then mix it out of sight. The
+ * lamp shines in it, and stands somewhere else a moment later. The child sees only what a child sees: the arrow, the ring.
+ */
+import { FACES, type Face } from '../../../config/cube/cubeColors.ts'
+import { ALL_TURNS, NORMAL, SOLVED, cross, invertTurn, isSolved, scrambleTurns, turnAll, turnCube, turnQuarters, type CubeState, type Turn, type Vec } from './cubeModel.ts'
+import { CubeAsks, HERE_MS, type Asked } from './cubeAsks.ts'
+import { seededRng } from './seededRng.ts'
+import { CubeGuide, type GuideEvent } from './scan/cubeGuide.ts'
+import { lensOf, turnBy, type Pose } from './scan/cubePose.ts'
+import type { Light } from './scan/facelets.ts'
+import { fakeCube, poseAt, type Room } from './scan/fakeCube.ts'
+import { BRIGHT_PALETTE, FLEETING_PALETTE } from './scan/realTry.ts'
+import { LAMP_PALETTE } from './scan/realTurns.ts'
+import { findBlobs } from './scan/stickerBlobs.ts'
+
+/** `rough` 0–1: how untidy the hands are. `glare`: how much of the lamp is on top of the colours at most. */
+export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow iPad: 300. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number }
+export interface Played {
+  seed: number
+  /** 'home': it said so, and the cube IS whole. 'false home': it said so, and it is not. */
+  end: 'home' | 'false home' | 'unfinished'
+  seconds: number
+  scanned: number
+  turns: number
+  /** Turns that were not seen within four seconds, and those said to be made that never were. */
+  late: number
+  untrue: number
+  /** Another cube than the one in the hands was believed after a scan. */
+  wrongCubes: number
+  /** It gave the cube up although nothing had happened out of sight. */
+  lost: number
+  mixed: boolean
+  log: string[]
+}
+
+const LATE_MS = 4000, PATIENCE_MS = 14_000
+/** The pose that shows this side straight to the camera. */
+const FACING = Object.fromEntries([[0, 0], [0, -90], [0, 180], [0, 90], [-90, 0], [90, 0]].map(([x, y]) =>
+  [FACES.find((f) => turnBy(poseAt(x, y, 0, [0, 0, 10]).r, NORMAL[f])[2] < -0.9)!, [x, y]])) as unknown as Record<Face, [number, number]>
+const camera = (v: number): number => 255 * Math.max(0, Math.min(1, v)) ** (1 / 2.2)
+
+export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: far }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true): Played {
+  const [W, H] = upright ? [240, 320] : [320, 240], LENS = lensOf(W, H)
+  const r = seededRng(seed * 77 + 5), some = (a: number, b: number) => a + r() * (b - a), pick = <T,>(all: readonly T[]): T => all[Math.floor(r() * all.length)]
+  const drawn = Math.floor(some(4, 26)), deep = far ?? drawn, start = turnAll(SOLVED, scrambleTurns(deep > 14 ? 25 : deep, seededRng(seed * 3 + 1)))
+  const stickers = pick([LAMP_PALETTE, BRIGHT_PALETTE, FLEETING_PALETTE]), bright = some(0.75, 1.2)
+  const paint = Object.fromEntries(FACES.map((f) => [f, (stickers[f] as Light).map((v) => camera(v * some(0.93, 1.07) * bright))])) as Record<Face, number[]>
+  const roomSeed = Math.floor(r() * 1e6)
+  const guide = new CubeGuide(), asks = new CubeAsks(guide)
+  const played: Played = { seed, end: 'unfinished', seconds: 0, scanned: 0, turns: 0, late: 0, untrue: 0, wrongCubes: 0, lost: 0, mixed: false, log: [] }
+  /** The cubes there were while the hands were at it. */
+  let lately: CubeState[] = [start]
+  let cube = start, now = 0, over = false, told = false, asked: Asked | null = null
+  let held = poseAt(some(20, 35), some(30, 60), 0, [0, 0, 10.5])
+  const note = (...words: unknown[]) => played.log.push(`${(now / 1000).toFixed(1)} ${words.join(' ')}`)
+
+  const lamp = (much: number) => ({ much, angle: some(0, 6.28), x: W / 2 + some(-50, 50), y: H / 2 + some(-40, 40), wide: some(50, 200) })
+  let shine = lamp(r() * glare)
+  const hands = (n: number): NonNullable<Room['fingers']> => Array.from({ length: n }, () => {
+    const round = some(0, 6.28), one = LENS.f / held.t[2]
+    return { x: W / 2 + held.t[0] * one + Math.cos(round) * one * 2, y: H / 2 + held.t[1] * one + Math.sin(round) * one * 2, rx: one * some(0.4, 0.9), ry: one * some(0.4, 0.9) }
+  })
+  let fingers = hands(1 + Math.floor(r() * 2))
+  /** A shaking hand. */
+  const shaken = (p: Pose): Pose => {
+    const small = poseAt(some(-3, 3), some(-3, 3), some(-3, 3), [0, 0, 1]), flip = [1, -1, -1]
+    const m = [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => [0, 1, 2].reduce((s, k) => s + small.r[i * 3 + k] * flip[k] * p.r[k * 3 + j], 0)))
+    return { r: m, t: [p.t[0] + some(-0.06, 0.06), p.t[1] + some(-0.06, 0.06), p.t[2] + some(-0.1, 0.1)] }
+  }
+
+  /** One picture. */
+  const look = (room: Partial<Room> = {}): GuideEvent => {
+    if (r() < 0.04) shine = lamp(r() < 0.4 ? 0 : r() * glare)
+    now += every * some(0.9, 1.1)
+    const back = seededRng(roomSeed)
+    let n = 0
+    // The room behind stands still; only the noise is new.
+    const spots = findBlobs(fakeCube(cube, shaken(held), LENS, W, H, { random: () => (n++ < 63 ? back() : r()), lamp: [1, 1, 1], fingers, mark: true, paint, shine, ...room }))
+    const e = guide.follow(spots, W, H, now)
+    if (e.type === 'solve') {
+      if (e.cube !== cube) { played.wrongCubes++; note(`a WRONG CUBE is believed, ${[...cube].filter((c, i) => c !== e.cube[i]).length} stickers off${room.turning ? ' in the middle of a turn' : ''}: ${e.cube} is ${cube}`) }
+      guide.take(e.cube, solve(e.cube)); asks.begin(); told = false; note('knows it,', guide.rest.length, 'turns')
+    } else if (e.type === 'turned' || e.type === 'again') {
+      asks.fresh(); told = false
+      if (guide.cube !== cube && !room.turning && !lately.includes(guide.cube)) { played.untrue++; note('UNTRUE', e.type === 'turned' ? e.turns.join(' ') : '') } else note(e.type, e.type === 'turned' ? e.turns.join(' ') : '', guide.rest.length)
+    } else if (e.type === 'lost') { if (!played.mixed) played.lost++; note('LOST') } else if (e.type === 'home') { over = true; played.end = isSolved(cube) || (room.turning && isSolved(turnCube(cube, room.turning.turn))) ? 'home' : 'false home'; note(played.end, room.turning ? `in the middle of ${room.turning.turn}, ${Math.round(room.turning.degrees)}` : '') } else if (e.type !== 'none' && e.type !== 'side') note(e.type)
+    asked = guide.phase === 'turn' ? asks.look(now, told) : null
+    if (asked) told = true
+    return e
+  }
+  /** Turned to another way of holding it, in so many ms. */
+  const hold = (to: Pose, ms: number): void => {
+    const from = held, steps = Math.max(2, Math.floor(ms / every))
+    for (let i = 1; i <= steps && !over; i++) {
+      const f = i / steps, mix = (k: number) => from.r[k] + (to.r[k] - from.r[k]) * f, unit = (v: Vec): Vec => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l] }
+      const a = unit([mix(0), mix(3), mix(6)]), b: Vec = [mix(1), mix(4), mix(7)], along = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
+      const c = unit([b[0] - along * a[0], b[1] - along * a[1], b[2] - along * a[2]]), d = cross(a, c)
+      held = { r: [a[0], c[0], d[0], a[1], c[1], d[1], a[2], c[2], d[2]], t: from.t.map((v, k) => v + (to.t[k] - v) * f) as unknown as Vec }
+      look()
+    }
+    held = to
+  }
+  const anyWay = (): Pose => poseAt(some(-1, 1) * (20 + 40 * rough), some(0, 360), some(-20, 20) * rough, [some(-1, 1) * rough, some(-0.6, 0.6) * rough, some(9.5, 12.5)])
+  /** As in the drawing that comes when no cube is seen. */
+  const asDrawn = (): Pose => { fingers = []; return poseAt(some(15, 35), some(0, 360), some(-10, 10), [some(-0.3, 0.3), some(-0.2, 0.2), some(9.5, 11)]) }
+  const straight = (f: Face, loose: number): Pose => { const [x, y] = FACING[f]; return poseAt(x + some(-0.5, 0.5) * loose, y + some(-0.5, 0.5) * loose, some(-15, 15), [some(-0.4, 0.4), some(-0.25, 0.25), some(9.5, 11)]) }
+  const make = (turn: Turn): void => {
+    const q = turnQuarters(turn), degrees = q === 3 ? -90 : q * 90, steps = Math.max(2, Math.round(some(300, 750) / every))
+    fingers = hands(2 + Math.floor(r() * 2))
+    for (let i = 1; i < steps && !over; i++) look(r() < 0.15 * rough ? { empty: true } : { turning: { turn, degrees: (degrees * i) / steps } })
+    cube = turnCube(cube, turn); lately.push(cube)
+    if (r() < 0.2 * rough) held = anyWay()
+    fingers = hands(Math.floor(r() * 3))
+  }
+
+  const mess = r() < 0.5 * rough ? Math.floor(r() * deep) : -1
+  while (!over && now < most && goOn()) {
+    if (guide.phase === 'look') {
+      const wanted = guide.scan.wanted
+      hold(straight(wanted && r() < 0.75 ? wanted : pick(FACES), 24), 500)
+      fingers = []
+      for (let n = Math.floor(some(5, 11)); n > 0 && guide.phase === 'look' && !over; n--) look()
+      continue
+    }
+    played.scanned ||= now / 1000
+    for (let n = Math.floor(some(2, 10)); n > 0 && !over && guide.phase === 'turn'; n--) look()
+    if (over || guide.phase !== 'turn') continue
+    const what = asked as Asked | null
+    if (!asks.arrow || !what || what.what === 'gone') { if (r() < 0.3) hold(asks.away > HERE_MS + 500 ? asDrawn() : anyWay(), 700); continue }
+    if (what.what === 'bring') { hold(straight(what.side, 30 + 30 * rough), some(500, 1100)); continue }
+
+    const turn = guide.rest[0], chance = r() / Math.max(0.001, rough)
+    let made: Turn[] = [turn], how = 'as asked'
+    lately = [cube]
+    if (played.turns === mess) { made = scrambleTurns(Math.floor(some(5, 11)), r); how = 'MIXED OUT OF SIGHT' }
+    else if (chance < 0.07) { made = [pick(ALL_TURNS)]; how = 'another one' }
+    else if (chance < 0.12) { made = [invertTurn(turn)]; how = 'the other way' }
+    else if (chance < 0.18) { made = [turn, turn]; how = 'twice' }
+    else if (chance < 0.22 && guide.rest[1]) { made = [turn, guide.rest[1]]; how = 'two at once' }
+    played.turns++
+    if (how !== 'as asked') note('the child:', how, made.join(' '))
+    if (played.turns - 1 === mess) {
+      played.mixed = true
+      for (let i = 0; i < 25; i++) look({ empty: true })
+      cube = turnAll(cube, made); lately = [cube]
+      held = anyWay()
+    } else for (const t of made) { make(t); if (over) break }
+    // Looks whether it was noticed, and after a while turns the cube a little to be seen better.
+    const from = now
+    let patience = now + some(1800, 4300)
+    while (!over && guide.phase === 'turn' && guide.cube !== cube && now - from < PATIENCE_MS) {
+      look()
+      const side = (asked as Asked | null)?.what === 'bring' ? (asked as unknown as { side: Face }).side : null
+      if (side && asks.arrow && r() < 0.15) hold(straight(side, 40), 600)
+      else if (asks.away > HERE_MS + 500 && r() < 0.15) hold(asDrawn(), 700)
+      else if (now > patience) { patience += 2500; if (r() < 0.5) hold(anyWay(), 700) }
+    }
+    if ((guide.phase === 'turn' || over) && how !== 'MIXED OUT OF SIGHT' && now - from > LATE_MS) { played.late++; note(`LATE ${((now - from) / 1000).toFixed(1)}`) }
+  }
+  played.seconds = now / 1000
+  return played
+}

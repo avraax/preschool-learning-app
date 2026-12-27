@@ -47,6 +47,17 @@ test('one arrow: it lies on a row the camera sees, and goes the way that row is 
   assert.ok(drawn > 250, `${drawn} drawn`)
 })
 
+test('on a side that leans away it is made broader, so it is an arrow and not a needle; before that gets too thin a better look is asked for', () => {
+  const wide = (deg: number) => {
+    const pose = poseAt(12, deg, 4, [0, 0, 10]), p = inkOf(draw(pose, 'F')), [a, b] = [tailOf(p), tipOf(p)], l = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const off = p.map((q) => ((q[0] - a[0]) * (b[1] - a[1]) - (q[1] - a[1]) * (b[0] - a[0])) / l)
+    return { asks: sideToBring(pose, 'F', null), wide: (Math.max(...off) - Math.min(...off)) / (lens.f / 10) }
+  }
+  for (let deg = 20; deg <= 70; deg += 2) { const w = wide(deg); assert.ok(w.asks || w.wide > 0.5, `${deg}: ${w.wide.toFixed(2)} of a sticker`) }
+  assert.ok(wide(20).asks, 'a side that is hardly seen')
+  assert.equal(wide(32).asks, null)
+})
+
 test('its shade lies on the stickers under it, a little lower, and it fades when the cube is out of sight', () => {
   const svg = draw(STRAIGHT, 'U'), shade = [...svg.matchAll(/<g transform="translate\(0 ([\d.]+)\)">/g)]
   assert.equal(shade.length, 1)

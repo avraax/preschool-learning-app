@@ -159,6 +159,27 @@ test('looked at again, and it is the cube it was, or one further on its way: the
   if (h.show().type !== 'home') assert.equal(h.until(['home']).type, 'home')
 })
 
+test('a turn that may be made and one that is not: only then is another side asked for', () => {
+  const h = known()
+  for (let i = 0; i < 12; i++) h.look(round(h.i++))
+  assert.equal(h.guide.doubt, false, 'it is plain that nothing was turned')
+  // The right side to the camera and nothing else: turned or not, that is the same nine colours, only rolled round.
+  h.guide.belief!.suits = () => 3
+  assert.equal(h.guide.doubt, true, 'the next cube looks as good as this one')
+})
+
+test('turn after turn that nobody asked for, and none made good: it stops explaining and looks at all sides again', () => {
+  const h = known()
+  const wild: Turn[] = ["F'", 'U', "R'", 'U', "F'", 'U', "R'"]
+  let e: GuideEvent = { type: 'none' }, made = 0
+  for (const t of wild) { h.make(t); made++; e = h.until(['turned', 'lost'], 60); if (e.type === 'lost') break }
+  assert.equal(e.type, 'lost')
+  assert.ok(made >= 5, `a few wrong turns are only undone: ${made}`)
+  assert.ok(h.guide.belief === null, 'nothing it believed is taken along')
+  assert.equal(h.show().type, 'solve')
+  assert.equal(h.guide.cube, h.cube)
+})
+
 test('two wrong turns can leave two sides as they were: from those two alone it is not known again', () => {
   const h = known()
   h.guide.lookAgain()

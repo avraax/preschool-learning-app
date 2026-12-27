@@ -3,7 +3,8 @@
 // On /math/terning/egen?nogate=1. `window.__max` ms for the way home (45000).
 //   window.__wrong: first makes two turns nobody asked for. window.__mess: then five more while the camera sees nothing.
 //   window.__stop: 'gate' (before an adult said yes) | a number of sides | 'row' | 'bring' (held straight, the turn in front)
-//     | 'look' (`__mess`: at the second look) | 'live' (stays, with `__probe`): stands still there for a picture.
+//     | 'look' (`__mess`: at the second look) | 'empty' (nobody there) | 'gone' (nobody there any more) | 'tick' (a turn is
+//     seen): stands still there for a picture.
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), btn = (n) => $(`[data-cube-control=${n}] button`)
   const until = async (f, ms) => { const t = performance.now(); while (performance.now() - t < ms) { const v = f(); if (v) return v; await wait(40) } return null }
@@ -58,14 +59,25 @@
     }
     return !!(await until(done, 9000))
   }
+  const nobody = async () => { const till = performance.now() + 3600; while (performance.now() < till) { draw(now, k.poseAt(0, 0, 0, [0, 0, 10]), true); await wait(60) } setInterval(() => draw(now, k.poseAt(0, 0, 0, [0, 0, 10]), true), 90); return JSON.stringify({ ...out, here: !!$('[data-cube-here]'), words: $('[data-cube-words]')?.textContent }) }
+  if (stop === 'empty') return nobody()
   const begun = performance.now()
   if (!(await show(next))) return JSON.stringify({ ...out, taken: $('[data-cube-taken]')?.dataset.cubeTaken, grid: !!$('[data-cube-grid]') })
   out.scan = ((performance.now() - begun) / 1000).toFixed(1); out.right = live().cubeState === cube; out.turns = count()
   const straight = { F: [0, 0], R: [0, 90], B: [0, 180], L: [0, -90], U: [90, 0], D: [-90, 0] }
   const hold = () => { n++; draw(now, k.poseAt(24 + 10 * Math.sin(n / 9), 35 + n * 5, 6, [Math.sin(n / 8), 0.3 * Math.cos(n / 5), 10.5])) }
+  if (stop === 'gone') return nobody()
+  if (stop === 'tick') {
+    await until(() => { hold(); return $('[data-cube-real-arrow]') }, 6000)
+    now = m.turnCube(now, next())
+    const seen = await until(() => { hold(); return $('[data-cube-turn-seen]') }, 12000), at = performance.now() + 120
+    if (seen) performance.now = () => at
+    await wait(400)
+    return JSON.stringify({ ...out, tick: !!seen })
+  }
   if (stop === 'bring' || stop === 'row') {
     const f = next()[0], [ax, ay] = straight[f], z = 10.5
-    const pose = stop === 'bring' ? k.poseAt(ax, ay, 3, [0.2, 0, z]) : k.poseAt(16, 'RL'.includes(f) ? 20 : ay + 28, 3, [0.2, 0, z])
+    const pose = stop === 'bring' ? k.poseAt(ax, ay, 3, [0.2, 0, z]) : k.poseAt(16, 'RL'.includes(f) ? 20 : ay + 40, 3, [0.2, 0, z])
     await until(() => { draw(now, pose); return $(`[data-cube-ask=${stop}]`) }, 6000)
     const till = performance.now() + (window.__stand ?? 2500)
     while (performance.now() < till) { draw(now, pose); await wait(60) }

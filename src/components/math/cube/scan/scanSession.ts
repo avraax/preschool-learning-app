@@ -15,7 +15,7 @@ import { NAMES, fitOf, halfway, looksIn, type Look, type Palette } from './cubeL
 import { lensOf } from './cubePose.ts'
 import { NOMINAL, apart, centresCost, labOf, lumaOf, nameCentres, readSides, turnSide, type Light, type Pixels, type ReadSide, type SideSample } from './facelets.ts'
 import { readTogether } from './readTogether.ts'
-import { alike, flatSides, layOf, spotsOf, type Cells } from './sideFinder.ts'
+import { alike, filled, flatSides, isColour, layOf, spotsOf, type Cells } from './sideFinder.ts'
 import { findBlobs, findLattices, type Blob, type Lattice } from './stickerBlobs.ts'
 
 /** Read alike so many times, and a sticker is certain; a side is in when all nine are. */
@@ -91,6 +91,8 @@ const bestFit = (look: Look, cube: CubeState, layout: Layout, palette: Palette):
 }
 /** A cube with an odd layout has to look like the pairs of sides that were seen. */
 const ODD = { looks: 4, fit: 0.56 }
+/** The middle was never to be read, in many looks: the maker's mark is on it, so it is the white one. */
+const isMarked = (m: Met): boolean => m.looks >= LOOKS_NEEDED && !m.notes[4].length
 const isIn = (m: Met): boolean => m.in || !!m.spare
 const NONE_LIT: readonly boolean[] = Array<boolean>(9).fill(false)
 /** How pale a look is: of one side the least pale has the truest colours. */
@@ -162,7 +164,7 @@ export class ScanSession {
   /** The side these nine belong to; a new one when they are like none. */
   private join(cells: Cells, facing: number, now: number): { met: Met; quarters: number } | null {
     const strict = now - this.newAt > STRICT_MS
-    const known = this.met.filter((m) => !m.spare).flatMap((met) => [met.cells, ...(strict ? [] : met.views)].map((v) => ({ met, ...alike(v, cells) })))
+    const known = this.met.filter((m) => !m.spare && !(isMarked(m) && isColour(cells[4]))).flatMap((met) => [met.cells, ...(strict ? [] : met.views.map((v) => filled(v, met.cells)))].map((v) => ({ met, ...alike(v, cells) })))
     const near = known.filter((k) => k.same).sort((a, b) => a.off - b.off)[0]
     // Neither one it knows nor clearly another: a blur, or a lamp in half of it. But not for long: a side is never refused.
     // Something seen for a blink is nobody to be compared with.

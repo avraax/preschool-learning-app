@@ -30,7 +30,7 @@ export function seenOn(pose: Pose, lens: Lens, part: number): string {
 }
 
 /** Nobody holds a cube up: where it belongs, as a drawing of one, breathing slowly. */
-const HERE = { at: [0, 0, 10] as Vec, r: [0.819, 0, 0.574, -0.233, -0.914, 0.333, 0.524, -0.407, -0.748], half: 0.4 }
+const HERE = { at: [0, 0, 10] as Vec, r: [0.819, 0, 0.574, -0.233, -0.914, 0.333, 0.524, -0.407, -0.748], half: 0.41 }
 export function holdHere(width: number, height: number, now: number, shown: number): string {
   const lens = lensOf(width, height), pose: Pose = { r: HERE.r, t: HERE.at }
   const frames = FACELETS.filter((f) => facingFrom(pose, f.pos, f.normal) > 0).map((f) => {
@@ -40,6 +40,5 @@ export function holdHere(width: number, height: number, now: number, shown: numb
     }
     return `<path d="M${at(-1, -1)}L${at(1, -1)}L${at(1, 1)}L${at(-1, 1)}Z"/>`
   }).join('')
-  const line = (color: string, wide: number, opacity: number) => `<g stroke="${color}" stroke-width="${wide}" stroke-opacity="${opacity}">${frames}</g>`
-  return `<g data-cube-here fill="#fff" fill-opacity="0.12" stroke-linejoin="round" opacity="${(shown * (0.8 + 0.2 * Math.sin(now / 520))).toFixed(2)}">${line(CUBE_LOOK.arrow, 4.2, 0.55)}${line('#fff', 2, 1)}</g>`
+  return `<g data-cube-here fill="${CUBE_LOOK.arrow}" fill-opacity="0.22" stroke="#fff" stroke-width="1.5" stroke-linejoin="round" opacity="${(shown * (0.8 + 0.2 * Math.sin(now / 520))).toFixed(2)}">${frames}</g>`
 }

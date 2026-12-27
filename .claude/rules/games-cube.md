@@ -41,18 +41,21 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 - The preview carries `captureExcludeProps`, or a feedback screenshot would show the child.
 - Every way in passes `useCameraGate` (adult gate → explanation → the system's question).
 - StrictMode opens the camera twice: a cancelled opening may only clear `srcObject` if it is still its own.
-- Six sides are read TOGETHER, first nine of each colour, then (`readWhole.ts`) by dealing out real PIECES: glare
-  made a real cube unreadable by colour alone. Only `SURE_MARGIN` acts by itself; a twisted corner is never mended.
+- Six sides are read TOGETHER as one cube (`readTogether`: guess the cube, take each look's own lamp off by it
+  (`lampLight`), deal out real PIECES again (`dealPieces`)). Only `SURE` acts by itself; a twisted corner is never mended.
   A nearly solved cube fits several: two sides seen at once tell which.
 - Any side, any order, held anywhere: `sideFinder` reads what faces the camera, a sticker lights up when read alike 4
   times, a side is taken when all nine are lit. A side that does not fit is SHOWN AGAIN (`redo`, then `restart`);
   nobody mends a scan by hand (owner). Without a camera (refused, none, or no picture after 9 s) there is one calm screen.
-- By a lamp one side soon looks like another: it was taken twice, the six never fitted, and good sides were thrown away.
-  So a side keeps several looks (`views`), a paler copy is joined to it (`faded`), and the six are judged from ALL looks,
-  each in its own light (`readViews`). `LAMP_SPOTS` is that scan; never average the looks into one before judging.
+- By a lamp one side soon looks like another. So NOTHING seen is thrown away: a side keeps several looks (`views`), a second
+  look at one is a `spare`, and any six of all of them may be the cube. Never average the looks into one before judging.
 - `CubeGuide` holds the whole way: look → wait (solver) → turn → home. Every turn made goes in front of the way home and is
-  shortened away, so a wrong one is undone first; six more than the way had asks the solver again. `CubeLive` draws and says
-  it; `CubeCoach` decides when a line is said, and is quiet after two reminders (it once talked to an empty room).
+  shortened away; six more than the way had asks the solver again. `CubeAsks` (pure) decides what is asked and where it is
+  drawn; `CubeLive` draws and says it; `CubeCoach` when a line is said (quiet after two reminders).
+- The ring for another side comes 1.3 s after the hands were at it, else after 5 s: it must not replace the arrow while
+  the child thinks. A turn that is seen gets a tick before the next arrow; no cube in sight gets a drawing of one.
+- **Never follow a stranger**: a cube over three turns away, or a net of five turns nobody asked for (`ASTRAY`), is `lost` and the
+  belief is thrown away. It walked from cube to cube, each fitting the two sides in sight, for four minutes.
 - One arrow = one QUARTER = one less in "drej tilbage" (owner): a half turn is two arrows, never "to gange".
 - `CubeBelief` decides nothing picture by picture: every cube within two turns is believed in a little, each held some way,
   and every picture speaks for or against. Turn-by-turn decisions missed a turn (he made it four times) and took two quick
@@ -60,7 +63,11 @@ shadow: the table never moves. Each step the side sets off and goes back first (
   nothing is learnt about colours on the way: a wrong cube taught itself right.
 - A cube a few turns wrong can fit as well as the right one by a bad lamp. So `lost` also compares with how THIS cube
   usually fits (`WORSE`), and a jump of several turns needs a usual fit. The belief goes on during the new scan (`again`).
-- Change it only with `realTurns.ts` and `realTry.ts` green, at a third of the pictures, and with turns made out of sight.
+- The lamp's shine is taken off sides of ANY number of colours: near the end, one odd sticker beat the right cube.
+- **Measure before and after any change here**, never ask the owner to try first: `cube-many-solves.mjs` lets drawn children play
+  whole games (`drawnChild.ts`: sloppy hands, lamp, mixed out of sight). 0 wrong cubes, 0 false homes. `realTurns.ts` and
+  `realTry.ts` are the owner's own tries.
+- Nobody touches the screen, so `stayAwake.ts` holds the wake lock: WebKit lets an iPad lock during a silent camera picture.
 - A scan with other colours opposite each other is believed only when two sides seen at once look like it (`ODD`).
 - Colours: ask what THIS colour would look like in that light (`closeness`: clipped at 1, plus the lamp's shine), never
   which one it is: near a lamp orange IS yellow.

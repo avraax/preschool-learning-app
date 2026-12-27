@@ -51,6 +51,14 @@ const LOST = [{ fit: 0.48, ms: 4500 }, { fit: 0.56, ms: 10000 }]
  * as good as the right one by a bad lamp; but that one was 0.6 all along (his: 0.13 under at most; a wrong one: 0.2).
  */
 const WORSE = { by: 0.165, first: 2500, now: 5000, usual: 30_000, slow: 90_000 }
+/**
+ * So many turns more that nobody asked for than were made good again: it explains a strange cube step by step, each step
+ * fitting the two sides in sight, and it never was that cube (a drawn child followed one for four minutes). One who does
+ * make them all is known again by the new look, in seconds.
+ */
+const ASTRAY = 4
+/** Two cubes that look alike from here, in stickers. */
+const SAME = 0.2
 const NOTHING: GuideEvent = { type: 'none' }
 
 /** Every half turn as two quarters. */
@@ -70,6 +78,8 @@ export class CubeGuide {
   private way: CubeState[] = []
   /** How many turns the way had when it was found. */
   private long = 0
+  /** Turns nobody asked for, less those made good. */
+  private astray = 0
   /** Since when it has fitted worse than each of `LOST`. */
   private strange: (number | null)[] = []
   /** How well it fits as a rule, and these last seconds; after how long a look. */
@@ -92,22 +102,27 @@ export class CubeGuide {
     this.phase = turns.length ? 'turn' : 'home'
   }
 
-  /** Nobody could find a way: look once more. */
+  /** Nobody could find a way, or it is a stranger: look at all of it once more. */
   lookAgain(): void {
     this.phase = 'look'
+    this.astray = 0
     this.scan = new ScanSession()
     this.strange = []
     this.fits.now = this.fits.usual
     this.seen = { cube: '', sides: new Set() }
   }
 
-  /** The turn that is asked for may well be made: the cube after it looks as likely as the cube before it. */
-  get doubt(): boolean { return !!this.belief && this.way.length > 1 && this.belief.best.cube === this.cube && this.belief.behind(this.way[1]) < AHEAD.way }
+  /** The turn that is asked for may well be made: the cube after it is as likely as the one before it, or looks as good right now. */
+  get doubt(): boolean {
+    const b = this.belief, [was, next] = this.way
+    return !!b && !!next && b.best.cube === was && (b.behind(next) < AHEAD.way || b.suits(next) > b.suits(was) - SAME)
+  }
 
   private go(cube: CubeState, turns: readonly Turn[]): void {
     this.cube = cube
     this.rest = turns
     this.way = turns.reduce<CubeState[]>((all, t) => [...all, turnCube(all[all.length - 1], t)], [cube])
+    this.belief?.keep(this.way.slice(0, 2))
   }
 
   private look(spots: readonly Blob[], width: number, height: number, now: number): GuideEvent {
@@ -156,8 +171,16 @@ export class CubeGuide {
     if (!this.way.includes(cube) && ahead < AHEAD.other) return NOTHING
     const made = this.madeFor(cube)
     if (made) return this.moved(cube, made, 'turned')
-    // Further than anybody turns it between two looks: only when it could hardly fit better.
-    return ahead >= AHEAD.again && lately >= this.fits.usual - FITS.againUnder ? this.ask(cube) : NOTHING
+    // Further than anybody turns it between two looks. It got there step by step, on what two sides looked like: that is
+    // no knowledge of the other four, however well it fits.
+    return ahead >= AHEAD.other ? this.stranger() : NOTHING
+  }
+
+  /** Nothing that was believed is worth anything now. */
+  private stranger(): GuideEvent {
+    this.lookAgain()
+    this.belief = null
+    return { type: 'lost' }
   }
 
   private worse(lately: number, looked: number): boolean {
@@ -182,6 +205,8 @@ export class CubeGuide {
     const at = this.way.lastIndexOf(cube), before = this.rest.length
     const rest = at > 0 ? this.rest.slice(at) : simplifyTurns([...made.map(invertTurn).reverse(), ...this.rest])
     const left = quartersOf(rest)
+    if (as === 'turned') this.astray = Math.max(0, this.astray + (left.length < before ? -made.length : made.length))
+    if (this.astray > ASTRAY) return this.stranger()
     if (left.length > this.long + MORE) return this.ask(cube)
     this.go(cube, left)
     if (!this.rest.length) { this.phase = 'home'; return { type: 'home' } }

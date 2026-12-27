@@ -46,6 +46,8 @@ export class CubeBelief {
   private view: { look: Look; at: number } | null = null
   private last = 0
   private poseAt = 0
+  private judged: ((cube: Known) => readonly Judged[]) | null = null
+  private kept: readonly Known[] = []
 
   constructor(cube: CubeState, layout?: Layout, palette?: Palette) {
     this.eyes = new CubeEyes(layout, palette)
@@ -60,6 +62,11 @@ export class CubeBelief {
   /** How far this cube is behind the likeliest one. */
   behind(cube: CubeState): number { const b = this.all.find((x) => x.cube.state === cube); return b ? this.all[0].score - b.score : Infinity }
 
+  /** These are never given up, whatever a few bad pictures say: the cube it was, and the one that is asked for. */
+  keep(cubes: readonly CubeState[]): void { this.kept = cubes.map((c) => this.eyes.know(c)) }
+  /** How much of what is in sight right now speaks for this cube, in stickers; however it is held. */
+  suits(cube: CubeState): number { return this.judged?.(this.eyes.know(cube))[0]?.speaks ?? 0 }
+
   /** Could this turn be told from what is in sight? */
   telling(turn: Turn): boolean {
     const [{ cube: { state } }] = this.all, after = turnCube(state, turn), own = FACES.indexOf(turnFace(turn))
@@ -72,7 +79,7 @@ export class CubeBelief {
     this.tracked = null
     const weighed = !!sound.length && this.weigh(sound, now)
     this.place(sound.length ? sound : seen.slice(0, 2), lens, now, weighed)
-    if (this.eyes.size > 6000) this.eyes.forget(this.all.map((b) => b.cube))
+    if (this.eyes.size > 6000) { this.judged = null; this.eyes.forget([...this.all.map((b) => b.cube), ...this.kept]) }
   }
 
   /** False: seen before, and it says nothing new. */
@@ -82,7 +89,7 @@ export class CubeBelief {
     this.last = now
     this.looked += weight * STALE.picture
     if (fresh < STALE.least) return false
-    const judged = this.eyes.judge(looks), poses = looks.map((l) => NAMES.map((n) => named(l.pose, n)))
+    const judged = (this.judged = this.eyes.judge(looks)), poses = looks.map((l) => NAMES.map((n) => named(l.pose, n)))
     const next = new Map<Known, (Belief | undefined)[]>(), old = new Map<Pose, Float64Array>()
     /** What it costs that the cube was held like that a moment ago. */
     const heldCost = (b: Belief, j: Judged): number => {
@@ -116,6 +123,10 @@ export class CubeBelief {
     best.sort((a, b) => b.score - a.score)
     if (best.length > KEPT.most) best.length = KEPT.most
     for (const b of best) b.score -= high
+    for (const c of this.kept) {
+      const mine = next.get(c)?.[0] ?? this.all.find((b) => b.cube === c)
+      if (mine && !best.some((b) => b.cube === c)) best.push({ ...mine, score: -KEPT.behind })
+    }
     this.all = best
     this.lately += (best[0].fit - this.lately) * LATELY.part * fresh
     return true

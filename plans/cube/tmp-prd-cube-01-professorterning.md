@@ -215,6 +215,8 @@ renderer lifecycle rules at the top of `krea/blocks/engine/BlockScene.ts`; don't
 - Camera capture needs HTTPS or localhost.
 
 ### 4.5 Reading the colours
+*(2026-12-27: where this differs from `.claude/rules/games-cube.md`, the rule is right: `readTogether.ts`, nothing seen is
+thrown away, and no side is mended by hand.)*
 - **Mirror only the preview (CSS). Analyse the raw frame.** A mirrored side gives an impossible cube.
 - No square to hold it in: the cube is turned round anywhere in the picture, and `scan/sideFinder.ts` reads whatever
   side faces the camera. No capture button; his hands are busy.
@@ -235,6 +237,8 @@ renderer lifecycle rules at the top of `krea/blocks/engine/BlockScene.ts`; don't
 - Validate the cube ourselves before calling it.
 
 ### 4.7 Following a cube held any way (Kamera)
+*(2026-12-27: Min egen terning is only the camera, always mirrored, without Næste. `CubeGuide`, `CubeBelief` and `CubeAsks` as in
+`.claude/rules/games-cube.md`; the notes on a DEV button, `LOST_LINE` and `HELD` below are history.)*
 *(Owner, 2026-12-26: the camera picture takes the drawn cube's place, with arrows on the real cube, help all the way
 and an easy mute.)*
 - `scan/stickerBlobs.ts` finds sticker-shaped spots (even, darker all round, a parallelogram) and lays 3×3 grids on

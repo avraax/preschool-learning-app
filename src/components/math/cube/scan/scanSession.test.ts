@@ -9,7 +9,7 @@ import { fakeCube, poseAt, type Room } from './fakeCube.ts'
 import { GLARE_CUBE, GLARE_SPOTS, GLARE_TIMES, SWAPPED_LOOKS } from './realGlare.ts'
 import { BRIGHT_CUBE, BRIGHT_PALETTE, LAMP_SPOTS, LAMP_TIMES, REAL_CUBE, REAL_SPOTS } from './realTry.ts'
 import { ASK_ORDER, ScanSession, type ScanEvent } from './scanSession.ts'
-import { alike } from './sideFinder.ts'
+import { alike, filled, isColour } from './sideFinder.ts'
 import { findBlobs, type Blob } from './stickerBlobs.ts'
 
 const W = 320, H = 240, lens = lensOf(W, H)
@@ -281,4 +281,16 @@ test('one side once taken for another: that one gets in all the same, after a wh
   assert.equal(scan.count, 5)
   for (let round = 0; round < 12 && !found; round++) show(side((['R', 'F', 'R', 'U'] as Face[])[round % 4]), 14)
   assert.equal(found, cube)
+})
+
+test('two looks that each miss a sticker, the two where they differ: what is missing is filled in, and they are two sides', () => {
+  const orange: Light = [0.5, 0.2, 0.06], green: Light = [0.05, 0.22, 0.07], white: Light = [0.56, 0.62, 0.56], yellow: Light = [0.49, 0.39, 0.03], red: Light = [0.3, 0.04, 0.05]
+  // White has the maker's mark in its middle.
+  const all = [orange, orange, green, white, null, green, yellow, yellow, red], early = [orange, orange, null, white, null, green, yellow, yellow, red]
+  const other = [orange, orange, orange, white, yellow, null, white, yellow, red], dim = early.map((l) => (l ? (l.map((v) => v * 0.6) as unknown as Light) : null))
+  assert.equal(alike(early, other).same, true, 'so far they are alike')
+  assert.equal(alike(filled(early, all), other).same, false)
+  assert.deepEqual(filled(dim, all)[2]!.map((v) => Math.round(v * 100) / 100), [0.03, 0.13, 0.04], 'in the shade of its own look')
+  assert.equal(alike(filled(dim, all), all).same, true)
+  assert.ok(isColour(yellow) && !isColour(white) && !isColour([0.6, 0.45, 0.22]) && !isColour(null), 'white by a warm lamp is no colour')
 })

@@ -29,8 +29,8 @@ export const sideForArrow = (pose: Pose, turn: Turn): Face => beside(turn).map((
 // A side that faces the camera, or away from it, turns like a wheel, and one of the two cannot see it. Held a little
 // round, the same turn is a row. Two limits, so a shaking hand does not go back and forth: how well the side with the
 // arrow has to be seen.
-const ROW = 0.3
-const ROUND = 0.5
+const ROW = 0.38
+const ROUND = 0.55
 /** Turning it to one side is easier for two hands than tipping it. */
 const LEVEL = 0.15
 /** The side that has to come round to the camera before this turn can be shown, or null. `asked`: the one asked for until now. */
@@ -94,10 +94,15 @@ export function arrowOn({ pose, lens, turn, now, bring = null, color = '', fade 
 
 /** A half turn is asked for one quarter at a time; the first may go either way. */
 const ROW_ARROW = { reach: 1.32, half: 0.2, head: 0.47, headLong: 0.74, height: 0.13 }
+/** On a side that leans away the row gets narrow, and an arrow with it: made broader, so it stays an arrow. `seen`: in parts of a sticker. */
+const BROAD = { seen: 0.66, most: 1.45 }
 function row(pose: Pose, lens: Lens, turn: Turn, part: number, size: number): string {
-  const { reach, half, head, headLong, height } = ROW_ARROW
+  const { reach, headLong, height } = ROW_ARROW
   const m = NORMAL[sideForArrow(pose, turn)], n = NORMAL[turnFace(turn)], along = sum([cross(m, n), turnQuarters(turn) === 3 ? -1 : 1])
-  const shape = arrowShape(Math.max(headLong + 0.2, 2 * reach * part), half, head, headLong)
+  const spot = (u: number, w: number) => toPicture(lens, placeOf(pose, sum([m, 1.5], [n, 1 + w], [along, u])))
+  const [mid, ahead, aside] = [spot(0, 0), spot(0.5, 0), spot(0, 0.5)], a = { x: ahead.x - mid.x, y: ahead.y - mid.y }, b = { x: aside.x - mid.x, y: aside.y - mid.y }
+  const wide = (2 * Math.abs(a.x * b.y - a.y * b.x)) / (Math.hypot(a.x, a.y) || 1) / size, broad = Math.min(BROAD.most, Math.max(1, BROAD.seen / wide))
+  const shape = arrowShape(Math.max(headLong + 0.2, 2 * reach * part), ROW_ARROW.half * broad, ROW_ARROW.head * broad, headLong)
   const at = (lift: number) => pathOf(shape.map(([u, w]) => toPicture(lens, placeOf(pose, sum([m, 1.5 + lift], [n, 1 + w], [along, u - reach])))))
   // The light comes from above, so the shade lies a little lower in the picture, on the stickers.
   return `<g transform="translate(0 ${(size * 0.07).toFixed(1)})">${shade(at(0), size)}</g>${ink(at(height), size)}`

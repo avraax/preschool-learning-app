@@ -9,11 +9,12 @@ import { getCategoryTheme } from '../../../config/categoryThemes'
 import { cubeSession } from '../../../services/cubeSession'
 import { mascotBus } from '../../../services/mascotBus'
 import { sfx } from '../../../services/sfxClient'
+import { StayAwake } from '../../../services/stayAwake'
 import CubeMirror from './CubeMirror'
 import { CubeScreen, HearAgain } from './CubeScreen'
 import CubeSides from './CubeSides'
 import { arrowOn } from './cubeArrow'
-import { CubeAsks, type Asked } from './cubeAsks'
+import { CubeAsks, HERE_MS, type Asked } from './cubeAsks'
 import { turnFace, type CubeState, type Turn } from './cubeModel'
 import { isMixed } from './ownCube'
 import { CubeCoach } from './scan/cubeCoach'
@@ -35,8 +36,8 @@ import { useCubeLines, type CubeAudio } from './useCubeLines'
 const ASK_MS = 6000
 /** The tick on the cube when a turn is seen: the next arrow comes after it, or the same arrow twice looks like one that was not heard. */
 const TICK_MS = 700
-/** No cube to be seen for so long: a drawing shows where it belongs, and comes up slowly. */
-const HERE = { after: 1400, slow: 700 }
+/** The drawing that shows where the cube belongs comes up slowly. */
+const HERE_SLOWLY_MS = 700
 /** One blurred picture must not make the marks blink. */
 const GRID_MS = 260
 interface Ask { key: string; line: string }
@@ -66,13 +67,19 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
   /** Looking: what helps now. */
   const help = useRef<Ask>({ key: 'scan', line: SCAN_LINE })
   const grid = useRef({ grid: null as Grid | null, at: 0 })
-  /** When a cube, and a turn that was asked for, was seen last. */
-  const sight = useRef({ cube: 0, turn: -Infinity })
+  /** When a side, and a turn that was asked for, was seen last. */
+  const sight = useRef({ side: 0, turn: -Infinity })
   /** What to do now, in writing: for the one who reads along, and when the voice is off. */
   const [words, setWords] = useState(SCAN_LINE)
   /** The turn that is asked for, and whether it is the same as the one just made. */
   const next = useRef({ turn: null as Turn | null, more: false })
   const last = useRef<Ask>({ key: 'scan', line: SCAN_LINE })
+  /** Both hands are on the cube: nobody touches the screen, and it must not go dark. */
+  const awake = useRef<StayAwake | null>(null)
+  useEffect(() => {
+    const mine = (awake.current = new StayAwake(performance.now()))
+    return () => mine.close()
+  }, [])
 
   const say = (line: string | null) => {
     stop()
@@ -177,16 +184,17 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
   const onLook = (spots: readonly Blob[], now: number, shape: Shape): string => {
     if (over.current) return ''
     onEvent(guide.follow(spots, shape.width, shape.height, now), now)
+    awake.current?.tick(now, guide.phase === 'look' ? !!guide.scan.grid : !!guide.belief?.tracked)
     if (over.current || guide.phase === 'wait') return ''
     if (guide.phase === 'look') {
       const g = guide.scan.grid, drawn = grid.current
-      if (g) { grid.current = { grid: g, at: now }; sight.current.cube = now }
+      if (g) { grid.current = { grid: g, at: now }; sight.current.side = now }
       last.current = help.current
       if (!talking.current && coach.hears(help.current.key, now, !!g)) {
         if (help.current.key.startsWith('want')) setAsked(help.current.key.slice(4) as Face)
         say(help.current.line)
       }
-      return g ? marksOf(g) : drawn.grid && now - drawn.at < GRID_MS ? marksOf(drawn.grid) : missing(now, shape)
+      return g ? marksOf(g) : drawn.grid && now - drawn.at < GRID_MS ? marksOf(drawn.grid) : missing(now - (sight.current.side ||= now), now, shape)
     }
     const asked = asks.look(now, !!coach.key), { arrow, bring } = asks
     if (asked) {
@@ -194,17 +202,14 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       if (!talking.current) setWords(ask.line)
       if (!talking.current && coach.hears(ask.key, now, !!guide.belief!.tracked)) say(ask.line)
     }
-    if (guide.belief!.tracked) sight.current.cube = now
-    if (!arrow) return missing(now, shape)
+    if (!arrow) return missing(asks.away, now, shape)
     const lens = lensOf(shape.width, shape.height), ticked = (now - sight.current.turn) / TICK_MS
     if (ticked < 1) return seenOn(arrow.pose, lens, ticked)
     return arrowOn({ ...arrow, lens, turn: guide.rest[0], now, bring, color: bring ? CUBE_COLORS[named(bring)].hex : undefined })
   }
   /** Nothing to draw on: after a while, where the cube belongs. */
-  const missing = (now: number, { width, height }: Shape): string => {
-    const gone = now - (sight.current.cube ||= now) - HERE.after
-    return gone > 0 ? holdHere(width, height, now, Math.min(1, gone / HERE.slow)) : ''
-  }
+  const missing = (away: number, now: number, { width, height }: Shape): string =>
+    away > HERE_MS ? holdHere(width, height, now, Math.min(1, (away - HERE_MS) / HERE_SLOWLY_MS)) : ''
 
   const hush = () => {
     audio.updateUserInteraction()
@@ -256,12 +261,18 @@ const VoiceSwitch: React.FC<{ mute: boolean; onPress: () => void }> = ({ mute, o
   )
 }
 
+/** How many turns are left, and a bar that fills: a child who cannot read the number yet sees that it gets nearer. */
 const TurnsLeft: React.FC<{ left: number }> = ({ left }) => {
   const theme = getCategoryTheme('math')
+  const most = useRef(left)
+  most.current = Math.max(most.current, left)
   return (
-    <Typography data-cube-count={left} sx={{ px: 2.5, py: 1, borderRadius: '999px', background: `${theme.tileSurface}, #FFFFFF`, color: theme.onTileColor, fontWeight: 700, fontSize: '1.15rem', whiteSpace: 'nowrap' }}>
-      {left} drej tilbage
-    </Typography>
+    <Box data-cube-count={left} sx={{ px: 2.5, pt: 0.75, pb: 1, borderRadius: '18px', background: `${theme.tileSurface}, #FFFFFF`, color: theme.onTileColor }}>
+      <Typography sx={{ fontWeight: 700, fontSize: 'clamp(1.15rem, 2.3vmin, 1.5rem)', lineHeight: 1.3, whiteSpace: 'nowrap', textAlign: 'center' }}>{left} drej tilbage</Typography>
+      <Box sx={{ mt: 0.5, width: 'clamp(150px, 24vmin, 230px)', height: 8, borderRadius: '4px', overflow: 'hidden', background: `color-mix(in srgb, ${theme.accentColor} 20%, #FFFFFF)` }}>
+        <Box data-cube-bar sx={{ width: '100%', height: '100%', borderRadius: '4px', background: theme.accentColor, transformOrigin: 'left', transform: `scaleX(${(1 - left / most.current).toFixed(3)})`, transition: 'transform 400ms cubic-bezier(0.22, 1, 0.36, 1)' }} />
+      </Box>
+    </Box>
   )
 }
 

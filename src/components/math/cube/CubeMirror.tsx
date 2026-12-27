@@ -3,7 +3,8 @@ import { Box, Typography, useMediaQuery } from '@mui/material'
 import { CUBE_LOOK } from '../../../config/cube/cubeColors'
 import { getCategoryTheme } from '../../../config/categoryThemes'
 import { captureExcludeProps } from '../../../services/captureExclude'
-import { PICTURE_PLACE, UPRIGHT } from './cameraPlace'
+import { PHONE_LANDSCAPE } from '../../../theme/phoneMedia'
+import { BESIDE, PICTURE_PLACE, UPRIGHT } from './cameraPlace'
 import { TALL, WIDE, openCubeCamera, type CubeCamera, type Shape } from './scan/cubeCamera'
 import { findBlobs, type Blob } from './scan/stickerBlobs'
 
@@ -92,7 +93,9 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, onProblem }) => 
         </Box>
         <Typography
           data-cube-words
-          sx={{ position: 'absolute', left: '50%', bottom: 'clamp(6px, 2.4cqh, 20px)', transform: 'translateX(-50%)', width: 'max-content', maxWidth: '94%', px: 'clamp(12px, 2.4cqw, 24px)', py: 'clamp(4px, 1cqh, 10px)', borderRadius: '18px', background: `${theme.tileSurface}, #FFFFFF`, color: theme.onTileColor, fontWeight: 700, fontSize: 'clamp(0.9rem, 2.7cqmin, 1.4rem)', lineHeight: 1.2, textAlign: 'center', textWrap: 'balance', pointerEvents: 'none' }}
+          sx={{ position: 'absolute', left: '50%', bottom: 'clamp(6px, 2.4cqh, 20px)', transform: 'translateX(-50%)', width: 'max-content', maxWidth: '94%', px: 'clamp(12px, 2.4cqw, 24px)', py: 'clamp(4px, 1cqh, 10px)', borderRadius: '18px', background: `${theme.tileSurface}, #FFFFFF`, color: theme.onTileColor, fontWeight: 700, fontSize: 'clamp(0.9rem, 2.7cqmin, 1.4rem)', lineHeight: 1.2, textAlign: 'center', textWrap: 'balance', pointerEvents: 'none',
+            // The picture is small there, and there is a lot of table beside it.
+            [PHONE_LANDSCAPE]: { left: 'auto', right: 'calc(100% + 12px)', bottom: 'auto', top: '50%', transform: 'translateY(-50%)', width: BESIDE, maxWidth: 'none', px: '10px', py: '10px', fontSize: '1rem' } }}
         >
           {words}
         </Typography>
