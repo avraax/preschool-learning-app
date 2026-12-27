@@ -5,7 +5,7 @@ import type { Light, Pixels } from './facelets.ts'
 
 /** A drawn picture of a cube in a room, for the tests: shaded sides, a busy room, noise, blur and fingers. */
 const PAINT: Record<Face, Light> = { U: [226, 226, 218], R: [176, 26, 32], F: [18, 128, 62], D: [226, 190, 26], L: [232, 104, 20], B: [22, 62, 168] }
-export interface Room { random: () => number; fingers?: readonly { x: number; y: number; rx: number; ry: number }[]; noise?: number; lamp?: Light; sticker?: number; empty?: boolean }
+export interface Room { random: () => number; fingers?: readonly { x: number; y: number; rx: number; ry: number }[]; noise?: number; lamp?: Light; sticker?: number; empty?: boolean; /** The maker's mark on the white middle. */ mark?: boolean }
 
 export function fakeCube(cube: CubeState, pose: Pose, lens: Lens, w: number, h: number, room: Room): Pixels {
   const { random, noise = 7, lamp = [1, 0.95, 0.85], sticker = 0.84, fingers = [] } = room
@@ -33,7 +33,8 @@ export function fakeCube(cube: CubeState, pose: Pose, lens: Lens, w: number, h: 
         const off = hit.map((v, k) => (k === axis ? 0 : Math.abs(v - cell[k])))
         const out = [0, 1, 2].map((i) => r[i * 3] * n[0] + r[i * 3 + 1] * n[1] + r[i * 3 + 2] * n[2])
         const shade = 0.45 + 0.6 * Math.max(0, out[0] * light[0] + out[1] * light[1] + out[2] * light[2])
-        const ink = Math.max(...off) < sticker / 2 ? PAINT[cube[at.get(`${cell.map((v) => v + 0).join()}|${n.map((v) => v + 0).join()}`)!] as Face] : [16, 16, 17]
+        const mark = room.mark && axis === 1 && n[1] === 1 && cell.every((v, k) => k === 1 || v === 0) && Math.hypot(...off) < 0.3 && Math.hypot(...off) > 0.16
+        const ink = mark ? [30, 40, 110] : Math.max(...off) < sticker / 2 ? PAINT[cube[at.get(`${cell.map((v) => v + 0).join()}|${n.map((v) => v + 0).join()}`)!] as Face] : [16, 16, 17]
         c = ink.map((v) => v * shade)
       }
     }

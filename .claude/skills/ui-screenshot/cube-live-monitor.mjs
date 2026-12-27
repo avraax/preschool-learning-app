@@ -38,7 +38,8 @@ const IN_PAGE = `(() => {
   addEventListener('unhandledrejection', (e) => put('error', { why: String(e.reason) }))
   addEventListener('click', (e) => { const b = e.target.closest?.('button,[data-cube-ui]'); if (b) put('tap', { on: (b.getAttribute('aria-label') || b.textContent || '').slice(0, 40) }) }, true)
   let was = ''
-  // The tracker's own diary: where the sticker-shaped spots were and their mean colours, never a picture.
+  window.__cubeTrack = []
+  // The camera screen's own diary: where the sticker-shaped spots were and their mean colours, never a picture.
   setInterval(() => { for (const r of (window.__cubeTrack || []).splice(0)) put('track', r) }, 300)
   setInterval(() => {
     const q = (s) => document.querySelector(s), st = q('[data-cube-stage]')

@@ -67,10 +67,9 @@ export const RESUME_LINE = 'Vi fortsætter, hvor vi slap.'
 export const OWN_SOLVED_LINE = 'Alle sider er ens. Du har løst din egen terning.'
 
 // The camera (cube PRD §4.3–4.5). It stands on the table and sees the side facing away from the child.
-// It asks for one side at a time, the white first, and says so by the colour in the middle.
-export const SCAN_LINE = 'Hold den hvide side op i firkanten, til alle felter lyser.'
+// Any side is welcome in any order; one is only asked for, by the colour in the middle, when no new one comes.
+export const SCAN_LINE = 'Hold terningen op foran kameraet. Drej hele terningen langsomt rundt.'
 export const wantLine = (f: Face): string => `Vis mig ${side(f)}.`
-export const AGAIN_LINE = 'Den har jeg set.'
 /** The lamp shines in a sticker, or a finger is in the way. */
 export const TILT_LINE = 'Hold terningen lidt skråt, så lampen ikke skinner i den.'
 /** This side does not fit the five others. */
@@ -79,7 +78,8 @@ export const RESTART_LINE = 'Det passer ikke sammen. Vi begynder forfra.'
 export const NO_CAMERA_LINE = 'Jeg kan ikke se noget. Vi trykker farverne ind i stedet.'
 export const WATCHING_LINE = 'Nu kigger jeg med. Når du har drejet, holder du terningen op i firkanten.'
 export const LOST_LINE = 'Den kender jeg ikke igen. Prøv at trykke på Vis terningen igen.'
-export const askLine = (f: Face, up: Face): string => `Vis mig ${side(f)} igen, med ${side(up)} opad.`
+/** A nearly solved cube fits several: where two sides meet tells which. */
+export const PAIR_LINE = 'Vis mig to sider på én gang.'
 /** The back cannot show this turn: another side can, or the button. */
 export const showLine = (f: Face): string => `Vis mig ${side(f)}, eller tryk på Næste.`
 export const TAP_NEXT_LINE = 'Den kan jeg ikke se herfra. Tryk på Næste, når du har drejet.'
@@ -169,7 +169,7 @@ export function allCubeLines(): string[] {
   const lines = new Set<string>([
     CUBE_TITLE, CUBE_WELCOME, LEARN_WELCOME, FREE_WELCOME, FREE_MIX_LINE, FREE_SOLVE_LINE, ALL_SAME_LINE,
     OWN_WELCOME, FILL_LINE, FOUND_LINE, NINE_LINE, ODD_LINE, APART_LINE, ALREADY_LINE, CHECK_LINE, RESUME_LINE, OWN_SOLVED_LINE,
-    SCAN_LINE, AGAIN_LINE, TILT_LINE, RESTART_LINE, NO_CAMERA_LINE, WATCHING_LINE, LOST_LINE, TAP_NEXT_LINE,
+    SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, NO_CAMERA_LINE, WATCHING_LINE, LOST_LINE, TAP_NEXT_LINE,
     WRONG_WAY_LINE, TURN_BACK_LINE, WATCH_LINE, TOGETHER_LINE, ALONE_LINE,
     ...Object.values(CUBE_PARTS).map((p) => p.title),
     ...Object.values(TURN_WORDS),
@@ -177,7 +177,7 @@ export function allCubeLines(): string[] {
   ])
   for (const f of FACES) for (const line of [turnLine, followLine, twiceLine, upLine, downLine, findLine, showLine, wantLine, redoLine]) lines.add(line(f))
   // All thirty: some cubes are sold with the colours in other places.
-  for (const up of FACES) for (const front of FACES) if (front !== up) { lines.add(holdLine(up, front)); lines.add(askLine(front, up)) }
+  for (const up of FACES) for (const front of FACES) if (front !== up) lines.add(holdLine(up, front))
   for (const w of Object.values(LESSON_WORDS) as LessonWords[]) {
     for (const text of [w.title, w.goal, w.done, w.warn]) if (text) lines.add(text)
   }

@@ -95,8 +95,13 @@ export interface Lattice {
   /** One sticker along, and one across; `a` → `b` runs clockwise on screen. */
   a: readonly [number, number]; b: readonly [number, number]
   count: number
+  /** How many of them have a colour of their own. */
+  coloured: number
 }
 const ENOUGH = 5
+const hasColour = ({ light }: Blob) => Math.max(...light) > 2.2 * Math.min(...light)
+/** A keyboard on the table is full of nine-grids too (the owner's try, 2026-12-27: they crowded the cube out): the cube has colours, and is nearer. */
+const worth = (l: Lattice) => l.count + l.coloured * 0.7 + Math.log2(Math.abs(l.a[0] * l.b[1] - l.a[1] * l.b[0]))
 
 /** The sides in the picture, the surest first. Some of the nine may be under a finger. */
 export function findLattices(blobs: readonly Blob[]): Lattice[] {
@@ -119,7 +124,7 @@ export function findLattices(blobs: readonly Blob[]): Lattice[] {
       if (lattice) found.push(lattice)
     }
   }
-  found.sort((p, q) => q.count - p.count)
+  found.sort((p, q) => worth(q) - worth(p))
   // The same side is found from each of its stickers.
   const out: Lattice[] = []
   for (const l of found) {
@@ -132,7 +137,7 @@ export function findLattices(blobs: readonly Blob[]): Lattice[] {
 
 /** Which spots stand where this grid says, and the three by three that holds most of them. */
 function lay(blobs: readonly Blob[], s: Blob, a: [number, number], b: [number, number]): Lattice | null {
-  const hits: { i: number; j: number; x: number; y: number }[] = []
+  const hits: { i: number; j: number; x: number; y: number; own: boolean }[] = []
   const det = a[0] * b[1] - a[1] * b[0]
   for (const o of blobs) {
     if (o.area > s.area * 2 || s.area > o.area * 2) continue
@@ -140,7 +145,7 @@ function lay(blobs: readonly Blob[], s: Blob, a: [number, number], b: [number, n
     const u = (dx * b[1] - dy * b[0]) / det, v = (dy * a[0] - dx * a[1]) / det
     const i = Math.round(u), j = Math.round(v)
     if (Math.abs(i) > 2 || Math.abs(j) > 2) continue
-    if (Math.hypot(u - i, v - j) < 0.16 + 0.07 * Math.hypot(i, j)) hits.push({ i, j, x: o.x, y: o.y })
+    if (Math.hypot(u - i, v - j) < 0.16 + 0.07 * Math.hypot(i, j)) hits.push({ i, j, x: o.x, y: o.y, own: hasColour(o) })
   }
   let best: typeof hits = [], bi = 0, bj = 0
   for (let i0 = -2; i0 <= 0; i0++) for (let j0 = -2; j0 <= 0; j0++) {
@@ -164,5 +169,5 @@ function lay(blobs: readonly Blob[], s: Blob, a: [number, number], b: [number, n
   ]
   const x = solve(rx), y = solve(ry)
   if (x[1] * y[2] - y[1] * x[2] <= 0) return null
-  return { x: x[0], y: y[0], a: [x[1], y[1]], b: [x[2], y[2]], count: best.length }
+  return { x: x[0], y: y[0], a: [x[1], y[1]], b: [x[2], y[2]], count: best.length, coloured: best.filter((h) => h.own).length }
 }

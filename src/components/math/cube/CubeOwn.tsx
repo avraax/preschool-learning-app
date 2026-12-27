@@ -1,4 +1,4 @@
-import React, { Suspense, lazy, useEffect, useMemo, useRef, useState } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import { Camera, GraduationCap, Hand, Sparkles } from 'lucide-react'
 import type { Face } from '../../../config/cube/cubeColors'
 import { ALREADY_LINE, CHECK_LINE, CUBE_PARTS, FOUND_LINE, OWN_WELCOME, RESUME_LINE } from '../../../config/cube/cubePhrases'
@@ -39,10 +39,6 @@ type Screen = { back?: Screen } & (
   | { at: 'found'; known: Known }
   | { at: 'run'; run: OwnRun; from: number; intro?: string; palette?: Palette })
 
-/** DEV: `?sporing=1` tries the tracker instead of the scan. */
-const TRACK_TEST = import.meta.env.DEV && new URLSearchParams(window.location.search).has('sporing')
-const CubeTrackTest = import.meta.env.DEV ? lazy(() => import('./CubeTrackTest')) : null
-
 /** A cube belongs to one child: another child on the same screen starts with their own. */
 const CubeOwn: React.FC = () => <OwnCube key={useProfiles().activeProfileId} />
 
@@ -52,7 +48,6 @@ const OwnCube: React.FC = () => {
     const kept = resumeRun(cubeSession.own())
     return kept ? { at: 'run', run: kept.run, from: kept.at, intro: RESUME_LINE } : cameraPossible() ? { at: 'start' } : { at: 'fill', start: BLANK, intro: OWN_WELCOME }
   })
-  const [trying, setTrying] = useState(false)
   /** Each screen begins afresh, also when the same kind follows itself. */
   const [turn, setTurn] = useState(0)
   const go = (s: Screen) => { setScreen(s); setTurn((n) => n + 1) }
@@ -72,10 +67,7 @@ const OwnCube: React.FC = () => {
     return kept ? { at: 'run', run: kept.run, from: kept.at, palette } : undefined
   }
 
-  if (TRACK_TEST && CubeTrackTest && trying && cameraAllowed()) {
-    return <Suspense fallback={null}><CubeTrackTest onBack={() => { setTrying(false); go({ at: 'start' }) }} /></Suspense>
-  }
-  if (screen.at === 'start') return <StartScreen key={turn} audio={audio} onShow={() => (TRACK_TEST ? setTrying(true) : go({ at: 'scan' }))} onTap={() => go({ at: 'fill', start: BLANK })} />
+  if (screen.at === 'start') return <StartScreen key={turn} audio={audio} onShow={() => go({ at: 'scan' })} onTap={() => go({ at: 'fill', start: BLANK })} />
   if (screen.at === 'scan') {
     const { expected, pays, intro } = screen
     return (

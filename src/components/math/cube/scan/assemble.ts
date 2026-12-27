@@ -3,7 +3,7 @@
  *
  * A side is known by its centre; how it was turned is not known, so all 4⁶ ways are tried and the ones that
  * make a cube that can exist are kept. On a well-mixed cube that is exactly one. A nearly solved cube can
- * give several: then ONE side is asked for again, white up — never guessed.
+ * give several: then two sides have to be seen at once (`ScanSession`) — never guessed.
  */
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import {
@@ -77,7 +77,7 @@ export function assembleAnyLayout(sides: readonly SideColors[]): { cubes: CubeSt
   return null
 }
 
-// ── Asking for one side again ───────────────────────────────────────────────────────────────────────
+// ── A side the right way up ────────────────────────────────────────────────────────────────────────────
 
 /** The nine places of a side, in the order the camera reads them when `up` points up. */
 export function placesWithUp(side: Face, up: Face): number[] {
@@ -94,14 +94,3 @@ export const sideWithUp = (cube: CubeState, side: Face, up: Face): Face[] => pla
 
 /** Which way up each side is asked for: white, and green for the white and the yellow side. */
 export const upFor = (side: Face): Face => (side === 'U' || side === 'D' ? 'F' : 'U')
-
-/** The side that tells these cubes apart best. */
-export function sideToAsk(cubes: readonly CubeState[]): Face {
-  const kinds = (side: Face) => new Set(cubes.map((c) => sideWithUp(c, side, upFor(side)).join(''))).size
-  // The four round the middle first: "med hvid opad" is the easier thing to ask.
-  return (['F', 'R', 'B', 'L', 'D', 'U'] as Face[]).reduce((best, s) => (kinds(s) > kinds(best) ? s : best))
-}
-
-/** Keep the cubes that look like this from there. */
-export const narrow = (cubes: readonly CubeState[], side: Face, seen: readonly Face[]): CubeState[] =>
-  cubes.filter((c) => sideWithUp(c, side, upFor(side)).join('') === seen.join(''))

@@ -1,170 +1,240 @@
 /**
- * Showing a cube to the camera, frame by frame (cube PRD §4.5) — pure: pixels in, what to say and do out.
+ * Getting to know a cube while it is turned round in front of the camera (cube PRD §4.5) — pure: pictures in, what
+ * to say and do out.
  *
- * No button: every STICKER is read on its own, over several looks, and lights up when it is certain; the side
- * is taken when all nine are. A glint or a finger only makes that one wait. The screen asks for one side at a
- * time, but any side is welcome, any way up. Six are read TOGETHER; a side that does not fit the other five
- * is asked for again (owner, 2026-12-26: never let the child mend a reading, just show it again).
+ * Nothing is asked for in any order: whatever side faces the camera is read (`flatSides`), sticker by sticker over
+ * several looks, so a finger or a glint only has to move on. Six sides are read TOGETHER. A nearly solved cube fits
+ * more than one; the pictures where two sides are seen at once tell which. A side that does not fit the other five is
+ * forgotten and wanted again (owner, 2026-12-26: never let the child mend a reading, just show it again).
  */
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import type { CubeState } from '../cubeModel.ts'
-import { STANDARD, assemble, assembleAnyLayout, narrow, sideToAsk, upFor, type Layout } from './assemble.ts'
-import {
-  LINES_NEEDED, STILL, evenCells, findSide, howUnlike, isSameSide, middleOf, moves, nameCentres, readSides, turnSide,
-  type Light, type Pixels, type ReadSide, type SideSample, type Square,
-} from './facelets.ts'
+import { STANDARD, assemble, assembleAnyLayout, type Layout } from './assemble.ts'
+import { NAMES, fitOf, labsOf, looksIn, type Look, type Palette } from './cubeLook.ts'
+import { lensOf } from './cubePose.ts'
+import { apart, labOf, lumaOf, nameCentres, readSides, turnSide, type Light, type Pixels, type ReadSide, type SideSample } from './facelets.ts'
 import { oddestSides, readWhole } from './readWhole.ts'
+import { flatSides, likeness, layOf, spotsOf, type Cells } from './sideFinder.ts'
+import { findBlobs, findLattices, type Blob, type Lattice } from './stickerBlobs.ts'
 
-/** So many looks alike, one after the other, and a sticker is certain (eight looks a second). */
+/** Read alike so many times, and a sticker is certain; a side is in when all nine are. */
 export const LOOKS_NEEDED = 4
-/** One line hidden by a finger: only good enough when it stays like that. */
-const MOST_LINES_MS = 2500
-/** Something will not light up: say how to help it … */
+/** Something that was a side for a blink is forgotten. */
+const BLINK_MS = 1500
+/** A cube is there, and its side will not become certain: say how to help it. */
 const TILT_MS = 4000
-/** … and at last take it as it is; the other five sides will tell. */
-const GIVE_IN_MS = 9000
-/** So many looks without a cube, and it is gone. */
-const GONE = 3
+/** Six sides that do not fit go on being looked at this long: every look makes them better. */
+const PATIENCE_MS = 2500
 /** A side that does not fit is asked for again this often; then all of it from the start. */
 const REDOS = 2
-/** A side shown again counts as the same one up to here. */
-const SAME = 9
-const NONE_LIT: readonly boolean[] = Array<boolean>(9).fill(false)
-const ALL_LIT: readonly boolean[] = Array<boolean>(9).fill(true)
+const NOTES = 15
+/** Pictures with two sides in them are kept as numbers, to tell alike cubes apart. */
+const PAIRS = 40
+const PAIR_GAP_MS = 120
+/** So much better, added up over the pictures, before one of two cubes is believed. */
+const TELLS = 0.35
 
-/** In the order they are asked for. White first: it tells what the lamp does to the others. */
+/** In the order they are asked for when nothing comes by itself. */
 export const ASK_ORDER: readonly Face[] = ['U', 'F', 'R', 'B', 'L', 'D']
 
 export type ScanEvent =
   | { type: 'none' }
   /** A new side is in. */
   | { type: 'side'; count: number }
-  /** This one was in already. */
-  | { type: 'again' }
   /** Some stickers stay dark: the lamp shines in them, or a finger is in the way. */
   | { type: 'tilt' }
-  /** More than one cube looks like this: show this side again, with that colour up. */
-  | { type: 'ask'; side: Face; up: Face }
+  /** More than one cube looks like this: two sides have to be seen at once. */
+  | { type: 'ask' }
   /** This side does not fit the others: it is forgotten, and wanted once more. */
   | { type: 'redo'; side: Face }
   /** It still does not fit: all of it is forgotten. */
   | { type: 'restart' }
-  | { type: 'known'; cube: CubeState; layout: Layout }
+  | { type: 'known'; cube: CubeState; layout: Layout; palette: Palette }
+
+/** Where the nine stickers lie in the picture, for the screen: which are certain, and whether the side is in. */
+export interface Grid { spots: { x: number; y: number }[]; along: readonly number[]; down: readonly number[]; lit: readonly boolean[]; done: boolean }
+
+interface Note { light: Light; worth: number }
+interface Met { notes: Note[][]; cells: Cells; looks: number; at: number; in: boolean }
+interface Doubt { cubes: CubeState[]; layout: Layout; palette: Palette; sums: number[] }
+
+const middle = (xs: number[]) => xs.sort((a, b) => a - b)[xs.length >> 1]
+const NONE_LIT: readonly boolean[] = Array<boolean>(9).fill(false)
+const whiteness = (l: Light) => (Math.max(...l) > 0.97 ? 0 : Math.min(...l))
 
 export class ScanSession {
-  readonly sides: SideSample[] = []
   /** Which side each of `sides` is, as far as one can tell by now. */
   names: Face[] = []
-  /** Where the cube is right now, and which of its stickers are certain. */
-  place: Square | null = null
-  lit: readonly boolean[] = NONE_LIT
-  private last: SideSample | null = null
-  private looks: Light[][] = []
-  private from = 0
-  private missed = 0
+  grid: Grid | null = null
+  private met: Met[] = []
+  private pairs: Look[] = []
+  private pairAt = -Infinity
+  private doubt: Doubt | null = null
+  private fullAt = 0
+  private judgedAt = 0
+  private darkFrom = 0
   private tilted = false
-  /** The side just taken has to leave before the next is looked for. */
-  private taken: SideSample | null = null
   private readonly redone = new Set<Face>()
-  private asking: { cubes: CubeState[]; layout: Layout; read: ReadSide[]; side: Face; up: Face } | null = null
 
-  get seen(): boolean { return this.place !== null }
-  /** The side in the square is in already: it is time for another. */
-  get done(): boolean { return this.taken !== null }
+  /** The sides that are in, in the order they came. */
+  get sides(): SideSample[] {
+    const taken = this.met.filter((m) => m.in)
+    // Only a white middle carries a mark: it is as white as the whitest sticker there is.
+    const white = taken.flatMap((m) => m.cells).reduce<Light>((a, l) => (l && whiteness(l) > whiteness(a) ? l : a), [0, 0, 0])
+    return taken.map((m) => m.cells.map((l) => l ?? white))
+  }
+  get count(): number { return this.names.length }
+  /** The side to ask for when nothing new comes. */
+  get wanted(): Face | null { return ASK_ORDER.find((f) => !this.names.includes(f)) ?? null }
 
-  /** The side to show next, and for `ask` what must point up. */
-  get wanted(): { side: Face; up?: Face } | null {
-    if (this.asking) return { side: this.asking.layout[this.asking.side], up: this.asking.up }
-    const side = ASK_ORDER.find((f) => !this.names.includes(f))
-    return side ? { side } : null
+  feed(px: Pixels, now: number): ScanEvent { return this.follow(findBlobs(px), px.width, px.height, now) }
+
+  /** The same from the spots alone: a real try is written down as numbers and played again. */
+  follow(blobs: readonly Blob[], width: number, height: number, now: number): ScanEvent {
+    const lattices = findLattices(blobs), flat = flatSides(blobs, lattices)
+    let fresh = false, here: { met: Met; quarters: number; lattice: Lattice } | null = null
+    for (const f of flat) {
+      const got = this.join(f.cells, f.facing, now)
+      if (!got) continue
+      here ??= { ...got, lattice: f.lattice }
+      if (!got.met.in && lit(got.met).every(Boolean) && got.met.looks >= LOOKS_NEEDED) { this.take(got.met); fresh = true }
+    }
+    this.met = this.met.filter((m) => m.in || now - m.at < BLINK_MS)
+    this.show(lattices, here)
+    this.remember(blobs, lattices, width, height, now)
+    if (this.doubt) return this.weigh()
+    if (fresh) {
+      this.darkFrom = 0
+      this.tilted = false
+      this.fullAt = this.judgedAt = 0
+      if (this.count < 6) return { type: 'side', count: this.count }
+    }
+    if (this.count === 6) return this.judge(now)
+    // A cube is held up, and nothing comes of it.
+    if (!here || here.met.in) this.darkFrom = 0
+    else this.darkFrom ||= now
+    if (this.darkFrom && !this.tilted && now - this.darkFrom > TILT_MS) { this.tilted = true; return { type: 'tilt' } }
+    return { type: 'none' }
   }
 
-  feed(px: Pixels, now: number): ScanEvent {
-    const { sample, lines, at } = findSide(px, this.place)
-    if (lines < LINES_NEEDED) {
-      this.place = null
-      if (++this.missed >= GONE) { this.taken = null; this.forget(now) }
-      return { type: 'none' }
-    }
-    this.missed = 0
-    this.place = at
-    const before = this.last
-    this.last = sample
-    const off = before ? moves(before, sample) : null
-    // Another side, or the same one turned: begin again. One sticker that flickers only starts itself again.
-    if (!off || off[4] > STILL * 1.5 || off.filter((d) => d > STILL).length > 3) { this.forget(now); this.last = sample; return { type: 'none' } }
-    if (this.taken) {
-      if (moves(this.taken, sample).filter((d) => d > STILL * 1.5).length <= 3) { this.lit = ALL_LIT; return { type: 'none' } }
-      this.taken = null
-      this.forget(now)
-      this.last = sample
-    }
-    const even = evenCells(px, at, sample)
-    this.looks = this.looks.map((l, i) => (even[i] && off[i] <= STILL ? [...l.slice(-7), sample[i]] : []))
-    this.lit = this.looks.map((l) => l.length >= LOOKS_NEEDED)
-    const waited = now - this.from
-    if (!(this.lit.every(Boolean) && (lines === 12 || waited > MOST_LINES_MS)) && waited < GIVE_IN_MS) {
-      if (waited < TILT_MS || this.tilted) return { type: 'none' }
-      this.tilted = true
-      return { type: 'tilt' }
-    }
-    const side = this.looks.map((l, i) => (l.length ? middleOf(l) : sample[i]))
-    this.taken = sample
-    this.lit = ALL_LIT
-    return this.asking ? this.answer(side) : this.add(side)
+  /** The side these nine belong to; a new one when they are like none. */
+  private join(cells: Cells, facing: number, now: number): { met: Met; quarters: number } | null {
+    const known = this.met.map((met) => ({ met, ...likeness(met.cells, cells) }))
+    const near = known.filter((k) => k.same).sort((a, b) => a.off - b.off)[0]
+    // Neither one it knows nor clearly another: a blur, or a lamp in half of it.
+    if (!near && known.some((k) => !k.other)) return null
+    const met = near ? near.met : { notes: cells.map(() => []), cells: cells.map(() => null), looks: 0, at: now, in: false } as Met
+    const quarters = near?.quarters ?? 0
+    if (!near) this.met.push(met)
+    met.looks++
+    met.at = now
+    // Noted in the shade the side was first seen in, so notes from two places can be compared.
+    const mine = turnSide(cells, quarters), shades = mine.flatMap((l, i) => { const k = met.cells[i]; return l && k ? [lumaOf(l) / Math.max(0.01, lumaOf(k))] : [] })
+    const shade = shades.length ? Math.max(0.3, middle(shades)) : 1
+    met.cells = mine.map((l, i) => {
+      const notes = met.notes[i]
+      if (l) {
+        // Blown out by a lamp: it is noted, and gives way to any better look.
+        const blown = l.filter((v) => v > 0.93).length >= 2
+        notes.push({ light: [l[0] / shade, l[1] / shade, l[2] / shade], worth: facing - (blown ? 1 : 0) })
+        if (notes.length > NOTES) notes.shift()
+      }
+      if (!notes.length) return null
+      const best = [...notes].sort((a, b) => b.worth - a.worth).slice(0, Math.max(3, Math.ceil(notes.length / 2)))
+      return [0, 1, 2].map((c) => middle(best.map((n) => n.light[c]))) as unknown as Light
+    })
+    return { met, quarters }
   }
 
-  private forget(now: number): void {
-    this.last = null
-    this.looks = Array.from({ length: 9 }, () => [])
-    this.lit = NONE_LIT
-    this.from = now
-    this.tilted = false
-  }
-
-  private add(sample: SideSample): ScanEvent {
-    const twin = this.sides.findIndex((s) => isSameSide(s, sample))
-    if (twin >= 0) this.sides[twin] = sample
-    else this.sides.push(sample)
+  private take(met: Met): void {
+    const before = this.met.filter((m) => m.in)
+    met.in = true
+    // The same middle again with other stickers round it: the cube was turned meanwhile, and the older one is gone.
+    const far = (m: Met) => (!m.cells[4] || !met.cells[4] ? (m.cells[4] === met.cells[4] ? 0 : 60) : apart(labOf(m.cells[4]), labOf(met.cells[4])))
+    const twin = before.map((m) => ({ m, d: far(m) })).sort((a, b) => a.d - b.d)[0]
+    if (twin && (twin.d < 8 || before.length === 6)) this.met = this.met.filter((m) => m !== twin.m)
     this.names = nameCentres(this.sides.map((s) => s[4]))
-    if (twin >= 0) return { type: 'again' }
-    return this.sides.length < 6 ? { type: 'side', count: this.sides.length } : this.judge()
   }
 
-  private judge(): ScanEvent {
-    const { read, cubes, layout } = judgeSides(this.sides)
-    if (cubes.length > 0) return this.settle(cubes, layout, read)
+  private judge(now: number): ScanEvent {
+    this.fullAt ||= now
+    if (this.judgedAt && now - this.judgedAt < 400) return { type: 'none' }
+    this.judgedAt = now
+    const sides = this.sides, { read, cubes, layout } = judgeSides(sides)
+    if (cubes.length > 0) {
+      const palette = paletteOf(sides, read)
+      this.doubt = { cubes, layout, palette, sums: cubes.map(() => 0) }
+      if (cubes.length > 1) this.pairs.forEach((l) => this.add(l))
+      return this.weigh(true)
+    }
+    if (now - this.fullAt < PATIENCE_MS) return { type: 'none' }
     if (this.redone.size === REDOS) {
-      this.sides.length = 0
-      this.names = []
-      this.redone.clear()
+      this.forget()
       return { type: 'restart' }
     }
-    const side = oddestSides(this.sides).find((f) => !this.redone.has(f))!
+    const side = oddestSides(sides).find((f) => !this.redone.has(f))!
     this.redone.add(side)
-    this.sides.splice(read.findIndex((r) => r.centre === side), 1)
+    const taken = this.met.filter((m) => m.in), gone = taken[read.findIndex((r) => r.centre === side)]
+    this.met = this.met.filter((m) => m !== gone)
     this.names = read.map((r) => r.centre).filter((f) => f !== side)
+    this.fullAt = this.judgedAt = 0
     return { type: 'redo', side }
   }
 
-  private settle(cubes: CubeState[], layout: Layout, read: ReadSide[]): ScanEvent {
-    if (cubes.length === 1) return { type: 'known', cube: cubes[0], layout }
-    const side = sideToAsk(cubes)
-    this.asking = { cubes, layout, read, side, up: layout[upFor(side)] }
-    return { type: 'ask', side: layout[side], up: this.asking.up }
+  private forget(): void {
+    this.met = []
+    this.names = []
+    this.pairs = []
+    this.doubt = null
+    this.redone.clear()
+    this.fullAt = this.judgedAt = this.darkFrom = 0
   }
 
-  /** The asked side, now the right way up: which way was it turned the first time? */
-  private answer(sample: SideSample): ScanEvent {
-    const { cubes, layout, read, side } = this.asking!
-    const ask: ScanEvent = { type: 'ask', side: layout[side], up: layout[upFor(side)] }
-    const k = read.findIndex((r) => r.centre === layout[side])
-    const fit = [0, 1, 2, 3].map((q) => ({ q, d: howUnlike(turnSide(this.sides[k], q), sample) })).reduce((a, b) => (b.d < a.d ? b : a))
-    if (fit.d > SAME) return ask
-    const place = Object.fromEntries(FACES.map((f) => [layout[f], f])) as Record<Face, Face>
-    const left = narrow(cubes, side, turnSide(read[k].colors, fit.q).map((c) => place[c]))
-    return left.length === 0 ? ask : this.settle(left, layout, read)
+  // ── Alike cubes ───────────────────────────────────────────────────────────────────────────────────
+
+  private remember(blobs: readonly Blob[], lattices: readonly Lattice[], width: number, height: number, now: number): void {
+    if (now - this.pairAt < PAIR_GAP_MS) return
+    const look = looksIn(null, lensOf(width, height), blobs, lattices).find(twoSides)
+    if (!look) return
+    this.pairAt = now
+    this.pairs.push(look)
+    if (this.pairs.length > PAIRS) this.pairs.shift()
+    if (this.doubt) this.add(look)
   }
+  /** How well each of the cubes would look like this. */
+  private add(look: Look): void {
+    const { cubes, layout, palette, sums } = this.doubt!, labs = labsOf(palette)
+    const fits = cubes.map((c) => { const seen = [...c].map((f) => layout[f as Face]).join(''); return Math.max(...NAMES.map((n) => fitOf(look, n, seen, palette, labs))) })
+    // A look at something else, or a blur, tells nothing.
+    if (Math.max(...fits) > 0.75) fits.forEach((f, i) => { sums[i] += f })
+  }
+  private weigh(first = false): ScanEvent {
+    const { cubes, layout, palette, sums } = this.doubt!
+    const order = sums.map((s, i) => ({ s, i })).sort((a, b) => b.s - a.s)
+    if (order.length === 1 || order[0].s - order[1].s > TELLS) return { type: 'known', cube: cubes[order[0].i], layout, palette }
+    return { type: first ? 'ask' : 'none' }
+  }
+
+  // ── For the screen ────────────────────────────────────────────────────────────────────────────────
+
+  private show(lattices: readonly Lattice[], here: { met: Met; quarters: number; lattice: Lattice } | null): void {
+    const l = here?.lattice ?? lattices.find((x) => x.count >= 6 && x.coloured >= 3)
+    if (!l) { this.grid = null; return }
+    const { along, down } = layOf(l)
+    this.grid = { spots: spotsOf(l, along, down), along, down, lit: here ? turnSide(lit(here.met), -here.quarters) : NONE_LIT, done: !!here?.met.in }
+  }
+}
+
+/** The middle needs no colour of its own once the eight round it are certain. */
+const lit = (m: Met): boolean[] => {
+  const sure = m.notes.map((n) => n.length >= LOOKS_NEEDED)
+  return sure.map((s, i) => (i === 4 ? sure.every((x, k) => x || k === 4) : s))
+}
+/** Two sides with most of their stickers in sight. */
+const twoSides = (l: Look): boolean => {
+  const clear = [0, 0, 0, 0, 0, 0]
+  l.at.forEach((s, i) => { if (s.clear) clear[Math.floor(i / 9)]++ })
+  return l.miss < 0.12 && clear.filter((n) => n >= 6).length >= 2
 }
 
 /** From here on the whole-cube reading is trusted: in 540 spoiled scans no wrong one came above 14. */
@@ -182,8 +252,12 @@ export function judgeSides(sides: readonly SideSample[]): { read: ReadSide[]; cu
   return { read: whole.read, cubes: whole.margin >= SURE_MARGIN && whole.against < AGAINST ? assemble(whole.read) : [], layout: STANDARD }
 }
 
-/** The six colours as they look today, for the watcher. */
-export function paletteOf(sides: readonly SideSample[]): Record<Face, Light> {
-  const read = readSides(sides)
-  return Object.fromEntries(FACES.map((c) => [c, sides[read.findIndex((r) => r.centre === c)][4]])) as Record<Face, Light>
+/** The six colours as they look today: the middling one of the nine, each side in its own shade. */
+export function paletteOf(sides: readonly SideSample[], read: readonly ReadSide[]): Palette {
+  const centre = (c: Face) => sides[read.findIndex((r) => r.centre === c)][4]
+  const shades = sides.map((s, k) => middle(s.map((l, i) => lumaOf(l) / Math.max(0.01, lumaOf(centre(read[k].colors[i]))))))
+  return Object.fromEntries(FACES.map((c) => {
+    const mine = sides.flatMap((s, k) => s.flatMap((l, i) => (read[k].colors[i] === c ? [l.map((v) => v / Math.max(0.2, shades[k]))] : [])))
+    return [c, [0, 1, 2].map((d) => middle(mine.map((l) => l[d]))) as unknown as Light]
+  })) as unknown as Palette
 }

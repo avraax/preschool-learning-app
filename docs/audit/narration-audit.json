@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-26T23:26:51.032Z",
+  "updatedAt": "2026-12-27T08:44:09.817Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -47376,6 +47376,38 @@
       "text": "Hjørnerne skal hen til deres egne pladser. Det gør ikke noget, at de vender forkert. Vi kører i karrusel.",
       "group": "math",
       "updatedAt": 1798327611031
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold terningen op foran kameraet, og drej den langsomt rundt.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hold terningen op foran kameraet, og drej den langsomt rundt.",
+      "group": "math",
+      "updatedAt": 1798360958023
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vip terningen lidt, så jeg kan se to sider på én gang.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vip terningen lidt, så jeg kan se to sider på én gang.",
+      "group": "math",
+      "updatedAt": 1798360958023
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold terningen op foran kameraet. Drej hele terningen langsomt rundt.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hold terningen op foran kameraet. Drej hele terningen langsomt rundt.",
+      "group": "math",
+      "updatedAt": 1798361049817
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig to sider på én gang.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig to sider på én gang.",
+      "group": "math",
+      "updatedAt": 1798361049817
     }
   }
 }

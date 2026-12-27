@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import { SOLVED, scrambleTurns, turnAll, type CubeState } from '../cubeModel.ts'
 import { seededRng } from '../seededRng.ts'
-import { assemble, assembleAnyLayout, isStandard, narrow, sideToAsk, sideWithUp, upFor, type SideColors } from './assemble.ts'
+import { assemble, assembleAnyLayout, isStandard, sideWithUp, type SideColors } from './assemble.ts'
 import { turnSide } from './facelets.ts'
 
 const show = (cube: CubeState, rng: () => number): SideColors[] =>
@@ -18,22 +18,14 @@ test('any order, any way up: a well-mixed cube comes back as exactly itself', ()
   }
 })
 
-test('a nearly solved cube gives SEVERAL, the right one among them, and one side more settles it', () => {
+test('a nearly solved cube gives SEVERAL, the right one among them', () => {
   let several = 0
   for (let seed = 1; seed <= 40; seed++) {
     const rng = seededRng(seed)
     const cube = turnAll(SOLVED, scrambleTurns(1 + (seed % 3), rng))
-    let cubes = assemble(show(cube, rng))
+    const cubes = assemble(show(cube, rng))
     assert.ok(cubes.includes(cube))
     if (cubes.length > 1) several++
-    for (let asked = 0; cubes.length > 1; asked++) {
-      assert.ok(asked < 4, `seed ${seed}: still ${cubes.length} after ${asked} sides`)
-      const side = sideToAsk(cubes)
-      const left = narrow(cubes, side, sideWithUp(cube, side, upFor(side)))
-      assert.ok(left.length < cubes.length, 'the side asked for told nothing')
-      cubes = left
-    }
-    assert.deepEqual(cubes, [cube])
   }
   assert.ok(several > 20, `only ${several} were ambiguous: the test proves nothing`)
 })
