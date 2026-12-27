@@ -43,6 +43,9 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 - Any side, any order, held anywhere: `sideFinder` reads what faces the camera, a sticker lights up when read alike 4
   times, a side is taken when all nine are lit. A side that does not fit is SHOWN AGAIN (`redo`, then `restart`);
   nobody mends a scan by hand (owner). `CubeFill` is only for no camera.
+- By a lamp one side soon looks like another: it was taken twice, the six never fitted, and good sides were thrown away.
+  So a side keeps several looks (`views`), a paler copy is joined to it (`faded`), and the six are judged from ALL looks,
+  each in its own light (`readViews`). `LAMP_SPOTS` is that scan; never average the looks into one before judging.
 - Kamera (`CubeOwnRun` + `CubeMirror`): `TurnSeer` compares the picture with the cube after EVERY single turn, held in
   EVERY way. A shortcut that asks only "as it was held" takes L for R'; the last CERTAIN hold only breaks a tie. It answers
   `none` when two are alike: silence is mended by Næste, a false "done" is not. Try a change against all 18 × 18 pairs, a

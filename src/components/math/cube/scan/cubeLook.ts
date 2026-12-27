@@ -84,13 +84,13 @@ export function stickersOf(look: Look, { from }: Name): Sticker[] {
  * the colours are not asked what they are but what THIS colour would look like there (owner's try, 2026-12-27: the
  * right cube gave 0.45, and now 0.8).
  */
-interface Lit { k: number; veil: number }
+export interface Lit { k: number; veil: number }
 const CLIPPED = 0.93
 const LIT = { least: 0.2, most: 4, veil: 0.4 }
 /** Channels of a colour that carry it, and those that are as good as dark: only the lamp shows in them. */
 const STRONG = 0.15, DARK = 0.12
 const COLOURS = 3
-const white = (palette: Palette): Light => { const l = lumaOf(palette.U); return [palette.U[0] / l, palette.U[1] / l, palette.U[2] / l] }
+export const white = (palette: Palette): Light => { const l = lumaOf(palette.U); return [palette.U[0] / l, palette.U[1] / l, palette.U[2] / l] }
 
 // Asked some thousand times in one picture, so nothing is made anew here: numbers go into one row, sorted as they come.
 const row = new Float64Array(32)
@@ -98,7 +98,7 @@ let filled = 0
 const put = (v: number): void => { let i = filled++; for (; i > 0 && row[i - 1] > v; i--) row[i] = row[i - 1]; row[i] = v }
 const between = (v: number, low: number, high: number) => (v < low ? low : v > high ? high : v)
 
-function litOf(side: readonly Sticker[], cube: CubeState, palette: Palette, lamp: Light): Lit {
+export function litOf(side: readonly Sticker[], cube: CubeState, palette: Palette, lamp: Light): Lit {
   const brightness = (veil: number): number => {
     for (const all of [false, true]) {
       filled = 0

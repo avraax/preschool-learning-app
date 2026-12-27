@@ -13,8 +13,8 @@ import { STANDARD, assemble, assembleAnyLayout, type Layout } from './assemble.t
 import { NAMES, fitOf, looksIn, type Look, type Palette } from './cubeLook.ts'
 import { lensOf } from './cubePose.ts'
 import { apart, labOf, lumaOf, nameCentres, readSides, turnSide, type Light, type Pixels, type ReadSide, type SideSample } from './facelets.ts'
-import { oddestSides, readWhole } from './readWhole.ts'
-import { flatSides, likeness, layOf, spotsOf, type Cells } from './sideFinder.ts'
+import { oddestSides, readViews, readWhole } from './readWhole.ts'
+import { faded, flatSides, isColourful, likeness, layOf, spotsOf, type Cells } from './sideFinder.ts'
 import { findBlobs, findLattices, type Blob, type Lattice } from './stickerBlobs.ts'
 
 /** Read alike so many times, and a sticker is certain; a side is in when all nine are. */
@@ -25,9 +25,21 @@ const BLINK_MS = 1500
 const TILT_MS = 4000
 /** Six sides that do not fit go on being looked at this long: every look makes them better. */
 const PATIENCE_MS = 2500
+const JUDGE_MS = 600
 /** A side that does not fit is asked for again this often; then all of it from the start. */
 const REDOS = 2
 const NOTES = 15
+/** The same side in other lights: by a lamp it is soon unlike the first look at it, but never unlike the last one. */
+const VIEWS = 8
+const NEW_VIEW = 6
+/**
+ * This near, a side is one that is in already, in stronger light; its middle and its third worst sticker count by
+ * themselves, or two sides of a nearly solved cube become one (once in 1500 drawn pairs, all in very strong light).
+ * When six do not fit, a little further will do.
+ */
+type Near = ReturnType<typeof faded>
+const surely = (n: Near) => n.off < 14 && n.centre < 12 && n.third < 16
+const likely = (n: Near) => n.off < 17
 /** Pictures with two sides in them are kept as numbers, to tell alike cubes apart. */
 const PAIRS = 40
 const PAIR_GAP_MS = 120
@@ -55,11 +67,13 @@ export type ScanEvent =
 export interface Grid { spots: { x: number; y: number }[]; along: readonly number[]; down: readonly number[]; lit: readonly boolean[]; done: boolean }
 
 interface Note { light: Light; worth: number }
-interface Met { notes: Note[][]; cells: Cells; at: number; in: boolean }
+interface Met { notes: Note[][]; cells: Cells; views: Cells[]; at: number; in: boolean }
 interface Doubt { cubes: CubeState[]; layout: Layout; palette: Palette; sums: number[] }
 
 const middle = (xs: number[]) => xs.sort((a, b) => a - b)[xs.length >> 1]
 const NONE_LIT: readonly boolean[] = Array<boolean>(9).fill(false)
+/** How pale a look is: of one side the least pale has the truest colours. */
+const pale = (cells: Cells) => { const own = cells.flatMap((l) => (l ? [Math.min(...l) / Math.max(0.01, ...l)] : [])); return own.reduce((s, v) => s + v, 0) / own.length }
 const whiteness = (l: Light) => (Math.max(...l) > 0.97 ? 0 : Math.min(...l))
 
 export class ScanSession {
@@ -97,7 +111,7 @@ export class ScanSession {
       const got = this.join(f.cells, f.facing, now)
       if (!got) continue
       here ??= { ...got, lattice: f.lattice }
-      if (!got.met.in && lit(got.met).every(Boolean)) { this.take(got.met); fresh = true }
+      if (!got.met.in && lit(got.met).every(Boolean)) fresh = this.take(got.met) || fresh
     }
     this.met = this.met.filter((m) => m.in || now - m.at < BLINK_MS)
     this.show(lattices, here)
@@ -119,23 +133,25 @@ export class ScanSession {
 
   /** The side these nine belong to; a new one when they are like none. */
   private join(cells: Cells, facing: number, now: number): { met: Met; quarters: number } | null {
-    const known = this.met.map((met) => ({ met, ...likeness(met.cells, cells) }))
+    const known = this.met.flatMap((met) => [met.cells, ...met.views].map((v) => ({ met, ...likeness(v, cells) })))
     const near = known.filter((k) => k.same).sort((a, b) => a.off - b.off)[0]
     // Neither one it knows nor clearly another: a blur, or a lamp in half of it.
     if (!near && known.some((k) => !k.other)) return null
-    const met = near ? near.met : { notes: cells.map(() => []), cells: cells.map(() => null), at: now, in: false } as Met
+    const met = near ? near.met : { notes: cells.map(() => []), cells: cells.map(() => null), views: [], at: now, in: false } as Met
     const quarters = near?.quarters ?? 0
     if (!near) this.met.push(met)
     met.at = now
     // Noted in the shade the side was first seen in, so notes from two places can be compared.
-    const mine = turnSide(cells, quarters), shades = mine.flatMap((l, i) => { const k = met.cells[i]; return l && k ? [lumaOf(l) / Math.max(0.01, lumaOf(k))] : [] })
+    const mine = turnSide(cells, quarters), dull = pale(cells) / 2
+    if (!near || near.off > NEW_VIEW && met.views.every((v) => likeness(v, cells).off > NEW_VIEW)) { met.views.push(mine); if (met.views.length > VIEWS) met.views.splice(1, 1) }
+    const shades = mine.flatMap((l, i) => { const k = met.cells[i]; return l && k ? [lumaOf(l) / Math.max(0.01, lumaOf(k))] : [] })
     const shade = shades.length ? Math.max(0.3, middle(shades)) : 1
     met.cells = mine.map((l, i) => {
       const notes = met.notes[i]
       if (l) {
         // Blown out by a lamp: it is noted, and gives way to any better look.
         const blown = l.filter((v) => v > 0.93).length >= 2
-        notes.push({ light: [l[0] / shade, l[1] / shade, l[2] / shade], worth: facing - (blown ? 1 : 0) })
+        notes.push({ light: [l[0] / shade, l[1] / shade, l[2] / shade], worth: facing - dull - (blown ? 1 : 0) })
         if (notes.length > NOTES) notes.shift()
       }
       if (!notes.length) return null
@@ -145,21 +161,36 @@ export class ScanSession {
     return { met, quarters }
   }
 
-  private take(met: Met): void {
+  /** False when it is a side that was in already. */
+  private take(met: Met): boolean {
     const before = this.met.filter((m) => m.in)
     met.in = true
+    if (this.merge(before.map((m) => [m, met]), surely)) return false
     // The same middle again with other stickers round it: the cube was turned meanwhile, and the older one is gone.
     const far = (m: Met) => (!m.cells[4] || !met.cells[4] ? (m.cells[4] === met.cells[4] ? 0 : 60) : apart(labOf(m.cells[4]), labOf(met.cells[4])))
     const twin = before.map((m) => ({ m, d: far(m) })).sort((a, b) => a.d - b.d)[0]
     if (twin && (twin.d < 8 || before.length === 6)) this.met = this.met.filter((m) => m !== twin.m)
     this.names = nameCentres(this.sides.map((s) => s[4]))
+    return true
+  }
+
+  /** The two of these pairs that are most alike become one side, if they are one: the less pale look at it stays. */
+  private merge(pairs: readonly (readonly [Met, Met])[], isOne: (n: Near) => boolean): boolean {
+    const best = pairs.filter((p) => p.every((m) => isColourful(m.cells))).map(([a, b]) => ({ a, b, ...faded(a.cells, b.cells) })).filter(isOne).sort((x, y) => x.off - y.off)[0]
+    if (!best) return false
+    const { a, b, quarters } = best, stays = pale(a.cells) <= pale(b.cells) ? a : b, goes = stays === a ? b : a
+    stays.views = [...stays.views, ...goes.views.map((v) => turnSide(v, stays === a ? quarters : -quarters))].slice(-VIEWS)
+    stays.at = Math.max(a.at, b.at)
+    this.met = this.met.filter((m) => m !== goes)
+    this.names = nameCentres(this.sides.map((s) => s[4]))
+    return true
   }
 
   private judge(now: number): ScanEvent {
     this.fullAt ||= now
-    if (this.judgedAt && now - this.judgedAt < 400) return { type: 'none' }
+    if (this.judgedAt && now - this.judgedAt < JUDGE_MS) return { type: 'none' }
     this.judgedAt = now
-    const sides = this.sides, { read, cubes, layout } = judgeSides(sides)
+    const sides = this.sides, { read, cubes, layout } = judgeSides(sides, this.met.filter((m) => m.in).map((m) => [m.cells, ...m.views]))
     if (cubes.length > 0) {
       const palette = paletteOf(sides, read)
       this.doubt = { cubes, layout, palette, sums: cubes.map(() => 0) }
@@ -167,6 +198,11 @@ export class ScanSession {
       return this.weigh(true)
     }
     if (now - this.fullAt < PATIENCE_MS) return { type: 'none' }
+    const all = this.met.filter((m) => m.in)
+    if (this.merge(all.flatMap((a, i) => all.slice(i + 1).map((b) => [a, b] as const)), likely)) {
+      this.fullAt = this.judgedAt = 0
+      return { type: 'redo', side: this.wanted! }
+    }
     if (this.redone.size === REDOS) {
       this.forget()
       return { type: 'restart' }
@@ -240,15 +276,19 @@ const twoSides = (l: Look): boolean => {
 export const SURE_MARGIN = 22
 /** One sticker that is this clearly another colour is no glare: the pieces must not talk it away. */
 const AGAINST = 20
+/** All looks together say it more plainly: of 240 drawn cubes by a lamp 227 were certain (179 from one look), and none was wrong. */
+const AGAINST_VIEWS = 6
 
-/** The cubes these six sides can be. None = not sure enough. */
-export function judgeSides(sides: readonly SideSample[]): { read: ReadSide[]; cubes: CubeState[]; layout: Layout } {
+/** The cubes these six sides can be. None = not sure enough. `views`: every look kept at each of them. */
+export function judgeSides(sides: readonly SideSample[], views?: readonly (readonly Cells[])[]): { read: ReadSide[]; cubes: CubeState[]; layout: Layout } {
   const plain = readSides(sides)
   const got = assembleAnyLayout(plain)
   if (got) return { read: plain, ...got }
   const whole = readWhole(sides)
-  if (!whole || whole.margin < 0 || whole.against >= AGAINST) return { read: plain, cubes: [], layout: STANDARD }
-  return { read: whole.read, cubes: whole.margin >= SURE_MARGIN && whole.against < AGAINST ? assemble(whole.read) : [], layout: STANDARD }
+  if (whole && whole.margin >= SURE_MARGIN && whole.against < AGAINST) return { read: whole.read, cubes: assemble(whole.read), layout: STANDARD }
+  const all = views && readViews(sides, views)
+  if (all && all.margin >= SURE_MARGIN && all.against < AGAINST_VIEWS) return { read: all.read, cubes: assemble(all.read), layout: STANDARD }
+  return { read: whole && whole.margin >= 0 && whole.against < AGAINST ? whole.read : plain, cubes: [], layout: STANDARD }
 }
 
 /** The six colours as they look today: the middling one of the nine, each side in its own shade. */

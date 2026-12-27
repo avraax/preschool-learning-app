@@ -7,6 +7,7 @@ import { assemble } from './assemble.ts'
 import { readSides, turnSide, type Light, type SideSample } from './facelets.ts'
 import { DAYLIGHT, WARM_LAMP, fakePhoto, sampleSide, type Lighting } from './fakePhoto.ts'
 import { readWhole } from './readWhole.ts'
+import { BRIGHT_PALETTE } from './realTry.ts'
 import { SURE_MARGIN, judgeSides } from './scanSession.ts'
 
 /** A REAL cube before a laptop camera in a warm room (2026-12-26): nine linear colours a side, no picture. */
@@ -62,4 +63,35 @@ test('with glare on ten stickers most cubes are still found, and what it is sure
     assert.ok(cubes.length === 0 || cubes.includes(cube), `seed ${seed}: sure of the wrong cube`)
   }
   assert.ok(right >= n * 0.7 && alone < n * 0.5, `${alone} alone, ${right} together, of ${n}`)
+})
+
+/** Looks at the six sides, each look in its own light: brighter or darker, a lamp across it, cut off at 1, one sticker spoiled. */
+function looksAt(cube: readonly Face[], rng: () => number, from = [0, 1, 2, 3, 4, 5]): Light[][][] {
+  return from.map((f) => {
+    const letters = turnSide(cube.slice(f * 9, f * 9 + 9), Math.floor(rng() * 4))
+    return [0, 1, 2].map(() => {
+      const bright = 0.4 + rng(), shine = rng() < 0.5 ? rng() * 0.25 : 0.02, across = (rng() - 0.5) * shine * 1.4, bad = Math.floor(rng() * 20)
+      return letters.map((c, i) => BRIGHT_PALETTE[c].map((v) => Math.min(1, Math.max(0, (v * bright + Math.max(0, shine + across * ((i % 3) - 1)) + (i === bad ? 0.3 : 0)) * (1 + (rng() - 0.5) * 0.16)))) as unknown as Light)
+    })
+  })
+}
+test('all looks weighed together: most cubes by a lamp are certain, and a side taken twice or a twisted corner never is', () => {
+  let sure = 0, before = 0
+  for (let seed = 1; seed <= 10; seed++) {
+    const rng = seededRng(seed * 17), cube = [...turnAll(SOLVED, scrambleTurns(25, rng))] as Face[]
+    const good = looksAt(cube, rng), first = (v: Light[][][]) => v.map((side) => side[0])
+    const { cubes } = judgeSides(first(good), good)
+    assert.ok(cubes.length === 0 || cubes.includes(cube.join('')), `seed ${seed}: sure of the wrong cube`)
+    if (cubes.length) sure++
+    if (judgeSides(first(good)).cubes.length) before++
+    const twice = [0, 1, 2, 3, 4, 5]
+    twice[seed % 6] = (seed + 1) % 6
+    const same = looksAt(cube, rng, twice)
+    assert.deepEqual(judgeSides(first(same), same).cubes, [], `seed ${seed}: a side twice`)
+    const slot = CORNER_SLOTS[seed % 8], at = slot.map((f) => slotFacelet(slot, f)), was = at.map((i) => cube[i])
+    at.forEach((i, j) => { cube[i] = was[(j + 1) % 3] })
+    const bent = looksAt(cube, rng)
+    assert.deepEqual(judgeSides(first(bent), bent).cubes, [], `seed ${seed}: twisted`)
+  }
+  assert.ok(sure >= 8 && sure > before + 1, `${sure} sure, ${before} from one look`)
 })

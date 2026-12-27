@@ -11,6 +11,7 @@
  */
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import { CORNER_SLOTS, EDGE_SLOTS, cubeProblem, slotFacelet, type CubeState } from '../cubeModel.ts'
+import { litOf, white, type Palette } from './cubeLook.ts'
 import { NOMINAL, assignCheapest, labOf, lumaOf, readSides, turnSide, type Light, type ReadSide, type SideSample } from './facelets.ts'
 
 export interface WholeRead {
@@ -39,8 +40,11 @@ interface Fit { cost: number; twist: number }
 interface Deal { quarters: number[]; cost: number; cube: CubeState; next: number }
 
 /** Every way the sides can be turned, each with its best deal of pieces, the cheapest first. */
-function deals(labs: readonly (readonly Lab[])[], anchors: readonly Lab[], without = -1, placed = false): Deal[] {
-  const cost = labs.map((side, f) => side.map((l) => anchors.map((a) => (f === without ? 0 : apart(l, a) ** 2 / 100))))
+function deals(labs: readonly (readonly Lab[])[], anchors: readonly Lab[], without = -1, placed = false, keep = 10): Deal[] {
+  return dealsBy(labs.map((side, f) => side.map((l) => anchors.map((a) => (f === without ? 0 : apart(l, a) ** 2 / 100)))), placed, keep)
+}
+/** `cost[side][sticker][colour]`. */
+function dealsBy(cost: readonly (readonly (readonly number[])[])[], placed = false, keep = 10): Deal[] {
   // A place only feels the two or three sides it lies on: 16 or 64 tables instead of 4096.
   const tables = GROUPS.map((slots) => slots.map(({ faces, cells }) =>
     Array.from({ length: 4 ** faces.length }, (_, code) => slots.map((piece): Fit => {
@@ -52,18 +56,19 @@ function deals(labs: readonly (readonly Lab[])[], anchors: readonly Lab[], witho
       }
       return best
     }))))
+  const lowest = tables.map((slots) => slots.map((codes) => codes.map((row) => { let m = Infinity; for (const x of row) if (x.cost < m) m = x.cost; return m })))
   const codeOf = (faces: readonly number[], quarters: readonly number[]) => faces.reduce((c, f, j) => c | (quarters[f] << (j * 2)), 0)
   const all = Array.from({ length: placed ? 1 : 4096 }, (_, n) => {
     const quarters = FACES.map((_f, i) => (n >> (i * 2)) & 3)
     let least = 0
-    GROUPS.forEach((slots, g) => slots.forEach((s, i) => { least += Math.min(...tables[g][i][codeOf(s.faces, quarters)].map((x) => x.cost)) }))
+    GROUPS.forEach((slots, g) => slots.forEach((s, i) => { least += lowest[g][i][codeOf(s.faces, quarters)] }))
     return { quarters, least }
   }).sort((a, b) => a.least - b.least)
   const out: Deal[] = []
-  let tenth = Infinity
+  let last = Infinity
   for (const { quarters, least } of all) {
     // No deal can beat its own lower bound, and only the first few matter.
-    if (least > tenth) break
+    if (least > last) break
     const state = FACES.flatMap((f) => Array<string>(9).fill(f))
     let sum = 0
     const swaps: number[] = []
@@ -85,7 +90,8 @@ function deals(labs: readonly (readonly Lab[])[], anchors: readonly Lab[], witho
     // One step alone never gives another cube that can exist: it takes two.
     out.push({ quarters, cost: sum, cube: state.join(''), next: swaps[0] + swaps[1] })
     out.sort((a, b) => a.cost - b.cost)
-    if (out.length > 10) { out.pop(); tenth = out[9].cost }
+    if (out.length > keep) out.pop()
+    if (out.length === keep) last = out[keep - 1].cost
   }
   return out
 }
@@ -105,8 +111,70 @@ function seen(sides: readonly SideSample[], placed = false): { letters: Face[]; 
 /** The sides by how much better the other five fit without them: the first is the one to look at again. */
 export function oddestSides(sides: readonly SideSample[]): Face[] {
   const { labs } = seen(sides), anchors = labs.map((s) => s[4])
-  const left = FACES.map((f, i) => ({ f, cost: deals(labs, anchors, i)[0].cost }))
+  const left = FACES.map((f, i) => ({ f, cost: deals(labs, anchors, i, false, 1)[0].cost }))
   return left.sort((a, b) => a.cost - b.cost).map((x) => x.f)
+}
+
+/**
+ * What every look at a side says, each in its own light (`litOf`): by a lamp one look has pale orange, the next one has
+ * orange clipped to yellow, and neither is right alone. The light is guessed from the best deal so far.
+ */
+function costOf(guess: Deal, views: readonly (readonly (readonly (Light | null)[])[])[], from: Palette): number[][][] {
+  let palette = from
+  const lightOf = (view: readonly (Light | null)[], letters: string) => litOf(view.flatMap((light, index) => (light ? [{ index, light, clear: true }] : [])), letters, palette, white(palette))
+  // The colours themselves, with each look's own light taken off again; what the camera cut off says nothing.
+  for (let round = 0; round < 2; round++) {
+    const own = FACES.map((): Light[] => []), lamp = white(palette)
+    FACES.forEach((_, f) => {
+      const letters = sideOf(guess.cube, f, guess.quarters[f]).join('')
+      for (const view of views[f]) {
+        const { k: bright, veil } = lightOf(view, letters)
+        view.forEach((l, i) => { if (l && Math.max(...l) < 0.97) own[k(letters[i] as Face)].push(l.map((v, d) => Math.max(0, v - veil * lamp[d]) / bright) as unknown as Light) })
+      }
+    })
+    palette = Object.fromEntries(FACES.map((c, n) => [c, own[n].length < 3 ? palette[c] : [0, 1, 2].map((d) => median(own[n].map((l) => l[d])))])) as unknown as Palette
+  }
+  const lamp = white(palette)
+  return FACES.map((_, f) => {
+    const letters = sideOf(guess.cube, f, guess.quarters[f]).join(''), sum = Array.from({ length: 9 }, () => FACES.map(() => 0)), n = Array<number>(9).fill(0)
+    for (const view of views[f]) {
+      const { k: bright, veil } = lightOf(view, letters)
+      const scale = Math.min(1, bright), would = FACES.map((c) => labOf(palette[c].map((v, d) => Math.min(1, bright * v + veil * lamp[d]) / scale) as unknown as Light))
+      view.forEach((l, i) => {
+        if (!l) return
+        const lab = labOf(l.map((v) => v / scale) as unknown as Light)
+        n[i]++
+        would.forEach((w, c) => { sum[i][c] += apart(lab, w) ** 2 / 100 })
+      })
+    }
+    return sum.map((row, i) => row.map((v) => v / Math.max(1, n[i])))
+  })
+}
+
+/** All looks weighed together, from the first guess `readWhole` made. `views` stand in the order of `sides`. */
+export function readViews(sides: readonly SideSample[], views: readonly (readonly (readonly (Light | null)[])[])[]): WholeRead | null {
+  const { letters, labs } = seen(sides), mine = FACES.map((f) => views[letters.indexOf(f)]), raw = FACES.map((f) => sides[letters.indexOf(f)])
+  let found = deals(labs, labs.map((s) => s[4])), guess = found.find((d) => cubeProblem(d.cube) === null) ?? found[0], cost: number[][][] = []
+  for (let round = 0; round < 3; round++) {
+    const palette = Object.fromEntries(FACES.map((c) => {
+      const own = FACES.flatMap((_, f) => sideOf(guess.cube, f, guess.quarters[f]).flatMap((x, i) => (x === c ? [raw[f][i]] : [])))
+      return [c, [0, 1, 2].map((d) => median(own.map((l) => l[d])))]
+    })) as unknown as Palette
+    cost = costOf(guess, mine, palette)
+    found = dealsBy(cost)
+    guess = found.find((d) => cubeProblem(d.cube) === null) ?? found[0]
+  }
+  const best = found.find((d) => cubeProblem(d.cube) === null)
+  if (!best) return null
+  const other = found.find((d) => d !== best && seenAs(d) !== seenAs(best))
+  const read = letters.map((c): ReadSide => ({ centre: c, colors: sideOf(best.cube, k(c), best.quarters[k(c)]) }))
+  let against = 0
+  for (const { centre, colors } of read) colors.forEach((own, i) => {
+    if (i === 4) return
+    const d = cost[k(centre)][i].map((v) => 10 * Math.sqrt(v))
+    against = Math.max(against, d[k(own)] - 3 * Math.min(...d.filter((_, x) => x !== k(own))))
+  })
+  return { cube: best.cube, read, margin: Math.min(best.next, (other?.cost ?? Infinity) - best.cost), against }
 }
 
 /**

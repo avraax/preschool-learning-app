@@ -6,7 +6,7 @@ import { seededRng } from '../seededRng.ts'
 import { lensOf } from './cubePose.ts'
 import type { Light } from './facelets.ts'
 import { fakeCube, poseAt, type Room } from './fakeCube.ts'
-import { REAL_CUBE, REAL_SPOTS } from './realTry.ts'
+import { BRIGHT_CUBE, LAMP_SPOTS, LAMP_TIMES, REAL_CUBE, REAL_SPOTS } from './realTry.ts'
 import { ASK_ORDER, ScanSession, type ScanEvent } from './scanSession.ts'
 import { findBlobs, type Blob } from './stickerBlobs.ts'
 
@@ -58,6 +58,29 @@ test("the owner's own cube, turned as he liked, beside his keyboard: every side 
     assert.ok(end.type === 'known' && end.cube === REAL_CUBE)
     assert.deepEqual([...scan.names].sort(), [...FACES].sort())
   }
+})
+
+test('a lamp across half of each side: none is taken twice, none is thrown away, and it is the right cube', () => {
+  const scan = new ScanSession(), said: ScanEvent[] = []
+  for (const [i, spots] of LAMP_SPOTS.entries()) {
+    const e = scan.follow(spots, W, H, LAMP_TIMES[i])
+    if (e.type !== 'none') said.push(e)
+    if (e.type === 'known') break
+  }
+  assert.deepEqual(said.map((e) => e.type), ['side', 'side', 'side', 'side', 'side', 'known'])
+  const end = said[5]
+  assert.ok(end.type === 'known' && end.cube === BRIGHT_CUBE)
+})
+
+test('the lamp creeps in over one side: every look is like the one before it, so it stays one side', () => {
+  const scan = new ScanSession(), clear = LAMP_SPOTS.filter((spots) => spots.length === 9), side = clear[clear.length >> 1], left = Math.min(...side.map((b) => b.x)), wide = Math.max(...side.map((b) => b.x)) - left
+  let now = 0
+  for (let step = 0; step <= 20; step++) for (let look = 0; look < 5; look++) {
+    // More of it at one edge than at the other, as a lamp does.
+    const lit = side.map((b) => { const shine = (step / 20) * 0.92 * ((b.x - left) / wide); return { ...b, light: b.light.map((v) => Math.min(1, v * 0.5 * (1 - shine) + shine)) as unknown as Light } })
+    scan.follow(lit, W, H, now += 90)
+  }
+  assert.equal(scan.count, 1)
 })
 
 test('any order, any way up, and nothing between the sides: the cube is known with the sixth', () => {

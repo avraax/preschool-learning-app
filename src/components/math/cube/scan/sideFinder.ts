@@ -73,3 +73,43 @@ export function likeness(a: Cells, b: Cells): Likeness {
   const { quarters, off, third, centre } = ways.reduce((x, y) => (y.off < x.off ? y : x))
   return { quarters, off, same: off < 14 && third < 18 && centre < 21, other: off >= 20 || third >= 20 || centre >= 21 }
 }
+
+/** The lamp's shine on a side, tried in steps: it lies on every sticker alike, and makes the colours pale. */
+const SHINES = [0, 0.03, 0.06, 0.1, 0.15, 0.2, 0.27, 0.35]
+const CLIPPED = 0.93
+/**
+ * Whether one of these can be the other in stronger light: brighter, paler, and clipped at 1. By a lamp the same side was
+ * up to 35 off itself (owner's try, 2026-12-27: yellow, red and green were each taken twice, and six sides that held
+ * only four never made a cube). Two different sides were never nearer than 15 this way. `a` is like `turnSide(b, quarters)`.
+ */
+export function faded(a: Cells, b: Cells): { off: number; quarters: number; centre: number; third: number } {
+  let least = { off: Infinity, quarters: 0, centre: 0, third: 0 }
+  for (let quarters = 0; quarters < 4; quarters++) {
+    const t = turnSide(b, quarters)
+    for (const [from, to] of [[a, t], [t, a]]) {
+      const both = from.flatMap((x, i) => { const y = to[i]; return x && y ? [{ i, x, y }] : [] })
+      if (both.length < ENOUGH) continue
+      const scale = Math.max(0.05, middle(both.map(({ y }) => lumaOf(y)))) / 0.4
+      const seen = both.map(({ y }) => labOf([y[0] / scale, y[1] / scale, y[2] / scale]))
+      for (const shine of SHINES) {
+        const ks = both.flatMap(({ x, y }) => { const c = x.indexOf(Math.max(...x)); return x[c] < CLIPPED && y[c] < CLIPPED ? [(y[c] - shine) / Math.max(0.02, x[c])] : [] })
+        if (ks.length < 3) continue
+        const k = middle(ks)
+        if (k < 0.25 || k > 4) continue
+        const far = both.map(({ i, x }, n) => ({ i, d: Math.min(60, apart(labOf([Math.min(1, k * x[0] + shine) / scale, Math.min(1, k * x[1] + shine) / scale, Math.min(1, k * x[2] + shine) / scale]), seen[n])) }))
+        // The middle tells sides apart when all the rest is alike: a nearly solved cube.
+        const centre = far.find((f) => f.i === 4)?.d ?? 0
+        if (centre >= 21) continue
+        const off = far.reduce((sum, f) => sum + f.d, 0) / far.length
+        if (off < least.off) least = { off, quarters, centre, third: far.map((f) => f.d).sort((p, q) => q - p)[2] }
+      }
+    }
+  }
+  return least
+}
+/** So many colours that a shine cannot make another side of it. */
+export const isColourful = (cells: Cells): boolean => {
+  const kinds: ReturnType<typeof labOf>[] = []
+  for (const l of cells) if (l) { const lab = labOf(l); if (kinds.every((k) => apart(k, lab) > 25)) kinds.push(lab) }
+  return kinds.length >= 3
+}
