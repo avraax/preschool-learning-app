@@ -174,23 +174,23 @@ export class CubeMapper {
   /** The stickers known before, where this look and this name put them; each side may stand in its own shade. */
   private fitOf(look: Look, name: Name): { fit: number; known: number } {
     const ratios = new Map<number, number[]>()
-    const cells: { side: number; light: Light; lab: Lab }[] = []
+    const met: { side: number; light: Light; lab: Lab }[] = []
     for (let i = 0; i < 54; i++) {
       const want = this.lights[i], got = want && look.at.get(name.from[i])
       if (!got) continue
       const side = Math.floor(i / 9), list = ratios.get(side) ?? []
       list.push(lumaOf(got.light) / Math.max(0.01, lumaOf(want)))
       ratios.set(side, list)
-      cells.push({ side, light: got.light, lab: this.labs[i]! })
+      met.push({ side, light: got.light, lab: this.labs[i]! })
     }
-    if (!cells.length) return { fit: 0, known: 0 }
+    if (!met.length) return { fit: 0, known: 0 }
     const shade = new Map([...ratios].map(([s, r]) => [s, Math.max(0.3, Math.min(3, middle(r)))]))
     let good = 0
-    for (const { side, light, lab } of cells) {
+    for (const { side, light, lab } of met) {
       const g = shade.get(side)!
       good += Math.max(0, 1 - apart(labOf([light[0] / g, light[1] / g, light[2] / g]), lab) / FAR)
     }
-    return { fit: good / cells.length, known: cells.length }
+    return { fit: good / met.length, known: met.length }
   }
 
   private learn(look: Look, name: Name): void {
