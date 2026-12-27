@@ -3,17 +3,12 @@
  * what happens here, so a change here is a change there:
  *
  *   - video ONLY. The microphone is never asked for.
- *   - Nothing is recorded, saved or sent. One small canvas holds the square the cube is held in and is
+ *   - Nothing is recorded, saved or sent. One small canvas holds the picture and is
  *     overwritten by the next frame; no picture ever leaves this file except as numbers for the reader.
  *   - The tracks stop with the screen, and whenever the app is hidden.
  */
 import type { Pixels } from './facelets.ts'
 
-/** The part of the picture's shorter edge that the cube is held in — the frame drawn on the preview. */
-export const GUIDE = 0.62
-/** A little more is read, so a cube held beside the square, or too close, is found too. */
-export const ROOM = 1.3
-const SIZE = 124
 /** The whole picture, for a cube held anywhere in it: small enough to be read many times a second. */
 export interface Shape { width: number; height: number }
 export const WIDE: Shape = { width: 320, height: 240 }
@@ -24,10 +19,8 @@ export const cameraPossible = (): boolean =>
   typeof navigator !== 'undefined' && typeof navigator.mediaDevices?.getUserMedia === 'function'
 
 export interface CubeCamera {
-  /** The square, as the camera sees it: NOT mirrored. Null until the first picture is there. */
-  grab: () => Pixels | null
-  /** Everything the preview shows, cut to its shape; NOT mirrored either. */
-  grabWhole: (shape: Shape) => Pixels | null
+  /** Everything the preview shows, cut to its shape; NOT mirrored. Null until the first picture is there. */
+  grab: (shape: Shape) => Pixels | null
   stop: () => void
 }
 
@@ -72,13 +65,7 @@ export async function openCubeCamera(video: HTMLVideoElement, onEnded: () => voi
   }
   return {
     stop,
-    grab: () => {
-      const w = video.videoWidth, h = video.videoHeight
-      if (!open || !ctx || !w || !h) return null
-      const side = Math.min(w, h) * GUIDE * ROOM
-      return { ...read(side, side, SIZE, SIZE), guide: 1 / ROOM }
-    },
-    grabWhole: (shape) => {
+    grab: (shape) => {
       const w = video.videoWidth, h = video.videoHeight
       if (!open || !ctx || !w || !h) return null
       const part = Math.min(w / shape.width, h / shape.height)

@@ -27,6 +27,8 @@ export interface CubeRecord {
   own?: OwnSave
   /** How the child goes on with their own cube; Knap until they choose otherwise (D9). */
   mode?: OwnMode
+  /** The voice is off while they solve their own cube. */
+  quiet?: boolean
 }
 const EMPTY: CubeRecord = { lessons: [] }
 
@@ -53,6 +55,7 @@ function read(profileId: string): CubeRecord {
       lessons: Array.isArray(raw?.lessons) ? raw.lessons.filter((x): x is string => typeof x === 'string') : [],
       ...(own ? { own } : {}),
       ...(raw?.mode === 'kamera' ? { mode: 'kamera' as const } : {}),
+      ...(raw?.quiet === true ? { quiet: true } : {}),
     }
   } catch {
     return EMPTY
@@ -113,8 +116,9 @@ export class CubeSession {
 
   /** `null` = nothing is under way. */
   saveOwn(own: OwnSave | null): void {
-    const { lessons, mode } = this.record
-    this.save({ lessons, ...(mode ? { mode } : {}), ...(own ? { own } : {}) })
+    const record = { ...this.record }
+    delete record.own
+    this.save(own ? { ...record, own } : record)
   }
 
   mode(): OwnMode {
@@ -123,6 +127,14 @@ export class CubeSession {
 
   setMode(mode: OwnMode): void {
     this.save({ ...this.record, mode })
+  }
+
+  quiet(): boolean {
+    return this.record.quiet ?? false
+  }
+
+  setQuiet(quiet: boolean): void {
+    this.save({ ...this.record, quiet })
   }
 
   private save(record: CubeRecord): void {

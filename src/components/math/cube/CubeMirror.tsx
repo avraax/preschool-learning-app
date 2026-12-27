@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react'
 import { Box, useMediaQuery } from '@mui/material'
 import { CUBE_LOOK } from '../../../config/cube/cubeColors'
 import { captureExcludeProps } from '../../../services/captureExclude'
-import { cameraPlace } from './cameraPlace'
+import { PICTURE_PLACE, UPRIGHT } from './cameraPlace'
 import { TALL, WIDE, openCubeCamera, type CubeCamera, type Shape } from './scan/cubeCamera'
 import { findBlobs, type Blob } from './scan/stickerBlobs'
 
@@ -19,14 +19,12 @@ export interface CubeMirrorProps {
   onLook: (spots: readonly Blob[], now: number, shape: Shape) => string
   /** Refused, missing, or taken by another app. */
   onProblem: () => void
-  children?: React.ReactNode
 }
 
-const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem, children }) => {
+const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem }) => {
   const video = useRef<HTMLVideoElement>(null)
   const layer = useRef<SVGSVGElement>(null)
-  // A phone held upright has little room beside the picture and much above it.
-  const shape = useMediaQuery('(orientation: portrait)', { noSsr: true }) ? TALL : WIDE
+  const shape = useMediaQuery(UPRIGHT, { noSsr: true }) ? TALL : WIDE
   const live = useRef({ onLook, onProblem, shape })
   live.current = { onLook, onProblem, shape }
 
@@ -43,7 +41,7 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem, children }) 
       camera = null
     }
     const look = () => {
-      const { shape: s } = live.current, px = camera?.grabWhole(s)
+      const { shape: s } = live.current, px = camera?.grab(s)
       if (px) {
         const now = performance.now(), spots = findBlobs(px)
         if (import.meta.env.DEV) note(spots, now)
@@ -78,7 +76,7 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem, children }) 
 
   return (
     <Box sx={{ position: 'absolute', inset: 0, containerType: 'size', display: 'grid', placeItems: 'center' }}>
-      <Box sx={{ ...cameraPlace(`min(100cqw - var(--cube-side), ${(100 * shape.width) / shape.height}cqh)`), aspectRatio: `${shape.width} / ${shape.height}` }}>
+      <Box sx={PICTURE_PLACE}>
         <Box
           {...captureExcludeProps}
           data-cube-camera
@@ -87,7 +85,6 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ onLook, onProblem, children }) 
           <video ref={video} muted playsInline autoPlay style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
           <Box component="svg" ref={layer} data-cube-layer viewBox={`0 0 ${shape.width} ${shape.height}`} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
         </Box>
-        {children}
       </Box>
     </Box>
   )

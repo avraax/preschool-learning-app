@@ -214,15 +214,14 @@ renderer lifecycle rules at the top of `krea/blocks/engine/BlockScene.ts`; don't
 
 ### 4.5 Reading the colours
 - **Mirror only the preview (CSS). Analyse the raw frame.** A mirrored side gives an impossible cube.
-- Fixed square guide on screen; sample 9 patches (median, Lab). Auto-capture when steady ~0.5 s and the dark
-  lines between stickers are found. No capture button needed; his hands are busy.
+- No square to hold it in: the cube is turned round anywhere in the picture, and `scan/sideFinder.ts` reads whatever
+  side faces the camera. No capture button; his hands are busy.
 - Don't classify one side at a time. Collect all 54, then assign **exactly 9 per colour**, anchored on the six
   centres. That is what separates red from orange in lamp light. Each sticker lights up
-  when it has been read alike several times; the side is taken when all nine are lit. One side is asked for at a
-  time (by its middle, white first), any other is welcome.
+  when it has been read alike several times; the side is taken when all nine are lit. Nothing is asked for in any
+  order; a missing side is named only when nothing new has come for a while.
 - **Any order, any rotation**, side identified by its centre. Try 4⁶ rotations, keep the valid cubes.
-  Several valid (common on a nearly solved cube, §Context): ask for one side again "med hvid opad", choosing
-  the side that best tells them apart. Never guess.
+  Several valid (common on a nearly solved cube, §Context): two sides seen AT ONCE tell which. Never guess.
 - None valid: ask again for the side that the other five fit best without. Still none after two: start over.
 - A non-standard colour layout gives zero valid cubes too. Try other layouts before blaming the scan.
 - Each side can be redone alone; never restart the whole scan.
@@ -233,19 +232,20 @@ renderer lifecycle rules at the top of `krea/blocks/engine/BlockScene.ts`; don't
 - Its `.d.ts` is malformed (default values in a declaration); write our own type shim if `tsc` complains.
 - Validate the cube ourselves before calling it.
 
-### 4.7 Following a cube held any way (Kamera, next)
+### 4.7 Following a cube held any way (Kamera)
 *(Owner, 2026-12-26: the camera picture takes the drawn cube's place, with arrows on the real cube, help all the way
-and an easy mute. The tracker is tried with the owner's real cube before anything is built on it.)*
+and an easy mute.)*
 - `scan/stickerBlobs.ts` finds sticker-shaped spots (even, darker all round, a parallelogram) and lays 3×3 grids on
   them; `scan/cubePose.ts` makes a grid into the 24 × 2 ways a cube could be held and settles the best on the spots;
   `scan/cubeTracker.ts` picks the way by the KNOWN colours. Every picture is searched from nothing, so a cube that
   left and came back is simply found again.
-- The whole picture is read at 320 × 240 (`grabWhole`), on the same one canvas; nothing is kept.
-- `scan/cubeMapper.ts` LEARNS an unknown cube the same way while it is turned round (any side first, any order), and
-  `readWhole(sides, placed)` reads the finished map; each side's own light is evened out first. Five sides settle a
-  cube in 352 of 400 drawn ones, four in none.
-- Try it: `/math/terning/egen?sporing=1` (DEV only), Vis den; no scan needed. `cube-live-monitor.mjs` logs the spots
-  and the pose as numbers, so a try can be played again offline with `mapper.follow`.
+- The whole picture is read at 320 × 240 (`grab`), on the same one canvas; nothing is kept.
+- `scan/turnSeer.ts` decides the turn: which cube looks like this picture, the one before, or the one after ANY single
+  turn, each tried however it could be held (one side turned plus the whole cube tipped is so like the opposite side
+  turned that asking only "as held before" called wrong turns right). Skipped steps are found along the whole route.
+- `mirrorArrow.ts` lays the arrow on the real cube: on the turning side, or as a straight one on the side beside it.
+- Known limit: a side turned while it is the ONLY one in sight looks like a tipped cube. It is not decided; the child is
+  asked for a side that shows it (`sideToShow`), and Næste always works.
 
 ## 5. What must NOT change
 - No emoji, no "Færdig!", no stars, no counts of mistakes, no grading words for a wrong turn.

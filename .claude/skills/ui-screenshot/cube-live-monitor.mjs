@@ -1,7 +1,7 @@
 // A person tries Professorterning with a REAL cube and this PC's camera; this writes down what the game made
 // of it (rung 1 with a real lens). Opens its own visible Chrome window with its own empty profile.
 //   node .claude/skills/ui-screenshot/cube-live-monitor.mjs <log.jsonl> [url]
-// NO PICTURES ARE KEPT: only the nine sticker colours as numbers, how many lines were found, and events.
+// NO PICTURES ARE KEPT: only where sticker-shaped spots were and their colours as numbers, and events.
 // Everything stays in the log file on this machine. Ends when the window is closed.
 import { spawn } from 'node:child_process'
 import { appendFileSync, mkdtempSync, writeFileSync } from 'node:fs'
@@ -16,18 +16,6 @@ chrome.on('exit', () => { appendFileSync(LOG, `${JSON.stringify({ k: 'closed' })
 
 const IN_PAGE = `(() => {
   const log = (window.__cubeLog = []), t0 = performance.now(), put = (k, v) => log.push({ t: Math.round(performance.now() - t0), k, ...v })
-  let read = null
-  import('/src/components/math/cube/scan/facelets.ts').then((m) => { read = m })
-  const get = CanvasRenderingContext2D.prototype.getImageData; let last = 0
-  CanvasRenderingContext2D.prototype.getImageData = function (...a) {
-    const px = get.apply(this, a)
-    if (read && px.width === 124 && performance.now() - last > 240) {
-      last = performance.now()
-      const seen = read.findSide({ data: px.data, width: 124, height: 124, guide: 1 / 1.3 }), s = seen.sample
-      put('look', { lines: seen.lines, at: [seen.at.x, seen.at.y, seen.at.size].map(Math.round), even: read.evenCells(px, seen.at, s).map(Number).join(''), s: s.map((l) => l.map((v) => Math.round(v * 1000) / 1000)) })
-    }
-    return px
-  }
   const play = HTMLMediaElement.prototype.play
   HTMLMediaElement.prototype.play = function () { const n = (this.currentSrc || this.src || '').split('/').pop(); if (/mp3/.test(n)) put('says', { clip: n }); return play.call(this) }
   const wrap = (navigator.mediaDevices || {}).getUserMedia
@@ -43,7 +31,7 @@ const IN_PAGE = `(() => {
   setInterval(() => { for (const r of (window.__cubeTrack || []).splice(0)) put('track', r) }, 300)
   setInterval(() => {
     const q = (s) => document.querySelector(s), st = q('[data-cube-stage]')
-    const now = { path: location.pathname, taken: q('[data-cube-taken]')?.dataset.cubeTaken, wanted: q('[data-cube-taken]')?.dataset.cubeWanted, have: [...document.querySelectorAll('[data-cube-shown]')].map((e) => e.dataset.cubeShown).join('') || undefined, lit: document.querySelectorAll('[data-cube-lit]').length || undefined, step: q('[data-cube-count]')?.textContent, hint: st?.dataset.cubeHint, cube: st?.dataset.cubeState, fill: !!q('[data-cube-palette]') || undefined, seen: q('[data-cube-camera] [data-cube-seen]') ? 1 : undefined, mode: q('[data-cube-ui=mode-kamera]')?.getAttribute('aria-pressed') === 'true' ? 'kamera' : undefined, marks: document.querySelectorAll('[data-cube-mark]').length || undefined, face: q('[data-cube-side][aria-pressed=true]')?.dataset.cubeSide }
+    const now = { path: location.pathname, taken: q('[data-cube-taken]')?.dataset.cubeTaken, wanted: q('[data-cube-taken]')?.dataset.cubeWanted, have: [...document.querySelectorAll('[data-cube-shown]')].map((e) => e.dataset.cubeShown).join('') || undefined, lit: document.querySelectorAll('[data-cube-lit]').length || undefined, step: q('[data-cube-count]')?.textContent, hint: st?.dataset.cubeHint, cube: st?.dataset.cubeState, fill: !!q('[data-cube-palette]') || undefined, seen: q('[data-cube-camera] [data-cube-seen]') ? 1 : undefined, mode: q('[data-cube-ui=mode-kamera]')?.getAttribute('aria-pressed') === 'true' ? 'kamera' : undefined, arrow: q('[data-cube-real-arrow]') ? 1 : undefined, mute: q('[data-cube-ui=voice]')?.getAttribute('aria-pressed') === 'true' ? 1 : undefined, face: q('[data-cube-side][aria-pressed=true]')?.dataset.cubeSide }
     const s = JSON.stringify(now)
     if (s !== was) { was = s; put('screen', now) }
   }, 100)

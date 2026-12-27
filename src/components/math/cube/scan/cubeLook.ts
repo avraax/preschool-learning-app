@@ -61,25 +61,48 @@ const FAR = 45
 const middle = (xs: number[]) => xs.sort((a, b) => a - b)[xs.length >> 1]
 export type Palette = Readonly<Record<Face, Light>>
 
-/** How well this cube, named like this, has the colours that are seen: 0–1. Each side may stand in its own shade. */
-export function fitOf(look: Look, { from }: Name, cube: CubeState, palette: Palette, labs: Readonly<Record<Face, Lab>>): number {
-  const sides = new Map<number, { light: Light; color: Face }[]>()
-  let count = 0
+/** The stickers of a look that can be judged, by their place on the named cube. */
+export interface Sticker { index: number; light: Light; clear: boolean }
+export function stickersOf(look: Look, { from }: Name): Sticker[] {
+  const out: Sticker[] = []
   for (let i = 0; i < 54; i++) {
     const got = look.at.get(from[i])
     // A middle that is no even patch is the maker's mark, not a colour.
-    if (!got || (i % 9 === 4 && !got.clear)) continue
-    const side = Math.floor(i / 9), list = sides.get(side) ?? []
-    list.push({ light: got.light, color: cube[i] as Face })
-    sides.set(side, list)
-    count++
+    if (got && (i % 9 !== 4 || got.clear)) out.push({ index: i, light: got.light, clear: got.clear })
   }
-  if (!count) return 0
-  let good = 0
-  for (const list of sides.values()) {
-    const shade = Math.max(0.25, Math.min(3, middle(list.map(({ light, color }) => lumaOf(light) / Math.max(0.01, lumaOf(palette[color]))))))
-    for (const { light, color } of list) good += Math.max(0, 1 - apart(labOf([light[0] / shade, light[1] / shade, light[2] / shade]), labs[color]) / FAR)
-  }
-  return good / count
+  return out
 }
+
+/** How the light of each side compares with the palette, were this the cube. */
+function shadesOf(stickers: readonly Sticker[], cube: CubeState, palette: Palette): number[] {
+  const ratios: number[][] = [[], [], [], [], [], []]
+  for (const { index, light } of stickers) ratios[Math.floor(index / 9)].push(lumaOf(light) / Math.max(0.01, lumaOf(palette[cube[index] as Face])))
+  return ratios.map((r) => (r.length ? Math.max(0.25, Math.min(3, middle(r))) : 1))
+}
+
+/** How well each sticker has the colour this cube has there: 0–1. Each side may stand in its own shade. */
+export function closeness(stickers: readonly Sticker[], cube: CubeState, palette: Palette, labs: Readonly<Record<Face, Lab>>): number[] {
+  const shades = shadesOf(stickers, cube, palette)
+  return stickers.map(({ index, light }) => {
+    const g = shades[Math.floor(index / 9)]
+    return Math.max(0, 1 - apart(labOf([light[0] / g, light[1] / g, light[2] / g]), labs[cube[index] as Face]) / FAR)
+  })
+}
+/** How well this cube, named like this, has the colours that are seen: 0–1. */
+export function fitOf(look: Look, name: Name, cube: CubeState, palette: Palette, labs: Readonly<Record<Face, Lab>>): number {
+  const all = closeness(stickersOf(look, name), cube, palette, labs)
+  return all.length ? all.reduce((s, c) => s + c, 0) / all.length : 0
+}
+
 export const labsOf = (p: Palette): Record<Face, Lab> => Object.fromEntries(Object.entries(p).map(([f, l]) => [f, labOf(l)])) as Record<Face, Lab>
+
+/** The palette moved a little towards the colours as they look in this picture. */
+export function learned(palette: Palette, stickers: readonly Sticker[], cube: CubeState, part: number): Palette {
+  const shades = shadesOf(stickers, cube, palette), next = { ...palette }
+  for (const f of Object.keys(palette) as Face[]) {
+    const mine = stickers.filter((s) => s.clear && cube[s.index] === f && s.light.filter((v) => v > 0.93).length < 2)
+    if (!mine.length) continue
+    next[f] = palette[f].map((v, c) => v * (1 - part) + part * middle(mine.map((s) => s.light[c] / shades[Math.floor(s.index / 9)]))) as unknown as Light
+  }
+  return next
+}

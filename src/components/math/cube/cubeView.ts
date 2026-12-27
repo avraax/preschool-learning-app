@@ -72,13 +72,13 @@ export interface Ribbon {
 
 /**
  * A flat curved arrow LYING on a side, in cube space: projected, it leans and narrows as the side does.
- * `top` is the tangent that reads as "up" on screen now.
+ * `top` is the tangent that reads as "up" on screen now. `part`: how much of the way it has grown.
  */
-export function ribbon(side: Face, quarters: 1 | 2 | 3, top: Vec, kind: ArrowKind): Ribbon {
+export function ribbon(side: Face, quarters: 1 | 2 | 3, top: Vec, kind: ArrowKind, part = 1): Ribbon {
   const n = NORMAL[side], s = rotateCw(top, n)
   const [from, to] = SWEEP[kind][quarters]
   const { height, radius, half, head, headDeg, notch } = RIBBON
-  const length = Math.abs(to - from), way = Math.sign(to - from)
+  const length = Math.abs(to - from) * part, way = Math.sign(to - from)
   const at = (x: number, y: number): Vec => [0, 1, 2].map((i) => n[i] * height + s[i] * x + top[i] * y) as unknown as Vec
   const point = (along: number, r: number): Vec => {
     const a = ((from + way * along) * Math.PI) / 180
@@ -99,6 +99,16 @@ export function ribbon(side: Face, quarters: 1 | 2 | 3, top: Vec, kind: ArrowKin
     plane: [at(0, 0), at(1, 0), at(0, 1)],
     fade: [x, y, x + fx, y + fy],
   }
+}
+
+/** A straight arrow lying on the side `on`, along the row that goes with `turning`, the way that row moves. */
+const BAND = { half: 0.14, head: 0.36, headLength: 0.62, reach: { 1: 1.15, 2: 1.45, 3: 1.15 } } as const
+export function band(on: Face, turning: Face, quarters: 1 | 2 | 3, part = 1): Vec[] {
+  const m = NORMAL[on], n = NORMAL[turning], c = cross(m, n), way = quarters === 3 ? -1 : 1
+  const { half, head, headLength, reach } = BAND
+  const from = -reach[quarters], to = from + 2 * reach[quarters] * part, neck = to - headLength
+  return ([[from, half], [neck, half], [neck - 0.08, head], [to, 0], [neck - 0.08, -head], [neck, -half], [from, -half]] as const)
+    .map(([along, across]) => [0, 1, 2].map((i) => m[i] * RIBBON.height + n[i] * (1 + across) + c[i] * way * along) as unknown as Vec)
 }
 
 /** The four directions along a side. */

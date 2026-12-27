@@ -1,7 +1,7 @@
 // Draws a film of a cube held up to the camera, for `cdp.mjs --camera` (Professorterning, rung 1).
 //   node --import ./scripts/js-to-ts-resolve.mjs .claude/skills/ui-screenshot/cube-camera-film.mjs scan out.y4m [warm]
-//   … turns out.y4m   the back after each turn of the way home, with one wrong turn in the middle
 //   … near out.y4m    a cube one turn from done: the app has to ask for a side again
+//   … solve out.y4m   the way home turn by turn, held tilted and moved about, one wrong turn, once out of the picture
 //   … round out.y4m   a cube in a room, turned round in the hands: every side comes past, tilted, none held still
 // Prints the cube (and what the page needs to start from). Drawn stickers, NOT a real camera.
 import { closeSync, openSync, writeSync } from 'node:fs'
@@ -15,10 +15,10 @@ import { turnSide } from '../../../src/components/math/cube/scan/facelets.ts'
 import { lensOf } from '../../../src/components/math/cube/scan/cubePose.ts'
 import { fakeCube, poseAt } from '../../../src/components/math/cube/scan/fakeCube.ts'
 import { DAYLIGHT, WARM_LAMP, fakePhoto } from '../../../src/components/math/cube/scan/fakePhoto.ts'
-import { sideToWatch } from '../../../src/components/math/cube/scan/watchTurn.ts'
 
 const [, , what, out, lamp] = process.argv
-const W = 480, H = 360, FPS = 10, CUBE = 224 // the guide square is 62 % of the height
+const [W, H] = what === 'solve' ? [320, 240] : [480, 360]
+const FPS = 10, CUBE = 224 // the guide square is 62 % of the height
 const rng = seededRng(11), light = lamp === 'warm' ? WARM_LAMP : DAYLIGHT
 const fd = openSync(out, 'w')
 writeSync(fd, `YUV4MPEG2 W${W} H${H} F${FPS}:1 Ip A1:1 C420jpeg\n`)
@@ -53,7 +53,28 @@ function save(rgb) {
 const show = (colors, sec) => { for (let i = 0; i < sec * FPS; i++) write(colors) }
 
 let cube, page = null
-if (what === 'round') {
+if (what === 'solve') {
+  cube = turnAll(SOLVED, scrambleTurns(25, rng))
+  const route = shortSolve(cube), lens = lensOf(W, H)
+  page = saveOf(solveRun(cube, route, STANDARD, true), 0)
+  let n = 0, now = cube
+  // Drawn at half the pictures and shown twice: what takes the time is drawing. Any way round, so any side is met.
+  const hold = (state, sec, extra = {}) => { for (let i = 0; i < sec * FPS; i += 2) {
+    n++
+    const p = poseAt(24 + 10 * Math.sin(n / 9), 35 + n * 2.5, 6, [Math.sin(n / 8), 0.3 * Math.cos(n / 5), 10.5])
+    const { data } = fakeCube(state, p, lens, W, H, { random: rng, mark: true, ...extra })
+    put(data); put(data)
+  } }
+  hold(cube, 3)
+  route.turns.forEach((turn, i) => {
+    if (i === 2) { const wrong = turnCube(now, invertTurn(turn) === turn ? 'U' : invertTurn(turn)); hold(wrong, 5); hold(now, 3) }
+    if (i === 4) hold(now, 1, { empty: true })
+    now = turnCube(now, turn)
+    hold(now, 3)
+  })
+  hold(now, 6)
+  page.route = route.turns.join(' ')
+} else if (what === 'round') {
   cube = turnAll(SOLVED, scrambleTurns(25, rng))
   const lens = lensOf(W, H), lampLight = lamp === 'warm' ? [1, 0.8, 0.55] : [1, 0.95, 0.85]
   // Once round, then tipped both ways; a thumb on each side goes with it.
@@ -62,25 +83,6 @@ if (what === 'round') {
     const p = poseAt(x, Math.min(i, 60) * 6, 8, [1.2 * Math.sin(i / 8), 0.3, 10]), u = lens.f / 10, cx = lens.cx + p.t[0] * u, cy = lens.cy + p.t[1] * u
     put(fakeCube(cube, p, lens, W, H, { random: rng, lamp: lampLight, mark: true, fingers: [{ x: cx - u * 2.1, y: cy + u * 0.4, rx: u * 0.8, ry: u * 0.4 }, { x: cx + u * 2.1, y: cy, rx: u * 0.8, ry: u * 0.4 }] }).data)
   }
-} else if (what === 'turns') {
-  cube = turnAll(SOLVED, scrambleTurns(25, rng))
-  const route = shortSolve(cube)
-  page = saveOf(solveRun(cube, route, STANDARD, true), 0)
-  let now = cube, wrongAt = -1
-  show(null, 2)
-  route.turns.forEach((turn, i) => {
-    const target = sideToWatch({ cube: now, turn, hold: route.hold })
-    const side = target?.side
-    if (wrongAt < 0 && i >= 2 && target?.back && !turn.endsWith('2')) {
-      wrongAt = i
-      show(sideWithUp(turnCube(now, invertTurn(turn)), side, route.hold.up), 3.5); show(null, 0.4)
-      show(sideWithUp(now, side, route.hold.up), 3); show(null, 0.4)
-    }
-    now = turnCube(now, turn)
-    if (side) { show(sideWithUp(now, side, route.hold.up), 2.6); show(null, 0.4) }
-  })
-  show(null, 60)
-  page.wrongAt = wrongAt; page.route = route.turns.join(' ')
 } else {
   cube = turnAll(SOLVED, what === 'near' ? ['R'] : scrambleTurns(25, rng))
   const seen = [...cube]

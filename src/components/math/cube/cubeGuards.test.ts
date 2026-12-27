@@ -72,8 +72,8 @@ test('what the scan reads stays in it: no network in cube/scan, and nothing that
 
 test('the camera is opened in one place, behind the adult gate, never photographed, and always closed', () => {
   const all = sources(SRC)
-  assert.deepEqual(all.filter((s) => /openCubeCamera/.test(s.code)).map((s) => s.rel).sort(), ['components/math/cube/CubeCameraView.tsx', 'components/math/cube/CubeMirror.tsx', 'components/math/cube/scan/cubeCamera.ts'])
-  const view = read('CubeCameraView.tsx')
+  assert.deepEqual(all.filter((s) => /openCubeCamera/.test(s.code)).map((s) => s.rel).sort(), ['components/math/cube/CubeMirror.tsx', 'components/math/cube/scan/cubeCamera.ts'])
+  const view = read('CubeMirror.tsx')
   assert.match(view, /<Box\s+\{\.\.\.captureExcludeProps\}\s+data-cube-camera[\s\S]*<video/, 'a feedback screenshot could show the child')
   assert.match(view, /transform: 'scaleX\(-1\)'/, 'the preview is mirrored in CSS only')
   assert.match(view, /document\.hidden \? close\(\) : open\(\)/)
@@ -84,8 +84,7 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   assert.match(camera, /if \(video\.srcObject === stream\) video\.srcObject = null/, 'a cancelled opening would black out the next one')
   assert.doesNotMatch(camera, /scale\(/, 'the picture that is read is never mirrored')
   // Only two screens show it, and each is reached through the gate.
-  assert.deepEqual(all.filter((s) => /<CubeCameraView /.test(s.code)).map((s) => s.rel).sort(), ['components/math/cube/CubeOwnRun.tsx'])
-  assert.deepEqual(all.filter((s) => /<CubeMirror /.test(s.code)).map((s) => s.rel), ['components/math/cube/CubeScan.tsx'])
+  assert.deepEqual(all.filter((s) => /<CubeMirror /.test(s.code)).map((s) => s.rel).sort(), ['components/math/cube/CubeOwnRun.tsx', 'components/math/cube/CubeScan.tsx'])
   assert.match(read('useCameraGate.ts'), /if \(cameraAllowed\(\)\) \{ then\(\); return \}[\s\S]*requirePin\('camera', \{ force: true \}\)[\s\S]*rememberCameraAllowed\(\)/)
   assert.match(read('CubeOwnRun.tsx'), /cameraPossible\(\) && cameraAllowed\(\) \? cubeSession\.mode\(\) : 'knap'/)
   assert.match(read('CubeOwnRun.tsx'), /if \(to === 'kamera'\) void gate\.withCamera\(go\)/)

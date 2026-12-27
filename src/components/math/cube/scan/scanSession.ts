@@ -55,7 +55,7 @@ export type ScanEvent =
 export interface Grid { spots: { x: number; y: number }[]; along: readonly number[]; down: readonly number[]; lit: readonly boolean[]; done: boolean }
 
 interface Note { light: Light; worth: number }
-interface Met { notes: Note[][]; cells: Cells; looks: number; at: number; in: boolean }
+interface Met { notes: Note[][]; cells: Cells; at: number; in: boolean }
 interface Doubt { cubes: CubeState[]; layout: Layout; palette: Palette; sums: number[] }
 
 const middle = (xs: number[]) => xs.sort((a, b) => a - b)[xs.length >> 1]
@@ -97,7 +97,7 @@ export class ScanSession {
       const got = this.join(f.cells, f.facing, now)
       if (!got) continue
       here ??= { ...got, lattice: f.lattice }
-      if (!got.met.in && lit(got.met).every(Boolean) && got.met.looks >= LOOKS_NEEDED) { this.take(got.met); fresh = true }
+      if (!got.met.in && lit(got.met).every(Boolean)) { this.take(got.met); fresh = true }
     }
     this.met = this.met.filter((m) => m.in || now - m.at < BLINK_MS)
     this.show(lattices, here)
@@ -123,10 +123,9 @@ export class ScanSession {
     const near = known.filter((k) => k.same).sort((a, b) => a.off - b.off)[0]
     // Neither one it knows nor clearly another: a blur, or a lamp in half of it.
     if (!near && known.some((k) => !k.other)) return null
-    const met = near ? near.met : { notes: cells.map(() => []), cells: cells.map(() => null), looks: 0, at: now, in: false } as Met
+    const met = near ? near.met : { notes: cells.map(() => []), cells: cells.map(() => null), at: now, in: false } as Met
     const quarters = near?.quarters ?? 0
     if (!near) this.met.push(met)
-    met.looks++
     met.at = now
     // Noted in the shade the side was first seen in, so notes from two places can be compared.
     const mine = turnSide(cells, quarters), shades = mine.flatMap((l, i) => { const k = met.cells[i]; return l && k ? [lumaOf(l) / Math.max(0.01, lumaOf(k))] : [] })

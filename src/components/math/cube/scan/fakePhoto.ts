@@ -1,6 +1,6 @@
 /** A made-up picture of one side, for the tests: stickers with black between them, a lamp, noise, a tilt. */
 import { CUBE_COLORS, type Face } from '../../../../config/cube/cubeColors.ts'
-import type { Pixels } from './facelets.ts'
+import { LINEAR, type Light, type Pixels, type SideSample } from './facelets.ts'
 
 export interface Lighting {
   /** What the lamp does to red, green and blue. */
@@ -36,4 +36,24 @@ export function fakePhoto(colors: readonly Face[], light: Lighting, rng: () => n
     data[(y * size + x) * 4 + 3] = 255
   }
   return { data, width: size, height: size }
+}
+
+const median = (xs: number[]) => { xs.sort((a, b) => a - b); return xs[xs.length >> 1] }
+/** The middle of each sticker: small enough that a cube held a little crooked still hits the right one. */
+const PATCH = 0.34
+
+export function sampleSide(px: Pixels): SideSample {
+  const cw = px.width / 3, ch = px.height / 3
+  return Array.from({ length: 9 }, (_, i): Light => {
+    const cx = ((i % 3) + 0.5) * cw, cy = (Math.floor(i / 3) + 0.5) * ch
+    const channels: [number[], number[], number[]] = [[], [], []]
+    for (let y = Math.round(cy - (ch * PATCH) / 2); y < cy + (ch * PATCH) / 2; y++) {
+      for (let x = Math.round(cx - (cw * PATCH) / 2); x < cx + (cw * PATCH) / 2; x++) {
+        const p = (y * px.width + x) * 4
+        for (const c of [0, 1, 2] as const) channels[c].push(LINEAR[px.data[p + c] | 0])
+      }
+    }
+    // The median shrugs off a glint or a logo.
+    return [median(channels[0]), median(channels[1]), median(channels[2])]
+  })
 }

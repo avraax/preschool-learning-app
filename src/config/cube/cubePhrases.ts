@@ -76,12 +76,10 @@ export const TILT_LINE = 'Hold terningen lidt skråt, så lampen ikke skinner i 
 export const redoLine = (f: Face): string => `Jeg fik ikke set hele ${side(f)}. Vis mig den igen.`
 export const RESTART_LINE = 'Det passer ikke sammen. Vi begynder forfra.'
 export const NO_CAMERA_LINE = 'Jeg kan ikke se noget. Vi trykker farverne ind i stedet.'
-export const WATCHING_LINE = 'Nu kigger jeg med. Når du har drejet, holder du terningen op i firkanten.'
+export const WATCHING_LINE = 'Nu kigger jeg med. Hold terningen op foran kameraet.'
 export const LOST_LINE = 'Den kender jeg ikke igen. Prøv at trykke på Vis terningen igen.'
 /** A nearly solved cube fits several: where two sides meet tells which. */
 export const PAIR_LINE = 'Vis mig to sider på én gang.'
-/** The back cannot show this turn: another side can, or the button. */
-export const showLine = (f: Face): string => `Vis mig ${side(f)}, eller tryk på Næste.`
 export const TAP_NEXT_LINE = 'Den kan jeg ikke se herfra. Tryk på Næste, når du har drejet.'
 
 // ── The three steps of a lesson ─────────────────────────────────────────────────────────────────────
@@ -175,7 +173,7 @@ export function allCubeLines(): string[] {
     ...Object.values(TURN_WORDS),
     ...Object.values(TRICK_LINES),
   ])
-  for (const f of FACES) for (const line of [turnLine, followLine, twiceLine, upLine, downLine, findLine, showLine, wantLine, redoLine]) lines.add(line(f))
+  for (const f of FACES) for (const line of [turnLine, followLine, twiceLine, upLine, downLine, findLine, wantLine, redoLine]) lines.add(line(f))
   // All thirty: some cubes are sold with the colours in other places.
   for (const up of FACES) for (const front of FACES) if (front !== up) lines.add(holdLine(up, front))
   for (const w of Object.values(LESSON_WORDS) as LessonWords[]) {

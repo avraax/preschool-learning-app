@@ -12,8 +12,8 @@ anywhere public (trademark; guarded).
 - **Two solvers, two jobs.** `methodSolver.ts` solves the way the lessons teach (eight stages); it is the
   one whose steps a child can learn. `shortSolve.ts` (min2phase) is only the short way home; its tables
   freeze a screen, so only `shortSolve.worker.ts` imports it statically.
-- **Turns are said from the HELD cube.** A `Hold` (up + front) goes with every step, and the front is chosen
-  so that the back, which the camera sees, changes. A turn is drawn by one path (`applyTurn`).
+- **Turns are said from the HELD cube.** A `Hold` (up + front) goes with every step. In Kamera the cube is held any way
+  at all, so there no line says "op" or "ned". A turn is drawn by one path (`applyTurn`).
 - **Colours are not places.** A real cube may have another colour layout: `Layout` maps place → colour;
   cubes are stored as places, painted stickers as colours (`ownCube.inColors`).
 - **Every line is built in `config/cube/cubePhrases.ts` and listed by `allCubeLines()`**, then baked. Adult
@@ -39,12 +39,13 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 - StrictMode opens the camera twice: a cancelled opening may only clear `srcObject` if it is still its own.
 - Six sides are read TOGETHER, first nine of each colour, then (`readWhole.ts`) by dealing out real PIECES: glare
   made a real cube unreadable by colour alone. Only `SURE_MARGIN` acts by itself; a twisted corner is never mended.
-  A nearly solved cube fits several cubes, so one side is asked for again.
-- A sticker lights up when read alike 4 times, a side is taken when all nine are lit (`ScanSession.lit`). A side that
-  does not fit is SHOWN AGAIN (`redo`, then `restart`); nobody mends a scan by hand (owner). `CubeFill` is only for
-  no camera.
-- `findSide` looks for the cube a little beside the drawn square; a hand never fits it exactly.
-- Some turns do not change the back: `sideToWatch` says so, and the child is told what to show or to tap.
+  A nearly solved cube fits several: two sides seen at once tell which.
+- Any side, any order, held anywhere: `sideFinder` reads what faces the camera, a sticker lights up when read alike 4
+  times, a side is taken when all nine are lit. A side that does not fit is SHOWN AGAIN (`redo`, then `restart`);
+  nobody mends a scan by hand (owner). `CubeFill` is only for no camera.
+- Kamera (`CubeOwnRun` + `CubeMirror`): `TurnSeer` compares the picture with the cube after EVERY single turn, held in
+  EVERY way. A shortcut that asks only "as it was held" takes L for R'. It answers `none` when two are alike: silence is
+  mended by Næste, a false "done" is not. Try a change against all 18 × 18 pairs and `realTry.ts`.
 
 ## Trying it without a cube
 `cube-camera-film.mjs` draws a film; `cdp.mjs --camera <film> --webgl` + `cube-camera-probe.js` play it
