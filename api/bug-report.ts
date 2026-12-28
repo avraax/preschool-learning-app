@@ -1,7 +1,7 @@
 import type { VercelRequest, VercelResponse } from '@vercel/node'
 import { put, list } from '@vercel/blob'
 import { applyCors, isAllowedOrigin, isBotRequest, logServerError, rateLimit } from '../lib/server-utils.js'
-import { folderHasId, parseReportFolder, reportFolder } from '../lib/report-paths.js'
+import { folderHasId, parseReportFolder, reportFolder, reportJson } from '../lib/report-paths.js'
 
 // Bug report storage (Bug Report feature).
 //
@@ -111,7 +111,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       try {
         stored = await put(
           `${PREFIX}${date}/${reportFolder(reportType, id)}/report.json`,
-          JSON.stringify({ id, receivedAt: new Date().toISOString(), ...report }),
+          reportJson({ id, receivedAt: new Date().toISOString(), ...report }),
           { access: 'public', contentType: 'application/json' },
         )
       } catch (e) {

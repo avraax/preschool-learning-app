@@ -10,6 +10,7 @@ import {
   originForType,
   parseReportFolder,
   reportFolder,
+  reportJson,
   UNKNOWN_ORIGIN,
 } from './report-paths.ts'
 
@@ -117,4 +118,11 @@ test('both writers use the helper — the dev mirror cannot drift from productio
     /path\.join\(BUG_DIR,\s*r\.date,\s*r\.id/,
     'dev-server.js rebuilds a report path from the bare id — it must use the resolved `r.dir`',
   )
+})
+
+test('the digits of a PIN are never stored, also not from an app that still sends them', () => {
+  const stored = reportJson({ type: 'manual', note: 'Han er 5', diagnostics: { breadcrumbs: [{ t: 17, detail: 'button Ciffer 4' }, { t: 18, detail: 'button Hør igen' }] } })
+  assert.deepEqual(JSON.parse(stored), { type: 'manual', note: 'Han er 5', diagnostics: { breadcrumbs: [{ t: 17, detail: 'button Ciffer' }, { t: 18, detail: 'button Hør igen' }] } })
+  assert.match(readFileSync('api/bug-report.ts', 'utf8'), /report\.json`,\s*reportJson\(/)
+  assert.match(readFileSync('dev-server.js', 'utf8'), /\.replace\(\/Ciffer \\d\/g/)
 })

@@ -87,3 +87,9 @@ export const parseReportFolder = (folder: string): { origin: string | null; id: 
  */
 export const folderHasId = (folder: string, id: string): boolean =>
   parseReportFolder(folder).id.toUpperCase() === id.toUpperCase()
+
+/**
+ * A report as it is stored: without WHICH key of the keypad was pressed. Apps from before 2026-12-28 send the digits of
+ * the adult's PIN in their tap trail, and they stay installed; the bucket can be read by anyone who has the address.
+ */
+export const reportJson = (report: object): string => JSON.stringify(report).replace(/Ciffer \d/g, 'Ciffer')

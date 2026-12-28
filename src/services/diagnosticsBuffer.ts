@@ -228,6 +228,13 @@ function interceptFetch(): void {
   }
 }
 
+/** What a tap is called. The adult's PIN is typed on the keypad and a report leaves the device, so WHICH key it was is never written down. */
+export function tapDetail(el: Element): string {
+  if (el.closest('[data-keypad]')) return 'Talpanel'
+  const label = el.getAttribute('aria-label') || el.textContent?.trim().replace(/\s+/g, ' ').slice(0, 60) || ''
+  return `${el.tagName.toLowerCase()} ${label}`.trim()
+}
+
 function interceptTaps(): void {
   document.addEventListener(
     'pointerdown',
@@ -237,13 +244,9 @@ function interceptTaps(): void {
         if (!(target instanceof Element)) return
         // Prefer the nearest interactive/labelled ancestor — that's the child's intent.
         const interactive = target.closest('button, a, [role="button"], [aria-label]') ?? target
-        const label =
-          interactive.getAttribute('aria-label') ||
-          interactive.textContent?.trim().replace(/\s+/g, ' ').slice(0, 60) ||
-          ''
         pushRing(
           breadcrumbRing,
-          { t: Date.now(), type: 'tap', detail: `${interactive.tagName.toLowerCase()} ${label}`.trim() },
+          { t: Date.now(), type: 'tap', detail: tapDetail(interactive) },
           BREADCRUMB_MAX,
         )
       } catch {

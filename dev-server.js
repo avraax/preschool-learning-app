@@ -371,7 +371,7 @@ app.post('/api/bug-report', (req, res) => {
     fs.mkdirSync(dir, { recursive: true });
     fs.writeFileSync(
       path.join(dir, 'report.json'),
-      JSON.stringify({ id, receivedAt: new Date().toISOString(), ...report }, null, 2),
+      JSON.stringify({ id, receivedAt: new Date().toISOString(), ...report }, null, 2).replace(/Ciffer \d/g, 'Ciffer'), // `reportJson`
     );
     let screenshotUrl = null;
     if (screenshot) {
