@@ -183,6 +183,9 @@ is the point. A staging build cannot see, migrate or corrupt the child's real pr
 
 ## Codemagic: four distinct causes wore the same symptom
 
+Start builds and read their logs with `node scripts/codemagic.mjs` (the `codemagic` skill); never ask the
+owner to paste a log.
+
 Every first-build failure reported as broken signing, and each had a different cause. Read
 `codemagic.yaml`'s own comments before changing that file — they name each one at the line that fixes it.
 

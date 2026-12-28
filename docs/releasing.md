@@ -16,6 +16,10 @@ For the owner, in plain terms. The design record is `.claude/rules/env-and-secre
 variables: which bundle ID they sign, which backend they talk to, and which TestFlight track they upload
 to. Staging is meant to be a rehearsal — if it builds there, it builds for production.
 
+**You don't have to open Codemagic.** Tell Claude "build staging": it starts the build, watches it and
+reads the log if it fails (`.claude/skills/codemagic/`). It never starts a build you didn't ask for, and
+`ios-release` needs your yes every time.
+
 ## The website and the iPad app are not the same thing
 
 Deploying the website changes **nothing** on the iPad. The whole app, including all the narration, ships
