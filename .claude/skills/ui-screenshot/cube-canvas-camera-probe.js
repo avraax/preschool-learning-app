@@ -57,9 +57,14 @@
   const count = () => +($('[data-cube-count]')?.dataset.cubeCount ?? -1)
   let now = cube, n = 0
   const show = async (done) => {
-    for (const [ax, ay] of [[0, 0], [90, 0], [0, 90], [0, 180], [0, -90], [-90, 0], [30, 40]]) {
+    // Twice round: a picture that comes late makes it go on too soon, and then the game asks for that side.
+    const round = [[0, 0], [90, 0], [0, 90], [0, 180], [0, -90], [-90, 0], [30, 40]], from = performance.now(), log = []
+    out.shown = log
+    for (const [ax, ay] of [...round, ...round]) {
+      const t = performance.now()
       const had = +($('[data-cube-taken]')?.dataset.cubeTaken ?? 9)
       if (await until(() => { draw(now, k.poseAt(ax + Math.random() * 10 - 5, ay + Math.random() * 10 - 5, 8, [0.3, 0, 10])); return done() || +($('[data-cube-taken]')?.dataset.cubeTaken ?? 9) > had }, 9000) && done()) return true
+      log.push(`${ax},${ay} ${((t - from) / 1000).toFixed(1)}+${((performance.now() - t) / 1000).toFixed(1)} ${had}>${$('[data-cube-taken]')?.dataset.cubeTaken}`)
       if (had + 1 === stop) return false
     }
     return !!(await until(done, 9000))
