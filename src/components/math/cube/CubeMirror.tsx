@@ -16,6 +16,8 @@ import { findBlobs, type Blob } from './scan/stickerBlobs'
 
 /** Between two looks. What is painted on the cube has to keep up with it, and a slow device needs its breath: half as long as the look took. */
 const PAUSE_MS = { least: 8, most: 60, part: 0.5 }
+/** A picture that cannot be read is passed over; so many in a row, and it is no use any more. */
+const BROKEN = 40
 
 export interface CubeMirrorProps {
   /** What to do now, written at the foot of the picture. */
@@ -39,6 +41,7 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, onProblem }) => 
     let timer: ReturnType<typeof setTimeout> | null = null
     // Every opening has a number: one that is answered after the screen is gone closes itself.
     let turn = 0
+    let broken = 0
     const close = () => {
       turn++
       if (timer) clearTimeout(timer)
@@ -46,15 +49,25 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, onProblem }) => 
       camera?.stop()
       camera = null
     }
+    const see = () => {
+      const { shape: s } = live.current, px = camera?.grab(s)
+      if (!px) return
+      const now = performance.now(), spots = findBlobs(px)
+      if (import.meta.env.DEV) note(spots, now)
+      // Many times a second, so past React.
+      const drawn = live.current.onLook(spots, now, s)
+      if (layer.current && layer.current.innerHTML !== drawn) layer.current.innerHTML = drawn
+      layer.current?.toggleAttribute('data-cube-seen', drawn !== '')
+    }
     const look = () => {
-      const began = performance.now(), { shape: s } = live.current, px = camera?.grab(s)
-      if (px) {
-        const now = performance.now(), spots = findBlobs(px)
-        if (import.meta.env.DEV) note(spots, now)
-        // Many times a second, so past React.
-        const drawn = live.current.onLook(spots, now, s)
-        if (layer.current && layer.current.innerHTML !== drawn) layer.current.innerHTML = drawn
-        layer.current?.toggleAttribute('data-cube-seen', drawn !== '')
+      const began = performance.now()
+      // Whatever goes wrong with one picture, the next one is looked at: or the screen would stand still for ever.
+      try {
+        see()
+        broken = 0
+      } catch (err) {
+        if (!broken++) console.warn('[Professorterning] picture', err)
+        if (broken > BROKEN) { close(); live.current.onProblem(); return }
       }
       timer = setTimeout(look, Math.min(PAUSE_MS.most, Math.max(PAUSE_MS.least, (performance.now() - began) * PAUSE_MS.part)))
     }

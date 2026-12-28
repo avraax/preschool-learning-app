@@ -119,6 +119,8 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   assert.match(live, /if \(!arrow\) return missing\(asks\.away, now, shape\)/)
   // What is said is also written: the voice may be off.
   assert.match(live, /<CubeMirror words=\{words\}/)
+  // One picture that cannot be read never stops the next one from being looked at.
+  assert.match(read('CubeMirror.tsx'), /try \{\s+see\(\)\s+broken = 0\s+\} catch \(err\) \{[\s\S]*?\}\s+timer = setTimeout\(look,/)
   // Nobody touches the screen for minutes: an iPad would lock.
   assert.match(live, /const mine = \(awake\.current = new StayAwake\(performance\.now\(\)\)\)\s+return \(\) => mine\.close\(\)/)
   assert.match(live, /awake\.current\?\.tick\(now, /)

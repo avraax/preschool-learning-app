@@ -2,6 +2,7 @@
 // game knows it, then does what the game asks, quarter by quarter, held tilted, until the cube is whole.
 // On /math/terning/egen?nogate=1. `window.__max` ms for the way home (45000).
 //   window.__wrong: first makes two turns nobody asked for. window.__mess: then five more while the camera sees nothing.
+//   window.__leave | __flip | __break = n: after three turns another app for a while | the iPad turned | n pictures that throw.
 //   window.__stop: 'gate' (before an adult said yes) | a number of sides | 'row' | 'bring' (held straight, the turn in front)
 //     | 'look' (`__mess`: at the second look) | 'empty' (nobody there) | 'gone' (nobody there any more) | 'tick' (a turn is
 //     seen): stands still there for a picture | 'said' (the words after a wrong turn, `__quiet`: with the voice off).
@@ -9,7 +10,11 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), btn = (n) => $(`[data-cube-control=${n}] button`)
   const until = async (f, ms) => { const t = performance.now(); while (performance.now() - t < ms) { const v = f(); if (v) return v; await wait(40) } return null }
   const at = '/src/components/math/cube/', m = await import(`${at}cubeModel.ts`), k = await import(`${at}scan/fakeCube.ts`), l = await import(`${at}scan/cubePose.ts`)
-  const upright = innerHeight > innerWidth, W = upright ? 240 : 320, H = upright ? 320 : 240, lens = l.lensOf(W, H), stop = window.__stop
+  let upright = innerHeight > innerWidth, W = upright ? 240 : 320, H = upright ? 320 : 240, lens = l.lensOf(W, H)
+  // `__flip`: the iPad is turned after three turns (the picture's shape changes; the page's own does not).
+  const flips = new Set(), media = window.matchMedia.bind(window)
+  if (window.__flip) window.matchMedia = (q) => (/^\(orientation: portrait\)$/.test(q) ? { media: q, get matches() { return upright }, addEventListener: (_, f) => flips.add(f), removeEventListener: (_, f) => flips.delete(f), addListener: (f) => flips.add(f), removeListener: (f) => flips.delete(f) } : media(q))
+  const stop = window.__stop
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H
   const g = cv.getContext('2d')
   const draw = (cube, pose, empty = false) => { if (!shown()) return; const px = k.fakeCube(cube, pose, lens, W, H, { random: Math.random, mark: true, empty }); for (let i = 3; i < px.data.length; i += 4) px.data[i] = 255; g.putImageData(new ImageData(px.data, W, H), 0, 0) }
@@ -114,7 +119,21 @@
     note(`knows it: ${live().cubeState === now}, ${count()} left`)
   }
   let arrows = 0, asked = 0
+  // `__leave`: after three turns another app for four seconds, and a turn made meanwhile. `__break`: a picture that throws.
+  const middle = async () => {
+    if (window.__leave) {
+      let hidden = true
+      Object.defineProperty(document, 'hidden', { configurable: true, get: () => hidden })
+      document.dispatchEvent(new Event('visibilitychange')); await wait(300)
+      note(`left, ${streams.flatMap((x) => x.getTracks()).filter((t) => t.readyState === 'live').length} live`)
+      now = m.turnCube(now, 'R'); await wait(3700)
+      hidden = false; document.dispatchEvent(new Event('visibilitychange')); note('back')
+    }
+    if (window.__flip) { upright = !upright; [W, H] = [H, W]; cv.width = W; cv.height = H; lens = l.lensOf(W, H); for (const f of flips) f(); note(`turned ${W}x${H}, ${flips.size}`) }
+    if (window.__break) { const D = CanvasRenderingContext2D.prototype, real = D.getImageData; let n = 0; D.getImageData = function (...a) { if (n++ < window.__break) throw new Error('drawn trouble'); return real.apply(this, a) }; note('trouble') }
+  }
   while (!btn('new') && live() && performance.now() - t0 < (window.__max || 45000)) {
+    if (asked === 3 && !out.middle) { out.middle = true; await middle(); await until(() => { hold(); return false }, 2500) }
     const t = next(); if (!t) { await until(() => { hold(); return next() || btn('new') || !live() }, 4000); if (!next()) break; continue }
     asked++; if (await until(() => { hold(); return $('[data-cube-real-arrow]') }, 4000)) arrows++
     if (!(await make(t.endsWith('2') ? t[0] : t))) break
