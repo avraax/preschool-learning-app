@@ -66,7 +66,8 @@ const GLOB_CEILING_OVERRIDES = {
   // 600 → 720 with Natur PRD-02 (art-src/natur02's 75 renders + 12 sound sources took it to 613).
   'scene-assets.md': { max: 720, reason: 'owns every art directory; those globs are asset trees, not code' },
   'auth.md': { max: 60, reason: 'src/components/auth/** IS the subject; the gate refactor split it into more, smaller files' },
-  'games-cube.md': { max: 80, reason: 'src/components/math/cube/** IS the subject (one game: model, solvers, scene, scan); the camera tracker took it to 64 files' },
+  // 80 → 100 with reading a cube held far away (closeLook + viewZoom and their tests took it to 84).
+  'games-cube.md': { max: 100, reason: 'src/components/math/cube/** IS the subject (one game: model, solvers, scene, scan); the camera tracker took it to 64 files' },
   'games-krea.md': { max: 80, reason: 'src/components/krea/** IS the subject; Perleplade (PRD-02) took it to 41 files, Byggeklodser (PRD-03 W1, blocks/**) to 65' },
   'games-natur.md': { max: 80, reason: 'src/components/natur/** + src/config/natur/** IS the subject; PRD-03 W1 (flyder, vægt, the experiment model) took it to 42 of 6 games\' files' },
   'env-and-secrets.md': { max: 60, reason: 'lib/** + api/** IS the subject — every serverless function reads env; it sat exactly on 40 and the usage-counter endpoint pushed it over' },
@@ -95,9 +96,11 @@ const tok = (bytes) => Math.round(bytes / CHARS_PER_TOKEN)
  */
 const canonicalBytes = (src) => Buffer.byteLength(src.replace(/\r\n/g, '\n'), 'utf8')
 
+// New files count BEFORE they are committed. With tracked files only, this was green on the machine that added four
+// files and red on the build server (2026-12-28, an ios-staging build lost to it).
 function repoFiles() {
-  const out = execFileSync('git', ['ls-files'], { cwd: REPO, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
-  return out.split(/\r?\n/).filter(Boolean)
+  const out = execFileSync('git', ['ls-files', '--cached', '--others', '--exclude-standard'], { cwd: REPO, encoding: 'utf8', maxBuffer: 32 * 1024 * 1024 })
+  return [...new Set(out.split(/\r?\n/).filter(Boolean))]
 }
 
 // Minimal glob -> RegExp. `**` crosses directory separators, `*` and `?` do not.
