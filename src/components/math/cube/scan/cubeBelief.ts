@@ -33,6 +33,11 @@ const LATELY = { part: 0.12, start: 0.72 }
 const FITS = 0.5
 /** So much better than the likeliest cube in this picture: it is let in, whatever it costs. */
 const LET_IN = 1
+/**
+ * No cube that can be meant fits this picture nearly as well as they lately did: a hand, a side half way round. It says nothing about which
+ * cube it is, and it moved the right one to a wrong grip, which cost it more than the next good picture gave.
+ */
+const CLEAR = { least: 0.5, under: 0.12 }
 const MOMENT_MS = 600
 
 const at = (cube: Known): Belief => ({ cube, score: 0, pose: null, at: 0, fit: 0, speaks: 0, look: 0, name: 0 })
@@ -61,6 +66,8 @@ export class CubeBelief {
     const [top] = this.all, other = this.all.find((b) => b.cube !== top.cube)
     return { cube: top.cube.state, ahead: other ? top.score - other.score : Infinity, fit: top.fit }
   }
+  /** So much better than the likeliest cube another one fits the last picture, in stickers. */
+  get outdone(): number { const [top] = this.all; return this.all.reduce((n, b) => (b.cube === top.cube ? n : Math.max(n, b.speaks - top.speaks)), 0) }
   /** How far this cube is behind the likeliest one. */
   behind(cube: CubeState): number { const b = this.all.find((x) => x.cube.state === cube); return b ? this.all[0].score - b.score : Infinity }
 
@@ -92,6 +99,9 @@ export class CubeBelief {
     this.looked += weight * STALE.picture
     if (fresh < STALE.least) return false
     const judged = (this.judged = this.eyes.judge(looks)), poses = looks.map((l) => NAMES.map((n) => named(l.pose, n)))
+    let fits = 0
+    for (const b of this.all) if (this.all[0].score - b.score <= KEPT.grow) for (const c of [b.cube, ...this.eyes.nextTo(b.cube)]) fits = Math.max(fits, judged(c)[0]?.fit ?? 0)
+    if (fits < Math.max(CLEAR.least, this.lately - CLEAR.under)) { this.lately += (fits - this.lately) * LATELY.part * fresh; return false }
     const next = new Map<Known, (Belief | undefined)[]>(), old = new Map<Pose, Float64Array>()
     /** What it costs that the cube was held like that a moment ago. */
     const heldCost = (b: Belief, j: Judged): number => {

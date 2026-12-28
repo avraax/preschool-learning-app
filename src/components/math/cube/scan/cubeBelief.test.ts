@@ -63,6 +63,19 @@ test('the top is turned twice and the cube is then shown from behind: the one th
   }
 })
 
+test('a picture no cube fits (a hand, a side half way round) changes nothing about which cube it is', () => {
+  const e = new Eyes(CUBE), made = turnCube(CUBE, 'R')
+  for (let i = 0; i < 14; i++) e.look(CUBE)
+  const { ahead } = e.b.best, { looked } = e.b, usual = e.b.lately
+  // The next one is another cube altogether: nothing within reach looks like it.
+  for (let i = 0; i < 4; i++) e.look(turnAll(CUBE, ['F', "D'", 'L', 'B2', "U'"] as Turn[]))
+  assert.equal(e.b.best.cube, CUBE)
+  assert.equal(e.b.best.ahead, ahead)
+  assert.ok(e.b.lately < usual, 'only that it is recognised less')
+  assert.ok(e.b.looked > looked)
+  assert.ok(e.until(made, 45, [CUBE]) > 0, 'and a turn is seen as ever')
+})
+
 test('two quick turns, whichever came first, and the same side four times over', () => {
   for (const [a, b] of [["F'", 'U'], ['U', "F'"], ['R', 'B'], ['B2', 'L'], ['D', "R'"]] as Turn[][]) {
     const e = new Eyes(CUBE), end = turnAll(CUBE, [a, b])
@@ -176,9 +189,9 @@ test('the cube it was and the one that is asked for are never given up, whatever
   const next = turnCube(CUBE, 'R' as Turn), e = new Eyes(CUBE)
   for (let i = 0; i < 4; i++) e.look(CUBE)
   e.b.keep([CUBE, next])
-  // Quite another cube for a while: both are far behind by now, but there.
-  const other = turnAll(CUBE, ['B', 'U', "L'"] as Turn[])
-  for (let i = 0; i < 25; i++) e.look(other)
+  // Three turns on, one after the other: both are far behind by now, but there.
+  let on = CUBE
+  for (const turn of ['B', 'U', "L'"] as Turn[]) { const was = on; on = turnCube(on, turn); assert.ok(e.until(on, 45, [was]) > 0, turn) }
   assert.ok(e.b.behind(CUBE) < Infinity && e.b.behind(next) < Infinity)
   assert.equal(e.b.behind(turnCube(CUBE, "D'" as Turn)), Infinity, 'one that nobody asked for is')
 })

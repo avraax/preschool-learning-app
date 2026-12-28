@@ -11,7 +11,8 @@ anywhere public (trademark; guarded).
 
 - **Two solvers, two jobs.** `methodSolver.ts` solves the way the lessons teach (eight stages); it is the
   one whose steps a child can learn. `shortSolve.ts` (min2phase) is only the short way home; its tables
-  freeze a screen, so only `shortSolve.worker.ts` imports it statically.
+  freeze a screen, so only `shortSolve.worker.ts` imports it statically. One route first, then always one shorter; in tests on a
+  COUNTED clock, or a busy machine gets another route.
 - **Turns are said from the HELD cube.** A `Hold` (up + front) goes with every step in the lessons and in Fri terning. In
   Min egen terning the cube is held any way at all, so there no line says "op" or "ned". A turn is drawn by one path
   (`applyTurn`).
@@ -61,6 +62,8 @@ shadow: the table never moves. Each step the side sets off and goes back first (
   and every picture speaks for or against. Turn-by-turn decisions missed a turn (he made it four times) and took two quick
   ones in the wrong order (cube lost). A view that stands still counts once (`STALE`), a turn costs `TURN` stickers, and
   nothing is learnt about colours on the way: a wrong cube taught itself right.
+- A cube that fits clearly better in this picture is always let in (`LET_IN`): the top turned twice and shown from behind was
+  never found. A picture nothing fits (`CLEAR`) changes nothing. Whole has to stay so, with none fitting better (`WHOLE`).
 - A cube a few turns wrong can fit as well as the right one by a bad lamp. So `lost` also compares with how THIS cube
   usually fits (`WORSE`), and a jump of several turns needs a usual fit. The belief goes on during the new scan (`again`).
 - The lamp's shine is taken off sides of ANY number of colours: near the end, one odd sticker beat the right cube.

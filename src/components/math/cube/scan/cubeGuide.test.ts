@@ -76,6 +76,15 @@ test('whole is said once and ends the game: not at the first picture that looks 
   assert.ok(looks >= 4, `after ${looks} looks`)
 })
 
+test('nor while another cube fits the picture better, however far ahead the whole one is', () => {
+  // Fingers over the row that was turned the wrong way: from one side it looked whole, and the next picture said otherwise.
+  const h = known(turnAll(SOLVED, ["R'"]), ['R'])
+  let looked = 0, outdone = 0
+  h.guide.belief = { follow() { looked += 100 }, keep() {}, get looked() { return looked }, get outdone() { return outdone }, best: { cube: SOLVED, ahead: 5, fit: 0.8 }, lately: 0.75 } as unknown as CubeGuide['belief']
+  const says = [0, 0, 0.8, 0, 0, 0, 0.3, 0, 0, 0, 0, 0].map((o) => { outdone = o; return h.guide.follow([], W, H, 0).type })
+  assert.deepEqual(says.map((s, i) => (s === 'home' ? i : -1)).filter((i) => i >= 0), [11])
+})
+
 test('wrong turns, one after the other: the way home always begins with undoing them, and it still ends whole', () => {
   const h = known()
   h.make("U'")
