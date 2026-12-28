@@ -1,6 +1,6 @@
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { openCubeCamera } from './cubeCamera.ts'
+import { openAgainIn, openCubeCamera } from './cubeCamera.ts'
 
 /** A camera and a video element that do only what is asked here. `plays`: the first picture comes. */
 function fake(t: TestContext, plays: boolean) {
@@ -30,6 +30,16 @@ test('a camera that opens and never shows anything is given up, once, and let go
   assert.equal(c.video.srcObject, null)
   t.mock.timers.tick(60000)
   assert.equal(c.ended(), 1)
+})
+
+test('cut short it is opened again by itself, a few times; refused or missing it is not', () => {
+  const err = (name: string) => Object.assign(new Error(), { name })
+  const waits = [0, 1, 2, 3].map((n) => openAgainIn(err('AbortError'), n))
+  assert.ok(waits.slice(0, 3).every((w) => w! >= 200 && w! <= 2000), String(waits))
+  assert.equal(waits[3], null, 'it has to end, or nobody is told')
+  assert.ok(openAgainIn(err('NotReadableError'), 0))
+  for (const name of ['NotAllowedError', 'NotFoundError', 'OverconstrainedError']) assert.equal(openAgainIn(err(name), 0), null, name)
+  assert.equal(openAgainIn(undefined, 0), null)
 })
 
 test('one that shows a picture stays; held by a call for a while it is given up', async (t) => {

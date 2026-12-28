@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { VolumeX } from 'lucide-react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import {
-  AGAIN_LINE, ALREADY_LINE, CUBE_PARTS, KNOWN_LINE, MORE_LINE, PAIR_LINE, RESTART_LINE, SCAN_LINE, SEE_ME_LINE, TILT_LINE, TURN_BACK_LINE, WRONG_WAY_LINE, bringLine, followLine, redoLine, wantLine,
+  AGAIN_LINE, ALREADY_LINE, CUBE_PARTS, KNOWN_LINE, MORE_LINE, NEARER_LINE, PAIR_LINE, RESTART_LINE, SCAN_LINE, SEE_ME_LINE, TILT_LINE, TURN_BACK_LINE, WRONG_WAY_LINE, bringLine, followLine, redoLine, wantLine,
 } from '../../../config/cube/cubePhrases'
 import { CUBE_COLORS, type Face } from '../../../config/cube/cubeColors'
 import { getCategoryTheme } from '../../../config/categoryThemes'
@@ -21,10 +21,11 @@ import { turnFace, type CubeState, type Turn } from './cubeModel'
 import { isMixed } from './ownCube'
 import { CubeCoach } from './scan/cubeCoach'
 import type { Shape } from './scan/cubeCamera'
+import { Nearer, whereOf } from './scan/closeLook'
 import { CubeGuide, type GuideEvent } from './scan/cubeGuide'
 import { lensOf } from './scan/cubePose'
 import type { SideSample } from './scan/facelets'
-import { holdHere, marksOf, seenOn } from './scan/scanMarks'
+import { holdHere, marksOf, nearerOn, seenOn } from './scan/scanMarks'
 import type { Grid } from './scan/scanSession'
 import type { Blob } from './scan/stickerBlobs'
 import { solveShort } from './shortSolveClient'
@@ -62,6 +63,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
   const [guide] = useState(() => new CubeGuide())
   const [coach] = useState(() => new CubeCoach())
   const [asks] = useState(() => new CubeAsks(guide))
+  const [nearer] = useState(() => new Nearer())
   const [seen, setSeen] = useState(() => ({ sides: [] as readonly SideSample[], names: [] as readonly Face[] }))
   /** The side asked for by name, ringed above. */
   const [asked, setAsked] = useState<Face | null>(null)
@@ -193,27 +195,33 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
   const named = (f: Face): Face => guide.layout[f]
   /** What is asked, in words. */
   const inWords = (asked: Asked): Ask =>
-    asked.what === 'gone' ? { key: 'gone', line: SEE_ME_LINE }
+    asked.what === 'nearer' ? { key: 'nearer', line: NEARER_LINE } : asked.what === 'gone' ? { key: 'gone', line: SEE_ME_LINE }
       : asked.what === 'bring' ? { key: `bring${asked.side}`, line: bringLine(named(asked.side)) }
         : { key: 'turn', line: next.current.more ? MORE_LINE : followLine(named(turnFace(guide.rest[0]))) }
 
-  const inSight = () => (guide.phase === 'look' ? !!guide.scan.grid : !!guide.belief?.tracked)
+  const where = () => whereOf(guide)
   const onLook = (spots: readonly Blob[], now: number, shape: Shape): string => {
     if (over.current || covered()) return ''
     onEvent(guide.follow(spots, shape.width, shape.height, now), now)
-    awake.current?.tick(now, inSight())
+    const place = where(), far = nearer.look(place, now)
+    awake.current?.tick(now, !!place)
     if (over.current || guide.phase === 'wait') return ''
+    // One thing at a time: while it is asked for, only the frame that grows out from the cube is shown.
+    const come = far && place ? nearerOn(place.x, place.y, place.size, now) : ''
     if (guide.phase === 'look') {
       const g = guide.scan.grid, drawn = grid.current
       if (g) { grid.current = { grid: g, at: now }; sight.current.side = now }
-      last.current = help.current
-      if (!talking.current && coach.hears(help.current.key, now, !!g)) {
-        if (help.current.key.startsWith('want')) setAsked(help.current.key.slice(4) as Face)
-        say(help.current.line)
+      const ask = last.current = far ? inWords({ what: 'nearer' }) : help.current
+      if (!far && coach.key === 'nearer' && !talking.current) setWords(help.current.line)
+      if (!talking.current && coach.hears(ask.key, now, !!g)) {
+        if (ask.key.startsWith('want')) setAsked(ask.key.slice(4) as Face)
+        if (far) gameDiary.note('cube', askLine({ what: 'nearer' }, guide))
+        say(ask.line)
       }
+      if (come) return come
       return g ? marksOf(g) : drawn.grid && now - drawn.at < GRID_MS ? marksOf(drawn.grid) : missing(now - (sight.current.side ||= now), now, shape)
     }
-    const asked = asks.look(now, !!coach.key), { arrow, bring } = asks
+    const plain = asks.look(now, !!coach.key), asked: Asked | null = far ? { what: 'nearer' } : plain, { arrow, bring } = asks
     if (asked) {
       const ask = last.current = inWords(asked), line = askLine(asked, guide)
       if (noted.current !== line) gameDiary.note('cube', noted.current = line)
@@ -222,6 +230,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       if (!(asked.what === 'gone' && asked.quiet) && !talking.current && coach.hears(ask.key, now, !!guide.belief!.tracked)) say(ask.line)
     }
     if (!arrow) return missing(asks.away, now, shape)
+    if (come) return come
     const lens = lensOf(shape.width, shape.height), ticked = (now - sight.current.turn) / TICK_MS
     if (ticked < 1) return seenOn(arrow.pose, lens, ticked)
     return arrowOn({ ...arrow, lens, turn: guide.rest[0], now, bring, color: bring ? CUBE_COLORS[named(bring)].hex : undefined })
@@ -258,7 +267,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       }
       controls={<><HearAgain onPress={repeat} /><VoiceSwitch mute={mute} onPress={hush} /></>}
     >
-      <CubeMirror words={words} onLook={onLook} seen={inSight} onProblem={(refused) => { if (!over.current) { over.current = true; stop(); onProblem(refused) } }} />
+      <CubeMirror words={words} onLook={onLook} where={where} onProblem={(refused) => { if (!over.current) { over.current = true; stop(); onProblem(refused) } }} />
       {import.meta.env.DEV && <span hidden data-cube-live={left === null ? 'look' : 'turn'} data-cube-next={left ? guide.rest[0] : undefined} data-cube-state={guide.cube} />}
     </CubeScreen>
   )

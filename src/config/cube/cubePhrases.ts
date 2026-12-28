@@ -76,6 +76,8 @@ export const KNOWN_LINE = 'Nu kender jeg din terning. Følg pilen.'
 /** The turn that is next cannot be seen from here: the whole cube comes round first. */
 export const bringLine = (f: Face): string => `Drej hele terningen, så jeg kan se ${side(f)}.`
 export const SEE_ME_LINE = 'Hold terningen op foran kameraet, så jeg kan se den.'
+/** So far away that the turns cannot be seen well. */
+export const NEARER_LINE = 'Hold terningen lidt tættere på, så kan jeg bedre se den.'
 /** It is not the cube it was: turned out of sight, or another one. */
 export const AGAIN_LINE = 'Jeg kigger på terningen igen. Drej hele terningen langsomt rundt.'
 
@@ -163,7 +165,7 @@ export const TRICK_LINES = {
 export function allCubeLines(): string[] {
   const lines = new Set<string>([
     CUBE_TITLE, CUBE_WELCOME, LEARN_WELCOME, FREE_WELCOME, FREE_MIX_LINE, FREE_SOLVE_LINE, ALL_SAME_LINE,
-    ALREADY_LINE, OWN_SOLVED_LINE, NO_CAMERA_LINE, SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, KNOWN_LINE, SEE_ME_LINE, AGAIN_LINE,
+    ALREADY_LINE, OWN_SOLVED_LINE, NO_CAMERA_LINE, SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, KNOWN_LINE, SEE_ME_LINE, NEARER_LINE, AGAIN_LINE,
     WRONG_WAY_LINE, TURN_BACK_LINE, MORE_LINE, WATCH_LINE, TOGETHER_LINE, ALONE_LINE,
     ...Object.values(CUBE_PARTS).map((p) => p.title),
     ...Object.values(TURN_WORDS),

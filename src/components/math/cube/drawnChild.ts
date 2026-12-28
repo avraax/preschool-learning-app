@@ -11,6 +11,7 @@ import { FACES, type Face } from '../../../config/cube/cubeColors.ts'
 import { ALL_TURNS, NORMAL, SOLVED, cross, invertTurn, isSolved, scrambleTurns, turnAll, turnCube, turnQuarters, type CubeState, type Turn, type Vec } from './cubeModel.ts'
 import { CubeAsks, HERE_MS, type Asked } from './cubeAsks.ts'
 import { seededRng } from './seededRng.ts'
+import { CloseLook, Nearer, inWhole, whereOf } from './scan/closeLook.ts'
 import { CubeGuide, type GuideEvent } from './scan/cubeGuide.ts'
 import { lensOf, turnBy, type Pose } from './scan/cubePose.ts'
 import type { Light } from './scan/facelets.ts'
@@ -20,7 +21,7 @@ import { LAMP_PALETTE } from './scan/realTurns.ts'
 import { findBlobs } from './scan/stickerBlobs.ts'
 
 /** `rough` 0–1: how untidy the hands are. `glare`: how much of the lamp is on top of the colours at most. */
-export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow device: 300, the owner's iPad: 20. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number }
+export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow device: 300, the owner's iPad: 20. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number; /** Held so many times further away than the usual 20 cm; `stays`: and it does not come nearer when asked. */ far?: number; stays?: boolean }
 export interface Played {
   seed: number
   /** 'home': it said so, and the cube IS whole. 'false home': it said so, and it is not. */
@@ -30,6 +31,8 @@ export interface Played {
   turns: number
   /** Turns that were not seen within four seconds, and those said to be made that never were. */
   late: number
+  /** From a turn made until it was seen, in seconds, each of them. */
+  waits: number[]
   untrue: number
   /** Another cube than the one in the hands was believed after a scan. */
   wrongCubes: number
@@ -45,17 +48,19 @@ const FACING = Object.fromEntries([[0, 0], [0, -90], [0, 180], [0, 90], [-90, 0]
   [FACES.find((f) => turnBy(poseAt(x, y, 0, [0, 0, 10]).r, NORMAL[f])[2] < -0.9)!, [x, y]])) as unknown as Record<Face, [number, number]>
 const camera = (v: number): number => 255 * Math.max(0, Math.min(1, v)) ** (1 / 2.2)
 
-export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: far }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true): Played {
+export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: turnsAway, far = 1, stays = false }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true): Played {
   const [W, H] = upright ? [240, 320] : [320, 240], LENS = lensOf(W, H)
   const r = seededRng(seed * 77 + 5), some = (a: number, b: number) => a + r() * (b - a), pick = <T,>(all: readonly T[]): T => all[Math.floor(r() * all.length)]
-  const drawn = Math.floor(some(4, 26)), deep = far ?? drawn, start = turnAll(SOLVED, scrambleTurns(deep > 14 ? 25 : deep, seededRng(seed * 3 + 1)))
+  const drawn = Math.floor(some(4, 26)), deep = turnsAway ?? drawn, start = turnAll(SOLVED, scrambleTurns(deep > 14 ? 25 : deep, seededRng(seed * 3 + 1)))
   const stickers = pick([LAMP_PALETTE, BRIGHT_PALETTE, FLEETING_PALETTE]), bright = some(0.75, 1.2)
   const paint = Object.fromEntries(FACES.map((f) => [f, (stickers[f] as Light).map((v) => camera(v * some(0.93, 1.07) * bright))])) as Record<Face, number[]>
   const roomSeed = Math.floor(r() * 1e6)
   // Hands and lamp are as fast before a quick camera as before any other: so many pictures there are where there was one.
   const many = Math.max(1, 100 / every), often = (chance: number) => (many === 1 ? chance : 1 - (1 - chance) ** (1 / many))
-  const guide = new CubeGuide(), asks = new CubeAsks(guide)
-  const played: Played = { seed, end: 'unfinished', seconds: 0, scanned: 0, turns: 0, late: 0, untrue: 0, wrongCubes: 0, lost: 0, mixed: false, log: [] }
+  const guide = new CubeGuide(), asks = new CubeAsks(guide), loupe = new CloseLook(), nearer = new Nearer()
+  /** How far away it is held now. */
+  let away = far
+  const played: Played = { seed, end: 'unfinished', seconds: 0, scanned: 0, turns: 0, late: 0, waits: [], untrue: 0, wrongCubes: 0, lost: 0, mixed: false, log: [] }
   /** The cubes there were while the hands were at it. */
   let lately: CubeState[] = [start]
   let cube = start, now = 0, over = false, told = false, asked: Asked | null = null
@@ -73,7 +78,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
   const shaken = (p: Pose): Pose => {
     const small = poseAt(some(-3, 3), some(-3, 3), some(-3, 3), [0, 0, 1]), flip = [1, -1, -1]
     const m = [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => [0, 1, 2].reduce((s, k) => s + small.r[i * 3 + k] * flip[k] * p.r[k * 3 + j], 0)))
-    return { r: m, t: [p.t[0] + some(-0.06, 0.06), p.t[1] + some(-0.06, 0.06), p.t[2] + some(-0.1, 0.1)] }
+    return { r: m, t: [p.t[0] * away + some(-0.06, 0.06), p.t[1] * away + some(-0.06, 0.06), p.t[2] * away + some(-0.1, 0.1)] }
   }
 
   /** One picture. */
@@ -83,8 +88,15 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     const back = seededRng(roomSeed)
     let n = 0
     // The room behind stands still; only the noise is new.
-    const spots = findBlobs(fakeCube(cube, shaken(held), LENS, W, H, { random: () => (n++ < 63 ? back() : r()), lamp: [1, 1, 1], fingers, mark: true, paint, shine, ...room }))
-    const e = guide.follow(spots, W, H, now)
+    // Read through the loupe or not, as the game wants it.
+    const part = loupe.next({ width: W, height: H }, now), k = part.scale, lens = { f: LENS.f * k, cx: (LENS.cx - part.x) * k, cy: (LENS.cy - part.y) * k }
+    // The fingers were put round the cube as it is held near by; the lamp is as large as the cube.
+    const near = (v: number, mid: number) => mid + (v - mid) / away, seenAt = (x: number, y: number) => ({ x: (near(x, W / 2) - part.x) * k, y: (near(y, H / 2) - part.y) * k })
+    const covering = fingers.map((f) => ({ ...seenAt(f.x, f.y), rx: (f.rx / away) * k, ry: (f.ry / away) * k })), lit = { ...shine, ...seenAt(shine.x, shine.y), wide: (shine.wide / away) * k }
+    const spots = inWhole(findBlobs(fakeCube(cube, shaken(held), lens, W, H, { random: () => (n++ < 63 ? back() : r()), lamp: [1, 1, 1], fingers: covering, mark: true, paint, shine: lit, ...room })), part)
+    const e = guide.follow(spots, W, H, now), place = whereOf(guide)
+    loupe.saw(place, now)
+    if (nearer.look(place, now) && !stays && r() < often(0.05)) { away = Math.max(1, away * 0.6); note('comes nearer') }
     if (e.type === 'solve') {
       if (e.cube !== cube) { played.wrongCubes++; note(`a WRONG CUBE is believed, ${[...cube].filter((c, i) => c !== e.cube[i]).length} stickers off${room.turning ? ' in the middle of a turn' : ''}: ${e.cube} is ${cube}`) }
       guide.take(e.cube, solve(e.cube)); asks.begin(); told = false; note('knows it,', guide.rest.length, 'turns')
@@ -163,6 +175,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
       else if (asks.away > HERE_MS + 500 && r() < often(0.15)) hold(asDrawn(), 700)
       else if (now > patience) { patience += 2500; if (r() < 0.5) hold(anyWay(), 700) }
     }
+    if (guide.cube === cube || over) played.waits.push((now - from) / 1000)
     if ((guide.phase === 'turn' || over) && how !== 'MIXED OUT OF SIGHT' && now - from > LATE_MS) { played.late++; note(`LATE ${((now - from) / 1000).toFixed(1)}`) }
   }
   played.seconds = now / 1000

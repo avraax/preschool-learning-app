@@ -49,7 +49,12 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 - Any side, any order, held anywhere: `sideFinder` reads what faces the camera, a sticker lights up when read alike 4
   times, a side is taken when all nine are lit. A side that does not fit is SHOWN AGAIN (`redo`, then `restart`);
   nobody mends a scan by hand (owner). Without a camera (refused, none, or no picture after 9 s) there is one calm screen, with a line
-  for the adult: refused once, iOS never asks again, so in the shell the one (gated) button opens its settings; let in, it starts by itself.
+  for the adult: refused once, iOS never asks again, so in the shell the one (gated) button opens its settings; let in, it starts by itself. Cut short (`AbortError`, iPadOS while the sound starts) it is opened again by itself (`openAgainIn`). After a turn the wrong way a half turn is asked for BACK (`backAgain`), or arrow and voice disagree.
+- **Held far away** (over 45 cm; a guest at arm's length was in sight 10–50 % of the time, 2026-12-28) the game helps itself first:
+  a small cube is read through a loupe (`closeLook.ts`: half the picture each way, twice as fine, as quick; `inWhole` puts the
+  spots back), and the picture on the screen comes nearer (`viewZoom.ts`, video and arrow together, seldom and slowly).
+  Only when that is not enough does it ask for the cube to be held nearer (`Nearer`: three times at most, a frame that grows
+  out from the cube). Drawn children held it at 20 cm for weeks, so nobody knew: measure with `CUBE_FAR=3` too.
 - By a lamp one side soon looks like another. So NOTHING seen is thrown away: a side keeps several looks (`views`), a second
   look at one is a `spare`, and any six of all of them may be the cube. Never average the looks into one before judging.
 - `CubeGuide` holds the whole way: look → wait (solver) → turn → home. Every turn made goes in front of the way home and is

@@ -99,6 +99,13 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   // the camera starts by itself when it is let in.
   assert.match(own, /shut = refused && isNativeShell\(\)[\s\S]*controls=\{shut\s*\? <CubeButton dataId="settings"[^\n]*void gate\.toSettings\(\)/)
   assert.match(own, /const again = \(\) => \{ if \(!gone\) void ask\.current\(\(\) => go\.current\(\)\) \}[\s\S]*addEventListener\('visibilitychange', onVisible\)[\s\S]*addEventListener\('change', onChange\)/)
+  // Held far away it is read through the loupe and shown larger, and only the picture and what lies on it move.
+  assert.match(view, /part = loupe\.next\(s, performance\.now\(\)\), px = camera\?\.grab\(s, part\)[\s\S]*spots = inWhole\(findBlobs\(px\), part\)[\s\S]*loupe\.saw\(place, now\)/)
+  assert.match(view, /if \(zoom\.look\(place, s, now\) && lens\.current\) lens\.current\.style\.transform = zoom\.css/)
+  assert.match(view, /ref=\{lens\}[\s\S]*<video[\s\S]*ref=\{layer\}[\s\S]*<\/Box>\s*<\/Box>\s*<Typography/, 'the words must not grow with the picture')
+  // Cut short: once more by itself, and only then is anybody asked. Closing the screen ends the waiting too.
+  assert.match(view, /const wait = openAgainIn\(err, tried\+\+\)\s+if \(wait !== null\) \{ timer = setTimeout\(open, wait\); return \}\s+live\.current\.onProblem/)
+  assert.match(view, /const close = \(\) => \{\s+turn\+\+\s+if \(timer\) clearTimeout\(timer\)/)
   assert.match(view, /onProblem\(\(err as Error\)\?\.name === 'NotAllowedError'\)/)
   assert.match(read('useCameraGate.ts'), /const toSettings[\s\S]*const ok = auth \? await auth\.requirePin\('camera', \{ force: true \}\) : true[\s\S]*if \(ok\) await reminders\.openSystemSettings\(\)/)
 })

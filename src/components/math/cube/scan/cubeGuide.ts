@@ -215,7 +215,7 @@ export class CubeGuide {
     this.fits.looked = this.belief!.looked
     const at = this.way.lastIndexOf(cube), before = this.rest.length
     const rest = at > 0 ? this.rest.slice(at) : simplifyTurns([...made.map(invertTurn).reverse(), ...this.rest])
-    const left = quartersOf(rest)
+    const left = backAgain(quartersOf(rest), made)
     if (as === 'turned') this.astray = Math.max(0, this.astray + (left.length < before ? -made.length : made.length))
     if (this.astray > ASTRAY) return this.stranger()
     if (left.length > this.long + MORE) return this.ask(cube)
@@ -223,6 +223,16 @@ export class CubeGuide {
     if (!this.rest.length) { this.phase = 'home'; return { type: 'home' } }
     return as === 'again' ? { type: 'again' } : { type: 'turned', how: this.rest.length < before ? 'done' : 'other', turns: made }
   }
+}
+
+/**
+ * Turned the wrong way, and now a half turn from right: that is as far either way, and the arrow lay further on in the
+ * wrong one, while the voice said "back" (owner's iPad, 2026-12-28). So it is asked for back, past where it was.
+ */
+function backAgain(left: readonly Turn[], made: readonly Turn[]): readonly Turn[] {
+  const last = made[made.length - 1]
+  if (!last || turnQuarters(last) === 2 || left[0] !== last || left[1] !== last) return left
+  return [invertTurn(last), invertTurn(last), ...left.slice(2)]
 }
 
 /** The fewest turns from one cube to the other, up to three; null when it is further. */

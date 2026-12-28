@@ -2,7 +2,7 @@
 // game knows it, then does what the game asks, quarter by quarter, held tilted, until the cube is whole.
 // On /math/terning/egen?nogate=1. `window.__max` ms for the way home (45000).
 //   window.__wrong: first makes two turns nobody asked for. window.__mess: then five more while the camera sees nothing.
-//   window.__leave | __flip | __break = n: after three turns another app for a while | the iPad turned | n pictures that throw.
+//   window.__leave | __flip | __break = n: after three turns another app for a while | the iPad turned | n pictures that throw. window.__far = n: held n times as far away as usual (20 cm), and it does not come nearer. window.__cut = n: the first n openings are cut short.
 //   window.__stop: 'gate' (before an adult said yes) | a number of sides | 'row' | 'bring' (held straight, the turn in front)
 //     | 'look' (`__mess`: at the second look) | 'empty' (nobody there) | 'gone' (nobody there any more) | 'tick' (a turn is
 //     seen): stands still there for a picture | 'said' (the words after a wrong turn, `__quiet`: with the voice off).
@@ -10,14 +10,15 @@
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), btn = (n) => $(`[data-cube-control=${n}] button`)
   const until = async (f, ms) => { const t = performance.now(); while (performance.now() - t < ms) { const v = f(); if (v) return v; await wait(40) } return null }
   const at = '/src/components/math/cube/', m = await import(`${at}cubeModel.ts`), k = await import(`${at}scan/fakeCube.ts`), l = await import(`${at}scan/cubePose.ts`)
-  let upright = innerHeight > innerWidth, W = upright ? 240 : 320, H = upright ? 320 : 240, lens = l.lensOf(W, H)
+  const far = window.__far ?? 1, fine = far > 1 ? 2 : 1
+  let upright = innerHeight > innerWidth, W = (upright ? 240 : 320) * fine, H = (upright ? 320 : 240) * fine, lens = l.lensOf(W, H)
   // `__flip`: the iPad is turned after three turns (the picture's shape changes; the page's own does not).
   const flips = new Set(), media = window.matchMedia.bind(window)
   if (window.__flip) window.matchMedia = (q) => (/^\(orientation: portrait\)$/.test(q) ? { media: q, get matches() { return upright }, addEventListener: (_, f) => flips.add(f), removeEventListener: (_, f) => flips.delete(f), addListener: (f) => flips.add(f), removeListener: (f) => flips.delete(f) } : media(q))
   const stop = window.__stop
   const cv = document.createElement('canvas'); cv.width = W; cv.height = H
   const g = cv.getContext('2d')
-  const draw = (cube, pose, empty = false) => { if (!shown()) return; const px = k.fakeCube(cube, pose, lens, W, H, { random: Math.random, mark: true, empty }); for (let i = 3; i < px.data.length; i += 4) px.data[i] = 255; g.putImageData(new ImageData(px.data, W, H), 0, 0) }
+  const draw = (cube, pose, empty = false) => { if (!shown()) return; const px = k.fakeCube(cube, { r: pose.r, t: pose.t.map((v) => v * far) }, lens, W, H, { random: Math.random, mark: true, empty }); for (let i = 3; i < px.data.length; i += 4) px.data[i] = 255; g.putImageData(new ImageData(px.data, W, H), 0, 0) }
   // A big page in headless Chrome shows a stream slower than it is drawn, and the pictures queue up (14 s once): the next
   // one is drawn when the last one has been shown.
   let waiting = 0
@@ -43,7 +44,7 @@
   }
   if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: {} })
   const streams = []
-  navigator.mediaDevices.getUserMedia = async () => { const s = cv.captureStream(15); streams.push(s); return s }
+  navigator.mediaDevices.getUserMedia = async () => { if (window.__cut > 0) { window.__cut--; throw new DOMException('cut short', 'AbortError') } const s = cv.captureStream(15); streams.push(s); return s }
   const go = async (p, ms) => { history.pushState({}, '', p); dispatchEvent(new PopStateEvent('popstate')); await wait(ms) }
   const enter = async () => { await go('/math/terning', 1200); await go('/math/terning/egen?nogate=1', 900) }
   if (stop === 'gate') { localStorage.removeItem('bl-cube-camera'); await enter(); await until(() => btn('camera'), 6000); await wait(1200); return JSON.stringify({ asks: !!$('[data-cube-consent=yes]'), video: !!$('[data-cube-camera] video') }) }
@@ -76,6 +77,7 @@
   out.scan = ((performance.now() - begun) / 1000).toFixed(1); out.right = live().cubeState === cube; out.turns = count()
   const straight = { F: [0, 0], R: [0, 90], B: [0, 180], L: [0, -90], U: [90, 0], D: [-90, 0] }
   const hold = () => { n++; draw(now, k.poseAt(24 + 10 * Math.sin(n / 9), 35 + n * 5, 6, [Math.sin(n / 8), 0.3 * Math.cos(n / 5), 10.5])) }
+  const hold2 = () => draw(now, k.poseAt(20, window.__ay ?? 40, 4, [window.__x ?? 1, window.__y ?? 0.4, 10]))
   if (stop === 'gone') return nobody()
   if (stop === 'tick') {
     await until(() => { hold(); return $('[data-cube-real-arrow]') }, 6000)
@@ -84,6 +86,15 @@
     if (seen) performance.now = () => at
     await wait(400)
     return JSON.stringify({ ...out, tick: !!seen })
+  }
+  // `far`: held far away until the picture has come nearer (or `__stand` ms), then still.
+  if (stop === 'far') {
+    // `__asks`: until it asks for it to be held nearer, and a second more.
+    const till = performance.now() + (window.__stand ?? (window.__asks ? 40000 : 5000))
+    while (performance.now() < till && !(window.__asks && $('[data-cube-nearer]'))) { hold2(); await wait(40) }
+    if (window.__asks) { const on = performance.now() + (window.__more ?? 900); while (performance.now() < on) { hold2(); await wait(40) } const at = performance.now(); performance.now = () => at }
+    setInterval(hold2, 90)
+    return JSON.stringify({ ...out, zoom: $('[data-cube-zoom]')?.style.transform, asks: !!$('[data-cube-nearer]'), words: $('[data-cube-words]')?.textContent })
   }
   if (stop === 'bring' || stop === 'row') {
     const f = next()[0], [ax, ay] = straight[f], z = 10.5

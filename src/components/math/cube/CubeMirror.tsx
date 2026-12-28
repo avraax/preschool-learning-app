@@ -7,8 +7,10 @@ import { gameDiary } from '../../../services/gameDiary'
 import { PHONE_LANDSCAPE } from '../../../theme/phoneMedia'
 import { BESIDE, PICTURE_PLACE, UPRIGHT } from './cameraPlace'
 import { Pace } from './cubeDiary'
-import { TALL, WIDE, openCubeCamera, type CubeCamera, type Shape } from './scan/cubeCamera'
+import { CloseLook, inWhole, type Place } from './scan/closeLook'
+import { TALL, WIDE, openAgainIn, openCubeCamera, type CubeCamera, type Shape } from './scan/cubeCamera'
 import { findBlobs, type Blob } from './scan/stickerBlobs'
+import { ViewZoom, ZOOM_MS } from './viewZoom'
 
 // The child and the cube, as large as the screen allows, always as in a mirror: turning the other way round in one's head
 // was too hard (owner, 2026-12-27). Only the PREVIEW is mirrored (CSS), and what is drawn on it with it; the picture that
@@ -32,19 +34,20 @@ export interface CubeMirrorProps {
   words: string
   /** The sticker-shaped spots of one picture; returns what to draw on it, as SVG in the picture's own measure. */
   onLook: (spots: readonly Blob[], now: number, shape: Shape) => string
-  /** Whether the cube was found in the last picture, for the diary. */
-  seen: () => boolean
+  /** Where the cube was in the last picture, or null: a small one is looked at closer, and shown larger. */
+  where: () => Place | null
   /** `refused`: it may not be used. Otherwise it is missing, or taken by another app. */
   onProblem: (refused: boolean) => void
 }
 
-const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, seen, onProblem }) => {
+const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, where, onProblem }) => {
   const theme = getCategoryTheme('math')
   const video = useRef<HTMLVideoElement>(null)
   const layer = useRef<SVGSVGElement>(null)
+  const lens = useRef<HTMLDivElement>(null)
   const shape = useMediaQuery(UPRIGHT, { noSsr: true }) ? TALL : WIDE
-  const live = useRef({ onLook, seen, onProblem, shape })
-  live.current = { onLook, seen, onProblem, shape }
+  const live = useRef({ onLook, where, onProblem, shape })
+  live.current = { onLook, where, onProblem, shape }
 
   useEffect(() => {
     let camera: CubeCamera | null = null
@@ -52,7 +55,10 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, seen, onProblem 
     // Every opening has a number: one that is answered after the screen is gone closes itself.
     let turn = 0
     let broken = 0
+    let tried = 0
     let pace = new Pace()
+    let loupe = new CloseLook()
+    let zoom = new ViewZoom()
     const close = () => {
       turn++
       if (timer) clearTimeout(timer)
@@ -60,17 +66,23 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, seen, onProblem 
       camera?.stop()
       camera = null
       pace = new Pace()
+      loupe = new CloseLook()
+      zoom = new ViewZoom()
+      if (lens.current) lens.current.style.transform = 'none'
     }
     const see = () => {
-      const { shape: s } = live.current, px = camera?.grab(s)
+      const { shape: s } = live.current, part = loupe.next(s, performance.now()), px = camera?.grab(s, part)
       if (!px) return
-      const now = performance.now(), spots = findBlobs(px)
+      const now = performance.now(), spots = inWhole(findBlobs(px), part)
       if (import.meta.env.DEV) note(spots, now)
       // Many times a second, so past React.
       const drawn = live.current.onLook(spots, now, s)
       if (layer.current && layer.current.innerHTML !== drawn) layer.current.innerHTML = drawn
       layer.current?.toggleAttribute('data-cube-seen', drawn !== '')
-      const line = gameDiary.kept && pace.look(now, performance.now() - now, live.current.seen())
+      const place = live.current.where()
+      loupe.saw(place, now)
+      if (zoom.look(place, s, now) && lens.current) lens.current.style.transform = zoom.css
+      const line = gameDiary.kept && pace.look(now, performance.now() - now, place && place.size)
       if (line) gameDiary.note('cube', line)
     }
     const look = () => {
@@ -92,12 +104,15 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, seen, onProblem 
       openCubeCamera(video.current, () => { if (mine === turn) { close(); gameDiary.note('cube', 'camera taken away, or no picture'); live.current.onProblem(false) } }).then((c) => {
         if (mine !== turn) { c.stop(); return }
         camera = c
+        tried = 0
         if (gameDiary.kept) gameDiary.note('cube', cameraLine(video.current))
         look()
       }, (err) => {
         if (mine !== turn) return
         console.warn('[Professorterning] camera', (err as Error)?.name)
         gameDiary.note('cube', `no camera: ${(err as Error)?.name}`)
+        const wait = openAgainIn(err, tried++)
+        if (wait !== null) { timer = setTimeout(open, wait); return }
         live.current.onProblem((err as Error)?.name === 'NotAllowedError')
       })
     }
@@ -118,8 +133,10 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, seen, onProblem 
           data-cube-camera
           sx={{ position: 'absolute', inset: 0, borderRadius: '20px', overflow: 'hidden', background: CUBE_LOOK.body, transform: 'scaleX(-1)' }}
         >
-          <video ref={video} muted playsInline autoPlay style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
-          <Box component="svg" ref={layer} data-cube-layer viewBox={`0 0 ${shape.width} ${shape.height}`} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+          <Box ref={lens} data-cube-zoom sx={{ position: 'absolute', inset: 0, transition: `transform ${ZOOM_MS}ms cubic-bezier(0.22, 1, 0.36, 1)` }}>
+            <video ref={video} muted playsInline autoPlay style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
+            <Box component="svg" ref={layer} data-cube-layer viewBox={`0 0 ${shape.width} ${shape.height}`} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
+          </Box>
         </Box>
         <Typography
           data-cube-words

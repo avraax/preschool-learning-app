@@ -29,6 +29,20 @@ export function seenOn(pose: Pose, lens: Lens, part: number): string {
   return `<g data-cube-turn-seen opacity="${Math.min(1, (1 - part) * 4).toFixed(2)}">${tick(x, y, ((lens.f / pose.t[2]) * 0.8) * (0.6 + 0.4 * grown))}</g>`
 }
 
+/**
+ * Held too far away: a frame grows out from the cube towards the child, again and again, as large as the cube should be.
+ * Two of them after each other, so there is always one on its way.
+ */
+const NEARER = { ms: 1900, from: 5, to: 11, corner: 0.16 }
+export function nearerOn(x: number, y: number, size: number, now: number): string {
+  const frame = (late: number) => {
+    const t = ((now + late * NEARER.ms) % NEARER.ms) / NEARER.ms, out = 1 - (1 - t) ** 2, s = size * (NEARER.from + (NEARER.to - NEARER.from) * out)
+    const box = `x="${(x - s / 2).toFixed(1)}" y="${(y - s / 2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" rx="${(s * NEARER.corner).toFixed(1)}"`
+    return `<g opacity="${Math.min(1, t * 6, (1 - t) * 2.2).toFixed(2)}"><rect ${box} stroke="${CUBE_LOOK.arrowCasing}" stroke-width="${(size * 0.42).toFixed(1)}"/><rect ${box} stroke="${CUBE_LOOK.arrow}" stroke-width="${(size * 0.26).toFixed(1)}"/></g>`
+  }
+  return `<g data-cube-nearer fill="none">${frame(0)}${frame(0.5)}</g>`
+}
+
 /** Nobody holds a cube up: where it belongs, as a drawing of one, breathing slowly. */
 const HERE = { at: [0, 0, 10] as Vec, r: [0.819, 0, 0.574, -0.233, -0.914, 0.333, 0.524, -0.407, -0.748], half: 0.41 }
 export function holdHere(width: number, height: number, now: number, shown: number): string {

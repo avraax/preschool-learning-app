@@ -972,6 +972,7 @@ export const PREBAKED_TTS: Record<string, string> = {
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold den røde side opad. Den gule skal vende mod dig.": "ec4c9c640eb42e81.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold den røde side opad. Den hvide skal vende mod dig.": "d08540b29cc2d13a.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold terningen lidt skråt, så lampen ikke skinner i den.": "92e4b21c273f292e.mp3",
+  "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold terningen lidt tættere på, så kan jeg bedre se den.": "bc31ebe25ff834a6.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold terningen op foran kameraet, så jeg kan se den.": "255498ddf1b29fe9.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold terningen op foran kameraet. Drej hele terningen langsomt rundt.": "598e956d7882291c.mp3",
   "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hovsa, den anden vej.": "c1465e70c72cce47.mp3",

@@ -27,8 +27,8 @@ const PAUSED_MS = 1000
 /** The side that was asked for so short a while ago stays the one: two named in three seconds helped nobody (owner's iPad, 2026-12-28). */
 const SAME_SIDE_MS = 5000
 
-/** `bring`: turn the whole cube until this side comes. `turn`: the next turn. `gone`: hold it up; `quiet`: only written so far. */
-export type Asked = { what: 'bring'; side: Face } | { what: 'turn' } | { what: 'gone'; quiet?: boolean }
+/** `bring`: turn the whole cube until this side comes. `turn`: the next turn. `nearer`: it is held too far away. `gone`: hold it up; `quiet`: only written so far. */
+export type Asked = { what: 'bring'; side: Face } | { what: 'turn' } | { what: 'gone'; quiet?: boolean } | { what: 'nearer' }
 
 export class CubeAsks {
   /** Where the arrow lies, and how much of it is there. */

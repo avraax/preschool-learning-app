@@ -23,7 +23,7 @@ export function eventLine(e: GuideEvent, guide: CubeGuide): string | null {
 
 /** What is asked of the child: the arrow, the ring, or to hold it up. */
 export const askLine = (asked: Asked, guide: CubeGuide): string =>
-  asked.what === 'bring' ? `ring: bring ${asked.side}, for ${guide.rest[0]}` : asked.what === 'gone' ? 'out of sight' : `arrow: ${guide.rest[0]}`
+  asked.what === 'nearer' ? 'far away: hold it nearer' : asked.what === 'bring' ? `ring: bring ${asked.side}, for ${guide.rest[0]}` : asked.what === 'gone' ? 'out of sight' : `arrow: ${guide.rest[0]}`
 
 const PACE_MS = 10_000
 
@@ -31,18 +31,21 @@ const PACE_MS = 10_000
 export class Pace {
   private from = 0
   private seen = 0
+  /** How wide a sticker was, each time the cube was found: how far away it is held. */
+  private sizes: number[] = []
   private took: number[] = []
-  /** One picture: how long it took to read, and whether the cube was found in it. A line every ten seconds. */
-  look(now: number, ms: number, seen: boolean): string | null {
+  /** One picture: how long it took to read, and how wide a sticker is in it if the cube was found. A line every ten seconds. */
+  look(now: number, ms: number, size: number | null): string | null {
     this.from ||= now
     this.took.push(ms)
-    if (seen) this.seen++
+    if (size !== null) { this.seen++; this.sizes.push(size) }
     const n = this.took.length, long = now - this.from
     if (long < PACE_MS) return null
     const slow = this.took.sort((a, b) => a - b), at = (q: number) => Math.round(slow[Math.min(n - 1, Math.floor(q * n))])
-    const line = `${(n / (long / 1000)).toFixed(1)} pictures a second, ${at(0.5)} ms each (slowest ${at(1)}), cube seen in ${Math.round((this.seen / n) * 100)}%`
+    const line = `${(n / (long / 1000)).toFixed(1)} pictures a second, ${at(0.5)} ms each (slowest ${at(1)}), cube seen in ${Math.round((this.seen / n) * 100)}%${this.seen ? `, a sticker ${Math.round(this.sizes.sort((a, b) => a - b)[this.seen >> 1])} wide` : ''}`
     this.from = now
     this.seen = 0
+    this.sizes = []
     this.took = []
     return line
   }

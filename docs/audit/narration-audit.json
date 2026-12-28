@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-27T17:07:38.679Z",
+  "updatedAt": "2026-12-28T19:50:32.121Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -47512,6 +47512,14 @@
       "text": "Drej hele terningen, så jeg kan se den blå side.",
       "group": "math",
       "updatedAt": 1798391258679
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold terningen lidt tættere på, så kan jeg bedre se den.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hold terningen lidt tættere på, så kan jeg bedre se den.",
+      "group": "math",
+      "updatedAt": 1798487432119
     }
   }
 }

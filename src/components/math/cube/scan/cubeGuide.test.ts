@@ -110,6 +110,23 @@ test('wrong turns, one after the other: the way home always begins with undoing 
   assert.deepEqual(h.guide.rest, ['R', 'R', ...ARROWS.slice(1)])
 })
 
+test('turned the wrong way when back was asked for: the arrow stays as it was, and never goes on in the wrong one', () => {
+  const h = known()
+  h.make('B')
+  assert.deepEqual(h.until(['turned']), { type: 'turned', how: 'other', turns: ['B'] })
+  assert.equal(h.guide.rest[0], "B'")
+  h.make('B')
+  assert.deepEqual(h.until(['turned']), { type: 'turned', how: 'other', turns: ['B'] })
+  assert.deepEqual(h.guide.rest, ["B'", "B'", ...ARROWS])
+  h.make("B'")
+  assert.equal((h.until(['turned']) as { how: string }).how, 'done')
+  assert.deepEqual(h.guide.rest, ["B'", ...ARROWS])
+  // On with it all the same: the shorter way is taken.
+  h.make("B'", "B'")
+  h.until(['turned'])
+  assert.ok(isSolved(turnAll(h.cube, h.guide.rest)))
+})
+
 test('the turn after the next one made first: opposite sides do not mind, and it counts', () => {
   const h = known()
   h.make('L2')

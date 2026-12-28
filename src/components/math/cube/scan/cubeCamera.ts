@@ -7,6 +7,7 @@
  *     overwritten by the next frame; no picture ever leaves this file except as numbers for the reader.
  *   - The tracks stop with the screen, and whenever the app is hidden.
  */
+import { WHOLE, type Part } from './closeLook.ts'
 import type { Pixels } from './facelets.ts'
 
 /** The whole picture, for a cube held anywhere in it: small enough to be read many times a second. */
@@ -17,9 +18,16 @@ const MUTED_MS = 4000
 /** So long after it is opened there has to be a picture. */
 const FIRST_MS = 9000
 
+/** Not refused, only cut short: iPadOS did that while the sound was starting (owner's iPad, 2026-12-28), and a child was sent for an adult. */
+const CUT_SHORT = ['AbortError', 'NotReadableError']
+const AGAIN_MS = [300, 900, 1800]
+/** So long until it is opened once more, by itself; null when that is no use. `tried`: how often it was already. */
+export const openAgainIn = (err: unknown, tried: number): number | null =>
+  CUT_SHORT.includes((err as Error)?.name) ? AGAIN_MS[tried] ?? null : null
+
 export interface CubeCamera {
-  /** Everything the preview shows, cut to its shape; NOT mirrored. Null until the first picture is there. */
-  grab: (shape: Shape) => Pixels | null
+  /** Everything the preview shows, cut to its shape, or a finer part of it as large; NOT mirrored. Null until the first picture is there. */
+  grab: (shape: Shape, part?: Part) => Pixels | null
   stop: () => void
 }
 
@@ -42,10 +50,10 @@ export async function openCubeCamera(video: HTMLVideoElement, onEnded: () => voi
     if (video.srcObject === stream) video.srcObject = null
     canvas.width = canvas.height = 0
   }
-  /** The middle of the picture, this much of it, onto the one small canvas. */
-  const read = (sw: number, sh: number, width: number, height: number) => {
+  /** This much of the picture, onto the one small canvas. */
+  const read = (x: number, y: number, sw: number, sh: number, width: number, height: number) => {
     if (canvas.width !== width || canvas.height !== height) { canvas.width = width; canvas.height = height }
-    ctx!.drawImage(video, (video.videoWidth - sw) / 2, (video.videoHeight - sh) / 2, sw, sh, 0, 0, width, height)
+    ctx!.drawImage(video, x, y, sw, sh, 0, 0, width, height)
     return { data: ctx!.getImageData(0, 0, width, height).data, width, height }
   }
   const taken = () => { stop(); onEnded() }
@@ -67,11 +75,11 @@ export async function openCubeCamera(video: HTMLVideoElement, onEnded: () => voi
   }
   return {
     stop,
-    grab: (shape) => {
+    grab: ({ width, height }, { x, y, scale } = WHOLE) => {
       const w = video.videoWidth, h = video.videoHeight
       if (!open || !ctx || !w || !h) return null
-      const part = Math.min(w / shape.width, h / shape.height)
-      return read(shape.width * part, shape.height * part, shape.width, shape.height)
+      const one = Math.min(w / width, h / height)
+      return read((w - width * one) / 2 + x * one, (h - height * one) / 2 + y * one, (width * one) / scale, (height * one) / scale, width, height)
     },
   }
 }
