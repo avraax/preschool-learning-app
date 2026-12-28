@@ -355,6 +355,11 @@ What each rule is protecting against, because each one cost a wrong verdict:
   and **must never feed `blocked`** — accusing the device there is what made the old modal bounce back
   after every dismiss. `playbackOkOnce` (never cleared) is what makes this hold: audio that has been
   heard once is not un-heard by a suspend.
+- **A context that is down is no reason to unlock again; `needsUnlock` decides** (`utils/audioLiveness.ts`, both ways in ask
+  it). On some days iOS interrupts the silent probe context whenever an `<audio>` element plays. Every tap and key then ran the
+  whole unlock, 0.8–1.6 s each with the page standing still: menus stuttered, the camera fell from 28 pictures a second
+  to 2 (iPad reports SM2MM, H9GD3; iPhone ZVBE5). WHY iOS does it in some sessions only is UNKNOWN. Once heard, with nothing failed
+  and the app not away since, a tap costs nothing. `audio-interrupt-probe.js` plays it in Chrome.
 - **`hasBeenActive` is what separates "blocked" from "untapped"** (`navigator.userActivation`, Safari
   16.4+). **Unsupported ⇒ `false` ⇒ never `blocked`** — fail toward silence, never toward a false
   accusation, and report support as its own field so an unsupported environment stays distinguishable

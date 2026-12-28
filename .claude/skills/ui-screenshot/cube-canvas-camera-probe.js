@@ -2,7 +2,7 @@
 // game knows it, then does what the game asks, quarter by quarter, held tilted, until the cube is whole.
 // On /math/terning/egen?nogate=1. `window.__max` ms for the way home (45000).
 //   window.__wrong: first makes two turns nobody asked for. window.__mess: then five more while the camera sees nothing.
-//   window.__leave | __flip | __break = n: after three turns another app for a while | the iPad turned | n pictures that throw. window.__far = n: held n times as far away as usual (20 cm), and it does not come nearer. window.__cut = n: the first n openings are cut short.
+//   window.__leave | __flip | __break = n: after three turns another app for a while | the iPad turned | n pictures that throw. window.__far = n: held n times as far away as usual (20 cm), and it does not come nearer. window.__cut = n: the first n openings are cut short. window.__freeze = 'soft' | 'hard': see below. window.__cover: something lies over it for two seconds.
 //   window.__stop: 'gate' (before an adult said yes) | a number of sides | 'row' | 'bring' (held straight, the turn in front)
 //     | 'look' (`__mess`: at the second look) | 'empty' (nobody there) | 'gone' (nobody there any more) | 'tick' (a turn is
 //     seen): stands still there for a picture | 'said' (the words after a wrong turn, `__quiet`: with the voice off).
@@ -22,7 +22,10 @@
   // A big page in headless Chrome shows a stream slower than it is drawn, and the pictures queue up (14 s once): the next
   // one is drawn when the last one has been shown.
   let waiting = 0
+  // `__freeze`: 'soft' | 'hard': after three turns the picture stands still, until the video is told to go on | the camera is opened again.
+  let frozen = false
   const shown = () => {
+    if (frozen) return false
     const v = $('[data-cube-camera] video'), t = performance.now()
     if (waiting && t - waiting < 1500) return false
     waiting = 0
@@ -43,8 +46,10 @@
     setInterval(() => { const v = $('[data-cube-camera] video'); if (v && cv.parentElement !== v.parentElement) { Object.assign(cv.style, { position: 'absolute', inset: 0, width: '100%', height: '100%' }); v.after(cv) } }, 200)
   }
   if (!navigator.mediaDevices) Object.defineProperty(navigator, 'mediaDevices', { value: {} })
+  const V0 = HTMLVideoElement.prototype, play0 = V0.play
+  V0.play = function () { if (window.__freeze !== 'hard') frozen = false; return frozen ? Promise.resolve() : play0.call(this) }
   const streams = []
-  navigator.mediaDevices.getUserMedia = async () => { if (window.__cut > 0) { window.__cut--; throw new DOMException('cut short', 'AbortError') } const s = cv.captureStream(15); streams.push(s); return s }
+  navigator.mediaDevices.getUserMedia = async () => { frozen = false; if (window.__cut > 0) { window.__cut--; throw new DOMException('cut short', 'AbortError') } const s = cv.captureStream(15); streams.push(s); return s }
   const go = async (p, ms) => { history.pushState({}, '', p); dispatchEvent(new PopStateEvent('popstate')); await wait(ms) }
   const enter = async () => { await go('/math/terning', 1200); await go('/math/terning/egen?nogate=1', 900) }
   if (stop === 'gate') { localStorage.removeItem('bl-cube-camera'); await enter(); await until(() => btn('camera'), 6000); await wait(1200); return JSON.stringify({ asks: !!$('[data-cube-consent=yes]'), video: !!$('[data-cube-camera] video') }) }
@@ -145,6 +150,13 @@
       now = m.turnCube(now, 'R'); await wait(3700)
       hidden = false; document.dispatchEvent(new Event('visibilitychange')); note('back')
     }
+    if (window.__cover) {
+      // Something over the game, as the feedback form is: nothing is read meanwhile, and it goes on after.
+      const D = CanvasRenderingContext2D.prototype, real = D.getImageData; let n = 0; D.getImageData = function (...a) { n++; return real.apply(this, a) }
+      const over = document.createElement('div'); over.setAttribute('role', 'dialog'); document.body.append(over); await wait(300); n = 0; await until(() => { hold(); return false }, 2000); const under = n; over.remove(); await wait(300); n = 0; await until(() => { hold(); return false }, 2000)
+      note(`read ${under} pictures while covered, ${n} after`)
+    }
+    if (window.__freeze) { frozen = true; $('[data-cube-camera] video').pause(); const t = performance.now(), n = streams.length; await until(() => { hold(); return !frozen }, 9000); note(`${frozen ? 'STILL FROZEN' : 'moves again'} after ${Math.round(performance.now() - t)} ms, ${streams.length - n} openings`) }
     if (window.__flip) { upright = !upright; [W, H] = [H, W]; cv.width = W; cv.height = H; lens = l.lensOf(W, H); for (const f of flips) f(); note(`turned ${W}x${H}, ${flips.size}`) }
     if (window.__break) { const D = CanvasRenderingContext2D.prototype, real = D.getImageData; let n = 0; D.getImageData = function (...a) { if (n++ < window.__break) throw new Error('drawn trouble'); return real.apply(this, a) }; note('trouble') }
   }

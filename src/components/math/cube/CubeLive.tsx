@@ -267,7 +267,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       }
       controls={<><HearAgain onPress={repeat} /><VoiceSwitch mute={mute} onPress={hush} /></>}
     >
-      <CubeMirror words={words} onLook={onLook} where={where} onProblem={(refused) => { if (!over.current) { over.current = true; stop(); onProblem(refused) } }} />
+      <CubeMirror words={words} onLook={onLook} where={where} idle={covered} onProblem={(refused) => { if (!over.current) { over.current = true; stop(); onProblem(refused) } }} />
       {import.meta.env.DEV && <span hidden data-cube-live={left === null ? 'look' : 'turn'} data-cube-next={left ? guide.rest[0] : undefined} data-cube-state={guide.cube} />}
     </CubeScreen>
   )

@@ -25,7 +25,43 @@ const AGAIN_MS = [300, 900, 1800]
 export const openAgainIn = (err: unknown, tried: number): number | null =>
   CUT_SHORT.includes((err as Error)?.name) ? AGAIN_MS[tried] ?? null : null
 
+/**
+ * Is it still a live picture? A camera is never quite still: there is always a little noise in it, so the very same numbers
+ * again and again are a picture that has stopped. iPadOS does that to a video when a sound starts, without a word (reports
+ * SM2MM, H9GD3: the game went on reading one old picture and never saw a turn).
+ */
+const STILL = { wake: 500, open: 3000, rest: 15_000, step: 388 }
+export class StillPicture {
+  /** The numbers of each part as it last was: through the loupe every look may be at another. */
+  private readonly was = new Map<string, number>()
+  private moved = -Infinity
+  private woken = -Infinity
+  private opened = -Infinity
+  /** How long it has stood still. */
+  since = 0
+  /** Started afresh: a new opening. */
+  begin(now: number): void { this.was.clear(); this.moved = now; this.woken = now; this.since = 0 }
+  /** 'wake': tell the video to go on. 'open': that did not help, open the camera again. */
+  look(px: Pixels, part: Part, now: number): 'ok' | 'wake' | 'open' {
+    let sum = 0
+    for (let i = 0; i < px.data.length; i += STILL.step) sum = (Math.imul(sum, 31) + px.data[i]) | 0
+    const key = `${part.x},${part.y},${part.scale}`, had = this.was.get(key)
+    if (this.was.size > 40) this.was.clear()
+    this.was.set(key, sum)
+    if (had !== undefined && had !== sum) this.moved = now
+    this.since = now - this.moved
+    if (this.since >= STILL.open && now - this.opened >= STILL.rest) { this.opened = now; return 'open' }
+    if (this.since < STILL.wake || now - this.woken < STILL.wake) return 'ok'
+    this.woken = now
+    return 'wake'
+  }
+}
+
 export interface CubeCamera {
+  /** The video was stopped by the system: let it go on. */
+  wake: () => void
+  /** What the system says of it, for the diary. */
+  state: () => string
   /** Everything the preview shows, cut to its shape, or a finer part of it as large; NOT mirrored. Null until the first picture is there. */
   grab: (shape: Shape, part?: Part) => Pixels | null
   stop: () => void
@@ -75,6 +111,8 @@ export async function openCubeCamera(video: HTMLVideoElement, onEnded: () => voi
   }
   return {
     stop,
+    state: () => { const t = stream.getTracks()[0]; return `video ${video.paused ? 'paused' : 'playing'}, camera ${t?.readyState}${t?.muted ? ' and muted' : ''}` },
+    wake: () => { if (open) void video.play().catch(() => { /* opened again a little later */ }) },
     grab: ({ width, height }, { x, y, scale } = WHOLE) => {
       const w = video.videoWidth, h = video.videoHeight
       if (!open || !ctx || !w || !h) return null

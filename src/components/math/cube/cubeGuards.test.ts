@@ -103,6 +103,11 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   assert.match(view, /part = loupe\.next\(s, performance\.now\(\)\), px = camera\?\.grab\(s, part\)[\s\S]*spots = inWhole\(findBlobs\(px\), part\)[\s\S]*loupe\.saw\(place, now\)/)
   assert.match(view, /if \(zoom\.look\(place, s, now\) && lens\.current\) lens\.current\.style\.transform = zoom\.css/)
   assert.match(view, /ref=\{lens\}[\s\S]*<video[\s\S]*ref=\{layer\}[\s\S]*<\/Box>\s*<\/Box>\s*<Typography/, 'the words must not grow with the picture')
+  // A picture that stands still is not read for ever, and nothing is read under the feedback form.
+  assert.match(view, /const state = still\.look\(px, part, performance\.now\(\)\)[\s\S]*if \(state === 'wake'\) camera\?\.wake\(\)\s+if \(state === 'open'\) \{ close\(\); open\(\); return \}[\s\S]*live\.current\.onLook\(/)
+  assert.match(view, /if \(live\.current\.idle\(\)\) \{[^\n]*timer = setTimeout\(look, PAUSE_MS\.idle\); return \}/)
+  assert.match(view, /if \(mine !== turn\) return\s+const took/, 'two loops would look at once')
+  assert.match(read('CubeLive.tsx'), /idle=\{covered\}/)
   // Cut short: once more by itself, and only then is anybody asked. Closing the screen ends the waiting too.
   assert.match(view, /const wait = openAgainIn\(err, tried\+\+\)\s+if \(wait !== null\) \{ timer = setTimeout\(open, wait\); return \}\s+live\.current\.onProblem/)
   assert.match(view, /const close = \(\) => \{\s+turn\+\+\s+if \(timer\) clearTimeout\(timer\)/)
@@ -133,7 +138,7 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   // What is said is also written: the voice may be off.
   assert.match(live, /<CubeMirror words=\{words\}/)
   // One picture that cannot be read never stops the next one from being looked at.
-  assert.match(read('CubeMirror.tsx'), /try \{\s+see\(\)\s+broken = 0\s+\} catch \(err\) \{[\s\S]*?\}\s+const took = [^\n]*\s+timer = setTimeout\(look,/)
+  assert.match(read('CubeMirror.tsx'), /try \{\s+see\(\)\s+broken = 0\s+\} catch \(err\) \{[\s\S]*?\}\s+if \(mine !== turn\) return\s+const took = [^\n]*\s+timer = setTimeout\(look,/)
   // Nobody touches the screen for minutes: an iPad would lock.
   assert.match(live, /const mine = \(awake\.current = new StayAwake\(performance\.now\(\)\)\)\s+return \(\) => mine\.close\(\)/)
   assert.match(live, /awake\.current\?\.tick\(now, /)

@@ -1,6 +1,7 @@
 import { test, type TestContext } from 'node:test'
 import assert from 'node:assert/strict'
-import { openAgainIn, openCubeCamera } from './cubeCamera.ts'
+import { WHOLE } from './closeLook.ts'
+import { StillPicture, openAgainIn, openCubeCamera } from './cubeCamera.ts'
 
 /** A camera and a video element that do only what is asked here. `plays`: the first picture comes. */
 function fake(t: TestContext, plays: boolean) {
@@ -40,6 +41,31 @@ test('cut short it is opened again by itself, a few times; refused or missing it
   assert.ok(openAgainIn(err('NotReadableError'), 0))
   for (const name of ['NotAllowedError', 'NotFoundError', 'OverconstrainedError']) assert.equal(openAgainIn(err(name), 0), null, name)
   assert.equal(openAgainIn(undefined, 0), null)
+})
+
+const picture = (seed: number) => ({ data: Uint8ClampedArray.from({ length: 320 * 240 * 4 }, (_, i) => (i * 7 + ((i * seed) % 5)) & 255), width: 320, height: 240 })
+const left = { x: 0, y: 60, scale: 2 } as const
+
+test('a picture that stands still is noticed: the video is told to go on, and then the camera is opened again', () => {
+  const still = new StillPicture(), same = picture(3), did: string[] = []
+  still.begin(0)
+  for (let t = 0; t <= 1000; t += 33) assert.equal(still.look(picture(t + 1), WHOLE, t), 'ok')
+  // Through the loupe every other look is somewhere else: it stands still all the same.
+  for (let t = 1033, i = 0; t <= 9000; t += 33, i++) { const s = still.look(same, i % 2 ? WHOLE : left, t); if (s !== 'ok') did.push(`${s} ${Math.round(t / 100) / 10}`) }
+  assert.match(did[0], /^wake 1\.[56]$/)
+  assert.equal(did.filter((d) => d.startsWith('open')).length, 1, `opened over and over: ${did}`)
+  assert.match(did.find((d) => d.startsWith('open'))!, /^open 4\./)
+})
+
+test('a living picture is never taken for one that stands still, and a new opening starts afresh', () => {
+  const still = new StillPicture()
+  still.begin(0)
+  // The same picture two or three times is an ordinary slow camera.
+  for (let t = 0; t <= 20_000; t += 33) assert.equal(still.look(picture(1 + Math.floor(t / 100)), t % 2 ? WHOLE : left, t), 'ok')
+  for (let t = 20_000; t < 22_500; t += 33) still.look(picture(3), WHOLE, t)
+  still.begin(22_500)
+  assert.equal(still.look(picture(3), WHOLE, 22_600), 'ok')
+  assert.ok(still.since < 200)
 })
 
 test('one that shows a picture stays; held by a call for a while it is given up', async (t) => {

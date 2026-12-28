@@ -90,6 +90,10 @@ curl -s -o /tmp/bug-R7K3F.jpg "<screenshotUrl>"  # then READ the jpg — actuall
 4. `report.diagnostics.breadcrumbs` — the route + tap trail: what the child actually did.
    `report.diary` (staging/dev only, `src/services/gameDiary.ts`) — what the GAME did: lines said, right/wrong sounds,
    tasks solved, page left/back, stalls, and in Min egen terning the scan, arrows, turns and pace. Same clock: sort both by `t`.
+   **Slow or stuttering?** Read its `load` lines first (`STRUGGLES` / `fine`: screen refreshes a second, how much of ten seconds
+   the page stood still, elements, canvas MB; Safari gives no CPU or memory), then `slow` (single stalls, a voice that came late,
+   sounds that had to be woken), `audio` (unlocks and how long they took: more than one or two a session is wrong) and
+   `app` "started over" (the page was ended by iPadOS: memory, or a crash). Compare the time stamps with the taps.
 5. `report.diagnostics.console` — errors/warnings around the incident (TTS fallbacks appear
    here as "Azure synthesis failed → Web Speech" etc.). **An ABSENT line is evidence too.** The ring is
    chronological and not full unless its first entry post-dates `startedAt`, so a log line that should

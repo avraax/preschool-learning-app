@@ -260,6 +260,9 @@ class SfxClient {
       this.loggedCtxState = true
       console.warn('[audio-unlock] first SFX play — Howler.ctx state:', Howler.ctx?.state ?? 'none', 'enabled:', this.enabled)
     }
+    // Howler wakes it by itself, but on an iPad that can hold the whole page up.
+    const state = Howler.ctx?.state as string | undefined
+    if (state && state !== 'running') gameDiary.note('slow', `the sounds were ${state}`)
     try {
       const id = howl.play()
       if (id != null) {

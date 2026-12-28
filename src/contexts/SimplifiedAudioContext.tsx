@@ -10,6 +10,7 @@ import {
   type AudioReadinessInput,
 } from '../config/audioReadiness'
 import {
+  needsUnlock,
   probeAnyContextLive,
   probeContextLive,
   readHasBeenActive,
@@ -19,6 +20,7 @@ import {
   UNLOCK_VERIFY_TIMEOUT_MS,
   userActivationSupported,
 } from '../utils/audioLiveness'
+import { gameDiary } from '../services/gameDiary'
 import { noteAudioWorked } from '../utils/audioEverWorked'
 
 // Simplified iOS-optimized debugging with remote logging
@@ -125,6 +127,22 @@ export const SimplifiedAudioProvider: React.FC<SimplifiedAudioProviderProps> = (
   // synchronously. A recorded `'blocked'` must never survive a fresh gesture unexamined — see there.
   const primeResultRef = useRef<'unknown' | 'ok' | 'blocked'>('unknown')
 
+  // For `needsUnlock`: the silent clip played once, and the app has been out of sight since the last unlock.
+  const primedOnceRef = useRef(false)
+  const wasAwayRef = useRef(false)
+  const unlockNeeded = useCallback((): boolean => {
+    const s = globalAudioContextRef.current?.state as string | undefined
+    const health = ttsClient.getHealth()
+    return needsUnlock({
+      initialized: initializedRef.current,
+      ctxDown: s === 'suspended' || s === 'interrupted',
+      primeBlocked: primeResultRef.current === 'blocked',
+      heard: primedOnceRef.current || health.playbackOkOnce,
+      failures: health.consecutivePlaybackFailures,
+      wasAway: wasAwayRef.current,
+    })
+  }, [])
+
   // Fold new evidence in and re-derive the verdict. There is deliberately NO latch anywhere in here:
   // every field is either monotone by construction (`playbackOkOnce`, `hasBeenActive`) or a live
   // reading, so the cue appears and disappears purely on what the evidence says.
@@ -197,6 +215,7 @@ export const SimplifiedAudioProvider: React.FC<SimplifiedAudioProviderProps> = (
   const initializeAudio = useCallback((): Promise<boolean> => {
     if (initPromiseRef.current) return initPromiseRef.current
 
+    const began = Date.now()
     const run = async (): Promise<boolean> => {
     logSimpleAudio('initializeAudio called', {
       alreadyInitialized: initializedRef.current,
@@ -205,6 +224,7 @@ export const SimplifiedAudioProvider: React.FC<SimplifiedAudioProviderProps> = (
 
     // Update user interaction timestamp immediately
     lastUserInteractionRef.current = Date.now()
+    wasAwayRef.current = false
 
     try {
       // 0. FIRST statement of the synchronous block, before resume(): ask for the `playback` audio
@@ -245,7 +265,8 @@ export const SimplifiedAudioProvider: React.FC<SimplifiedAudioProviderProps> = (
         globalAudioContextRef.current.onstatechange = () => {
           const ctx = globalAudioContextRef.current
           const s = ctx?.state as string | undefined
-          if (ctx && (s === 'suspended' || s === 'interrupted')) {
+          if (s !== 'running') gameDiary.note('audio', `the silent context is ${s}`)
+          if (ctx && (s === 'suspended' || s === 'interrupted') && unlockNeeded()) {
             logSimpleAudio('AudioContext not running — needs user action', { state: s })
             markNeedsUserAction()
           }
@@ -314,6 +335,7 @@ export const SimplifiedAudioProvider: React.FC<SimplifiedAudioProviderProps> = (
       const health = ttsClient.getHealth()
       // A decode/format error is not an activation problem, so it is no evidence either way.
       primeResultRef.current = primeResult === 'error' ? 'unknown' : primeResult
+      if (primeResult === 'ok') primedOnceRef.current = true
       const evidence: AudioEvidence = {
         hasBeenActive: readHasBeenActive(),
         primeResult: primeResultRef.current,
@@ -332,6 +354,7 @@ export const SimplifiedAudioProvider: React.FC<SimplifiedAudioProviderProps> = (
       const readinessNow = computeAudioReadiness(evidence)
       const isWorking = readinessNow !== 'blocked'
       // [audio-unlock] diagnostic (captured in bug-report diagnostics ring).
+      gameDiary.note('audio', `unlocked in ${Date.now() - began} ms, prime ${primeResult}`)
       console.warn('[audio-unlock] after resume: ctxState=', globalAudioContextRef.current?.state,
         'primeResult=', primeResult, 'readiness=', readinessNow, 'isWorking=', isWorking)
 
@@ -389,27 +412,24 @@ export const SimplifiedAudioProvider: React.FC<SimplifiedAudioProviderProps> = (
       if (initPromiseRef.current === p) initPromiseRef.current = null
     })
     return p
-  }, [markNeedsUserAction, probeLiveness, noteEvidence])
+  }, [markNeedsUserAction, probeLiveness, noteEvidence, unlockNeeded])
 
   const updateUserInteraction = useCallback(() => {
     lastUserInteractionRef.current = Date.now()
 
-    // If we haven't initialized yet (or a prior session suspended), a fresh gesture is our
-    // chance to (re)unlock audio — covers both first-run and suspension recovery.
+    // If we haven't initialized yet (or were away, or a clip failed), a fresh gesture is our
+    // chance to (re)unlock audio. An interrupted context alone is not a reason: see `needsUnlock`.
     //
     // `primeResultRef === 'blocked'` is the third trigger and it is load-bearing: a block recorded
     // OUTSIDE a gesture (the hook's `autoInitialize` runs at mount) must be re-tested by the first real
     // tap, or the verdict would stay `blocked` on a device where the tap would have unlocked it —
     // the same false accusation this PRD removed, just with a different latch.
-    const ctx = globalAudioContextRef.current
-    const s = ctx?.state as string | undefined
-    const suspended = s === 'suspended' || s === 'interrupted'
-    if (!initializedRef.current || suspended || primeResultRef.current === 'blocked') {
+    if (unlockNeeded()) {
       initializeAudio().catch(error => {
         logSimpleAudio('Auto-initialization failed on interaction', { error })
       })
     }
-  }, [initializeAudio])
+  }, [initializeAudio, unlockNeeded])
 
   // Track user interactions for iOS compatibility. This is ALSO where `hasBeenActive` is sampled: the
   // first-gesture-anywhere unlock is the pattern every reference implementation uses (Howler's
@@ -473,7 +493,7 @@ export const SimplifiedAudioProvider: React.FC<SimplifiedAudioProviderProps> = (
   // fires on every iPad app switch (the same hazard `.claude/rules/auth.md` documents for `validate()`).
   useEffect(() => {
     const onVisible = () => {
-      if (document.visibilityState !== 'visible') return
+      if (document.visibilityState !== 'visible') { wasAwayRef.current = true; return }
       const now = Date.now()
       if (now - lastResumeProbeRef.current < RESUME_PROBE_THROTTLE_MS) return
       lastResumeProbeRef.current = now

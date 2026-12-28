@@ -164,6 +164,31 @@ export function classifyPrimeFailure(e: unknown): 'blocked' | 'error' {
   return name === 'NotAllowedError' ? 'blocked' : 'error'
 }
 
+/** What is known when a tap (or an interrupted context) asks: does the whole unlock have to run again? */
+export interface UnlockFacts {
+  initialized: boolean
+  /** Our own probe context is `suspended` or `interrupted`. It never makes a sound itself. */
+  ctxDown: boolean
+  primeBlocked: boolean
+  /** Narration, or the silent clip, really played in this session. */
+  heard: boolean
+  /** `consecutivePlaybackFailures`. */
+  failures: number
+  /** The app has been out of sight since the last unlock. */
+  wasAway: boolean
+}
+
+/**
+ * **A context that is down is NOT a reason by itself.** Reports SM2MM / H9GD3 (the owner's iPad, 2026-12-28; the same in
+ * ZVBE5, an iPhone in November): iOS interrupted the silent probe context every time an <audio> element played, so every
+ * tap and every key resumed it and primed the element again, 0.8 to 1.6 s each with the page standing still, one after
+ * another: menus stuttered and the camera went from 28 pictures a second to 2. Healthy sessions unlock once.
+ * What the child hears comes from the element and from Howler, never from the probe: once heard, and nothing failed since,
+ * there is nothing to unlock. Back from another app it is done once more, as before.
+ */
+export const needsUnlock = (f: UnlockFacts): boolean =>
+  !f.initialized || f.primeBlocked || (f.ctxDown && (f.wasAway || !f.heard || f.failures > 0))
+
 /**
  * `navigator.userActivation` (Safari 16.4+, so the floor device has it) — the only way to tell
  * "audio is blocked" from "nobody has tapped yet". Reported SEPARATELY in the bug report so an

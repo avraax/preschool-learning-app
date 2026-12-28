@@ -50,6 +50,8 @@ shadow: the table never moves. Each step the side sets off and goes back first (
   times, a side is taken when all nine are lit. A side that does not fit is SHOWN AGAIN (`redo`, then `restart`);
   nobody mends a scan by hand (owner). Without a camera (refused, none, or no picture after 9 s) there is one calm screen, with a line
   for the adult: refused once, iOS never asks again, so in the shell the one (gated) button opens its settings; let in, it starts by itself. Cut short (`AbortError`, iPadOS while the sound starts) it is opened again by itself (`openAgainIn`). After a turn the wrong way a half turn is asked for BACK (`backAgain`), or arrow and voice disagree.
+- A picture that STANDS STILL (the same numbers again; iPadOS pauses the video when a sound starts, and says nothing) is noticed
+  by `StillPicture`: the video is told to go on after half a second, the camera is opened again after three. Under a dialog nothing is read (`idle`).
 - **Held far away** (over 45 cm; a guest at arm's length was in sight 10–50 % of the time, 2026-12-28) the game helps itself first:
   a small cube is read through a loupe (`closeLook.ts`: half the picture each way, twice as fine, as quick; `inWhole` puts the
   spots back), and the picture on the screen comes nearer (`viewZoom.ts`, video and arrow together, seldom and slowly).

@@ -77,6 +77,9 @@ interface CachedAudio {
   timestamp: number
 }
 
+/** From play() to a voice; later than this goes in the staging diary. */
+const VOICE_LATE_MS = 400
+
 const CACHE_KEY = 'tts_audio_cache_v2'
 const CACHE_TTL_MS = 24 * 60 * 60 * 1000 // 24h
 // Bound by total base64 length. localStorage stores UTF-16 (~2 bytes/char); ~1.4M chars ≈ ~2.8MB,
@@ -322,7 +325,12 @@ export class TtsClient {
       // Conservative fallback timeout until metadata gives us a real duration.
       timer = setTimeout(() => finishReject(new Error('Audio playback timeout')), 15000)
 
-      audio.play().then(armTimeout).catch((e: unknown) => {
+      const asked = performance.now()
+      audio.play().then(() => {
+        const late = Math.round(performance.now() - asked)
+        if (late > VOICE_LATE_MS) gameDiary.note('slow', `the voice came after ${late} ms`)
+        armTimeout()
+      }).catch((e: unknown) => {
         const name = (e as { name?: string })?.name
         if (name === 'AbortError') {
           // play() interrupted by a newer load() — a cancellation, not an error.

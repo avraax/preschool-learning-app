@@ -1,8 +1,10 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import {
   classifyPrimeFailure,
   LIVENESS_PROBE_MS,
+  needsUnlock,
   probeAnyContextLive,
   probeContextLive,
   recoverFrozenContext,
@@ -13,6 +15,32 @@ import {
   UNLOCK_VERIFY_TIMEOUT_MS,
   userActivationSupported,
 } from './audioLiveness.ts'
+
+const heard = { initialized: true, ctxDown: false, primeBlocked: false, heard: true, failures: 0, wasAway: false }
+
+test('an interrupted context alone never unlocks again: it did so on every tap, 0.8 to 1.6 s each (SM2MM, H9GD3)', () => {
+  assert.equal(needsUnlock({ ...heard, ctxDown: true }), false)
+  assert.equal(needsUnlock(heard), false)
+})
+
+test('it is unlocked on the first tap, when nothing was heard yet, when a clip failed or was refused, and after being away', () => {
+  assert.equal(needsUnlock({ ...heard, initialized: false }), true)
+  assert.equal(needsUnlock({ ...heard, primeBlocked: true }), true)
+  assert.equal(needsUnlock({ ...heard, ctxDown: true, heard: false }), true)
+  assert.equal(needsUnlock({ ...heard, ctxDown: true, failures: 1 }), true)
+  assert.equal(needsUnlock({ ...heard, ctxDown: true, wasAway: true }), true)
+  // Back again with everything running: nothing to do.
+  assert.equal(needsUnlock({ ...heard, wasAway: true }), false)
+})
+
+test('both ways into the unlock ask needsUnlock, and being away is remembered until the next one', () => {
+  const ctx = readFileSync(new URL('../contexts/SimplifiedAudioContext.tsx', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+  assert.match(ctx, /const updateUserInteraction = [\s\S]{0,200}if \(unlockNeeded\(\)\) \{\s+initializeAudio\(\)/)
+  assert.match(ctx, /\(s === 'suspended' \|\| s === 'interrupted'\) && unlockNeeded\(\)\) \{[\s\S]{0,160}markNeedsUserAction\(\)/)
+  assert.match(ctx, /visibilityState !== 'visible'\) \{ wasAwayRef\.current = true; return \}/)
+  assert.match(ctx, /const run = async[\s\S]{0,500}wasAwayRef\.current = false/)
+  assert.match(ctx, /if \(primeResult === 'ok'\) primedOnceRef\.current = true/)
+})
 
 // A fake AudioContext clock. `tick` is what a real running context does 60+ times per probe window;
 // a FROZEN one keeps `state: 'running'` and never advances — WebKit bug 263627, which is precisely the
