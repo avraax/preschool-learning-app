@@ -52,7 +52,10 @@ const STRICT_MS = 8000
 const SAME_MIDDLE = 18
 const even = (l: Light) => { const k = 0.35 / Math.max(0.01, lumaOf(l)); return labOf([l[0] * k, l[1] * k, l[2] * k]) }
 /** A middle that cannot be read is the maker's mark on the white one. */
-const middlesApart = ({ cells: { 4: a } }: Met, { cells: { 4: b } }: Met): number => (a && b ? apart(even(a), even(b)) : a === b ? 0 : 60)
+const middlesApart = (one: Met, other: Met): number => {
+  const a = one.cells[4], b = other.cells[4]
+  return a && b ? apart(even(a), even(b)) : a === b ? 0 : 60
+}
 /** Pictures with two sides in them are kept as numbers, to tell alike cubes apart. */
 const PAIRS = 40
 const PAIR_GAP_MS = 120
