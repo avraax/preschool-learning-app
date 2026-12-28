@@ -95,6 +95,12 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   assert.match(own, /ask\.current\(\(\) => go\.current\(\)\)/)
   assert.match(own, /ask\.current = gate\.withCamera/)
   assert.match(own, /void gate\.withCamera\(onCamera\)/)
+  // "Tillad ikke" in the system's own box is for good: the one button leads to the switch, past the adult gate, and
+  // the camera starts by itself when it is let in.
+  assert.match(own, /shut = refused && isNativeShell\(\)[\s\S]*controls=\{shut\s*\? <CubeButton dataId="settings"[^\n]*void gate\.toSettings\(\)/)
+  assert.match(own, /const again = \(\) => \{ if \(!gone\) void ask\.current\(\(\) => go\.current\(\)\) \}[\s\S]*addEventListener\('visibilitychange', onVisible\)[\s\S]*addEventListener\('change', onChange\)/)
+  assert.match(view, /onProblem\(\(err as Error\)\?\.name === 'NotAllowedError'\)/)
+  assert.match(read('useCameraGate.ts'), /const toSettings[\s\S]*const ok = auth \? await auth\.requirePin\('camera', \{ force: true \}\) : true[\s\S]*if \(ok\) await reminders\.openSystemSettings\(\)/)
 })
 
 test('Min egen terning is the camera and nothing else: it starts there, always mirrored, and nothing has to be tapped (owner, 2026-12-27)', () => {
@@ -106,7 +112,7 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   // Refused once, the system never asks again: the button alone was a dead end, and nothing said why.
   const own = read('CubeOwn.tsx')
   assert.match(own, /<Typography[^>]*>\{NO_CAMERA_LINE\}/)
-  assert.match(own, /\{!first && <Typography data-cube-failed[^>]*>\{CAMERA_CONSENT\.failed\}/)
+  assert.match(own, /\{!first && <Typography data-cube-failed[^>]*>\{shut \? CAMERA_CONSENT\.refusedInApp : refused \? CAMERA_CONSENT\.refused : CAMERA_CONSENT\.failed\}/)
   // A stranger is looked at again, by itself.
   assert.match(live, /if \(e\.type === 'lost'\) \{ looks\(\[AGAIN_LINE\]\); return \}/)
   assert.match(live, /else \{ guide\.lookAgain\(\); looks\(\[AGAIN_LINE\]\) \}/)

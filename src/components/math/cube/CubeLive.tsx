@@ -50,7 +50,7 @@ export interface CubeLiveProps {
   audio: CubeAudio
   onHome: () => void
   /** The camera was refused, is missing, or was taken by another app. */
-  onProblem: () => void
+  onProblem: (refused: boolean) => void
 }
 
 const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
@@ -247,7 +247,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       }
       controls={<><HearAgain onPress={repeat} /><VoiceSwitch mute={mute} onPress={hush} /></>}
     >
-      <CubeMirror words={words} onLook={onLook} onProblem={() => { if (!over.current) { over.current = true; stop(); onProblem() } }} />
+      <CubeMirror words={words} onLook={onLook} onProblem={(refused) => { if (!over.current) { over.current = true; stop(); onProblem(refused) } }} />
       {import.meta.env.DEV && <span hidden data-cube-live={left === null ? 'look' : 'turn'} data-cube-next={left ? guide.rest[0] : undefined} data-cube-state={guide.cube} />}
     </CubeScreen>
   )

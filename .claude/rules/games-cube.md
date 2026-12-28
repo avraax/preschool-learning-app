@@ -48,7 +48,7 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 - Any side, any order, held anywhere: `sideFinder` reads what faces the camera, a sticker lights up when read alike 4
   times, a side is taken when all nine are lit. A side that does not fit is SHOWN AGAIN (`redo`, then `restart`);
   nobody mends a scan by hand (owner). Without a camera (refused, none, or no picture after 9 s) there is one calm screen, with a line
-  for the adult: refused once, iOS never asks again.
+  for the adult: refused once, iOS never asks again, so in the shell the one (gated) button opens its settings; let in, it starts by itself.
 - By a lamp one side soon looks like another. So NOTHING seen is thrown away: a side keeps several looks (`views`), a second
   look at one is a `spare`, and any six of all of them may be the cube. Never average the looks into one before judging.
 - `CubeGuide` holds the whole way: look → wait (solver) → turn → home. Every turn made goes in front of the way home and is

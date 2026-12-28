@@ -24,8 +24,8 @@ export interface CubeMirrorProps {
   words: string
   /** The sticker-shaped spots of one picture; returns what to draw on it, as SVG in the picture's own measure. */
   onLook: (spots: readonly Blob[], now: number, shape: Shape) => string
-  /** Refused, missing, or taken by another app. */
-  onProblem: () => void
+  /** `refused`: it may not be used. Otherwise it is missing, or taken by another app. */
+  onProblem: (refused: boolean) => void
 }
 
 const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, onProblem }) => {
@@ -67,21 +67,21 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, onProblem }) => 
         broken = 0
       } catch (err) {
         if (!broken++) console.warn('[Professorterning] picture', err)
-        if (broken > BROKEN) { close(); live.current.onProblem(); return }
+        if (broken > BROKEN) { close(); live.current.onProblem(false); return }
       }
       timer = setTimeout(look, Math.min(PAUSE_MS.most, Math.max(PAUSE_MS.least, (performance.now() - began) * PAUSE_MS.part)))
     }
     const open = () => {
       if (!video.current || document.hidden) return
       const mine = ++turn
-      openCubeCamera(video.current, () => { if (mine === turn) { close(); live.current.onProblem() } }).then((c) => {
+      openCubeCamera(video.current, () => { if (mine === turn) { close(); live.current.onProblem(false) } }).then((c) => {
         if (mine !== turn) { c.stop(); return }
         camera = c
         look()
       }, (err) => {
         if (mine !== turn) return
         console.warn('[Professorterning] camera', (err as Error)?.name)
-        live.current.onProblem()
+        live.current.onProblem((err as Error)?.name === 'NotAllowedError')
       })
     }
     const onVisible = () => (document.hidden ? close() : open())

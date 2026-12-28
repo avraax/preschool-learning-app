@@ -6,6 +6,11 @@ export const CAMERA_CONSENT = {
   text: 'Kameraet læser farverne på terningen. Billedet bliver på enheden. Det bliver aldrig gemt og aldrig sendt.',
   yes: 'Brug kameraet',
   no: 'Ikke nu',
-  /** No picture came: refused once, the system never asks again, and the button alone leads nowhere. */
-  failed: 'Til den voksne: Der kom ikke noget billede. Se, om kameraet er tilladt i enhedens indstillinger, og prøv igen.',
+  /** Allowed, and still no picture: another app has it, or there is no camera. */
+  failed: 'Til den voksne: Der kom ikke noget billede. Se, om et andet program bruger kameraet, og prøv igen.',
+  /** Refused in the browser. */
+  refused: 'Til den voksne: Kameraet er ikke tilladt. Tillad det i browseren, så går spillet selv i gang.',
+  /** Refused in the iOS app: the system never asks again, so the only button leads straight to the switch. */
+  refusedInApp: 'Til den voksne: Kameraet er slået fra. Tryk på Åbn indstillinger, og slå Kamera til.',
+  settings: 'Åbn indstillinger',
 } as const
