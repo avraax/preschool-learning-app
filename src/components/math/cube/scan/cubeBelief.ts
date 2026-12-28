@@ -28,6 +28,12 @@ const KEPT = { behind: 2 * TURN + 0.5, grow: TURN + 0.2, most: 420, holds: 3 }
 const HOLD = { free: 20, aSecond: 120, unit: 25, most: 4 }
 /** The same view says the same again: it counts less and less, or a glint that stays would talk a turn into being. */
 const STALE = { ms: 2400, least: 0.05, picture: 200 }
+/**
+ * Judged at most this often, however many pictures there are. A quick iPad gives fifty a second, and what is smoothed from
+ * picture to picture (`lately`) then forgot in a blink: a hand over the cube was let in as a turn nobody made (owner's
+ * iPad, 2026-12-28). Between two judgements it is only followed, for the arrow.
+ */
+export const JUDGE_MS = 80
 /** How well it has fitted lately: so much of it is the last picture. */
 const LATELY = { part: 0.12, start: 0.72 }
 const FITS = 0.5
@@ -93,6 +99,7 @@ export class CubeBelief {
 
   /** False: seen before, and it says nothing new. */
   private weigh(looks: readonly Look[], now: number): boolean {
+    if (now - this.last < JUDGE_MS) return false
     if (!this.view || looks.every((l) => changed(this.view!.look, l))) this.view = { look: looks[0], at: now }
     const fresh = Math.exp((this.view.at - now) / STALE.ms), weight = fresh * Math.min(1, (now - this.last) / STALE.picture)
     this.last = now

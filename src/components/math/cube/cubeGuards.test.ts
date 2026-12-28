@@ -126,7 +126,7 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   // What is said is also written: the voice may be off.
   assert.match(live, /<CubeMirror words=\{words\}/)
   // One picture that cannot be read never stops the next one from being looked at.
-  assert.match(read('CubeMirror.tsx'), /try \{\s+see\(\)\s+broken = 0\s+\} catch \(err\) \{[\s\S]*?\}\s+timer = setTimeout\(look,/)
+  assert.match(read('CubeMirror.tsx'), /try \{\s+see\(\)\s+broken = 0\s+\} catch \(err\) \{[\s\S]*?\}\s+const took = [^\n]*\s+timer = setTimeout\(look,/)
   // Nobody touches the screen for minutes: an iPad would lock.
   assert.match(live, /const mine = \(awake\.current = new StayAwake\(performance\.now\(\)\)\)\s+return \(\) => mine\.close\(\)/)
   assert.match(live, /awake\.current\?\.tick\(now, /)
@@ -143,7 +143,7 @@ test('what once broke it stays mended (review 2026-12-26; cube-race-probe.js pla
   assert.match(stage, /else if \(!turning\.current\) scene\.animateSwing/)
   assert.equal(count(free, /landed\(\(\) => \{/g), 2, 'Fortryd and Løs den wait for the turn still landing')
   assert.match(live, /if \(e\.type === 'home'\) \{ over\.current = true;/, 'the end could come twice')
-  assert.match(live, /const onLook = [^\n]*\n\s+if \(over\.current\) return ''/)
+  assert.match(live, /const onLook = [^\n]*\n\s+if \(over\.current \|\| covered\(\)\) return ''/, 'it went on talking under the feedback form')
   assert.match(live, /if \(over\.current\) return\s+guide\.take\(cube, turns\)/, 'a way found after the screen was left')
   assert.match(own, /key=\{useProfiles\(\)\.activeProfileId\}/, "one child's cube was saved over another's")
   assert.match(read('CubeLearn.tsx'), /key=\{useProfiles\(\)\.activeProfileId\}/)

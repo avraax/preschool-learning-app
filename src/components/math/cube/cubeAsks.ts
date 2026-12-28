@@ -9,7 +9,7 @@ import type { CubeGuide } from './scan/cubeGuide.ts'
 import { turnBetween, type Pose } from './scan/cubePose.ts'
 
 /** Out of sight: the arrow stands, then fades. A cube does not flip over between two pictures. */
-const ARROW = { stands: 180, gone: 480, flip: 40, looks: 4 }
+const ARROW = { stands: 180, gone: 480, flip: 40, looks: 350 }
 /** What to do is said when it is seen how the cube is held, or after this long. */
 const BLIND_MS = 1800
 /** Nobody is holding it up: a drawing shows where, and later the voice says it. */
@@ -22,6 +22,10 @@ const UNSEEN_MS = 4000
  * Soon when hands have been at it (it was out of sight for a moment); otherwise the child is still looking at the arrow.
  */
 const HIDDEN = { ms: 5000, stirred: 1300, blink: 120, facing: 0.5 }
+/** Not asked anything for so long (all sides were looked at again, or a sheet was open): what was in sight before is no longer worth anything. */
+const PAUSED_MS = 1000
+/** The side that was asked for so short a while ago stays the one: two named in three seconds helped nobody (owner's iPad, 2026-12-28). */
+const SAME_SIDE_MS = 5000
 
 /** `bring`: turn the whole cube until this side comes. `turn`: the next turn. `gone`: hold it up; `quiet`: only written so far. */
 export type Asked = { what: 'bring'; side: Face } | { what: 'turn' } | { what: 'gone'; quiet?: boolean }
@@ -34,18 +38,20 @@ export class CubeAsks {
   /** The side that has to come round first. */
   bring: Face | null = null
   private readonly guide: CubeGuide
-  private held: { at: number; pose: Pose; flips: number } | null = null
+  private held: { at: number; pose: Pose; /** Since when it reads as flipped over. */ flipped: number } | null = null
   /** A side that would tell whether the turn is made. */
   private show: Face | null = null
   private hidden = 0
   private found = 0
   private blind = 0
   private stirred = false
+  private last = 0
+  private brought: { side: Face; at: number } | null = null
   constructor(guide: CubeGuide) { this.guide = guide }
 
   /** Another turn is asked for. */
   fresh(): void {
-    this.bring = this.show = null
+    this.bring = this.show = this.brought = null
     this.hidden = 0
     this.stirred = false
   }
@@ -55,10 +61,13 @@ export class CubeAsks {
   /** After every picture. Null while there is nothing to go by; `told`: something has been asked for already. */
   look(now: number, told: boolean): Asked | null {
     const { tracked } = this.guide.belief!
+    if (now - this.last > PAUSED_MS) this.found = this.blind = this.hidden = 0
+    this.last = now
     this.place(tracked?.pose ?? null, now)
     if (tracked) this.blind = 0
     else { this.blind ||= now; if (now - this.blind > HIDDEN.blink) this.stirred = true }
     if (tracked) this.bring = this.toBring(tracked.pose, now)
+    if (tracked && this.bring) this.brought = { side: this.bring, at: now }
     const old = this.held ? now - this.held.at : Infinity
     this.arrow = this.held ? { pose: this.held.pose, fade: Math.max(0, Math.min(1, (ARROW.gone - old) / (ARROW.gone - ARROW.stands))) } : null
     const plain: Asked = this.bring ? { what: 'bring', side: this.bring } : { what: 'turn' }
@@ -74,13 +83,22 @@ export class CubeAsks {
   private place(next: Pose | null, now: number): void {
     if (this.held && now - this.held.at > ARROW.gone) this.held = null
     if (!next) return
-    if (this.held && turnBetween(this.held.pose, next) > ARROW.flip && this.held.flips < ARROW.looks) { this.held.flips++; return }
-    this.held = { at: now, pose: steadied(this.held?.pose ?? null, next), flips: 0 }
+    if (this.held && turnBetween(this.held.pose, next) > ARROW.flip) {
+      this.held.flipped ||= now
+      if (now - this.held.flipped < ARROW.looks) return
+    }
+    this.held = { at: now, pose: steadied(this.held?.pose ?? null, next), flipped: 0 }
   }
 
   /** The side that has to come round, or null: the row that turns, and stickers that change with it, have to be in sight. */
   private toBring(at: Pose, now: number): Face | null {
-    const turn = this.guide.rest[0]
+    const turn = this.guide.rest[0], row = this.show ? null : sideToBring(at, turn, this.bring)
+    // First the arrow has to be seen. Whether the turn is made is asked after that, or two sides are named at once.
+    if (row) {
+      this.hidden = 0
+      const { brought } = this
+      return !this.bring && brought && now - brought.at < SAME_SIDE_MS && sideToBring(at, turn, brought.side) === brought.side ? brought.side : row
+    }
     // None of what is seen changes colour with this turn, or it may be made and this side does not say.
     if (!this.guide.doubt && this.guide.belief!.telling(turn)) this.hidden = 0
     else this.hidden ||= now

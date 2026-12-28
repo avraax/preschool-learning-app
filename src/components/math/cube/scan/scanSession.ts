@@ -22,12 +22,16 @@ import { findBlobs, findLattices, type Blob, type Lattice } from './stickerBlobs
 export const LOOKS_NEEDED = 4
 /** A slow device gets fewer pictures: then three are enough, if they are this far apart. */
 const LONG_ENOUGH_MS = 400
+/** A quick camera shows the same moment many times: only pictures so far apart count as two. */
+const NOTE_MS = 80
 /** Something that was a side for a blink is forgotten; but turned away and back again, it goes on where it was. */
 const BLINK_MS = 4000
 /** A cube is there, and its side will not become certain: say how to help it. */
 const TILT_MS = 4000
 /** Six sides that do not fit go on being looked at this long: every look makes them better. */
 const PATIENCE_MS = 2500
+/** And a little longer while there are sixes to try: a side was asked for again, and a moment later the cube was known. */
+const STILL_TRYING_MS = 1500
 const JUDGE_MS = 600
 /** So many sixes are tried before new looks are waited for. */
 const SIXES = 24
@@ -83,7 +87,7 @@ export type ScanEvent =
 export interface Grid { spots: { x: number; y: number }[]; along: readonly number[]; down: readonly number[]; lit: readonly boolean[]; done: boolean }
 
 interface Note { light: Light; worth: number; at: number }
-interface Met { id: number; /** Pictures it was in. */ looks: number; /** Looks that were new. */ news: number; notes: Note[][]; cells: Cells; views: Cells[]; at: number; in: boolean; /** Another look at a side that is in: in its place when that one does not fit. */ spare?: boolean }
+interface Met { id: number; /** Pictures it was in. */ looks: number; /** Looks that were new. */ news: number; notes: Note[][]; cells: Cells; views: Cells[]; at: number; /** When it was last read, not only seen. */ read: number; in: boolean; /** Another look at a side that is in: in its place when that one does not fit. */ spare?: boolean }
 interface Doubt { cubes: CubeState[]; layout: Layout; palette: Palette; sums: number[] }
 
 const middle = (xs: number[]) => xs.sort((a, b) => a - b)[xs.length >> 1]
@@ -176,10 +180,12 @@ export class ScanSession {
       this.unsureAt = now
       if (now - this.unsureFrom < UNSURE_MS) return null
     } else if (now - this.unsureAt > BLINK_MS) this.unsureFrom = 0
-    const met = near ? near.met : { id: ++this.ids, looks: 0, news: 0, notes: cells.map(() => []), cells: cells.map(() => null), views: [], at: now, in: false } as Met
+    const met = near ? near.met : { id: ++this.ids, looks: 0, news: 0, notes: cells.map(() => []), cells: cells.map(() => null), views: [], at: now, read: -Infinity, in: false } as Met
     const quarters = near?.quarters ?? 0
     if (!near) this.met.push(met)
     met.at = now
+    if (now - met.read < NOTE_MS) return { met, quarters }
+    met.read = now
     met.looks++
     // Noted in the shade the side was first seen in, so notes from two places can be compared.
     const mine = turnSide(cells, quarters), dull = pale(cells) / 2
@@ -254,7 +260,7 @@ export class ScanSession {
         return this.weigh(true)
       }
     }
-    if (this.count < 6 || now - this.fullAt < PATIENCE_MS) return { type: 'none' }
+    if (this.count < 6 || now - this.fullAt < PATIENCE_MS + (this.queue.length ? STILL_TRYING_MS : 0)) return { type: 'none' }
     if (this.redone === REDOS) {
       this.forget()
       return { type: 'restart' }

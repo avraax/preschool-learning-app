@@ -37,3 +37,9 @@ test('what was said in other words is only said after its own time', () => {
   c.mark('wantR', 0, 6000)
   assert.deepEqual(heard(c, 100, 30_000, () => 'wantR').map(([, now]) => now), [6000, 20000])
 })
+
+test('a shelf that looks like a cube for a blink now and then is nobody coming back (owner\'s iPad, 2026-12-28: every 14 s, without end)', () => {
+  const c = new CubeCoach(), all = heard(c, 0, 600_000, () => 'scan', (now) => now % 8000 < 300)
+  assert.equal(all.length, 3)
+  assert.equal(heard(c, 610_000, 640_000, () => 'scan').length, 2, 'but a cube held up is')
+})

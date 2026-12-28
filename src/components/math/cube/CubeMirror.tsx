@@ -16,8 +16,8 @@ import { findBlobs, type Blob } from './scan/stickerBlobs'
 //
 // `captureExcludeProps`: a feedback report carries a screenshot, and a child's face must never be in it.
 
-/** Between two looks. What is painted on the cube has to keep up with it, and a slow device needs its breath: half as long as the look took. */
-const PAUSE_MS = { least: 8, most: 60, part: 0.5 }
+/** Between two looks. What is painted on the cube has to keep up with it, and a slow device needs its breath: half as long as the look took. The camera gives 30 a second: to look more often is to see the same picture twice. */
+const PAUSE_MS = { least: 8, most: 60, part: 0.5, picture: 33 }
 /** A picture that cannot be read is passed over; so many in a row, and it is no use any more. */
 const BROKEN = 40
 
@@ -83,7 +83,8 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, seen, onProblem 
         if (!broken++) console.warn('[Professorterning] picture', err)
         if (broken > BROKEN) { close(); gameDiary.note('cube', 'pictures cannot be read'); live.current.onProblem(false); return }
       }
-      timer = setTimeout(look, Math.min(PAUSE_MS.most, Math.max(PAUSE_MS.least, (performance.now() - began) * PAUSE_MS.part)))
+      const took = performance.now() - began
+      timer = setTimeout(look, Math.min(PAUSE_MS.most, Math.max(PAUSE_MS.least, took * PAUSE_MS.part, PAUSE_MS.picture - took)))
     }
     const open = () => {
       if (!video.current || document.hidden) return

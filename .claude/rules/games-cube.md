@@ -57,7 +57,9 @@ shadow: the table never moves. Each step the side sets off and goes back first (
   drawn; `CubeLive` draws and says it; `CubeCoach` when a line is said (quiet after two reminders).
 - The ring for another side comes 1.3 s after the hands were at it, else after 5 s: it must not replace the arrow while
   the child thinks. A turn that is seen gets a tick before the next arrow; no cube in sight gets a drawing of one,
-  "hold it up" in writing after 4 s and by voice after 9 (hands cover it for a second or two).
+  "hold it up" in writing after 4 s and by voice after 9 (hands cover it for a second or two). First the arrow has to be
+  seen, then whether the turn is made is asked: two sides are never named after each other (`SAME_SIDE_MS`).
+- Under a sheet (feedback, PIN) the game waits and is quiet (`covered`); a glimpse of a shelf is nobody coming back (`HERE`).
 - **Never follow a stranger**: a cube over three turns away, or a net of five turns nobody asked for (`ASTRAY`), is `lost` and the
   belief is thrown away. It walked from cube to cube, each fitting the two sides in sight, for four minutes.
 - One arrow = one QUARTER = one less in "drej tilbage" (owner): a half turn is two arrows, never "to gange".
@@ -72,7 +74,9 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 - The lamp's shine is taken off sides of ANY number of colours: near the end, one odd sticker beat the right cube.
 - **Measure before and after any change here**, never ask the owner to try first: `cube-many-solves.mjs` lets drawn children play
   whole games (`drawnChild.ts`: sloppy hands, lamp, mixed out of sight). 0 wrong cubes, 0 false homes. `realTurns.ts` and
-  `realTry.ts` are the owner's own tries.
+  `realTry.ts` are the owner's own tries. Everything was tuned at ten pictures a second and his iPad gave fifty, so its
+  smoothing forgot in a blink (turns nobody made, new scans; 2026-12-28): judge by the CLOCK (`JUDGE_MS`, `NOTE_MS`), never
+  by counting pictures, and measure with `CUBE_EVERY=20` too.
 - Nobody touches the screen, so `stayAwake.ts` holds the wake lock: WebKit lets an iPad lock during a silent camera picture.
 - A scan with other colours opposite each other is believed only when two sides seen at once look like it (`ODD`).
 - Colours: ask what THIS colour would look like in that light (`closeness`: clipped at 1, plus the lamp's shine), never

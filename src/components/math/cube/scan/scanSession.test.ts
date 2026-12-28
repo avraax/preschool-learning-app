@@ -294,3 +294,12 @@ test('two looks that each miss a sticker, the two where they differ: what is mis
   assert.equal(alike(filled(dim, all), all).same, true)
   assert.ok(isColour(yellow) && !isColour(white) && !isColour([0.6, 0.45, 0.22]) && !isColour(null), 'white by a warm lamp is no colour')
 })
+
+test('a quick camera: four pictures of one moment are one look, so a side shown for a blink is not taken', () => {
+  const t = new Table(6, LAMPS[0]), cube = turnAll(SOLVED, scrambleTurns(30, t.rng))
+  const spots = findBlobs(fakeCube(cube, poseAt(0, 0, 0, [0, 0, 10]), lens, W, H, { random: t.rng, lamp: LAMPS[0] }))
+  for (let i = 0; i < 8; i++) assert.equal(t.scan.follow(spots, W, H, t.now += 20).type, 'none')
+  let n = 0
+  while (t.scan.count === 0 && n < 30) { t.scan.follow(spots, W, H, t.now += 20); n++ }
+  assert.ok(n > 2 && n < 14, `${n} more pictures`)
+})

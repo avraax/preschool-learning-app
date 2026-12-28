@@ -2,7 +2,7 @@
 // This is how the camera game is measured: before anything in `cube/scan/` or `cubeAsks.ts` is changed, and after.
 //   node --import ./scripts/js-to-ts-resolve.mjs .claude/skills/ui-screenshot/cube-many-solves.mjs [first] [count] [rough 0-1] [glare] [out dir]
 // CUBE_AT=<folder>: another copy of the project (an older version, to compare with). CUBE_JOBS: at once (half the cores).
-// CUBE_EVERY=300: a slow iPad's pictures. CUBE_UPRIGHT=1: the camera stands upright.
+// CUBE_EVERY=300: a slow device's pictures; 20: the owner's iPad (it takes five times as long). CUBE_UPRIGHT=1: the camera stands upright.
 // `CUBE_WALL`: so many seconds for one child (150); one that is not done by then is 'unfinished'. Each one's log lies in the out dir.
 import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'

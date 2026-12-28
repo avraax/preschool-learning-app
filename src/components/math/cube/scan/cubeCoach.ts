@@ -11,8 +11,9 @@ const JUST_MS = 7000
 const QUIET_MS = 14000
 /** Said so often without an answer nobody listens. */
 const REMINDERS = 2
-/** Out of sight for so long, and here again: somebody is back. */
+/** Out of sight for so long, and here again: somebody is back. But not for a glimpse: a shelf looked like a cube now and then, and it talked to it without end (owner's iPad, 2026-12-28). */
 const AWAY_MS = 5000
+const HERE = { ms: 700, blink: 400 }
 
 export class CubeCoach {
   /** What was said last. */
@@ -22,6 +23,9 @@ export class CubeCoach {
   private due = 0
   private times = 0
   private seenAt = -Infinity
+  private hereFrom = 0
+  /** When somebody was surely here last. */
+  private sureAt = -Infinity
   private readonly saidAt = new Map<string, number>()
 
   /** A new step: the next thing to do is said at once. */
@@ -42,8 +46,12 @@ export class CubeCoach {
   /** Is this to be said now? `seen`: a cube is in the picture. */
   hears(key: string, now: number, seen: boolean): boolean {
     if (seen) {
-      if (now - this.seenAt > AWAY_MS) this.times = 0
+      if (now - this.seenAt > HERE.blink) this.hereFrom = now
       this.seenAt = now
+      if (now - this.hereFrom >= HERE.ms) {
+        if (now - this.sureAt > AWAY_MS) this.times = 0
+        this.sureAt = now
+      }
     }
     if (key !== this.key) {
       if (key !== this.coming) { this.coming = key; this.since = now }

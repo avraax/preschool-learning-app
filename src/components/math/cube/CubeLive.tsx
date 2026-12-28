@@ -47,6 +47,8 @@ const WRITE_MS = 300
 /** One blurred picture must not make the marks blink. */
 const GRID_MS = 260
 interface Ask { key: string; line: string }
+/** A sheet lies over the game (feedback, "Hvem spiller?", the PIN): it waits, and is quiet. It went on talking while the owner wrote. */
+const covered = () => !!document.querySelector('[role=dialog]')
 
 export interface CubeLiveProps {
   audio: CubeAudio
@@ -197,7 +199,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
 
   const inSight = () => (guide.phase === 'look' ? !!guide.scan.grid : !!guide.belief?.tracked)
   const onLook = (spots: readonly Blob[], now: number, shape: Shape): string => {
-    if (over.current) return ''
+    if (over.current || covered()) return ''
     onEvent(guide.follow(spots, shape.width, shape.height, now), now)
     awake.current?.tick(now, inSight())
     if (over.current || guide.phase === 'wait') return ''

@@ -20,7 +20,7 @@ import { LAMP_PALETTE } from './scan/realTurns.ts'
 import { findBlobs } from './scan/stickerBlobs.ts'
 
 /** `rough` 0–1: how untidy the hands are. `glare`: how much of the lamp is on top of the colours at most. */
-export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow iPad: 300. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number }
+export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow device: 300, the owner's iPad: 20. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number }
 export interface Played {
   seed: number
   /** 'home': it said so, and the cube IS whole. 'false home': it said so, and it is not. */
@@ -52,6 +52,8 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
   const stickers = pick([LAMP_PALETTE, BRIGHT_PALETTE, FLEETING_PALETTE]), bright = some(0.75, 1.2)
   const paint = Object.fromEntries(FACES.map((f) => [f, (stickers[f] as Light).map((v) => camera(v * some(0.93, 1.07) * bright))])) as Record<Face, number[]>
   const roomSeed = Math.floor(r() * 1e6)
+  // Hands and lamp are as fast before a quick camera as before any other: so many pictures there are where there was one.
+  const many = Math.max(1, 100 / every), often = (chance: number) => (many === 1 ? chance : 1 - (1 - chance) ** (1 / many))
   const guide = new CubeGuide(), asks = new CubeAsks(guide)
   const played: Played = { seed, end: 'unfinished', seconds: 0, scanned: 0, turns: 0, late: 0, untrue: 0, wrongCubes: 0, lost: 0, mixed: false, log: [] }
   /** The cubes there were while the hands were at it. */
@@ -76,7 +78,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
 
   /** One picture. */
   const look = (room: Partial<Room> = {}): GuideEvent => {
-    if (r() < 0.04) shine = lamp(r() < 0.4 ? 0 : r() * glare)
+    if (r() < often(0.04)) shine = lamp(r() < 0.4 ? 0 : r() * glare)
     now += every * some(0.9, 1.1)
     const back = seededRng(roomSeed)
     let n = 0
@@ -113,7 +115,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
   const make = (turn: Turn): void => {
     const q = turnQuarters(turn), degrees = q === 3 ? -90 : q * 90, steps = Math.max(2, Math.round(some(300, 750) / every))
     fingers = hands(2 + Math.floor(r() * 2))
-    for (let i = 1; i < steps && !over; i++) look(r() < 0.15 * rough ? { empty: true } : { turning: { turn, degrees: (degrees * i) / steps } })
+    for (let i = 1; i < steps && !over; i++) look(r() < often(0.15 * rough) ? { empty: true } : { turning: { turn, degrees: (degrees * i) / steps } })
     cube = turnCube(cube, turn); lately.push(cube)
     if (r() < 0.2 * rough) held = anyWay()
     fingers = hands(Math.floor(r() * 3))
@@ -125,14 +127,14 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
       const wanted = guide.scan.wanted
       hold(straight(wanted && r() < 0.75 ? wanted : pick(FACES), 24), 500)
       fingers = []
-      for (let n = Math.floor(some(5, 11)); n > 0 && guide.phase === 'look' && !over; n--) look()
+      for (let n = Math.floor(some(5, 11) * many); n > 0 && guide.phase === 'look' && !over; n--) look()
       continue
     }
     played.scanned ||= now / 1000
-    for (let n = Math.floor(some(2, 10)); n > 0 && !over && guide.phase === 'turn'; n--) look()
+    for (let n = Math.floor(some(2, 10) * many); n > 0 && !over && guide.phase === 'turn'; n--) look()
     if (over || guide.phase !== 'turn') continue
     const what = asked as Asked | null
-    if (!asks.arrow || !what || what.what === 'gone') { if (r() < 0.3) hold(asks.away > HERE_MS + 500 ? asDrawn() : anyWay(), 700); continue }
+    if (!asks.arrow || !what || what.what === 'gone') { if (r() < often(0.3)) hold(asks.away > HERE_MS + 500 ? asDrawn() : anyWay(), 700); continue }
     if (what.what === 'bring') { hold(straight(what.side, 30 + 30 * rough), some(500, 1100)); continue }
 
     const turn = guide.rest[0], chance = r() / Math.max(0.001, rough)
@@ -147,7 +149,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     if (how !== 'as asked') note('the child:', how, made.join(' '))
     if (played.turns - 1 === mess) {
       played.mixed = true
-      for (let i = 0; i < 25; i++) look({ empty: true })
+      for (let i = 0; i < 25 * many; i++) look({ empty: true })
       cube = turnAll(cube, made); lately = [cube]
       held = anyWay()
     } else for (const t of made) { make(t); if (over) break }
@@ -157,8 +159,8 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     while (!over && guide.phase === 'turn' && guide.cube !== cube && now - from < PATIENCE_MS) {
       look()
       const side = (asked as Asked | null)?.what === 'bring' ? (asked as unknown as { side: Face }).side : null
-      if (side && asks.arrow && r() < 0.15) hold(straight(side, 40), 600)
-      else if (asks.away > HERE_MS + 500 && r() < 0.15) hold(asDrawn(), 700)
+      if (side && asks.arrow && r() < often(0.15)) hold(straight(side, 40), 600)
+      else if (asks.away > HERE_MS + 500 && r() < often(0.15)) hold(asDrawn(), 700)
       else if (now > patience) { patience += 2500; if (r() < 0.5) hold(anyWay(), 700) }
     }
     if ((guide.phase === 'turn' || over) && how !== 'MIXED OUT OF SIGHT' && now - from > LATE_MS) { played.late++; note(`LATE ${((now - from) / 1000).toFixed(1)}`) }

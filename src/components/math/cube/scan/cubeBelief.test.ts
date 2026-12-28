@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ALL_TURNS, SOLVED, invertTurn, scrambleTurns, turnAll, turnCube, type CubeState, type Turn } from '../cubeModel.ts'
 import { seededRng } from '../seededRng.ts'
-import { CubeBelief, sideToShow, type Tracked } from './cubeBelief.ts'
+import { CubeBelief, JUDGE_MS, sideToShow, type Tracked } from './cubeBelief.ts'
 import { lensOf, turnBetween, type Pose } from './cubePose.ts'
 import { fakeCube, poseAt, type Room } from './fakeCube.ts'
 import { BRIGHT_CUBE, FLEETING_PALETTE, FLEETING_SPOTS, REAL_CUBE, REAL_SPOTS } from './realTry.ts'
@@ -227,4 +227,18 @@ test('held any way, anywhere: it is found at once and drawn where it is, and aga
 
 test('the side to show is one beside the turn, where it changes something', () => {
   for (const turn of ALL_TURNS) assert.ok(sideToShow(CUBE, turn) && sideToShow(CUBE, turn) !== turn[0], turn)
+})
+
+test('a camera that gives fifty pictures a second is no quicker to believe: it is judged as often as any other', () => {
+  // On the owner's iPad (2026-12-28) a turn nobody made was believed, and the cube was lost: how well it fits as a rule
+  // was forgotten within a third of a second, and a hand over the cube then fitted "as well as ever".
+  const e = new Eyes(CUBE), quick = new Eyes(CUBE), other = turnAll(CUBE, ['F', "D'", 'L', 'B2', "U'"] as Turn[])
+  const see = (cube: CubeState, pictures: number, ms: number, eyes: Eyes) => {
+    for (let i = 0; i < pictures; i++) { eyes.now += ms - 100; eyes.look(cube, round(eyes.now / 100)) }
+  }
+  see(CUBE, 14, 100, e); see(CUBE, 70, 20, quick)
+  see(other, 5, 100, e); see(other, 25, 20, quick)
+  assert.ok(Math.abs(e.b.lately - quick.b.lately) < 0.08, `${e.b.lately} and ${quick.b.lately}`)
+  assert.equal(quick.b.best.cube, CUBE)
+  assert.ok(JUDGE_MS <= 90, 'slower than the pictures it was measured with')
 })

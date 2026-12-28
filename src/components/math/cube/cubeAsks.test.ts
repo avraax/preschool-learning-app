@@ -96,3 +96,33 @@ test('a reading that flips the cube over does not throw the arrow about, unless 
   s.see(over, 900)
   assert.notEqual(s.asks.arrow!.pose, was)
 })
+
+test('all sides were looked at again meanwhile: it does not say "hold it up" about the time before that', () => {
+  const s = scene()
+  s.see(GOOD, 500)
+  s.now += 12_000
+  assert.equal(s.see(null, 300), null)
+  assert.ok(s.asks.away < HERE_MS)
+  assert.deepEqual(s.see(GOOD), { what: 'turn' })
+})
+
+/** Like a wheel, and by itself each would ask for another side: the front one, the back one. */
+const WHEEL_F = poseAt(-15, -75, 0, [0, 0, 10.5]), WHEEL_B = poseAt(-15, -120, 0, [0, 0, 10.5])
+
+test('the side that was asked for a moment ago stays the one: never two sides named after each other', () => {
+  const alone = scene()
+  assert.deepEqual(alone.see(WHEEL_B), { what: 'bring', side: 'B' })
+  const s = scene()
+  assert.deepEqual(s.see(WHEEL_F, 300), { what: 'bring', side: 'F' })
+  assert.deepEqual(s.see(GOOD, 1000), { what: 'turn' })
+  assert.deepEqual(s.see(WHEEL_B, 1000), { what: 'bring', side: 'F' })
+})
+
+test('first the arrow has to be seen; whether the turn is made is asked after that, not in between', () => {
+  const s = scene()
+  s.guide.doubt = true
+  s.see(null, 300)
+  for (let i = 0; i < 80; i++) assert.deepEqual(s.see(WHEEL_F), { what: 'bring', side: 'F' })
+  s.see(GOOD, 1000)
+  assert.equal(s.see(GOOD, 1500)?.what, 'bring', 'now it is asked')
+})
