@@ -59,7 +59,7 @@
     }
     return !!(await until(done, 9000))
   }
-  const nobody = async () => { const till = performance.now() + 3600; while (performance.now() < till) { draw(now, k.poseAt(0, 0, 0, [0, 0, 10]), true); await wait(60) } setInterval(() => draw(now, k.poseAt(0, 0, 0, [0, 0, 10]), true), 90); return JSON.stringify({ ...out, here: !!$('[data-cube-here]'), words: $('[data-cube-words]')?.textContent }) }
+  const nobody = async () => { const till = performance.now() + (window.__gone ?? 3600); while (performance.now() < till) { draw(now, k.poseAt(0, 0, 0, [0, 0, 10]), true); await wait(60) } setInterval(() => draw(now, k.poseAt(0, 0, 0, [0, 0, 10]), true), 90); return JSON.stringify({ ...out, here: !!$('[data-cube-here]'), words: $('[data-cube-words]')?.textContent }) }
   if (stop === 'empty') return nobody()
   const begun = performance.now()
   if (!(await show(next))) return JSON.stringify({ ...out, taken: $('[data-cube-taken]')?.dataset.cubeTaken, grid: !!$('[data-cube-grid]') })

@@ -208,7 +208,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       const ask = last.current = inWords(asked)
       if (coming.current.line !== ask.line) coming.current = { line: ask.line, since: now }
       if (!talking.current && now - coming.current.since >= WRITE_MS) setWords(ask.line)
-      if (!talking.current && coach.hears(ask.key, now, !!guide.belief!.tracked)) say(ask.line)
+      if (!(asked.what === 'gone' && asked.quiet) && !talking.current && coach.hears(ask.key, now, !!guide.belief!.tracked)) say(ask.line)
     }
     if (!arrow) return missing(asks.away, now, shape)
     const lens = lensOf(shape.width, shape.height), ticked = (now - sight.current.turn) / TICK_MS

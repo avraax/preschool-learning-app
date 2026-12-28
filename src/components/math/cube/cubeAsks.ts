@@ -15,14 +15,16 @@ const BLIND_MS = 1800
 /** Nobody is holding it up: a drawing shows where, and later the voice says it. */
 export const HERE_MS = 1400
 const GONE_MS = 9000
+/** By then it is written: no arrow is there to follow any more. Hands cover a cube for a second or two, so not at once. */
+const UNSEEN_MS = 4000
 /**
  * The cube is seen, but not whether the turn is made: the ring asks for a side that shows it, until it is seen this well.
  * Soon when hands have been at it (it was out of sight for a moment); otherwise the child is still looking at the arrow.
  */
 const HIDDEN = { ms: 5000, stirred: 1300, blink: 120, facing: 0.5 }
 
-/** `bring`: turn the whole cube until this side comes. `turn`: the next turn. `gone`: hold it up. */
-export type Asked = { what: 'bring'; side: Face } | { what: 'turn' } | { what: 'gone' }
+/** `bring`: turn the whole cube until this side comes. `turn`: the next turn. `gone`: hold it up; `quiet`: only written so far. */
+export type Asked = { what: 'bring'; side: Face } | { what: 'turn' } | { what: 'gone'; quiet?: boolean }
 
 export class CubeAsks {
   /** Where the arrow lies, and how much of it is there. */
@@ -64,7 +66,8 @@ export class CubeAsks {
     this.away = tracked ? 0 : now - this.found
     if (tracked) { this.found = now; return plain }
     if (now - this.found > GONE_MS) return { what: 'gone' }
-    return !told && now - this.found > BLIND_MS ? plain : null
+    if (told) return now - this.found > UNSEEN_MS ? { what: 'gone', quiet: true } : null
+    return now - this.found > BLIND_MS ? plain : null
   }
 
   /** A reading that flips the cube over has to say so a few times. */

@@ -47,14 +47,16 @@ shadow: the table never moves. Each step the side sets off and goes back first (
   A nearly solved cube fits several: two sides seen at once tell which.
 - Any side, any order, held anywhere: `sideFinder` reads what faces the camera, a sticker lights up when read alike 4
   times, a side is taken when all nine are lit. A side that does not fit is SHOWN AGAIN (`redo`, then `restart`);
-  nobody mends a scan by hand (owner). Without a camera (refused, none, or no picture after 9 s) there is one calm screen.
+  nobody mends a scan by hand (owner). Without a camera (refused, none, or no picture after 9 s) there is one calm screen, with a line
+  for the adult: refused once, iOS never asks again.
 - By a lamp one side soon looks like another. So NOTHING seen is thrown away: a side keeps several looks (`views`), a second
   look at one is a `spare`, and any six of all of them may be the cube. Never average the looks into one before judging.
 - `CubeGuide` holds the whole way: look → wait (solver) → turn → home. Every turn made goes in front of the way home and is
   shortened away; six more than the way had asks the solver again. `CubeAsks` (pure) decides what is asked and where it is
   drawn; `CubeLive` draws and says it; `CubeCoach` when a line is said (quiet after two reminders).
 - The ring for another side comes 1.3 s after the hands were at it, else after 5 s: it must not replace the arrow while
-  the child thinks. A turn that is seen gets a tick before the next arrow; no cube in sight gets a drawing of one.
+  the child thinks. A turn that is seen gets a tick before the next arrow; no cube in sight gets a drawing of one,
+  "hold it up" in writing after 4 s and by voice after 9 (hands cover it for a second or two).
 - **Never follow a stranger**: a cube over three turns away, or a net of five turns nobody asked for (`ASTRAY`), is `lost` and the
   belief is thrown away. It walked from cube to cube, each fitting the two sides in sight, for four minutes.
 - One arrow = one QUARTER = one less in "drej tilbage" (owner): a half turn is two arrows, never "to gange".

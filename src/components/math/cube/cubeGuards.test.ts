@@ -103,6 +103,10 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   // What can be pressed while it is played: hear it again, and the voice on or off.
   assert.deepEqual([...live.matchAll(/<(CubeButton|HearAgain|VoiceSwitch|ButtonBase) /g)].map((m) => m[1]).sort(), ['HearAgain', 'VoiceSwitch'])
   assert.equal(count(live, /onClick=/g), 1)
+  // Refused once, the system never asks again: the button alone was a dead end, and nothing said why.
+  const own = read('CubeOwn.tsx')
+  assert.match(own, /<Typography[^>]*>\{NO_CAMERA_LINE\}/)
+  assert.match(own, /\{!first && <Typography data-cube-failed[^>]*>\{CAMERA_CONSENT\.failed\}/)
   // A stranger is looked at again, by itself.
   assert.match(live, /if \(e\.type === 'lost'\) \{ looks\(\[AGAIN_LINE\]\); return \}/)
   assert.match(live, /else \{ guide\.lookAgain\(\); looks\(\[AGAIN_LINE\]\) \}/)
@@ -121,6 +125,7 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   // With the voice off the words stand to be read, and none flashes by for one picture.
   assert.match(live, /if \(quiet\.current\) later\(done, READ_MS\)/)
   assert.match(live, /now - coming\.current\.since >= WRITE_MS\) setWords/)
+  assert.match(live, /!\(asked\.what === 'gone' && asked\.quiet\) && !talking\.current && coach\.hears\(ask\.key/)
 })
 
 test('what once broke it stays mended (review 2026-12-26; cube-race-probe.js plays the same sequences)', () => {
