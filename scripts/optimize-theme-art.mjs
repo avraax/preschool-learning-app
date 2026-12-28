@@ -321,8 +321,13 @@ async function greenKeySprite(srcPath, outPath, opts) {
   const { data, info } = await sharp(srcPath).ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const { width: w, height: h, channels: c } = info
   const px = Buffer.from(data)
+  // A source from `gemini-art.mjs` is ALREADY cut out: there is no screen, so its greens are all subject and
+  // nothing may be keyed or despilled (excess stays 0). It still gets the component pass, trim and centring.
+  let clearPx = 0
+  for (let q = 0; q < w * h; q++) if (px[q * c + 3] < 16) clearPx++
+  const cutOut = clearPx > 0.05 * w * h
   const excess = new Int16Array(w * h)
-  for (let q = 0; q < w * h; q++) {
+  for (let q = 0; q < w * h && !cutOut; q++) {
     const i = q * c
     excess[q] = px[i + 1] - Math.max(px[i], px[i + 2])
   }
@@ -400,7 +405,7 @@ async function greenKeySprite(srcPath, outPath, opts) {
     if (px[q * c + 3] !== 0 && !kept.has(owner[q])) px[q * c + 3] = 0
   }
 
-  if (smoothEdge > 0) {
+  if (smoothEdge > 0 && !cutOut) {
     const mask = Buffer.alloc(w * h)
     for (let q = 0; q < w * h; q++) mask[q] = px[q * c + 3]
     const soft = await sharp(mask, { raw: { width: w, height: h, channels: 1 } }).blur(smoothEdge).extractChannel(0).raw().toBuffer()
@@ -408,7 +413,7 @@ async function greenKeySprite(srcPath, outPath, opts) {
   }
 
   // Despill, then trim + square-contain to the requested fill fraction.
-  for (let q = 0; q < w * h; q++) {
+  for (let q = 0; q < w * h && !cutOut; q++) {
     const i = q * c
     if (px[i + 3] === 0) continue
     const base = Math.max(px[i], px[i + 2])

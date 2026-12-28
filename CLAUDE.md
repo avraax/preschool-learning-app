@@ -140,7 +140,7 @@ work touches visible UI or audio. **Every UI change is verified, unasked, on its
   for child-facing typography; Danish for all user-facing content, titles in Danish sentence case with joined compounds (Lær tal, Talquiz); 44px minimum touch targets
 - **No emoji ships in the UI** — baked art on child-facing surfaces, `lucide-react` on adult/dev ones.
   They render in the OS font, so they change shape between the 17.7 floor device and a newer one.
-  `src/config/noEmoji.test.ts` enforces it and **its allowlist is empty**; add art plus a coverage test
+  `src/config/noEmoji.test.ts` enforces it and **its allowlist is empty**; add art (`new-art` skill: you generate it) plus a coverage test
   instead of re-opening it.
 - **Never edit a file with a shell text pipeline — use the Edit tool.** A PowerShell pipeline re-encodes
   the file and mojibakes every `æøå`; a `node -e`/heredoc patch command-substitutes any backtick in the
