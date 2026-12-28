@@ -10,12 +10,12 @@ export const INK: Readonly<Record<string, Ink>> = {
   'flyder/aeble': { top: 0.061, bottom: 0.941, left: 0.098, right: 0.902, gripX: 0.396, gripY: 0.061 },
   'flyder/aeg': { top: 0.061, bottom: 0.941, left: 0.17, right: 0.832, gripX: 0.5, gripY: 0.061 },
   'flyder/appelsin': { top: 0.061, bottom: 0.941, left: 0.111, right: 0.889, gripX: 0.379, gripY: 0.061 },
-  'flyder/badeand': { top: 0.061, bottom: 0.941, left: 0.117, right: 0.885, gripX: 0.434, gripY: 0.061 },
+  'flyder/badeand': { top: 0.061, bottom: 0.941, left: 0.135, right: 0.865, gripX: 0.445, gripY: 0.061 },
   'flyder/badebold': { top: 0.063, bottom: 0.939, left: 0.061, right: 0.941, gripX: 0.5, gripY: 0.063 },
   'flyder/blad': { top: 0.109, bottom: 0.893, left: 0.061, right: 0.941, gripX: 0.438, gripY: 0.111 },
   'flyder/fjer': { top: 0.061, bottom: 0.941, left: 0.178, right: 0.824, gripX: 0.605, gripY: 0.09 },
   'flyder/glaskugle': { top: 0.061, bottom: 0.941, left: 0.061, right: 0.941, gripX: 0.502, gripY: 0.061 },
-  'flyder/isterning': { top: 0.061, bottom: 0.941, left: 0.064, right: 0.938, gripX: 0.5, gripY: 0.061 },
+  'flyder/isterning': { top: 0.061, bottom: 0.941, left: 0.08, right: 0.92, gripX: 0.498, gripY: 0.061 },
   'flyder/kartoffel': { top: 0.131, bottom: 0.871, left: 0.061, right: 0.941, gripX: 0.656, gripY: 0.131 },
   'flyder/kork': { top: 0.154, bottom: 0.848, left: 0.061, right: 0.941, gripX: 0.676, gripY: 0.164 },
   'flyder/moent': { top: 0.061, bottom: 0.941, left: 0.066, right: 0.934, gripX: 0.498, gripY: 0.061 },
@@ -36,11 +36,11 @@ export const INK: Readonly<Record<string, Ink>> = {
   'vaegt/bowlingkugle': { top: 0.061, bottom: 0.939, left: 0.061, right: 0.941, gripX: 0.5, gripY: 0.061 },
   'vaegt/fjer': { top: 0.061, bottom: 0.941, left: 0.178, right: 0.824, gripX: 0.605, gripY: 0.09 },
   'vaegt/graeskar': { top: 0.174, bottom: 0.826, left: 0.061, right: 0.941, gripX: 0.5, gripY: 0.174 },
-  'vaegt/hammer': { top: 0.141, bottom: 0.859, left: 0.061, right: 0.941, gripX: 0.537, gripY: 0.141 },
+  'vaegt/hammer': { top: 0.1, bottom: 0.902, left: 0.061, right: 0.941, gripX: 0.5, gripY: 0.1 },
   'vaegt/lillesten': { top: 0.16, bottom: 0.84, left: 0.061, right: 0.941, gripX: 0.5, gripY: 0.16 },
   'vaegt/mursten': { top: 0.172, bottom: 0.83, left: 0.061, right: 0.941, gripX: 0.641, gripY: 0.172 },
   'vaegt/pude': { top: 0.148, bottom: 0.854, left: 0.061, right: 0.941, gripX: 0.338, gripY: 0.148 },
-  'vaegt/vandmelon': { top: 0.123, bottom: 0.879, left: 0.061, right: 0.941, gripX: 0.582, gripY: 0.123 },
+  'vaegt/vandmelon': { top: 0.113, bottom: 0.889, left: 0.061, right: 0.941, gripX: 0.559, gripY: 0.113 },
 }
 
 /** The empty share UNDER the ink (0 when the ink touches the bottom). */
