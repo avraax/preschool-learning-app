@@ -18,7 +18,7 @@ import type { Blob } from './stickerBlobs.ts'
 
 export interface Tracked { pose: Pose; lens: Lens; /** How well the colours fit, 0–1. */ fit: number; matched: number; visible: number; stickers: readonly Sticker[]; look: Look }
 
-interface Belief { cube: Known; score: number; pose: Pose | null; at: number; fit: number; look: number; name: number }
+interface Belief { cube: Known; score: number; pose: Pose | null; at: number; fit: number; /** What the last picture said for it. */ speaks: number; look: number; name: number }
 
 /** What a quarter turn costs, in stickers: that many have to speak for it. */
 const TURN = 4
@@ -31,9 +31,11 @@ const STALE = { ms: 2400, least: 0.05, picture: 200 }
 /** How well it has fitted lately: so much of it is the last picture. */
 const LATELY = { part: 0.12, start: 0.72 }
 const FITS = 0.5
+/** So much better than the likeliest cube in this picture: it is let in, whatever it costs. */
+const LET_IN = 1
 const MOMENT_MS = 600
 
-const at = (cube: Known): Belief => ({ cube, score: 0, pose: null, at: 0, fit: 0, look: 0, name: 0 })
+const at = (cube: Known): Belief => ({ cube, score: 0, pose: null, at: 0, fit: 0, speaks: 0, look: 0, name: 0 })
 
 export class CubeBelief {
   tracked: Tracked | null = null
@@ -105,7 +107,7 @@ export class CubeBelief {
       if (!mine) next.set(cube, (mine = []))
       judged(cube).forEach((j, i) => {
         const score = b.score - cost - heldCost(b, j) + weight * j.speaks, was = mine[i]
-        if (!was || score > was.score) mine[i] = { cube, score, pose: poses[j.look][j.name], at: now, fit: j.fit, look: j.look, name: j.name }
+        if (!was || score > was.score) mine[i] = { cube, score, pose: poses[j.look][j.name], at: now, fit: j.fit, speaks: j.speaks, look: j.look, name: j.name }
       })
     }
     const top = this.all[0].score, grown = new Set<Known>()
@@ -117,9 +119,15 @@ export class CubeBelief {
       this.eyes.nextTo(b.cube).forEach((c, i) => add(b, c, (turnQuarters(ALL_TURNS[i]) === 2 ? 2 : 1) * TURN))
     }
     const best: Belief[] = []
-    let high = -Infinity
-    next.forEach((mine) => { for (const b of mine) if (b && b.score > high) high = b.score })
-    next.forEach((mine) => { mine.sort((a, b) => b!.score - a!.score); mine.slice(0, KEPT.holds).forEach((b, i) => { if (b!.score >= high - (i ? TURN : KEPT.behind)) best.push(b!) }) })
+    let high = -Infinity, says = 0
+    next.forEach((mine) => { for (const b of mine) if (b && b.score > high) { high = b.score; says = b.speaks } })
+    next.forEach((mine) => {
+      mine.sort((a, b) => b!.score - a!.score)
+      // A half turn and another grip at once cost more than anything may: the right cube fitted best for a minute and was never asked.
+      const [b] = mine
+      if (b!.score < high - KEPT.behind && b!.speaks > says + LET_IN) b!.score = high - KEPT.behind
+      mine.slice(0, KEPT.holds).forEach((b, i) => { if (b!.score >= high - (i ? TURN : KEPT.behind)) best.push(b!) })
+    })
     best.sort((a, b) => b.score - a.score)
     if (best.length > KEPT.most) best.length = KEPT.most
     for (const b of best) b.score -= high

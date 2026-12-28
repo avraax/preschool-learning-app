@@ -1,13 +1,16 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { shortSolve } from './shortSolve.ts'
+import type { CubeState } from './cubeModel.ts'
+import { chooseRoute, shortRoutes } from './shortSolve.ts'
 import { playWhole, type Habits, type Played } from './drawnChild.ts'
 
 // A few of the many children `cube-many-solves.mjs` lets play. Those here went wrong once, or do a bit of everything.
 // Whole games, so each is some hundred pictures; many more are played by hand before the scan or the guide is changed.
 
+/** On a counted clock: the same way home, and so the same game, on every machine. */
+const solve = (cube: CubeState) => { let t = 0; return chooseRoute(shortRoutes(cube, () => (t += 150))) }
 const play = (seed: number, habits: Habits, most?: number): Played => {
-  const p = playWhole(seed, habits, shortSolve, most)
+  const p = playWhole(seed, habits, solve, most)
   assert.equal(p.wrongCubes, 0, p.log.join('\n'))
   assert.notEqual(p.end, 'false home', p.log.join('\n'))
   return p
@@ -23,7 +26,7 @@ test('from the first look to the last turn, with wrong turns, double turns and a
 
 test('yellow was once taken for white, because each look missed one of the two stickers that differ: the sixth side is found', () => {
   let seen = false
-  const p = playWhole(2, { rough: 0.7, glare: 0.25, every: 200, deep: 5 }, (c) => { seen = true; return shortSolve(c) }, 30_000, () => !seen)
+  const p = playWhole(2, { rough: 0.7, glare: 0.25, every: 200, deep: 5 }, (c) => { seen = true; return solve(c) }, 30_000, () => !seen)
   assert.ok(seen && p.wrongCubes === 0, `${p.seconds} s`)
 })
 

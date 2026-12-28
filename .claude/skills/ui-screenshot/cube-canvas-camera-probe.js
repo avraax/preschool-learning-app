@@ -4,7 +4,7 @@
 //   window.__wrong: first makes two turns nobody asked for. window.__mess: then five more while the camera sees nothing.
 //   window.__stop: 'gate' (before an adult said yes) | a number of sides | 'row' | 'bring' (held straight, the turn in front)
 //     | 'look' (`__mess`: at the second look) | 'empty' (nobody there) | 'gone' (nobody there any more) | 'tick' (a turn is
-//     seen): stands still there for a picture.
+//     seen): stands still there for a picture | 'said' (the words after a wrong turn, `__quiet`: with the voice off).
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), btn = (n) => $(`[data-cube-control=${n}] button`)
   const until = async (f, ms) => { const t = performance.now(); while (performance.now() - t < ms) { const v = f(); if (v) return v; await wait(40) } return null }
@@ -91,6 +91,15 @@
     const ok = await until(() => { hold(); return btn('new') || !live() || live().cubeState !== was }, more ?? 14000)
     note(`${turn}${ok ? '' : ' NOT SEEN'} -> ${count()}`)
     return ok
+  }
+  if (stop === 'said') {
+    // The words after a wrong turn, and how long each stood: `__quiet` with the voice off.
+    if (window.__quiet) $('[data-cube-ui=voice]').click()
+    const stood = []
+    await until(() => { hold() }, 3000)
+    now = m.turnCube(now, "U'")
+    await until(() => { hold(); const w = $('[data-cube-words]')?.textContent, l = stood[stood.length - 1]; if (l?.w === w) l.to = performance.now(); else stood.push({ w, from: performance.now(), to: performance.now() }) }, 12000)
+    return JSON.stringify({ ...out, stood: stood.map((x) => `${x.w} ${((x.to - x.from) / 1000).toFixed(1)}`) })
   }
   if (window.__wrong) for (const t of ["U'", 'L']) await make(t)
   if (window.__mess) {

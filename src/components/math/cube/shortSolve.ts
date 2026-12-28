@@ -11,30 +11,38 @@ import min2phase from 'min2phase.js'
 import { cubeProblem, isSolved, simplifyTurns, turnAll, turnFace, type CubeState, type Turn } from './cubeModel.ts'
 
 export const MAX_TURNS = 22
-/** Search effort per try: bounded, so no cube can hang the worker. */
-const PROBES = 20000
+/** Search effort: bounded, so no cube can hang the worker. The first route has to be found; a nicer one only if it is quick. */
+const PROBES = 20000, QUICK = 1500
 /** A child is waiting: with one good route in hand, stop looking for nicer ones after this. */
 const ENOUGH_MS = 1500
 
 const parse = (text: string): Turn[] => (text.match(/[URFDLB][2']?/g) ?? []) as Turn[]
 
 /** Several different routes. Every one is checked against our own cube before it is offered. */
-export function shortRoutes(cube: CubeState): Turn[][] {
+export function shortRoutes(cube: CubeState, now: () => number = Date.now): Turn[][] {
   const problem = cubeProblem(cube)
   if (problem) throw new Error(`not a solvable cube: ${problem}`)
   if (isSolved(cube)) return [[]]
   const found = new Map<string, Turn[]>()
-  const until = Date.now() + ENOUGH_MS
-  for (const depth of [MAX_TURNS, 20]) {
-    for (const [first, last] of FILTERS) {
-      if (found.size > 0 && Date.now() > until) break
-      const text = new min2phase.Search().solution(cube, depth, PROBES, 0, 0, first, last)
-      if (text.startsWith('Error')) continue
-      const turns = simplifyTurns(parse(text))
-      if (turns.length <= MAX_TURNS && isSolved(turnAll(cube, turns))) found.set(turns.join(' '), turns)
-    }
+  let shortest = MAX_TURNS + 1
+  const search = (depth: number, probes: number, [first, last]: readonly [number, number]): void => {
+    const text = new min2phase.Search().solution(cube, depth, probes, 0, 0, first, last)
+    if (text.startsWith('Error')) return
+    const turns = simplifyTurns(parse(text))
+    if (turns.length > MAX_TURNS || !isSolved(turnAll(cube, turns))) return
+    found.set(turns.join(' '), turns)
+    shortest = Math.min(shortest, turns.length)
   }
+  for (const f of FILTERS) { search(MAX_TURNS, PROBES, f); if (found.size) break }
   if (found.size === 0) throw new Error('no short route found')
+  // The clock starts here: the first search also makes the tables.
+  const until = now() + ENOUGH_MS
+  for (const f of FILTERS) { if (now() > until) break; search(20, QUICK, f) }
+  // Then always one turn shorter than the best so far. Without this a cube mixed by 12 turns got 31 arrows on a busy machine.
+  for (let was = 0; was !== shortest && shortest > 1;) {
+    was = shortest
+    for (const f of FILTERS) { if (now() > until) return [...found.values()]; search(was - 1, QUICK, f); if (shortest < was) break }
+  }
   return [...found.values()]
 }
 /** Which axis the route may not begin or end on: the cheap way to get different routes. */

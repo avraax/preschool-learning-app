@@ -51,6 +51,18 @@ test('each of the 18 turns, on a mixed cube and on one that is nearly whole: see
   }
 })
 
+test('the top is turned twice and the cube is then shown from behind: the one that fits by far the best is asked, however dear the way to it', () => {
+  // Never found before, on every third cube: a half turn and another grip cost more than anything may, and a wrong cube that
+  // fitted half as well was followed for a minute.
+  for (const seed of [50, 58, 62]) {
+    const cube = turnAll(SOLVED, scrambleTurns(25, seededRng(seed))), made = turnCube(cube, 'U2'), e = new Eyes(cube)
+    for (let i = 0; i < 10; i++) e.look(cube, poseAt(28, 30 + i, 4, [0, 0, 10.5]))
+    let n = 0
+    while (n < 30 && !e.is(made)) e.look(made, poseAt(28, 220 + n++, 4, [0, 0, 10.5]))
+    assert.ok(n < 25, `cube ${seed}: ${n} pictures`)
+  }
+})
+
 test('two quick turns, whichever came first, and the same side four times over', () => {
   for (const [a, b] of [["F'", 'U'], ['U', "F'"], ['R', 'B'], ['B2', 'L'], ['D', "R'"]] as Turn[][]) {
     const e = new Eyes(CUBE), end = turnAll(CUBE, [a, b])

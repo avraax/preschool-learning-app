@@ -118,6 +118,9 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   // Nobody touches the screen for minutes: an iPad would lock.
   assert.match(live, /const mine = \(awake\.current = new StayAwake\(performance\.now\(\)\)\)\s+return \(\) => mine\.close\(\)/)
   assert.match(live, /awake\.current\?\.tick\(now, /)
+  // With the voice off the words stand to be read, and none flashes by for one picture.
+  assert.match(live, /if \(quiet\.current\) later\(done, READ_MS\)/)
+  assert.match(live, /now - coming\.current\.since >= WRITE_MS\) setWords/)
 })
 
 test('what once broke it stays mended (review 2026-12-26; cube-race-probe.js plays the same sequences)', () => {

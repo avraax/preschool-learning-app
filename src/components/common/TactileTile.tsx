@@ -239,6 +239,8 @@ const TactileTile: React.FC<TactileTileProps> = ({
             width: '100%',
             height: '100%',
             minHeight: compact ? '0' : '44px',
+            // A <button> does not take the page's typeface by itself: bare digits came out in the system's.
+            fontFamily: 'inherit',
             m: 0,
             p: compact ? '2px' : { xs: 1, sm: 1.5, md: 2 },
             [PHONE_LANDSCAPE]: { p: compact ? '1px' : 0.5 },

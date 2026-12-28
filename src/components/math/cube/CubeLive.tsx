@@ -38,6 +38,10 @@ const ASK_MS = 6000
 const TICK_MS = 700
 /** The drawing that shows where the cube belongs comes up slowly. */
 const HERE_SLOWLY_MS = 700
+/** With the voice off the words are all there is: they stand long enough to be read. */
+const READ_MS = 2600
+/** What is asked has to stay that so long before it is written: a shaking hand made a sentence flash by. */
+const WRITE_MS = 300
 /** One blurred picture must not make the marks blink. */
 const GRID_MS = 260
 interface Ask { key: string; line: string }
@@ -71,6 +75,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
   const sight = useRef({ side: 0, turn: -Infinity })
   /** What to do now, in writing: for the one who reads along, and when the voice is off. */
   const [words, setWords] = useState(SCAN_LINE)
+  const coming = useRef({ line: SCAN_LINE, since: 0 })
   /** The turn that is asked for, and whether it is the same as the one just made. */
   const next = useRef({ turn: null as Turn | null, more: false })
   const last = useRef<Ask>({ key: 'scan', line: SCAN_LINE })
@@ -92,7 +97,9 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     stop()
     talking.current = true
     setWords(words[words.length - 1])
-    lines.sayAll(quiet.current ? [] : words, () => { talking.current = false; after() })
+    const done = () => { talking.current = false; after() }
+    if (quiet.current) later(done, READ_MS)
+    else lines.sayAll(words, done)
   }
 
   useEffect(() => {
@@ -199,7 +206,8 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     const asked = asks.look(now, !!coach.key), { arrow, bring } = asks
     if (asked) {
       const ask = last.current = inWords(asked)
-      if (!talking.current) setWords(ask.line)
+      if (coming.current.line !== ask.line) coming.current = { line: ask.line, since: now }
+      if (!talking.current && now - coming.current.since >= WRITE_MS) setWords(ask.line)
       if (!talking.current && coach.hears(ask.key, now, !!guide.belief!.tracked)) say(ask.line)
     }
     if (!arrow) return missing(asks.away, now, shape)

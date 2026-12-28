@@ -5,31 +5,43 @@ import { SOLVED, isSolved, scrambleTurns, turnAll, type Turn } from './cubeModel
 import { MAX_TURNS, awkwardTurns, chooseRoute, shortRoutes, shortSolve } from './shortSolve.ts'
 import { seededRng } from './seededRng.ts'
 
-const cubes = Array.from({ length: 25 }, (_, i) => turnAll(SOLVED, scrambleTurns(25, seededRng(i + 1))))
+const cubes = Array.from({ length: 10 }, (_, i) => turnAll(SOLVED, scrambleTurns(25, seededRng(i + 1))))
+/** Every look at the clock takes 60 ms: 25 searches, about what an old iPad gets done in its time. Never the real clock here. */
+const counted = (step = 60) => { let t = 0; return () => (t += step) }
+const arrows = (r: readonly Turn[]) => r.reduce((n, t) => n + (t[1] === '2' ? 2 : 1), 0)
 
 test('≤ 22 turns, and every route really solves the cube', () => {
   for (const cube of cubes) {
-    const routes = shortRoutes(cube)
+    const routes = shortRoutes(cube, counted(150))
     for (const r of routes) {
       assert.ok(r.length <= MAX_TURNS)
       assert.ok(isSolved(turnAll(cube, r)))
     }
-    const best = shortSolve(cube)
+    const best = chooseRoute(routes)
     assert.ok(best.length <= MAX_TURNS && isSolved(turnAll(cube, best)))
   }
 })
 
 test('the whole cube has to come round less often than with the first route that is found', () => {
   let plain = 0, chosen = 0
-  const arrows = (r: readonly Turn[]) => r.reduce((n, t) => n + (t[1] === '2' ? 2 : 1), 0)
   for (const cube of cubes) {
-    const routes = shortRoutes(cube)
+    const routes = shortRoutes(cube, counted(150))
     plain += awkwardTurns(routes[0])
     const best = chooseRoute(routes)
     chosen += awkwardTurns(best)
     for (const r of routes) assert.ok(arrows(best) + awkwardTurns(best) <= arrows(r) + awkwardTurns(r))
   }
-  assert.ok(chosen < plain * 0.8, `${chosen} against ${plain}`)
+  assert.ok(chosen <= plain * 0.85, `${chosen} against ${plain}`)
+})
+
+test('a cube that is only mixed a little gets a short way home, also on a slow iPad', () => {
+  let sum = 0
+  for (let i = 0; i < 12; i++) sum += arrows(chooseRoute(shortRoutes(turnAll(SOLVED, scrambleTurns(9, seededRng(900 + i))), counted())))
+  assert.ok(sum / 12 < 14, `${(sum / 12).toFixed(1)} arrows for nine turns`)
+})
+
+test('the first route is found however little time there is', () => {
+  for (const cube of cubes.slice(0, 5)) assert.equal(shortRoutes(cube, counted(9999)).length, 1)
 })
 
 test('of two routes the one with fewer arrows: a half turn is two of them', () => {

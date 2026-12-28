@@ -57,6 +57,8 @@ const WORSE = { by: 0.165, first: 2500, now: 5000, usual: 30_000, slow: 90_000 }
  * make them all is known again by the new look, in seconds.
  */
 const ASTRAY = 4
+/** Whole is said once and ends the game, so it has to stay so for a moment (of new pictures), and further ahead: a wrong turn was once taken for the last one. */
+const WHOLE = { ms: 400, ahead: 2.4 }
 /** Two cubes that look alike from here, in stickers. */
 const SAME = 0.2
 const NOTHING: GuideEvent = { type: 'none' }
@@ -80,6 +82,8 @@ export class CubeGuide {
   private long = 0
   /** Turns nobody asked for, less those made good. */
   private astray = 0
+  /** Since when it has looked whole. */
+  private whole: number | null = null
   /** Since when it has fitted worse than each of `LOST`. */
   private strange: (number | null)[] = []
   /** How well it fits as a rule, and these last seconds; after how long a look. */
@@ -108,6 +112,7 @@ export class CubeGuide {
     this.astray = 0
     this.scan = new ScanSession()
     this.strange = []
+    this.whole = null
     this.fits.now = this.fits.usual
     this.seen = { cube: '', sides: new Set() }
   }
@@ -165,7 +170,10 @@ export class CubeGuide {
     const { best: { cube, ahead, fit }, lately, looked } = this.belief!
     this.strange = LOST.map((l, i) => (lately >= l.fit ? null : this.strange[i] ?? looked))
     if (LOST.some((l, i) => looked - (this.strange[i] ?? looked) > l.ms) || this.worse(lately, looked)) { this.lookAgain(); return { type: 'lost' } }
+    if (isSolved(cube)) this.whole ??= looked
+    else this.whole = null
     if (cube === this.cube || fit < FITS.now || ahead < AHEAD.way) return NOTHING
+    if (this.whole !== null && (looked - this.whole < WHOLE.ms || ahead < WHOLE.ahead)) return NOTHING
     const near = this.way[1] === cube || ALL_TURNS.some((t) => turnCube(this.cube, t) === cube)
     if (!near && lately < Math.max(FITS.far, this.fits.usual - FITS.farUnder)) return NOTHING
     if (!this.way.includes(cube) && ahead < AHEAD.other) return NOTHING

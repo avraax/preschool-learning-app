@@ -65,6 +65,17 @@ test('from a cube nobody knows to a whole one: one arrow is one turn, and each o
   assert.ok(isSolved(h.guide.cube))
 })
 
+test('whole is said once and ends the game: not at the first picture that looks like it', () => {
+  // A wrong turn was taken for the last one, half a second after it was made.
+  const h = known(turnAll(SOLVED, ["R'", "D'"]), ['D', 'R'])
+  h.make('D'); assert.equal(h.until(['turned']).type, 'turned')
+  h.make('R')
+  let looks = 0, e: GuideEvent = { type: 'none' }
+  for (let n = 0; n < 60 && e.type !== 'home'; n++) { e = h.look(round(h.i++)); const { best } = h.guide.belief!; if (isSolved(best.cube) && best.ahead >= 1.5) looks++ }
+  assert.equal(e.type, 'home')
+  assert.ok(looks >= 4, `after ${looks} looks`)
+})
+
 test('wrong turns, one after the other: the way home always begins with undoing them, and it still ends whole', () => {
   const h = known()
   h.make("U'")
