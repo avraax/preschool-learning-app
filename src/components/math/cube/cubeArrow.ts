@@ -36,7 +36,10 @@ const LEVEL = 0.15
 /** The side that has to come round to the camera before this turn can be shown, or null. `asked`: the one asked for until now. */
 export function sideToBring(pose: Pose, turn: Turn, asked: Face | null): Face | null {
   const ways = beside(turn).map((f) => ({ f, v: facingOf(pose, f), level: Math.abs(turnBy(pose.r, NORMAL[f])[0]) }))
-  if (Math.max(...ways.map((w) => w.v)) >= (asked ? ROUND : ROW)) return null
+  const best = Math.max(...ways.map((w) => w.v))
+  if (best >= (asked ? ROUND : ROW)) return null
+  // It was turned the other way, and there is a row as good: never ask for the far side while an arrow can be shown.
+  if (asked && best >= ROW && facingOf(pose, asked) < 0) return null
   // The one that was asked for stays the one, however the cube is turned meanwhile: any other that comes round will do
   // too, but three sides named in five seconds helped nobody (owner's try, 2026-12-27).
   if (asked && ways.some((w) => w.f === asked)) return asked

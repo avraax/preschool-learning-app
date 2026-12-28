@@ -74,6 +74,18 @@ test('a half turn is asked for one quarter at a time: the same arrow as a quarte
   assert.notEqual(draw(STRAIGHT, 'U'), draw(STRAIGHT, "U'"))
 })
 
+test('turned the other way than was asked, a row that is seen as well gets its arrow; the asked one still has to come all the way', () => {
+  const held = (deg: number) => poseAt(16, deg, 3, [0.2, 0, 10.5])
+  // The blue side turns; red was asked for, and orange came round.
+  assert.ok(facingOf(held(220), 'L') > 0.45 && facingOf(held(220), 'R') < 0)
+  assert.equal(sideToBring(held(220), "B'", 'R'), null)
+  // The asked one itself: a shaking hand must not switch between the ring and the arrow.
+  assert.ok(facingOf(held(220), 'L') < 0.55)
+  assert.equal(sideToBring(held(220), "B'", 'L'), 'L')
+  // Hardly seen, the ring stays, and stays the same one.
+  assert.equal(sideToBring(held(207), "B'", 'R'), 'R')
+})
+
 test('a side that faces the camera, or away from it, cannot be shown turning: one beside it is brought round first', () => {
   for (const turn of ALL_TURNS) {
     const f = turnFace(turn), side = sideToBring(STRAIGHT, turn, null)
