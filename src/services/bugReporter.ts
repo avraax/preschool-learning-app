@@ -14,6 +14,7 @@ import { getDeviceSnapshot } from '../utils/deviceDetection'
 import { simplifiedAudioController } from '../utils/SimplifiedAudioController'
 import { ttsClient } from './ttsClient'
 import { musicClient } from './musicClient'
+import { gameDiary, type DiaryLine } from './gameDiary'
 import { progressStore, type ProgressState } from './progressStore'
 import {
   getDiagnosticsSnapshot,
@@ -105,6 +106,8 @@ export interface BugReportPayload {
   }
   progress: ProgressState | null
   diagnostics: DiagnosticsSnapshot
+  /** What the game did. Staging only (`gameDiary.ts`). */
+  diary?: DiaryLine[]
 }
 
 export interface SubmitResult {
@@ -168,6 +171,7 @@ export function buildReportPayload(input: {
       network: [],
       breadcrumbs: [],
     }),
+    diary: safe(() => gameDiary.read(), undefined),
   }
 }
 

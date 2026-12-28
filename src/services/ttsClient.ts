@@ -58,6 +58,7 @@ const PLAY_STARTUP_MS = 250
  */
 const prebakedFor = (cacheKey: string): string | undefined => prebakedManifest?.[cacheKey]
 import { authorizedFetch } from './authorizedFetch'
+import { gameDiary } from './gameDiary'
 
 type VoiceType = 'primary' | 'backup' | 'male' | 'english'
 
@@ -456,6 +457,7 @@ export class TtsClient {
     // 1. Prebaked static file (the closed content set, default voice only) — no fetch, no Azure,
     //    no first-tap latency.
     const prebakedFile = prebakedFor(cacheKey)
+    gameDiary.note('says', prebakedFile ? text : `${text} (fetched)`)
     if (prebakedFile) {
       const end = speechEndMs?.[prebakedFile.replace(/\.mp3$/, '')]
       this.speechEndsAt = end ? performance.now() + PLAY_STARTUP_MS + end : 0
@@ -504,6 +506,7 @@ export class TtsClient {
 
   /** Single Web Speech fallback. Never rejects (best-effort); timeout armed before voiceschanged. */
   private fallbackWebSpeech(text: string, lang: string): Promise<void> {
+    gameDiary.note('says', `${text} (the device's own voice)`)
     return new Promise<void>((resolve) => {
       if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
         resolve()

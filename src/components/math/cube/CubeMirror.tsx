@@ -3,8 +3,10 @@ import { Box, Typography, useMediaQuery } from '@mui/material'
 import { CUBE_LOOK } from '../../../config/cube/cubeColors'
 import { getCategoryTheme } from '../../../config/categoryThemes'
 import { captureExcludeProps } from '../../../services/captureExclude'
+import { gameDiary } from '../../../services/gameDiary'
 import { PHONE_LANDSCAPE } from '../../../theme/phoneMedia'
 import { BESIDE, PICTURE_PLACE, UPRIGHT } from './cameraPlace'
+import { Pace } from './cubeDiary'
 import { TALL, WIDE, openCubeCamera, type CubeCamera, type Shape } from './scan/cubeCamera'
 import { findBlobs, type Blob } from './scan/stickerBlobs'
 
@@ -19,22 +21,30 @@ const PAUSE_MS = { least: 8, most: 60, part: 0.5 }
 /** A picture that cannot be read is passed over; so many in a row, and it is no use any more. */
 const BROKEN = 40
 
+/** Which way it faces and how large the picture is, for the diary. */
+const cameraLine = (v: HTMLVideoElement | null): string => {
+  const track = (v?.srcObject as MediaStream | null)?.getVideoTracks?.()[0], s = track?.getSettings?.()
+  return `camera on: ${s?.facingMode ?? 'side unknown'}, ${v?.videoWidth}x${v?.videoHeight}, ${Math.round(s?.frameRate ?? 0)} a second`
+}
+
 export interface CubeMirrorProps {
   /** What to do now, written at the foot of the picture. */
   words: string
   /** The sticker-shaped spots of one picture; returns what to draw on it, as SVG in the picture's own measure. */
   onLook: (spots: readonly Blob[], now: number, shape: Shape) => string
+  /** Whether the cube was found in the last picture, for the diary. */
+  seen: () => boolean
   /** `refused`: it may not be used. Otherwise it is missing, or taken by another app. */
   onProblem: (refused: boolean) => void
 }
 
-const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, onProblem }) => {
+const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, seen, onProblem }) => {
   const theme = getCategoryTheme('math')
   const video = useRef<HTMLVideoElement>(null)
   const layer = useRef<SVGSVGElement>(null)
   const shape = useMediaQuery(UPRIGHT, { noSsr: true }) ? TALL : WIDE
-  const live = useRef({ onLook, onProblem, shape })
-  live.current = { onLook, onProblem, shape }
+  const live = useRef({ onLook, seen, onProblem, shape })
+  live.current = { onLook, seen, onProblem, shape }
 
   useEffect(() => {
     let camera: CubeCamera | null = null
@@ -42,12 +52,14 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, onProblem }) => 
     // Every opening has a number: one that is answered after the screen is gone closes itself.
     let turn = 0
     let broken = 0
+    let pace = new Pace()
     const close = () => {
       turn++
       if (timer) clearTimeout(timer)
       timer = null
       camera?.stop()
       camera = null
+      pace = new Pace()
     }
     const see = () => {
       const { shape: s } = live.current, px = camera?.grab(s)
@@ -58,6 +70,8 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, onProblem }) => 
       const drawn = live.current.onLook(spots, now, s)
       if (layer.current && layer.current.innerHTML !== drawn) layer.current.innerHTML = drawn
       layer.current?.toggleAttribute('data-cube-seen', drawn !== '')
+      const line = gameDiary.kept && pace.look(now, performance.now() - now, live.current.seen())
+      if (line) gameDiary.note('cube', line)
     }
     const look = () => {
       const began = performance.now()
@@ -67,20 +81,22 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, onProblem }) => 
         broken = 0
       } catch (err) {
         if (!broken++) console.warn('[Professorterning] picture', err)
-        if (broken > BROKEN) { close(); live.current.onProblem(false); return }
+        if (broken > BROKEN) { close(); gameDiary.note('cube', 'pictures cannot be read'); live.current.onProblem(false); return }
       }
       timer = setTimeout(look, Math.min(PAUSE_MS.most, Math.max(PAUSE_MS.least, (performance.now() - began) * PAUSE_MS.part)))
     }
     const open = () => {
       if (!video.current || document.hidden) return
       const mine = ++turn
-      openCubeCamera(video.current, () => { if (mine === turn) { close(); live.current.onProblem(false) } }).then((c) => {
+      openCubeCamera(video.current, () => { if (mine === turn) { close(); gameDiary.note('cube', 'camera taken away, or no picture'); live.current.onProblem(false) } }).then((c) => {
         if (mine !== turn) { c.stop(); return }
         camera = c
+        if (gameDiary.kept) gameDiary.note('cube', cameraLine(video.current))
         look()
       }, (err) => {
         if (mine !== turn) return
         console.warn('[Professorterning] camera', (err as Error)?.name)
+        gameDiary.note('cube', `no camera: ${(err as Error)?.name}`)
         live.current.onProblem((err as Error)?.name === 'NotAllowedError')
       })
     }

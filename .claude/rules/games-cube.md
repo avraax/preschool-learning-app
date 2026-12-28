@@ -37,6 +37,7 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 - `scan/cubeCamera.ts` holds the one `getUserMedia` call. The policy, the store text, `Info.plist` and
   `policy-verification.md` describe it, so a change there is a change to all four. Guards:
   `capacitorConfig.test.ts`, `legalContent.test.ts`, `cubeGuards.test.ts`.
+- `cubeDiary.ts` writes sides, arrows, turns and pace for the feedback report, STAGING only (`gameDiary.ts`): words, never spots or pictures.
 - `cube/scan/` may import only itself, the cube model and `config/cube/`; no picture leaves it.
 - Only the PREVIEW may be mirrored (CSS). A mirrored reading makes every side impossible.
 - The preview carries `captureExcludeProps`, or a feedback screenshot would show the child.

@@ -1,0 +1,49 @@
+/**
+ * What the camera game made of the cube, in a few words a line, for the diary that follows a report from the staging app
+ * (`services/gameDiary.ts`) — pure. Sides, turns, arrows and pace: never a picture, nor anything else that was in one.
+ */
+import type { Asked } from './cubeAsks.ts'
+import type { CubeGuide, GuideEvent } from './scan/cubeGuide.ts'
+
+const togo = (guide: CubeGuide) => `to go ${guide.rest.length}${guide.rest.length ? ` (${guide.rest.join(' ')})` : ''}`
+
+/** What was understood, or null when nothing happened. Written AFTER the guide has taken it in. */
+export function eventLine(e: GuideEvent, guide: CubeGuide): string | null {
+  switch (e.type) {
+    case 'none': return null
+    case 'side': return `side taken, ${e.count} of 6: ${guide.scan.names.join('')}`
+    case 'ask': return `six sides, not sure; one more look (${guide.scan.names.join('')})`
+    case 'redo': return `side ${e.side} again`
+    case 'solve': return `cube known ${e.cube}`
+    case 'turned': return `turned ${e.turns.join(' ')}, ${e.how === 'done' ? 'as asked' : 'NOT as asked'}, ${togo(guide)}`
+    case 'again': return `found again, ${togo(guide)}`
+    default: return e.type
+  }
+}
+
+/** What is asked of the child: the arrow, the ring, or to hold it up. */
+export const askLine = (asked: Asked, guide: CubeGuide): string =>
+  asked.what === 'bring' ? `ring: bring ${asked.side}, for ${guide.rest[0]}` : asked.what === 'gone' ? 'out of sight' : `arrow: ${guide.rest[0]}`
+
+const PACE_MS = 10_000
+
+/** How fast it goes, and how much of the time the cube is seen. */
+export class Pace {
+  private from = 0
+  private seen = 0
+  private took: number[] = []
+  /** One picture: how long it took to read, and whether the cube was found in it. A line every ten seconds. */
+  look(now: number, ms: number, seen: boolean): string | null {
+    this.from ||= now
+    this.took.push(ms)
+    if (seen) this.seen++
+    const n = this.took.length, long = now - this.from
+    if (long < PACE_MS) return null
+    const slow = this.took.sort((a, b) => a - b), at = (q: number) => Math.round(slow[Math.min(n - 1, Math.floor(q * n))])
+    const line = `${(n / (long / 1000)).toFixed(1)} pictures a second, ${at(0.5)} ms each (slowest ${at(1)}), cube seen in ${Math.round((this.seen / n) * 100)}%`
+    this.from = now
+    this.seen = 0
+    this.took = []
+    return line
+  }
+}

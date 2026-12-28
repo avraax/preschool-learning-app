@@ -1,5 +1,6 @@
 import { Howl, Howler } from 'howler'
 import { progressStore } from './progressStore'
+import { gameDiary } from './gameDiary'
 import { guardHowlCleanBuffer } from './howlerGuard'
 import { ALL_NATUR_SOUND_CUES } from '../config/natur/naturSounds'
 
@@ -247,6 +248,8 @@ class SfxClient {
       w.__sfxLog.push({ cue, rate: opts.rate ?? 1 })
       if (w.__sfxLog.length > 80) w.__sfxLog.shift()
     }
+    // Right and wrong, in every game: before the mute, which silences a sound but not what happened.
+    gameDiary.note('sound', this.enabled ? cue : `${cue} (muted)`)
     if (!this.enabled) return
     const howl = this.getHowl(cue)
     if (!howl) return

@@ -3,6 +3,7 @@ import { progressStore, sectionForGameId } from '../services/progressStore'
 import { xpBus } from '../services/xpBus'
 import { useRewardCeremony } from './useRewardCeremony'
 import { reportTaskResult } from '../services/usagePing'
+import { gameDiary } from '../services/gameDiary'
 
 // Per-task XP + streak counter (Endless Play PRD-01 W2 — this was `useRound`).
 //
@@ -79,6 +80,7 @@ export const useTaskRun = (config?: TaskRunConfig): UseTaskRun => {
       if (gameId) {
         // Anonymous first-try count for difficulty tuning (usageEvents.ts `TASK_EVENTS`).
         reportTaskResult(gameId, firstTry)
+        gameDiary.note('task', `${gameId} solved, ${firstTry ? 'first try' : 'after a miss'}, ${progressStore.difficultyFor(sectionForGameId(gameId))}`)
         const grant = progressStore.grantTaskXp(gameId, { firstTry, tasksInRound })
         xpBus.emit({ amount: grant.granted, leveledUp: grant.global.leveledUp })
         crossedLevel =

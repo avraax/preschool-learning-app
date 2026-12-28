@@ -88,6 +88,8 @@ curl -s -o /tmp/bug-R7K3F.jpg "<screenshotUrl>"  # then READ the jpg — actuall
    Then `online`, `viewport`.
 3. `report.error` — crashes only: message/stack/componentStack.
 4. `report.diagnostics.breadcrumbs` — the route + tap trail: what the child actually did.
+   `report.diary` (staging/dev only, `src/services/gameDiary.ts`) — what the GAME did: lines said, right/wrong sounds,
+   tasks solved, page left/back, stalls, and in Min egen terning the scan, arrows, turns and pace. Same clock: sort both by `t`.
 5. `report.diagnostics.console` — errors/warnings around the incident (TTS fallbacks appear
    here as "Azure synthesis failed → Web Speech" etc.). **An ABSENT line is evidence too.** The ring is
    chronological and not full unless its first entry post-dates `startedAt`, so a log line that should

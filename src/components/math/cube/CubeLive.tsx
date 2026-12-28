@@ -7,6 +7,7 @@ import {
 import { CUBE_COLORS, type Face } from '../../../config/cube/cubeColors'
 import { getCategoryTheme } from '../../../config/categoryThemes'
 import { cubeSession } from '../../../services/cubeSession'
+import { gameDiary } from '../../../services/gameDiary'
 import { mascotBus } from '../../../services/mascotBus'
 import { sfx } from '../../../services/sfxClient'
 import { StayAwake } from '../../../services/stayAwake'
@@ -15,6 +16,7 @@ import { CubeScreen, HearAgain } from './CubeScreen'
 import CubeSides from './CubeSides'
 import { arrowOn } from './cubeArrow'
 import { CubeAsks, HERE_MS, type Asked } from './cubeAsks'
+import { askLine, eventLine } from './cubeDiary'
 import { turnFace, type CubeState, type Turn } from './cubeModel'
 import { isMixed } from './ownCube'
 import { CubeCoach } from './scan/cubeCoach'
@@ -79,6 +81,8 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
   /** The turn that is asked for, and whether it is the same as the one just made. */
   const next = useRef({ turn: null as Turn | null, more: false })
   const last = useRef<Ask>({ key: 'scan', line: SCAN_LINE })
+  /** What the diary said last about what is asked. */
+  const noted = useRef('')
   /** Both hands are on the cube: nobody touches the screen, and it must not go dark. */
   const awake = useRef<StayAwake | null>(null)
   useEffect(() => {
@@ -115,6 +119,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       asks.begin()
       next.current = { turn: guide.rest[0] ?? null, more: false }
       setLeft(guide.rest.length)
+      gameDiary.note('cube', `way home, ${guide.rest.length} turns: ${guide.rest.join(' ')}`)
     }, (err) => {
       console.warn('[Professorterning] no short route', err)
       if (over.current) return
@@ -134,6 +139,8 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
 
   const onEvent = (e: GuideEvent, now: number): void => {
     if (e.type === 'none') return
+    gameDiary.note('cube', eventLine(e, guide)!)
+    noted.current = ''
     if (e.type === 'turned' && e.how === 'done') sight.current.turn = now
     if (e.type === 'tilt') { say(TILT_LINE); coach.mark(coach.key, now); return }
     if (e.type === 'side' || e.type === 'ask' || e.type === 'redo') {
@@ -188,10 +195,11 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       : asked.what === 'bring' ? { key: `bring${asked.side}`, line: bringLine(named(asked.side)) }
         : { key: 'turn', line: next.current.more ? MORE_LINE : followLine(named(turnFace(guide.rest[0]))) }
 
+  const inSight = () => (guide.phase === 'look' ? !!guide.scan.grid : !!guide.belief?.tracked)
   const onLook = (spots: readonly Blob[], now: number, shape: Shape): string => {
     if (over.current) return ''
     onEvent(guide.follow(spots, shape.width, shape.height, now), now)
-    awake.current?.tick(now, guide.phase === 'look' ? !!guide.scan.grid : !!guide.belief?.tracked)
+    awake.current?.tick(now, inSight())
     if (over.current || guide.phase === 'wait') return ''
     if (guide.phase === 'look') {
       const g = guide.scan.grid, drawn = grid.current
@@ -205,7 +213,8 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     }
     const asked = asks.look(now, !!coach.key), { arrow, bring } = asks
     if (asked) {
-      const ask = last.current = inWords(asked)
+      const ask = last.current = inWords(asked), line = askLine(asked, guide)
+      if (noted.current !== line) gameDiary.note('cube', noted.current = line)
       if (coming.current.line !== ask.line) coming.current = { line: ask.line, since: now }
       if (!talking.current && now - coming.current.since >= WRITE_MS) setWords(ask.line)
       if (!(asked.what === 'gone' && asked.quiet) && !talking.current && coach.hears(ask.key, now, !!guide.belief!.tracked)) say(ask.line)
@@ -247,7 +256,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       }
       controls={<><HearAgain onPress={repeat} /><VoiceSwitch mute={mute} onPress={hush} /></>}
     >
-      <CubeMirror words={words} onLook={onLook} onProblem={(refused) => { if (!over.current) { over.current = true; stop(); onProblem(refused) } }} />
+      <CubeMirror words={words} onLook={onLook} seen={inSight} onProblem={(refused) => { if (!over.current) { over.current = true; stop(); onProblem(refused) } }} />
       {import.meta.env.DEV && <span hidden data-cube-live={left === null ? 'look' : 'turn'} data-cube-next={left ? guide.rest[0] : undefined} data-cube-state={guide.cube} />}
     </CubeScreen>
   )
