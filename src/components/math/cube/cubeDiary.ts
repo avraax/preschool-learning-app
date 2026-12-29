@@ -7,6 +7,9 @@ import type { CubeGuide, GuideEvent } from './scan/cubeGuide.ts'
 
 const togo = (guide: CubeGuide) => `to go ${guide.rest.length}${guide.rest.length ? ` (${guide.rest.join(' ')})` : ''}`
 
+/** How well the cube fits what is seen: why it was lost, or how sure it was of a turn nobody asked for. */
+const fitted = ({ belief: b, usual }: CubeGuide) => (b ? `, fits ${b.best.fit.toFixed(2)}, lately ${b.lately.toFixed(2)} of ${usual.toFixed(2)}, ahead ${b.best.ahead.toFixed(1)}` : '')
+
 /** What was understood, or null when nothing happened. Written AFTER the guide has taken it in. */
 export function eventLine(e: GuideEvent, guide: CubeGuide): string | null {
   switch (e.type) {
@@ -15,7 +18,8 @@ export function eventLine(e: GuideEvent, guide: CubeGuide): string | null {
     case 'ask': return `six sides, not sure; one more look (${guide.scan.names.join('')})`
     case 'redo': return `side ${e.side} again`
     case 'solve': return `cube known ${e.cube}`
-    case 'turned': return `turned ${e.turns.join(' ')}, ${e.how === 'done' ? 'as asked' : 'NOT as asked'}, ${togo(guide)}`
+    case 'turned': return `turned ${e.turns.join(' ')}, ${e.how === 'done' ? 'as asked' : 'NOT as asked'}, ${togo(guide)}${e.how === 'done' ? '' : fitted(guide)}`
+    case 'lost': return `lost${fitted(guide)}`
     case 'again': return `found again, ${togo(guide)}`
     default: return e.type
   }

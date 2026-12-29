@@ -142,6 +142,20 @@ test('held straight, one side to the camera, nearly whole: it was in sight a mom
   }
 })
 
+test('a hand over part of a cube that fits nothing: that does not make it another cube; all of one in sight does (owner, 2026-12-29)', () => {
+  const other = turnAll(CUBE, ['F', "D'", 'L', 'B2', "U'"] as Turn[]), after = (covered: boolean) => {
+    const e = new Eyes(CUBE)
+    for (let i = 0; i < 14; i++) e.look(CUBE)
+    const was = e.b.lately
+    // Two sides in sight, and a hand round each edge of them.
+    for (let i = 0; i < 24; i++) e.look(other, poseAt(4 * Math.sin(i / 3), 38 + 5 * Math.cos(i / 4), 3, [0, 0, 10]), covered ? { fingers: [{ x: 130, y: 135, rx: 16, ry: 40 }, { x: 195, y: 130, rx: 14, ry: 46 }] } : {})
+    return was - e.b.lately
+  }
+  const hand = after(true), none = after(false)
+  assert.ok(none > 0.15, `all in sight: ${none.toFixed(2)}`)
+  assert.ok(hand > 0.01 && hand < 0.55 * none, `covered: ${hand.toFixed(2)} of ${none.toFixed(2)}`)
+})
+
 test('one side alone does not say whether the top was turned or the bottom of a whole cube; a second side does', () => {
   for (const made of ['U', 'D', "D'"] as Turn[]) {
     const e = new Eyes(SOLVED), after = turnCube(SOLVED, made)

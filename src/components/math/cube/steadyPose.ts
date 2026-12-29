@@ -15,8 +15,8 @@ const SPEED = { hz: 1.2, degrees: 22, stickers: 0.4 }
 const THROWN = { degrees: 14, aSecond: 260, ms: 200 }
 /** What is painted is there after about three times this. */
 const GLIDE_MS = 45
-/** Not seen for so long: whatever comes is new. */
-const NEW_MS = 480
+/** Not seen for so long: whatever is read then is new; and after so long it does not even glide there from where it was. */
+const NEW_MS = 480, AWAY_MS = 1500
 
 const part = (hz: number, ms: number) => { const r = (2 * Math.PI * hz * ms) / 1000; return r / (1 + r) }
 const dot = (a: Vec, b: Vec) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -36,7 +36,7 @@ const turnOf = (a: Pose, b: Pose): Vec => {
 }
 
 export class SteadyPose {
-  /** Without the shaking; null when it has not been seen for a while. */
+  /** Without the shaking: as it was seen last. */
   pose: Pose | null = null
   /** When it was seen last. */
   seen = -Infinity
@@ -51,8 +51,9 @@ export class SteadyPose {
 
   /** What the last picture said; null: nothing. */
   saw(next: Pose | null, now: number): void {
-    if (this.pose && now - this.seen > NEW_MS) this.pose = this.read = this.thrown = this.shown = null
+    if (now - this.seen > AWAY_MS) this.pose = this.shown = null
     if (!next) return
+    if (now - this.seen > NEW_MS) this.pose = this.read = this.thrown = null
     const dt = Math.max(1, now - this.readAt), quiet = now - this.heardAt
     this.heardAt = now
     if (this.read && turnBetween(this.read, next) > THROWN.degrees + (THROWN.aSecond * Math.min(200, quiet)) / 1000) {

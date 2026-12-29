@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { VolumeX } from 'lucide-react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import {
-  AGAIN_LINE, ALREADY_LINE, CUBE_PARTS, ARROW_LINE, KNOWN_LINE, MORE_LINE, NEARER_LINE, PAIR_LINE, RESTART_LINE, ROUND_LINE, SCAN_LINE, SEE_ME_LINE, TILT_LINE, TURN_BACK_LINE, WRONG_WAY_LINE, redoLine, wantLine,
+  AGAIN_LINE, ALREADY_LINE, CUBE_PARTS, ARROW_LINE, KNOWN_LINE, MORE_LINE, NEARER_LINE, PAIR_LINE, RESTART_LINE, ROUND_LINE, SCAN_LINE, SEE_ME_LINE, TILT_LINE, TURN_BACK_LINE, redoLine, wantLine,
 } from '../../../config/cube/cubePhrases'
 import type { Face } from '../../../config/cube/cubeColors'
 import { getCategoryTheme } from '../../../config/categoryThemes'
@@ -41,6 +41,8 @@ const ASK_MS = 6000
 const TICK_MS = 700
 /** The drawing that shows where the cube belongs comes up slowly. */
 const HERE_SLOWLY_MS = 700
+/** Before any cube was seen it shows how to begin, so it need not wait for hands. */
+const FIRST_MS = 1400
 /** With the voice off the words are all there is: they stand long enough to be read. */
 const READ_MS = 2600
 /** What is asked has to stay that so long before it is written: a shaking hand made a sentence flash by. */
@@ -176,7 +178,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     if (e.type === 'home') { over.current = true; stop(); setLeft(0); sfx.play('correct'); later(onHome, 500); return }
     setLeft(guide.rest.length)
     asks.fresh()
-    const was = next.current.turn, turn = guide.rest[0]
+    const turn = guide.rest[0]
     next.current = { turn, more: false }
     if (e.type === 'again') { sfx.play('correct'); say(null); coach.fresh(); return }
     coach.fresh()
@@ -188,8 +190,8 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       say(null)
       return
     }
-    // Still the same arrow: it went the other way round.
-    sayFirst([was === turn ? WRONG_WAY_LINE : TURN_BACK_LINE])
+    // Not "den anden vej": the arrow is the right way already, and he turned against it, twice (owner's iPad, 2026-12-29).
+    sayFirst([TURN_BACK_LINE])
     coach.mark('turn', now)
   }
 
@@ -220,7 +222,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       }
       if (come) return come
       const shown = g ?? (drawn.grid && now - drawn.at < GRID_MS ? drawn.grid : null), marks = shown && marksOf(shown)
-      return marks ? () => marks : missing(now - (sight.current.side ||= now), now, shape)
+      return marks ? () => marks : missing(now - (sight.current.side ||= now), now, shape, drawn.grid ? HERE_MS : FIRST_MS)
     }
     const plain = asks.look(now, !!coach.key), asked: Asked | null = far ? { what: 'nearer' } : plain
     if (asked) {
@@ -240,8 +242,8 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     }
   }
   /** Nothing to draw on: after a while, where the cube belongs. */
-  const missing = (away: number, now: number, { width, height }: Shape): Paint | null =>
-    away > HERE_MS ? (t, view) => holdHere(width, height, t, Math.min(1, (away + t - now - HERE_MS) / HERE_SLOWLY_MS), view) : null
+  const missing = (away: number, now: number, { width, height }: Shape, after = HERE_MS): Paint | null =>
+    away > after ? (t, view) => holdHere(width, height, t, Math.min(1, (away + t - now - after) / HERE_SLOWLY_MS), view) : null
 
   const hush = () => {
     audio.updateUserInteraction()

@@ -150,6 +150,10 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   // A turn that was seen gets its tick before the next arrow; no cube to be seen gets a drawing of where it belongs.
   assert.match(live, /t < ticked \? seenOn\([^\n]* : arrowOn\(\{ \.\.\.held, lens, turn, side, bring, age: t - from \}\)/)
   assert.match(live, /if \(!asks\.at\(now\)\) return missing\(asks\.away, now, shape\)/)
+  // The first drawing shows how to begin; once a cube was seen, hands get their time in the scan too.
+  assert.match(live, /missing\([^\n]*, now, shape, drawn\.grid \? HERE_MS : FIRST_MS\)/)
+  // "Den anden vej" beside an arrow that is right was taken for "against the arrow" (owner's iPad, 2026-12-29).
+  assert.doesNotMatch(live, /WRONG_WAY_LINE/)
   // What is said is also written: the voice may be off.
   assert.match(live, /<CubeMirror words=\{words\}/)
   // One picture that cannot be read never stops the next one from being looked at.

@@ -63,8 +63,10 @@ shadow: the table never moves. Each step the side sets off and goes back first (
   shortened away; six more than the way had asks the solver again. `CubeAsks` (pure) decides what is asked and where it is
   drawn; `CubeLive` draws and says it; `CubeCoach` when a line is said (quiet after two reminders).
 - The ring for another side comes 1.3 s after the hands were at it, else after 5 s: it must not replace the arrow while
-  the child thinks. A turn that is seen gets a tick before the next arrow; no cube in sight gets a drawing of one,
-  "hold it up" in writing after 4 s and by voice after 9 (hands cover it for a second or two). First the arrow has to be
+  the child thinks. A turn that is seen gets a tick before the next arrow; no cube in sight for 5 s (`HERE_MS`)
+  gets a drawing of one with "hold it up" in writing, and by voice after 9. Not sooner: it is nearly always the hands that make the very
+  turn, and the drawing got in their way (owner, 2026-12-29); the arrow stays a second and a half where the cube was. For the same reason
+  a view that is not WHOLE (`wholeOf`) says only a quarter as much about fitting badly: hands made it "another cube", all sides to be shown again. First the arrow has to be
   seen, then whether the turn is made is asked: two sides are never named after each other (`SAME_SIDE_MS`).
 - Under a sheet (feedback, PIN) the game waits and is quiet (`covered`); a glimpse of a shelf is nobody coming back (`HERE`).
 - **Never follow a stranger**: a cube over three turns away, or a net of five turns nobody asked for (`ASTRAY`), is `lost` and the

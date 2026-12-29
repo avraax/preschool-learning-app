@@ -46,13 +46,19 @@ test('a reading that throws the cube over is not believed for a blink; when it g
   assert.ok(worst < 20, `${worst}`)
 })
 
-test('out of sight for a while, what comes then is new', () => {
+test('out of sight it stays where it was seen, for the hands that turn it; back soon it glides there, and after a long time it is new', () => {
   const s = new SteadyPose(), a = poseAt(20, 30, 0, [0, 0, 10]), b = poseAt(20, 60, 0, [3, 0, 10])
   s.saw(a, 0)
   s.saw(null, 300)
   assert.ok(s.at(300))
-  s.saw(null, 600)
-  assert.equal(s.at(600), null)
-  s.saw(b, 700)
-  assert.equal(s.at(700), b)
+  s.saw(null, 1300)
+  assert.ok(turnBetween(s.at(1300)!, a) < 0.1)
+  s.saw(b, 1320)
+  const soon = s.at(1336)!
+  assert.ok(soon.t[0] > 0 && soon.t[0] < 2.6, `in a jump: ${soon.t[0]}`)
+  assert.ok(Math.abs(s.at(1800)!.t[0] - 3) < 0.05)
+  s.saw(null, 3400)
+  assert.equal(s.at(3400), null)
+  s.saw(a, 3500)
+  assert.equal(s.at(3500), a)
 })

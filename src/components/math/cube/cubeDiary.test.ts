@@ -21,6 +21,13 @@ test('everything the guide can say has a line, and nothing happening has none', 
   assert.equal(eventLine({ type: 'none' }, guide), null)
 })
 
+test('lost, or a turn nobody asked for: it says how well the cube fitted, or the next report cannot tell why', () => {
+  const known = { ...guide, usual: 0.8, belief: { best: { cube: 'x', ahead: 2.61, fit: 0.41 }, lately: 0.5 } } as unknown as CubeGuide
+  assert.equal(eventLine({ type: 'lost' }, known), 'lost, fits 0.41, lately 0.50 of 0.80, ahead 2.6')
+  assert.match(eventLine({ type: 'turned', how: 'other', turns: ['R'] }, known)!, /NOT as asked.*lately 0\.50 of 0\.80/)
+  assert.doesNotMatch(eventLine({ type: 'turned', how: 'done', turns: ['R'] }, known)!, /fits/)
+})
+
 test('what is asked is told apart: arrow, ring, out of sight', () => {
   assert.equal(askLine({ what: 'turn' }, guide), 'arrow: F')
   assert.equal(askLine({ what: 'bring', side: 'L' }, guide), 'ring: bring L, for F')

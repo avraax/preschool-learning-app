@@ -10,7 +10,7 @@
  */
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
 import { ALL_TURNS, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from '../cubeModel.ts'
-import { CubeEyes, changed, soundOf, type Judged, type Known } from './cubeEyes.ts'
+import { CubeEyes, changed, soundOf, wholeOf, type Judged, type Known } from './cubeEyes.ts'
 import { NAMES, looksIn, named, stickersOf, type Look, type Palette, type Sticker } from './cubeLook.ts'
 import { lensOf, turnBetween, type Lens, type Pose } from './cubePose.ts'
 import type { Layout } from './assemble.ts'
@@ -35,7 +35,7 @@ const STALE = { ms: 2400, least: 0.05, picture: 200 }
  */
 export const JUDGE_MS = 80
 /** How well it has fitted lately: so much of it is the last picture. */
-const LATELY = { part: 0.12, start: 0.72 }
+const LATELY = { part: 0.12, start: 0.72, covered: 0.25 }
 const FITS = 0.5
 /** So much better than the likeliest cube in this picture: it is let in, whatever it costs. */
 const LET_IN = 1
@@ -125,7 +125,10 @@ export class CubeBelief {
     const judged = (this.judged = this.eyes.judge(looks)), poses = looks.map((l) => NAMES.map((n) => named(l.pose, n)))
     let fits = 0
     for (const b of this.all) if (this.all[0].score - b.score <= KEPT.grow) for (const c of [b.cube, ...this.eyes.nextTo(b.cube)]) fits = Math.max(fits, judged(c)[0]?.fit ?? 0)
-    if (fits < Math.max(CLEAR.least, this.lately - CLEAR.under)) { this.lately += (fits - this.lately) * LATELY.part * fresh; return false }
+    // Hands at work for some seconds, and it was "another cube", of which all sides had to be shown again (owner, 2026-12-29):
+    // what is seen with a hand on it says little about how badly it fits. Not nothing, or a cube that WAS mixed is found out late.
+    const all = looks.some(wholeOf), fitted = (fit: number) => { this.lately += (fit - this.lately) * LATELY.part * fresh * (all || fit > this.lately ? 1 : LATELY.covered) }
+    if (fits < Math.max(CLEAR.least, this.lately - CLEAR.under)) { fitted(fits); return false }
     const next = new Map<Known, (Belief | undefined)[]>(), old = new Map<Pose, Float64Array>()
     /** What it costs that the cube was held like that a moment ago. */
     const heldCost = (b: Belief, j: Judged): number => {
@@ -170,7 +173,7 @@ export class CubeBelief {
       if (mine && !best.some((b) => b.cube === c)) best.push({ ...mine, score: -KEPT.behind })
     }
     this.all = best
-    this.lately += (best[0].fit - this.lately) * LATELY.part * fresh
+    fitted(best[0].fit)
     return true
   }
 

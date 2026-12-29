@@ -9,17 +9,19 @@ import type { CubeGuide } from './scan/cubeGuide.ts'
 import type { Pose } from './scan/cubePose.ts'
 import { SteadyPose } from './steadyPose.ts'
 
-/** Out of sight: the arrow stands, then fades. A cube does not flip over between two pictures. */
-const ARROW = { stands: 180, gone: 480 }
+/** Out of sight: the arrow stands, then fades. Nearly always it is the child's own hands, in the middle of the very turn it shows. */
+const ARROW = { stands: 900, gone: 1500 }
 /** Another drawing has to be the right one for so long: arrow and ring changed places several times a second (owner's iPad, 2026-12-29). `ring`: away from an arrow; `arrow`: from the ring to one; `other`: from one arrow to another. */
 const SETTLED = { ring: 500, arrow: 160, other: 320 }
 /** What to do is said when it is seen how the cube is held, or after this long. */
 const BLIND_MS = 1800
-/** Nobody is holding it up: a drawing shows where, and later the voice says it. */
-export const HERE_MS = 1400
+/**
+ * Nobody is holding it up: a drawing shows where, together with the words, and later the voice says it. Not for hands that are
+ * turning a side: they cover the cube for some seconds, and the drawing came in the middle of every other turn (owner, 2026-12-29).
+ */
+export const HERE_MS = 5000
 const GONE_MS = 9000
-/** By then it is written: no arrow is there to follow any more. Hands cover a cube for a second or two, so not at once. */
-const UNSEEN_MS = 4000
+const UNSEEN_MS = HERE_MS
 /**
  * The cube is seen, but not whether the turn is made: the ring asks for a side that shows it, until it is seen this well.
  * Soon when hands have been at it (it was out of sight for a moment); otherwise the child is still looking at the arrow.

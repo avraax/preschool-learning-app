@@ -118,6 +118,8 @@ export class CubeGuide {
     this.seen = { cube: '', sides: new Set() }
   }
 
+  /** How well this cube fits as a rule, 0–1. */
+  get usual(): number { return this.fits.usual }
   /** The turn that is asked for, or another one, may well be made: another cube is as likely as the one before it, or the one after it looks as good right now. */
   get doubt(): boolean {
     const b = this.belief, [was, next] = this.way

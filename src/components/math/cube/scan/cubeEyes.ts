@@ -17,6 +17,12 @@ export interface Judged { look: number; name: number; speaks: number; fit: numbe
 /** A picture that says something about the turns: sharp, and most of what should be seen is seen. */
 const SOUND = { miss: 0.09, part: 0.6, stickers: 7, looks: 2 }
 export const soundOf = (looks: readonly Look[]): Look[] => looks.filter((l) => l.miss < SOUND.miss && l.matched / l.visible >= SOUND.part && l.matched >= SOUND.stickers).slice(0, SOUND.looks)
+/**
+ * All of it is in sight: only then does a bad fit say that it is another cube, and not that there is
+ * a hand on it. Half a sticker is a spot too, only not in its place: open 0.02 off in the owner's pictures, with a hand 0.05 and more.
+ */
+const WHOLE = { part: 0.85, stickers: 8, miss: 0.05 }
+export const wholeOf = (l: Look): boolean => l.miss < WHOLE.miss && l.matched / l.visible >= WHOLE.part && l.matched >= WHOLE.stickers
 /** A sticker of the right colour speaks for a cube, one of another against it; one alone never very loud. */
 const EVEN = 0.6, LOUDEST = 0.2
 /**
