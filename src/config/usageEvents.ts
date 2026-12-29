@@ -349,8 +349,9 @@ export const ROUTE_EVENTS: Readonly<Record<string, string>> = {
   '/math/subtraction': 'route:math_subtraction',
   '/math/comparison': 'route:math_comparison',
   '/math/patterns': 'route:math_patterns',
-  // Professorterning (cube PRD): the choice screen, then its three parts.
-  '/math/terning': 'route:math_cube_menu',
+  // Professorterning is ONE game since 2026-12-29 (cube PRD 02). A new name, as with the doors: until then this address
+  // was a menu. Its three parts are redirects; they and the menu stay known for the apps that are still installed.
+  '/math/terning': 'route:math_cube',
   '/math/terning/laer': 'route:math_cube_learn',
   '/math/terning/fri': 'route:math_cube_free',
   '/math/terning/egen': 'route:math_cube_own',
@@ -421,7 +422,6 @@ const NOT_A_GAME = new Set([
   'route:voicelab',
   'route:ordleg_menu',
   'route:krea_menu',
-  'route:math_cube_menu',
 ])
 export const STAY_EVENTS: Readonly<Record<string, string>> = Object.fromEntries(
   Object.values(ROUTE_EVENTS)
@@ -459,6 +459,9 @@ export const PRE_DOOR_ROUTE_EVENTS: Readonly<Record<string, string>> = {
   '/farver': 'route:farver_menu',
 }
 
+/** Screens that are gone and have no address left; the apps that are still installed go on reporting them. */
+const RETIRED_EVENTS = ['route:math_cube_menu'] as const
+
 /**
  * How many events one request may carry.
  *
@@ -485,6 +488,7 @@ export const USAGE_EVENTS: readonly string[] = [
   ...Object.values(STAY_EVENTS),
   ...SESSION_MARKS.map((m) => m.event),
   ...Object.values(ROUTE_EVENTS),
+  ...RETIRED_EVENTS,
   ...Object.values(PRE_DOOR_ROUTE_EVENTS),
 ]
 

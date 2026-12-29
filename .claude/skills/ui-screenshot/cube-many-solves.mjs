@@ -1,4 +1,4 @@
-// Many children at once play Min egen terning with a drawn cube, from the first look to the last turn (`drawnChild.ts`).
+// Many children at once play Professorterning with a drawn cube, from the first look to the last turn (`drawnChild.ts`).
 // This is how the camera game is measured: before anything in `cube/scan/` or `cubeAsks.ts` is changed, and after.
 //   node --import ./scripts/js-to-ts-resolve.mjs .claude/skills/ui-screenshot/cube-many-solves.mjs [first] [count] [rough 0-1] [glare] [out dir]
 // CUBE_AT=<folder>: another copy of the project (an older version, to compare with). CUBE_JOBS: at once (half the cores).

@@ -1,5 +1,5 @@
 /**
- * A child with a drawn cube before a drawn camera, who plays Min egen terning from the first look to the last turn: for
+ * A child with a drawn cube before a drawn camera, who plays Professorterning from the first look to the last turn: for
  * the tests, and for `cube-many-solves.mjs`, which plays many at once. Every fault of the owner's long tries was found
  * again this way, without the owner.
  *

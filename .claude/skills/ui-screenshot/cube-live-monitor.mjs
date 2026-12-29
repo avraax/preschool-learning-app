@@ -8,7 +8,7 @@ import { appendFileSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-const [, , LOG, URL = 'http://localhost:5173/math/terning/egen?nogate=1'] = process.argv
+const [, , LOG, URL = 'http://localhost:5173/math/terning?nogate=1'] = process.argv
 const CHROME = process.env.CHROME_PATH || 'C:/Program Files/Google/Chrome/Application/chrome.exe', PORT = 9777
 writeFileSync(LOG, '')
 const chrome = spawn(CHROME, [`--remote-debugging-port=${PORT}`, '--no-first-run', '--no-default-browser-check', '--window-size=1280,900', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'cube-live-'))}`, 'about:blank'], { stdio: 'ignore' })

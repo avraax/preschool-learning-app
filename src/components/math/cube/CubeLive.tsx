@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { VolumeX } from 'lucide-react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import {
-  AGAIN_LINE, ALREADY_LINE, CUBE_PARTS, ARROW_LINE, KNOWN_LINE, MORE_LINE, NEARER_LINE, PAIR_LINE, RESTART_LINE, ROUND_LINE, SCAN_LINE, SEE_ME_LINE, TILT_LINE, TURN_BACK_LINE, redoLine, wantLine,
+  AGAIN_LINE, ALREADY_LINE, ARROW_LINE, KNOWN_LINE, MORE_LINE, NEARER_LINE, PAIR_LINE, RESTART_LINE, ROUND_LINE, SCAN_LINE, SEE_ME_LINE, TILT_LINE, TURN_BACK_LINE, redoLine, wantLine,
 } from '../../../config/cube/cubePhrases'
 import type { Face } from '../../../config/cube/cubeColors'
 import { getCategoryTheme } from '../../../config/categoryThemes'
@@ -31,7 +31,7 @@ import type { Blob } from './scan/stickerBlobs'
 import { solveShort } from './shortSolveClient'
 import { useCubeLines, type CubeAudio } from './useCubeLines'
 
-// The whole of "Min egen terning" while it is played: the child in a mirror with the real cube, and one thing to do at a
+// The whole of Professorterning while it is played: the child in a mirror with the real cube, and one thing to do at a
 // time, drawn on the cube and said once. The camera stays on from the first look to the last turn. `CubeGuide` knows
 // where the cube is on its way home, whatever was done to it; nothing here has to be tapped (owner, 2026-12-27).
 
@@ -263,8 +263,6 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
 
   return (
     <CubeScreen
-      title={CUBE_PARTS.egen.title}
-      picture
       above={
         // As high in both, so the picture stands still when one gives way to the other.
         <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 'calc(clamp(28px, 6vmin, 44px) + 22px)' }}>

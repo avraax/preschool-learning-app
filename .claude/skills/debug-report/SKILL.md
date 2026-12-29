@@ -89,7 +89,7 @@ curl -s -o /tmp/bug-R7K3F.jpg "<screenshotUrl>"  # then READ the jpg — actuall
 3. `report.error` — crashes only: message/stack/componentStack.
 4. `report.diagnostics.breadcrumbs` — the route + tap trail: what the child actually did.
    `report.diary` (staging/dev only, `src/services/gameDiary.ts`) — what the GAME did: lines said, right/wrong sounds,
-   tasks solved, page left/back, stalls, and in Min egen terning the scan, arrows, turns and pace. Same clock: sort both by `t`.
+   tasks solved, page left/back, stalls, and in Professorterning the scan, arrows, turns and pace. Same clock: sort both by `t`.
    **Slow or stuttering?** Read its `load` lines first (`STRUGGLES` / `fine`: screen refreshes a second, how much of ten seconds
    the page stood still, elements, canvas MB; Safari gives no CPU or memory), then `slow` (single stalls, a voice that came late,
    sounds that had to be woken), `audio` (unlocks and how long they took: more than one or two a session is wrong) and

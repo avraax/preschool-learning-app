@@ -1,6 +1,6 @@
-// Min egen terning with a DRAWN picture as the camera, so it runs in WebKit too (rung 2). Turns a cube round until the
+// Professorterning with a DRAWN picture as the camera, so it runs in WebKit too (rung 2). Turns a cube round until the
 // game knows it, then does what the game asks, quarter by quarter, held tilted, until the cube is whole.
-// On /math/terning/egen?nogate=1. `window.__max` ms for the way home (45000).
+// On /math?nogate=1. `window.__max` ms for the way home (45000).
 //   window.__wrong: first makes two turns nobody asked for. window.__mess: then five more while the camera sees nothing.
 //   window.__leave | __flip | __break = n: after three turns another app for a while | the iPad turned | n pictures that throw. window.__far = n: held n times as far away as usual (20 cm), and it does not come nearer. window.__cut = n: the first n openings are cut short. window.__freeze = 'soft' | 'hard': see below. window.__cover: something lies over it for two seconds.
 //   window.__stop: 'gate' (before an adult said yes) | a number of sides | 'row' | 'front' (held straight, the turn in front: another side is asked for) | 'bring' (the turn on the child's side)
@@ -51,7 +51,7 @@
   const streams = []
   navigator.mediaDevices.getUserMedia = async () => { frozen = false; if (window.__cut > 0) { window.__cut--; throw new DOMException('cut short', 'AbortError') } const s = cv.captureStream(15); streams.push(s); return s }
   const go = async (p, ms) => { history.pushState({}, '', p); dispatchEvent(new PopStateEvent('popstate')); await wait(ms) }
-  const enter = async () => { await go('/math/terning', 1200); await go('/math/terning/egen?nogate=1', 900) }
+  const enter = async () => { await go('/math?nogate=1', 700); await go('/math/terning?nogate=1', 900) }
   if (stop === 'gate') { localStorage.removeItem('bl-cube-camera'); await enter(); await until(() => btn('camera'), 6000); await wait(1200); return JSON.stringify({ asks: !!$('[data-cube-consent=yes]'), video: !!$('[data-cube-camera] video') }) }
   localStorage.setItem('bl-cube-camera', '1')
   const cube = m.turnAll(m.SOLVED, ['R', 'U', "F'", 'L2', 'D', 'B', "R'", 'U2', 'F', "L'", 'D2', 'B'])

@@ -5,50 +5,42 @@ import GameShell from '../../common/GameShell'
 import Mascot from '../../common/Mascot'
 import { MASCOT_CORNER_SIZE } from '../../common/mascotCorner'
 import TactilePill from '../../common/TactilePill'
+import { CUBE_TITLE } from '../../../config/cube/cubePhrases'
 import { getCategoryTheme } from '../../../config/categoryThemes'
 import CubeRoom from './CubeRoom'
 import { useTransitionNav } from '../../../hooks/useTransitionNav'
 import { relLuminance } from '../../../theme/tokens/helpers'
 import { PHONE_ANY, PHONE_LANDSCAPE } from '../../../theme/phoneMedia'
 
-// The frame every part of Professorterning stands in: the cube takes the whole body, and its few controls
-// stand beside it (landscape) or under it (portrait) in room RESERVED for them, so nothing moves when a
-// button comes or goes. Back goes to the choice screen, through the transition system.
-
-export const CUBE_ROUTE = '/math/terning'
+// The frame Professorterning stands in: the camera's picture as large as it gets, and what is above it with the few
+// controls beside (lying down) or under it (upright), in room RESERVED for them, so nothing moves when a button comes
+// or goes. Without either, a card has the whole body. Back goes to the Tal menu, through the transition system.
 
 export interface CubeScreenProps {
-  title: string
   celebration?: React.ComponentProps<typeof GameShell>['celebration']
   guideReaction?: React.ComponentProps<typeof GameShell>['guideReaction']
-  /** One step back inside the part (a lesson → the path); default the choice screen. */
-  onBack?: () => void
-  /** A row above the cube (the lesson's three steps). */
+  /** A row above the picture. */
   above?: React.ReactNode
   controls?: React.ReactNode
-  /** No cube and no controls: the children have the whole body (the path). */
-  whole?: boolean
-  /** The camera's picture: as large as it gets. Lying down, the controls stand beside what is above, not beside the picture. */
-  picture?: boolean
   children: React.ReactNode
 }
 
-export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guideReaction, onBack, above, controls, whole, picture, children }) => {
+export const CubeScreen: React.FC<CubeScreenProps> = ({ celebration, guideReaction, above, controls, children }) => {
   const { goBack } = useTransitionNav()
   return (
     <GameShell
       categoryId="math"
-      title={title}
+      title={CUBE_TITLE}
       dense
       inlineTitle
       guide={false}
       lightScene
       celebration={celebration}
       guideReaction={guideReaction}
-      onBackWithin={onBack ?? (() => goBack(CUBE_ROUTE))}
+      onBackWithin={() => goBack('/math')}
     >
-      <CubeRoom near={!whole} />
-      {whole ? children : <Box
+      <CubeRoom />
+      <Box
         data-cube-screen
         sx={{
           flex: 1,
@@ -59,20 +51,16 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guid
           gridTemplateColumns: 'minmax(0, 1fr)',
           gridTemplateRows: 'auto minmax(0, 1fr) auto',
           pb: 'max(env(safe-area-inset-bottom), 6px)',
-          // The room taken on the right only: a picture in the stage steps half of it over, to the middle of the SCREEN.
-          '--cube-side': '0px',
           '@media (orientation: landscape)': {
-            '--cube-side': 'calc(clamp(148px, 19vw, 230px) + clamp(4px, 1.4vmin, 14px))',
-            gridTemplateAreas: '"above above" "stage controls"',
-            gridTemplateColumns: 'minmax(0, 1fr) clamp(148px, 19vw, 230px)',
+            gridTemplateAreas: '". above controls" "stage stage stage"',
+            gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
             gridTemplateRows: 'auto minmax(0, 1fr)',
-            ...(picture && { '--cube-side': '0px', gridTemplateAreas: '". above controls" "stage stage stage"', gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)' }),
           },
         }}
       >
-        <Box sx={{ gridArea: 'above', display: 'flex', justifyContent: 'center' }}>{above}</Box>
+        {above && <Box sx={{ gridArea: 'above', display: 'flex', justifyContent: 'center' }}>{above}</Box>}
         <Box data-cube-place sx={{ gridArea: 'stage', position: 'relative', minHeight: 0, minWidth: 0 }}>{children}</Box>
-        <Box
+        {controls && <Box
           data-cube-controls
           sx={{
             gridArea: 'controls',
@@ -84,31 +72,26 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ title, celebration, guid
             gap: 'clamp(8px, 1.8vmin, 16px)',
             minHeight: 60,
             [PHONE_LANDSCAPE]: { gap: '6px' },
-            ...(picture ? { '@media (orientation: landscape)': { flexWrap: 'nowrap', justifyContent: 'flex-start', minHeight: 0 } } : {
-              '@media (orientation: landscape)': { flexDirection: 'column', flexWrap: 'nowrap', alignItems: 'stretch', minHeight: 0 },
-              // The companion stands under the buttons, in room of its own.
-              '@media (orientation: landscape) and (min-height: 481px)': { pb: `${MASCOT_CORNER_SIZE.md}px` },
-            }),
+            '@media (orientation: landscape)': { flexWrap: 'nowrap', justifyContent: 'flex-start', minHeight: 0 },
           }}
         >
           {controls}
-        </Box>
-        <Companion inStage={picture} />
-      </Box>}
+        </Box>}
+        <Companion />
+      </Box>
     </GameShell>
   )
 }
 
 /**
- * The world's own mascot keeps the child company and cheers with them. In landscape it stands under the
- * buttons (room reserved above); in portrait in the stage's lower corner, which the cube, a hexagon on
- * screen, never reaches. Phones: the cube first.
+ * The world's own mascot keeps the child company and cheers with them, in the lower corner of the picture. Phones: the
+ * cube first.
  */
-const Companion: React.FC<{ inStage?: boolean }> = ({ inStage }) => {
+const Companion: React.FC = () => {
   const landscape = useMediaQuery('(orientation: landscape)')
   if (useMediaQuery(PHONE_ANY.replace('@media ', ''))) return null
   return (
-    <Box data-cube-companion sx={{ gridArea: landscape && !inStage ? 'controls' : 'stage', alignSelf: 'end', justifySelf: landscape ? 'end' : 'start', position: 'relative', width: MASCOT_CORNER_SIZE, height: MASCOT_CORNER_SIZE, pointerEvents: 'none' }}>
+    <Box data-cube-companion sx={{ gridArea: 'stage', alignSelf: 'end', justifySelf: landscape ? 'end' : 'start', position: 'relative', width: MASCOT_CORNER_SIZE, height: MASCOT_CORNER_SIZE, pointerEvents: 'none' }}>
       <Mascot bubbleToward={landscape ? 'left' : 'right'} sx={{ position: 'absolute', left: 0, bottom: 0 }} />
     </Box>
   )

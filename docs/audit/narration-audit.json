@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T15:42:36.631Z",
+  "updatedAt": "2026-12-29T20:54:31.279Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -47656,6 +47656,14 @@
       "text": "Drej den vej, pilen peger.",
       "group": "math",
       "updatedAt": 1798558956630
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Du skal bruge en rigtig professorterning. Spørg en voksen, om vi må bruge kameraet.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Du skal bruge en rigtig professorterning. Spørg en voksen, om vi må bruge kameraet.",
+      "group": "math",
+      "updatedAt": 1798577671279
     }
   }
 }

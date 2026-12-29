@@ -1,5 +1,5 @@
-// Min egen terning with Chrome's own camera (rung 1): the way in and out, which a drawn canvas cannot test.
-// With `cdp.mjs --camera <film|none>` on /math/terning?nogate=1; window.__cube = the film's cube.
+// Professorterning with Chrome's own camera (rung 1): the way in and out, which a drawn canvas cannot test.
+// With `cdp.mjs --camera <film|none>` on /math?nogate=1; window.__cube = the film's cube.
 //   window.__film = 'scan' (asked, explained, read) | 'leave' (goes back in the middle) | 'none' (no camera: one calm screen)
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), btn = (n) => $(`[data-cube-control=${n}] button`)
@@ -9,7 +9,12 @@
   navigator.mediaDevices.getUserMedia = async (c) => { asked.push(JSON.stringify(c)); const s = await gum(c); streams.push(s); return s }
   const live = () => streams.flatMap((s) => s.getTracks()).filter((t) => t.readyState === 'live').length
   localStorage.removeItem('bl-cube-camera')
-  history.pushState({}, '', '/math/terning/egen?nogate=1'); dispatchEvent(new PopStateEvent('popstate'))
+  history.pushState({}, '', '/math/terning?nogate=1'); dispatchEvent(new PopStateEvent('popstate'))
+  // The code and the explanation come with the button, not by themselves.
+  const ask = await until(() => btn('camera'), 9000)
+  await wait(900)
+  out.byItself = !!$('[role=dialog]')
+  ask?.click()
   const yes = await until(() => $('[data-cube-consent=yes]'), 9000)
   out.explained = $('[role=dialog]')?.textContent.slice(0, 160)
   out.beforeYes = asked.length

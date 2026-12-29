@@ -780,11 +780,6 @@ async function optimizeCube() {
     await greenKeySprite(join(srcDir, `${id}.webp`), out, { size: 768, fill: 0.96 })
     await said(out)
   }
-  for (const [id, width] of [['room-wide', 2048], ['room-tall', 1280]]) {
-    const out = join(outDir, `${id}.webp`)
-    await sharp(join(srcDir, `${id}.webp`)).resize({ width }).webp({ quality: 82, effort: 6 }).toFile(out)
-    await said(out)
-  }
   for (const out of await cubeNear(srcDir, outDir)) await said(out)
 }
 // The same room as seen by someone SITTING AT THE TABLE (owner, 2026-12-26: before a far table the cube hung in the

@@ -111,6 +111,9 @@ test('the policy says what the camera is for, that its picture stays on the devi
     assert.match(t, /aldrig optaget, aldrig gemt og aldrig sendt|never recorded, never saved and never sent/, `${lang}: it does not say the picture is never kept or sent`)
     assert.match(t, /en voksen sige ja|an adult has to say yes/, `${lang}: the adult gate is not stated`)
     assert.match(t, /aldrig med på skærmbilledet|never part of the screenshot/, `${lang}: the feedback screenshot is not addressed`)
+    // The game IS the camera since PRD 02 (2026-12-29): no part of it works without one, and there are no lessons.
+    assert.doesNotMatch(t, /Professorterning[^.]*(virker|kan (spilles|bruges)) uden kamera|rest of Professorterning|Professorterning works without|hvilke lektioner|which lessons/, `${lang}: it promises a part of the game that is gone`)
+    assert.match(t, /spillet kan ikke spilles uden kamera|this game cannot be played without the camera/, `${lang}: it does not say the game needs the camera`)
     assert.doesNotMatch(t, /hverken mikrofon, kamera|mikrofon eller kamera|neither microphone, camera|neither microphone nor camera/, `${lang}: an old "no camera" sentence is still there`)
   }
   // …and no surface may claim the app RECEIVES audio from the child.

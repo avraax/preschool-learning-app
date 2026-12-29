@@ -210,7 +210,7 @@ LAVET TIL BØRN
 • Tegninger og perleplader deles aldrig med andre
 
 FOR DE VOKSNE
-Under "Indstillinger" kan du vælge sværhedsgrad, oprette flere børneprofiler og læse hvad appen sender hvorhen. Området er beskyttet af en opgave, et barn ikke kan løse. Appen bruger ikke mikrofon. Kameraet bruges kun i Professorterning, hvor det læser farverne på barnets egen terning. En voksen skal sige ja først, og billedet bliver aldrig gemt eller sendt. Synkronisering mellem enheder kræver en konto.
+Under "Indstillinger" kan du vælge sværhedsgrad, oprette flere børneprofiler og læse hvad appen sender hvorhen. Området er beskyttet af en opgave, et barn ikke kan løse. Appen bruger ikke mikrofon. Kameraet bruges kun i Professorterning, hvor det læser farverne på barnets egen terning: det spil kræver en rigtig terning og et ja til kameraet. En voksen skal sige ja først, og billedet bliver aldrig gemt eller sendt. Synkronisering mellem enheder kræver en konto.
 
 Appen er skrevet til en 5-årig dreng af hans far. Den passer til børn fra omkring 5 år, gennem børnehaveklassen og ind i 1. klasse.
 ```
@@ -674,7 +674,7 @@ MADE FOR CHILDREN
 FOR GROWN-UPS
 In the grown-ups' area you can set the difficulty, add child profiles and read what the app sends where.
 The area is protected by a task a child cannot solve. The app uses no microphone. The
-camera is used only in Professorterning, to read the colours of the child's own puzzle cube. An adult has
+camera is used only in Professorterning, to read the colours of the child's own puzzle cube: that game needs a real cube and the camera. An adult has
 to say yes first, and the picture is never saved or sent.
 Cross-device sync needs an account.
 

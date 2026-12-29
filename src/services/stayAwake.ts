@@ -1,5 +1,5 @@
 /**
- * The screen stays on while a game is played that nobody touches (Min egen terning: both hands are on a real cube). An
+ * The screen stays on while a game is played that nobody touches (Professorterning: both hands are on a real cube). An
  * iPad locks by itself after two minutes without a finger on it, and WebKit does not count a silent camera picture as
  * something being watched (`HTMLMediaElement::shouldDisableSleep`).
  *

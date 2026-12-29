@@ -136,7 +136,7 @@ export const PRIVACY_DA: { title: string; intro: string[]; sections: LegalSectio
         'Hvilke opgaver barnet har svaret forkert på, så de kan komme igen kort efter, og hvilke nye spil barnet allerede har prøvet. Uden konto forlader det aldrig enheden.',
         'Om lyd har virket på enheden.',
         'Barnets påbegyndte tegninger, perleplader og byggerier i Krea, så barnet kan fortsætte, hvor det slap. Uden konto bliver de på enheden og sendes aldrig nogen steder. De slettes, når barnet starter forfra.',
-        'I Professorterning: hvilke lektioner barnet har prøvet. Det bliver på enheden, også med konto. Billeder fra kameraet gemmes aldrig.',
+        'I Professorterning: hvor mange gange barnet har klaret hvert trin, så spillet ved, hvor meget hjælp det skal give. Det bliver på enheden, også med konto. Billeder fra kameraet gemmes aldrig.',
         'Hvis du er logget ind: en sessionsnøgle, så du ikke skal logge ind hver gang.',
       ],
     },
@@ -156,7 +156,7 @@ export const PRIVACY_DA: { title: string; intro: string[]; sections: LegalSectio
     {
       heading: 'Kameraet bruges kun i Professorterning, og appen bruger ikke mikrofon',
       body: [
-        'I spillet Professorterning kan barnet vise sin egen terning til kameraet, så appen kan læse farverne på den. Det er frivilligt: resten af Professorterning virker uden kamera, og ingen andre dele af appen bruger det.',
+        'I spillet Professorterning kan barnet vise sin egen terning til kameraet, så appen kan læse farverne på den. Det er frivilligt: spillet kan ikke spilles uden kamera, men resten af appen kan, og ingen andre dele af appen bruger det.',
         'Første gang skal en voksen sige ja, både i appen og til enhedens egen forespørgsel. Billedet behandles kun på enheden, mens kameraet er tændt. Det bliver aldrig optaget, aldrig gemt og aldrig sendt nogen steder, og det er aldrig med på skærmbilledet i en besked til os. Kameraet slukkes, når barnet forlader skærmen. Du kan trække tilladelsen tilbage i enhedens indstillinger.',
         'Appen beder aldrig om adgang til mikrofonen, og den optager ingen lyd.',
       ],
@@ -266,7 +266,7 @@ export const PRIVACY_EN: { title: string; intro: string[]; sections: LegalSectio
     {
       heading: 'The camera is used only in Professorterning, and the app uses no microphone',
       body: [
-        'In the cube game Professorterning a child can show their own puzzle cube to the camera, so the app can read its colours. It is optional: the rest of Professorterning works without a camera, and no other part of the app uses it.',
+        'In the cube game Professorterning a child can show their own puzzle cube to the camera, so the app can read its colours. It is optional: this game cannot be played without the camera, but the rest of the app can, and no other part of the app uses it.',
         'The first time, an adult has to say yes, both in the app and to the device’s own permission request. The picture is processed on the device only, while the camera is on. It is never recorded, never saved and never sent anywhere, and it is never part of the screenshot in a message to us. The camera is turned off when the child leaves the screen. You can withdraw the permission in the device’s settings.',
         'The app never asks for microphone access and records no audio.',
       ],

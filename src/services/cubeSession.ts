@@ -1,5 +1,5 @@
-// What a child has done with Professorterning, on THIS device: which lessons they have been through, so
-// the next one can glow. Per child, never synced (cube PRD §2.1), and nothing in it is a score.
+// What a child has done with Professorterning, on THIS device: how often each of the eight steps was done, so the help
+// can step back (cube PRD 02 D7, D18). Per child, never synced, and nothing in it is a score or ever shown.
 //
 // The `newSeen` / `kreaSession` lifecycle: `profileStore` attaches and detaches it, and it is cleared
 // wherever they clear a child. INERT until attached.
@@ -10,14 +10,14 @@ export const CUBE_KEY_PREFIX = 'bornelaering-cube:'
 export const cubeKeyFor = (profileId: string): string => `${CUBE_KEY_PREFIX}${profileId}`
 
 export interface CubeRecord {
-  /** Lesson ids whose Selv has been done. */
-  lessons: string[]
+  /** How often each step was done, by its id; lower again for one who needed the arrow. */
+  steps: Readonly<Record<string, number>>
   /** A cube that was really mixed is on its way home: solving it pays, however near the end it is taken up again. */
   mixed?: boolean
   /** The voice is off while they solve their own cube. */
   quiet?: boolean
 }
-const EMPTY: CubeRecord = { lessons: [] }
+const EMPTY: CubeRecord = { steps: {} }
 
 const storage = (): Storage | null => {
   try {
@@ -27,11 +27,18 @@ const storage = (): Storage | null => {
   }
 }
 
+const MOST = 99
+function stepsIn(raw: unknown): Record<string, number> {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return {}
+  return Object.fromEntries(Object.entries(raw).filter((e): e is [string, number] => Number.isInteger(e[1]) && (e[1] as number) > 0).map(([id, n]) => [id, Math.min(MOST, n)]))
+}
+
 function read(profileId: string): CubeRecord {
   try {
     const raw = JSON.parse(storage()?.getItem(cubeKeyFor(profileId)) ?? 'null') as Partial<CubeRecord> | null
     return {
-      lessons: Array.isArray(raw?.lessons) ? raw.lessons.filter((x): x is string => typeof x === 'string') : [],
+      // Older saves hold `lessons`, and older ones still a whole cube: not read, and gone with the next thing kept.
+      steps: stepsIn(raw?.steps),
       ...(raw?.mixed === true ? { mixed: true } : {}),
       ...(raw?.quiet === true ? { quiet: true } : {}),
     }
@@ -76,16 +83,18 @@ export class CubeSession {
       if (raw != null && s.getItem(cubeKeyFor(to)) == null) s.setItem(cubeKeyFor(to), raw)
       s.removeItem(cubeKeyFor(from))
     } catch {
-      /* ignore — the child simply starts at the first lesson */
+      /* ignore — the child simply starts with all the help */
     }
   }
 
-  lessons(): readonly string[] {
-    return this.record.lessons
+  /** How often this step was done. */
+  times(step: string): number {
+    return this.record.steps[step] ?? 0
   }
 
-  markLesson(id: string): void {
-    if (!this.record.lessons.includes(id)) this.save({ ...this.record, lessons: [...this.record.lessons, id] })
+  setTimes(step: string, times: number): void {
+    const n = Math.max(0, Math.min(MOST, Math.round(times)))
+    if (n !== this.times(step)) this.save({ ...this.record, steps: { ...this.record.steps, [step]: n } })
   }
 
   mixed(): boolean {

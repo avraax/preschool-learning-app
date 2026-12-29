@@ -4,34 +4,30 @@ paths:
   - "src/config/cube/**"
 ---
 
-# Professorterning — `math.cube` (`/math/terning` → `/laer`, `/fri`, `/egen`)
+# Professorterning — `math.cube` (`/math/terning`)
 
-PRD: `plans/cube/tmp-prd-cube-01-professorterning.md`. Three cards, nothing locked. Never say "Rubik"
-anywhere public (trademark; guarded).
+PRDs: `plans/cube/tmp-prd-cube-02-laer-og-loes.md` (now), `…-01-…` (the start). The tile leads straight to the child's OWN cube before
+the camera. The menu, "Lær terningen", "Fri terning" and the drawn 3D cube are deleted (owner, 2026-12-29; guarded); the old
+addresses lead here. Never say "Rubik" anywhere public (trademark; guarded).
 
 - **Two solvers, two jobs.** `methodSolver.ts` solves the way the lessons teach (eight stages); it is the
   one whose steps a child can learn. `shortSolve.ts` (min2phase) is only the short way home; its tables
   freeze a screen, so only `shortSolve.worker.ts` imports it statically. One route first, then always one shorter; in tests on a
   COUNTED clock, or a busy machine gets another route.
-- **Turns are said from the HELD cube.** A `Hold` (up + front) goes with every step in the lessons and in Fri terning. In
-  Min egen terning the cube is held any way at all, so there no line says "op" or "ned". A turn is drawn by one path
-  (`applyTurn`).
+- The cube is held any way at all, so no line says "op" or "ned" of a turn.
 - **Colours are not places.** A real cube may have another colour layout: `Layout` maps place → colour;
   a cube is always places, and what is said or shown of it goes through the layout.
 - **Every line is built in `config/cube/cubePhrases.ts` and listed by `allCubeLines()`**, then baked. Adult
   text that is only read lives in `cameraConsent.ts`, because the PIN dialog is in the first load.
-- Fri terning pays nothing. Min egen terning pays per cube that was mixed when it was read (`cubeSession.mixed`).
-- **Min egen terning is the camera and nothing else (owner, 2026-12-27)**: it starts there, always mirrored, and always
-  shows the next thing from what is held up NOW. No Næste/Tilbage, no tapping colours in, no Knap, no saved cube, no
-  lessons on the own cube. Only "Hør igen" and silence can be pressed. Don't put any of it back.
+- It pays per cube that was mixed when it was read (`cubeSession.mixed`).
+- **The game is the camera and nothing else (owner, 2026-12-27)**: always mirrored, and always
+  shows the next thing from what is held up NOW. No Næste/Tilbage, no tapping colours in, no Knap, no saved cube. Only "Hør igen" and silence can be pressed. Don't put any of it back.
 
 ## How it looks
-The cube hovers just over the table in the middle of the SCREEN, on every screen (owner, 2026-12-26), with a shadow
-CAST by its pieces (`floorShadow.ts`). `CubeRoom near` is the same room seen from the table; never blurred.
-An arrow is a slim ribbon LYING on its side (`cubeView.ribbon`), tail fading; a half turn is one longer sweep, never two
-heads (owner). Only ONE strong button per screen (two only when it is a choice); a resting one is white with faded
-words. A faded sticker is plain grey: half-faded colours read as new ones. Tipped to show its underside, the cube keeps its
-shadow: the table never moves. Each step the side sets off and goes back first (`CubeStage preview`), and that is not a turn.
+`CubeRoom` is the table seen close; `StepCard` is the one card (picture, words, buttons) for "you need a cube" and the whole cube.
+The adult's code comes when "Brug kameraet" is pressed, never by itself: a child who is only curious lands here too.
+Only ONE strong button per screen (two only when it is a choice); a resting one is white with faded words.
+Step pictures are generated ON TOP of an exact drawing (`plans/cube/cube-02.art.mjs`), or the stickers come out wrong; grey = "does not matter yet".
 
 ## The camera — the only one in the app, video only
 - `scan/cubeCamera.ts` holds the one `getUserMedia` call. The policy, the store text, `Info.plist` and
@@ -112,5 +108,4 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 WebKit, with wrong turns (`__wrong`), mixed out of sight (`__mess`), another app (`__leave`), the iPad turned (`__flip`) or
 pictures that throw (`__break`); two at a time at most, or it starves. In WebKit a WebGL
 canvas goes blank once RESIZED (a bare red square does too: the Windows build, not Safari);
-`cube-live-monitor.mjs` logs a person with a real cube (numbers, never pictures). Other probes: `cube-probe.js`,
-`cube-lesson-probe.js`.
+`cube-live-monitor.mjs` logs a person with a real cube (numbers, never pictures). `cube-stress-probe.js`: rough hands, broken saves.
