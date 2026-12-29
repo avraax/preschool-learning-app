@@ -1,0 +1,151 @@
+import { useRef, useState } from 'react'
+import { BROKE_LINE, ARROW_LINE, TRICK_LINES, TRICK_NAMES, TURN_BACK_LINE } from '../../../config/cube/cubePhrases'
+import { gameDiary } from '../../../services/gameDiary'
+import { mascotBus } from '../../../services/mascotBus'
+import { sfx } from '../../../services/sfxClient'
+import type { Asked, CubeAsks } from './cubeAsks'
+import type { Card } from './LessonCard'
+import type { Rung } from './helpLadder'
+import { holdLine, questionOf, trickLine, wordsOf } from './learnWords'
+import type { LearnTurn, Task } from './learnGuide'
+import type { Stage } from './methodSolver'
+import type { CubeCoach } from './scan/cubeCoach'
+import type { CubeGuide } from './scan/cubeGuide'
+import { Teacher } from './teacher'
+
+// Lær in `CubeLive`: the cards, the questions, the rhymes and what is paid. `teacher.ts` decides how much help there is;
+// here it is said, and nothing here knows about the camera.
+
+/** Something to do now, in words. `shown`: the drawing says it too. `written`: this stands in writing instead. */
+export interface Ask { key: string; line: string; shown?: boolean; written?: string }
+
+export interface LessonDeps {
+  guide: CubeGuide
+  asks: CubeAsks
+  coach: CubeCoach
+  /** Said at once; and said to the end, one after the other, and then `after`. */
+  say: (line: string | null) => void
+  sayFirst: (lines: readonly string[], after?: () => void) => void
+  /** In writing only. */
+  write: (line: string) => void
+  /** Nothing is being said, and what is written has been there long enough. */
+  silent: () => boolean
+  /** So many pieces came into place. */
+  onPieces: (n: number) => void
+  /** A step is done: now, while its card comes up. */
+  onCheer: () => void
+  /** Its line is said; `then`: when a sticker, if one was due, is given. */
+  onStep: (then: () => void) => void
+}
+
+/** The same question is said so often in a game; then it stands in writing, and the coach says it to one who is stuck. */
+const ASKED = 2
+
+export function useLesson(deps: LessonDeps) {
+  const live = useRef(deps)
+  live.current = deps
+  const [teacher] = useState(() => { const t = new Teacher(deps.asks); t.speaks = true; return t })
+  const [card, setCard] = useState<Card | null>(null)
+  /** The same for what runs past React. */
+  const over = useRef<Card | null>(null)
+  const show = (next: Card | null) => { if (next === over.current) return; over.current = next; setCard(next) }
+  /** What was asked last, how often each question was said, and since when the dots are there. */
+  const mind = useRef({ task: '', said: new Map<string, number>(), rung: null as Rung | null, since: 0, warned: false })
+
+  const keyOf = (next: LearnTurn) => (next.trick && teacher.ladder.inTrick ? `trick${next.trick}` : `find${nameOf(next.task)}`)
+  const nameOf = (t: Task) => `${t.stage}${t.kind}${t.piece?.join('') ?? ''}`
+
+  /** The picture of the step, for as long as its line lasts. */
+  const step = (first: readonly string[] = []) => {
+    const stage = teacher.learn.stage
+    if (!stage) return
+    mind.current.task = ''
+    gameDiary.note('cube', `step ${stage} begins`)
+    show({ stage, done: false })
+    live.current.coach.fresh()
+    live.current.sayFirst([...first, wordsOf(stage).goal], () => { if (over.current && !over.current.done) show(null) })
+  }
+
+  /** A turn was seen. */
+  const turned = (now: number): void => {
+    const m = teacher.last, { coach, say, sayFirst, onPieces } = live.current
+    if (!m) return
+    if (m.placed) onPieces(m.placed)
+    if (over.current?.done) { if (m.done) show({ ...over.current, stage: m.done }); return }
+    show(null)
+    if (m.done) { finished(m.done); return }
+    if (m.broke || (m.back && teacher.learn.mends)) {
+      sfx.play('tap')
+      sayFirst([m.broke ? BROKE_LINE : TURN_BACK_LINE])
+      coach.mark('turn', now)
+      return
+    }
+    // Another turn than we had in mind, and no harm done: followed in silence (PRD 02 D10).
+    if (!m.helps) { say(null); return }
+    sfx.play('correct')
+    mascotBus.emit('correct')
+    say(null)
+    const next = teacher.next
+    // The same thing still to be found, or the same trick: heard already, so only a reminder after a while.
+    if (next && mind.current.task === nameOf(next.task)) coach.mark(keyOf(next), now)
+    else coach.fresh()
+  }
+
+  const finished = (stage: Stage) => {
+    gameDiary.note('cube', `step ${stage} done`)
+    show({ stage, done: true })
+    live.current.onCheer()
+    live.current.sayFirst([wordsOf(stage).done], () => live.current.onStep(() => { if (over.current?.done) show({ ...over.current, rest: true }) }))
+  }
+
+  /** Before `asks.look`, with every picture. */
+  const look = (now: number, seen: boolean) => {
+    const next = teacher.next, { silent } = live.current, m = mind.current
+    // The first question is said before any help comes: the help's clock waits for it.
+    const rung = teacher.look(now, seen && !!next && (m.task === nameOf(next.task) || !!next.undo), silent())
+    if (rung !== m.rung) { m.rung = rung; m.since = now }
+  }
+
+  /** After it: is there something to say that is said once? True when there was. */
+  const speak = (asked: Asked, now: number): boolean => {
+    const next = teacher.next, m = mind.current, { say, write, silent, guide, coach } = live.current
+    if (!next || !silent() || asked.what === 'hold' || asked.what === 'gone' || asked.what === 'nearer') return false
+    const name = nameOf(next.task)
+    if (m.task !== name && !next.undo) {
+      m.task = name
+      if (!teacher.over && asked.what !== 'turn') {
+        const line = questionOf(next.task, guide.cube), often = m.said.get(line) ?? 0
+        m.said.set(line, often + 1)
+        coach.mark(`find${name}`, now)
+        // It looks wrecked from here on, until the last corner.
+        const warn = next.task.kind === 'twist' && !m.warned ? wordsOf(8).warn : undefined
+        if (warn) { m.warned = true; live.current.sayFirst([warn, line]) } else if (often < ASKED) say(line)
+        else write(line)
+        return true
+      }
+    }
+    if (teacher.due) {
+      const line = trickLine(teacher.due, teacher.ladder.row(next.stage))
+      teacher.told()
+      if (line) { say(line); coach.mark(`trick${next.trick}`, now); return true }
+    }
+    return false
+  }
+
+  /** What is asked, in words. Null: the same as in Løs. */
+  const words = (asked: Asked): Ask | null => {
+    const next = teacher.next, { asks, guide } = live.current
+    if (!next) return null
+    if (asked.what === 'hold') { const line = holdLine(asked.want, asks.bring, guide.layout); return { key: `hold${line}`, line, shown: true } }
+    const row = teacher.ladder.row(next.stage), rhyme = next.trick && !next.undo ? (row.rhyme ? TRICK_LINES : TRICK_NAMES)[next.trick] : undefined
+    if (asked.what === 'find') return { key: keyOf(next), line: teacher.ladder.inTrick && rhyme ? rhyme : questionOf(next.task, guide.cube) }
+    if (asked.what !== 'turn' || !rhyme) return null
+    // The first times every turn has its word; the rhyme stands in writing all the way.
+    return row.words && next.word ? { key: `word${guide.rest.length}`, line: next.word, written: rhyme } : { key: 'turn', line: ARROW_LINE, shown: true, written: rhyme }
+  }
+
+  /** The dots, for when there is no arrow: also while a trick's line is said, or nobody knows which corner it is about. */
+  const points = () => (mind.current.rung !== 'ask' || teacher.over ? { ...teacher.points, since: mind.current.since } : null)
+
+  return { teacher, card, over, show, step, turned, look, speak, words, points }
+}

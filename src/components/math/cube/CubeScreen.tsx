@@ -19,13 +19,15 @@ import { PHONE_ANY, PHONE_LANDSCAPE } from '../../../theme/phoneMedia'
 export interface CubeScreenProps {
   celebration?: React.ComponentProps<typeof GameShell>['celebration']
   guideReaction?: React.ComponentProps<typeof GameShell>['guideReaction']
+  /** Lær or Løs. */
+  mode?: React.ReactNode
   /** A row above the picture. */
   above?: React.ReactNode
   controls?: React.ReactNode
   children: React.ReactNode
 }
 
-export const CubeScreen: React.FC<CubeScreenProps> = ({ celebration, guideReaction, above, controls, children }) => {
+export const CubeScreen: React.FC<CubeScreenProps> = ({ celebration, guideReaction, mode, above, controls, children }) => {
   const { goBack } = useTransitionNav()
   return (
     <GameShell
@@ -47,17 +49,18 @@ export const CubeScreen: React.FC<CubeScreenProps> = ({ celebration, guideReacti
           minHeight: 0,
           display: 'grid',
           gap: 'clamp(4px, 1.4vmin, 14px)',
-          gridTemplateAreas: '"above" "stage" "controls"',
+          gridTemplateAreas: '"mode" "above" "stage" "controls"',
           gridTemplateColumns: 'minmax(0, 1fr)',
-          gridTemplateRows: 'auto minmax(0, 1fr) auto',
+          gridTemplateRows: 'auto auto minmax(0, 1fr) auto',
           pb: 'max(env(safe-area-inset-bottom), 6px)',
           '@media (orientation: landscape)': {
-            gridTemplateAreas: '". above controls" "stage stage stage"',
+            gridTemplateAreas: '"mode above controls" "stage stage stage"',
             gridTemplateColumns: 'minmax(0, 1fr) auto minmax(0, 1fr)',
             gridTemplateRows: 'auto minmax(0, 1fr)',
           },
         }}
       >
+        {mode && <Box sx={{ gridArea: 'mode', display: 'flex', alignItems: 'center', justifyContent: 'center', '@media (orientation: landscape)': { justifyContent: 'flex-end' } }}>{mode}</Box>}
         {above && <Box sx={{ gridArea: 'above', display: 'flex', justifyContent: 'center' }}>{above}</Box>}
         <Box data-cube-place sx={{ gridArea: 'stage', position: 'relative', minHeight: 0, minWidth: 0 }}>{children}</Box>
         {controls && <Box

@@ -5,7 +5,8 @@ import { CUBE_MISSING, CUBE_SOLVED } from '../../../assets/games/cube'
 import { useCelebration } from '../../common/CelebrationEffect'
 import type { GuideReaction } from '../../common/ThemeMascot'
 import { CAMERA_CONSENT } from '../../../config/cube/cameraConsent'
-import { NO_CAMERA_LINE, OWN_SOLVED_LINE } from '../../../config/cube/cubePhrases'
+import { ALONE_LINE, LEARNT_LINE, NO_CAMERA_LINE, OWN_SOLVED_LINE } from '../../../config/cube/cubePhrases'
+import { CUBE_TASKS } from '../../../config/cube/cubeXp'
 import { isNativeShell } from '../../../config/runtimeTarget'
 import { useProfiles } from '../../../hooks/useProfiles'
 import { useSimplifiedAudioHook } from '../../../hooks/useSimplifiedAudio'
@@ -16,6 +17,7 @@ import { sfx } from '../../../services/sfxClient'
 import CameraConsent from './CameraConsent'
 import CubeLive from './CubeLive'
 import { CubeButton, CubeScreen } from './CubeScreen'
+import type { CubeMode } from './ModeSwitch'
 import StepCard from './StepCard'
 import { closeSolver, warmSolver } from './shortSolveClient'
 import { useCameraGate } from './useCameraGate'
@@ -28,6 +30,8 @@ import { useCubeLines, type CubeAudio } from './useCubeLines'
 
 /** One solved cube is about as many turns as a round elsewhere. */
 const TASKS_IN_ROUND = 1
+/** Lær is not whole yet (PRD 02 W3): only seen while it is made. */
+const LEARN = import.meta.env.DEV
 
 /** Another child on the same screen starts with their own. */
 const CubeOwn: React.FC = () => <OwnCube key={useProfiles().activeProfileId} />
@@ -36,6 +40,11 @@ const OwnCube: React.FC = () => {
   const audio = useSimplifiedAudioHook({ componentId: 'CubeOwn', autoInitialize: false })
   const lines = useCubeLines(audio)
   const task = useTaskRun({ tasksInRound: TASKS_IN_ROUND, gameId: 'math.cube' })
+  /** In Lær each piece that comes into place is one task (PRD 02 D16). */
+  const pieces = useTaskRun({ tasksInRound: CUBE_TASKS, gameId: 'math.cube' })
+  /** Lær every time it is begun (PRD 02 D2); what was chosen stays for the next cube. */
+  const [mode, setMode] = useState<CubeMode>(LEARN ? 'learn' : 'solve')
+  const [words, setWords] = useState<string>(OWN_SOLVED_LINE)
   const fx = useCelebration()
   const [reaction, setReaction] = useState<GuideReaction>(null)
   const [at, setAt] = useState<'gate' | 'stopped' | 'live' | 'whole'>(() => (cameraAllowed() ? 'live' : 'gate'))
@@ -47,21 +56,28 @@ const OwnCube: React.FC = () => {
     return closeSolver
   }, [])
 
-  const home = () => {
-    const pays = cubeSession.mixed()
+  const home = ({ learnt, alone }: { learnt: boolean; alone: boolean }) => {
+    // In Lær every piece is paid already.
+    const pays = cubeSession.mixed() && !learnt, said = learnt ? [LEARNT_LINE, ...(alone ? [ALONE_LINE] : [])] : [OWN_SOLVED_LINE], run = learnt ? pieces : task
     cubeSession.setMixed(false)
     setRest(false)
     setAt('whole')
-    const crossed = pays && task.completeTask(true).crossedLevel
+    setWords(said.join(' '))
+    const crossed = learnt || pays && task.completeTask(true).crossedLevel
     setReaction('cheer')
-    fx.celebrateTier('page')
+    fx.celebrateTier(learnt ? 'levelup' : 'page')
     mascotBus.emit('round')
-    lines.sayAll([cubeSession.quiet() ? null : OWN_SOLVED_LINE], () => {
+    lines.sayAll(cubeSession.quiet() ? [] : said, () => {
       // The seam: a sticker is given when the last word is said, before anything new begins.
       if (crossed) fx.stopCelebration()
-      task.thenContinue(() => { setReaction(null); setRest(true) })
+      run.thenContinue(() => { setReaction(null); setRest(true) })
     })
   }
+  /** A step is done: a small celebration, its line, and a sticker if one is due. */
+  const cheer = () => { mascotBus.emit('round'); fx.celebrateTier('streak') }
+  const step = (then: () => void) => { fx.stopCelebration(); pieces.thenContinue(then) }
+  const placed = (n: number) => { for (let i = 0; i < n; i++) pieces.completeTask(true) }
+  const celebration = { show: fx.showCelebration, intensity: fx.celebrationIntensity, duration: fx.celebrationDuration, onComplete: fx.stopCelebration }
   const anew = () => {
     audio.updateUserInteraction()
     sfx.play('tap')
@@ -69,14 +85,14 @@ const OwnCube: React.FC = () => {
     setAt('live')
   }
 
-  if (at === 'live') return <CubeLive audio={audio} onHome={home} onProblem={(no) => { setRefused(no); setAt('stopped') }} />
+  if (at === 'live') return <CubeLive audio={audio} mode={mode} onMode={LEARN ? setMode : undefined} celebration={celebration} onHome={home} onPieces={placed} onCheer={cheer} onStep={step} onProblem={(no) => { setRefused(no); setAt('stopped') }} />
   if (at !== 'whole') return <NoCamera audio={audio} first={at === 'gate'} refused={refused} onCamera={() => setAt('live')} />
   return (
     <CubeScreen
-      celebration={{ show: fx.showCelebration, intensity: fx.celebrationIntensity, duration: fx.celebrationDuration, onComplete: fx.stopCelebration }}
+      celebration={celebration}
       guideReaction={reaction}
     >
-      <StepCard dataId="whole" art={CUBE_SOLVED} words={OWN_SOLVED_LINE} buttons={1}>
+      <StepCard dataId="whole" art={CUBE_SOLVED} words={words} buttons={1}>
         {rest && <CubeButton dataId="new" label="En til" icon={<RotateCw size={24} />} onPress={anew} strong />}
       </StepCard>
     </CubeScreen>

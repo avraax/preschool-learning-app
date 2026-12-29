@@ -39,7 +39,7 @@ const cameraLine = (v: HTMLVideoElement | null): string => {
 export type Paint = (now: number, view: View) => string
 
 export interface CubeMirrorProps {
-  /** What to do now, written at the foot of the picture. */
+  /** What to do now, written at the foot of the picture. Empty under a card, which says it itself. */
   words: string
   /** The sticker-shaped spots of one picture; returns what to draw on it until the next one: asked every time the screen is painted. */
   onLook: (spots: readonly Blob[], now: number, shape: Shape) => Paint | null
@@ -188,14 +188,14 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, where, idle, sta
             <Box component="svg" ref={layer} data-cube-layer viewBox={`0 0 ${shape.width} ${shape.height}`} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
           </Box>
         </Box>
-        <Typography
+        {words && <Typography
           data-cube-words
           sx={{ position: 'absolute', left: '50%', bottom: 'clamp(6px, 2.4cqh, 20px)', transform: 'translateX(-50%)', width: 'max-content', maxWidth: '94%', px: 'clamp(12px, 2.4cqw, 24px)', py: 'clamp(4px, 1cqh, 10px)', borderRadius: '18px', background: `${theme.tileSurface}, #FFFFFF`, color: theme.onTileColor, fontWeight: 700, fontSize: 'clamp(0.9rem, 2.7cqmin, 1.4rem)', lineHeight: 1.2, textAlign: 'center', textWrap: 'balance', pointerEvents: 'none',
             // The picture is small there, and there is a lot of table beside it.
             [PHONE_LANDSCAPE]: { left: 'auto', right: 'calc(100% + 12px)', bottom: 'auto', top: '50%', transform: 'translateY(-50%)', width: BESIDE, maxWidth: 'none', px: '10px', py: '10px', fontSize: '1rem' } }}
         >
           {words}
-        </Typography>
+        </Typography>}
       </Box>
     </Box>
   )

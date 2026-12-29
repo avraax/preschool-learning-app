@@ -95,7 +95,7 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   assert.match(view, /const close = [\s\S]*?cancelAnimationFrame\(frame\)\s+paint = null/)
   // Every picture once: by the clock some were read twice and others never.
   assert.match(view, /v\.requestVideoFrameCallback\(next\)\s+timer = setTimeout\(next, PAUSE_MS\.late\)/)
-  assert.match(view, /ref=\{lens\}[\s\S]*<video[\s\S]*ref=\{layer\}[\s\S]*<\/Box>\s*<\/Box>\s*<Typography/, 'the words must not grow with the picture')
+  assert.match(view, /ref=\{lens\}[\s\S]*<video[\s\S]*ref=\{layer\}[\s\S]*<\/Box>\s*<\/Box>\s*\{words && <Typography/, 'the words must not grow with the picture')
   // A picture that stands still is not read for ever, and nothing is read under the feedback form.
   assert.match(view, /const state = still\.look\(px, part, performance\.now\(\)\)[\s\S]*if \(state === 'wake'\) camera\?\.wake\(\)\s+if \(state === 'open'\) \{ close\(\); open\(\); return \}[\s\S]*live\.current\.onLook\(/)
   assert.match(view, /if \(live\.current\.idle\(\)\) \{[^\n]*timer = setTimeout\(look, PAUSE_MS\.idle\); return \}/)
@@ -109,10 +109,13 @@ test('the camera is opened in one place, behind the adult gate, never photograph
 })
 
 test('the game is the camera and nothing else: it starts there, always mirrored, and nothing has to be tapped (owner, 2026-12-27)', () => {
-  const live = read('CubeLive.tsx'), all = read('CubeOwn.tsx') + live + read('CubeMirror.tsx')
+  const live = read('CubeLive.tsx'), all = read('CubeOwn.tsx') + live + read('CubeMirror.tsx') + read('useLesson.ts')
   assert.doesNotMatch(all, /mirrored|asMirror|'knap'|Næste|Tilbage|Tryk selv|Vis terningen igen|onSticker/)
-  // What can be pressed while it is played: hear it again, and the voice on or off.
-  assert.deepEqual([...live.matchAll(/<(CubeButton|HearAgain|VoiceSwitch|ButtonBase) /g)].map((m) => m[1]).sort(), ['HearAgain', 'VoiceSwitch'])
+  // What can be pressed while it is played: Lær or Løs, hear it again, and the voice on or off (PRD 02 D3). The two buttons of a
+  // step that is done are on its card, and only when it is done.
+  assert.deepEqual([...live.matchAll(/<(CubeButton|HearAgain|VoiceSwitch|ModeSwitch|ButtonBase|Button|IconButton|TactilePill)\b(?![,>\w])/g)].map((m) => m[1]).sort(), ['ButtonBase', 'HearAgain', 'ModeSwitch', 'VoiceSwitch'])
+  assert.match(read('LessonCard.tsx'), /\{done && rest && <>\s+<CubeButton dataId="go"[^\n]* strong \/>\s+<CubeButton dataId="solve"[^\n]*(?<!strong) \/>\s+<\/>\}/)
+  assert.doesNotMatch(read('useLesson.ts') + read('StepCard.tsx'), /onClick|onPointer|onTouch/)
   assert.equal(count(live, /onClick=/g), 1)
   // Refused once, the system never asks again: the button alone was a dead end, and nothing said why.
   const own = read('CubeOwn.tsx')
@@ -137,23 +140,23 @@ test('the game is the camera and nothing else: it starts there, always mirrored,
   // "Den anden vej" beside an arrow that is right was taken for "against the arrow" (owner's iPad, 2026-12-29).
   assert.doesNotMatch(live, /WRONG_WAY_LINE/)
   // What is said is also written: the voice may be off.
-  assert.match(live, /<CubeMirror words=\{words\}/)
+  assert.match(live, /<CubeMirror words=\{lesson\.card \? '' : words\}/)
   // One picture that cannot be read never stops the next one from being looked at.
   assert.match(read('CubeMirror.tsx'), /try \{\s+see\(\)\s+broken = 0\s+\} catch \(err\) \{[\s\S]*?\}\s+if \(mine !== turn\) return\s+const took = [^\n]*\s+again\(/)
   // Nobody touches the screen for minutes: an iPad would lock.
   assert.match(live, /const mine = \(awake\.current = new StayAwake\(performance\.now\(\)\)\)\s+return \(\) => mine\.close\(\)/)
   assert.match(live, /awake\.current\?\.tick\(now, /)
   // With the voice off the words stand to be read, and none flashes by for one picture.
-  assert.match(live, /if \(quiet\.current\) later\(done, READ_MS\)/)
-  assert.match(live, /now - coming\.current\.since >= WRITE_MS\) setWords/)
+  assert.match(live, /if \(quiet\.current\) later\(done, readMs\(/)
+  assert.match(live, /!talking\.current && now - coming\.current\.since >= WRITE_MS\) setWords/)
   assert.match(live, /!\(asked\.what === 'gone' && asked\.quiet\) && !talking\.current && coach\.hears\(ask\.key/)
 })
 
 test('what once broke it stays mended (review 2026-12-26)', () => {
   const live = read('CubeLive.tsx'), own = read('CubeOwn.tsx')
-  assert.match(live, /if \(e\.type === 'home'\) \{ over\.current = true;/, 'the end could come twice')
+  assert.match(live, /if \(e\.type === 'home'\) \{\s+over\.current = true/, 'the end could come twice')
   assert.match(live, /const onLook = [^\n]*\n\s+if \(over\.current \|\| covered\(\)\) return null/, 'it went on talking under the feedback form')
-  assert.match(live, /if \(over\.current\) return\s+guide\.take\(cube, turns\)/, 'a way found after the screen was left')
+  assert.match(live, /if \(over\.current\) return\s+if \(mine !== how\.current\.plan\) return\s+guide\.take\(cube, turns\)/, 'a way found after the screen was left')
   assert.match(own, /key=\{useProfiles\(\)\.activeProfileId\}/, "one child's cube was saved over another's")
   assert.match(read('scan/cubeCamera.ts'), /t\.onmute = \(\) => \{ clearTimeout\(silent\); silent = setTimeout\(taken, MUTED_MS\) \}/, 'a call froze the picture')
 })

@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { VolumeX } from 'lucide-react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import {
-  AGAIN_LINE, ALREADY_LINE, ARROW_LINE, KNOWN_LINE, MORE_LINE, NEARER_LINE, PAIR_LINE, RESTART_LINE, ROUND_LINE, SCAN_LINE, SEE_ME_LINE, TILT_LINE, TURN_BACK_LINE, redoLine, wantLine,
+  AGAIN_LINE, ALREADY_LINE, ARROW_LINE, KNOWN_LINE, LEARN_LINE, MORE_LINE, NEARER_LINE, ODD_LINE, PAIR_LINE, RESTART_LINE, ROUND_LINE, SCAN_LINE, SEE_ME_LINE, TILT_LINE, TOGETHER_LINE, TURN_BACK_LINE, redoLine, wantLine,
 } from '../../../config/cube/cubePhrases'
 import type { Face } from '../../../config/cube/cubeColors'
 import { getCategoryTheme } from '../../../config/categoryThemes'
@@ -12,9 +12,15 @@ import { mascotBus } from '../../../services/mascotBus'
 import { sfx } from '../../../services/sfxClient'
 import { StayAwake } from '../../../services/stayAwake'
 import CubeMirror, { type Paint } from './CubeMirror'
-import { CubeScreen, HearAgain } from './CubeScreen'
+import { CubeScreen, HearAgain, type CubeScreenProps } from './CubeScreen'
 import CubeSides from './CubeSides'
+import ModeSwitch, { type CubeMode } from './ModeSwitch'
+import LessonCard from './LessonCard'
 import { arrowOn } from './cubeArrow'
+import { dotsOn } from './cubeDots'
+import { canTeach, wordsOf } from './learnWords'
+import { warmMethod } from './methodSolver'
+import { useLesson, type Ask } from './useLesson'
 import { CubeAsks, HERE_MS, type Asked } from './cubeAsks'
 import { askLine, eventLine } from './cubeDiary'
 import type { CubeState, Turn } from './cubeModel'
@@ -49,19 +55,33 @@ const READ_MS = 2600
 const WRITE_MS = 300
 /** One blurred picture must not make the marks blink. */
 const GRID_MS = 260
-/** `shown`: the drawing says it too. */
-interface Ask { key: string; line: string; shown?: boolean }
+/** A long one longer: a question and what it is about. */
+const readMs = (line: string) => Math.max(READ_MS, 900 + line.length * 55)
+/** A clip needs a moment before it is known how long it lasts. */
+const STARTS_MS = 500
+/** The flower's table is built while the sides are shown, a little with each picture: at once it would stand still. */
+const WARM_MS = 4
 /** A sheet lies over the game (feedback, "Hvem spiller?", the PIN): it waits, and is quiet. It went on talking while the owner wrote. */
 const covered = () => !!document.querySelector('[role=dialog]')
+/** What Lær is, is said once while the app is open. */
+let greeted = false
 
 export interface CubeLiveProps {
   audio: CubeAudio
-  onHome: () => void
+  /** Lær or Løs, and the switch between them; without `onMode` there is none. */
+  mode: CubeMode
+  onMode?: (mode: CubeMode) => void
+  celebration?: CubeScreenProps['celebration']
+  /** The cube is whole. `learnt`: in Lær; `alone`: without a single arrow. */
+  onHome: (how: { learnt: boolean; alone: boolean }) => void
+  onPieces: (n: number) => void
+  onCheer: () => void
+  onStep: (then: () => void) => void
   /** The camera was refused, is missing, or was taken by another app. */
   onProblem: (refused: boolean) => void
 }
 
-const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
+const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, onHome, onPieces, onCheer, onStep, onProblem }) => {
   const lines = useCubeLines(audio), { stop, later } = lines
   const [guide] = useState(() => new CubeGuide())
   const [coach] = useState(() => new CubeCoach())
@@ -97,31 +117,48 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     return () => mine.close()
   }, [])
 
+  /** Until then what was said or written is still being taken in. */
+  const busy = useRef(0)
+  const takes = (line: string) => { busy.current = performance.now() + (quiet.current ? readMs(line) : STARTS_MS) }
+  const silent = () => !talking.current && performance.now() >= busy.current && (quiet.current || audio.speechRemainingMs() <= 0)
+  /** For what runs past React: the mode now. `helped`: this cube was solved together for a while. */
+  const how = useRef({ mode, helped: mode === 'solve', plan: 0 })
   const say = (line: string | null) => {
+    // A step is done, and its card is up: what goes on under it is not talked about, and must not cut its line off.
+    if (lesson.over.current?.done) return
+    lesson.show(null)
     stop()
     talking.current = false
-    if (line) setWords(line)
+    if (line) { setWords(line); takes(line) }
     if (!quiet.current) lines.sayAll([line])
   }
   /** Said to the end, and then `after`: the next thing to do. */
   const sayFirst = (words: readonly string[], after: () => void = () => {}) => {
+    const card = lesson.over.current, own = card && words.includes(wordsOf(card.stage)[card.done ? 'done' : 'goal'])
+    if (card?.done && !own) { after(); return }
+    if (!own) lesson.show(null)
     stop()
     talking.current = true
     setWords(words[words.length - 1])
     const done = () => { talking.current = false; after() }
-    if (quiet.current) later(done, READ_MS)
+    if (quiet.current) later(done, readMs(words[words.length - 1]))
     else lines.sayAll(words, done)
   }
+  const lesson = useLesson({ guide, asks, coach, say, sayFirst, silent, write: (line) => { setWords(line); takes(line) }, onPieces, onCheer, onStep })
 
   useEffect(() => {
-    const t = later(() => sayFirst([SCAN_LINE], () => coach.mark('scan', performance.now())), 200)
+    const t = later(() => sayFirst(mode === 'learn' && !greeted ? [LEARN_LINE, SCAN_LINE] : [SCAN_LINE], () => coach.mark('scan', performance.now())), 200)
+    if (mode === 'learn') greeted = true
     return () => clearTimeout(t)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
   const solve = (cube: CubeState, again = true): void => {
+    const mine = ++how.current.plan
     solveShort(cube).then((turns) => {
       if (over.current) return
+      // The other mode was chosen meanwhile, and has its own way.
+      if (mine !== how.current.plan) return
       guide.take(cube, turns)
       asks.begin()
       next.current = { turn: guide.rest[0] ?? null, more: false }
@@ -129,10 +166,38 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       gameDiary.note('cube', `way home, ${guide.rest.length} turns: ${guide.rest.join(' ')}`)
     }, (err) => {
       console.warn('[Professorterning] no short route', err)
-      if (over.current) return
+      if (over.current || mine !== how.current.plan) return
       if (again) solve(cube, false)
       else { guide.lookAgain(); looks([AGAIN_LINE]) }
     })
+  }
+  /** The method's way for this cube, and its first step. */
+  const teach = (cube: CubeState, first: readonly string[] = []): void => {
+    how.current.plan++
+    guide.change(lesson.teacher)
+    guide.take(cube, lesson.teacher.begin(cube))
+    asks.begin()
+    next.current = { turn: guide.rest[0] ?? null, more: false }
+    setLeft(guide.rest.length)
+    gameDiary.note('cube', `to learn, ${guide.rest.length} turns`)
+    lesson.step(first)
+  }
+  /** The switch: the same cube, and another way home (PRD 02 D3). */
+  const choose = (to: CubeMode) => {
+    audio.updateUserInteraction()
+    sfx.play('tap')
+    if (to === how.current.mode && !lesson.over.current?.done) return
+    const known = guide.phase === 'turn' || guide.phase === 'wait'
+    lesson.show(null)
+    if (to === 'learn' && known && !canTeach(guide.layout)) { say(ODD_LINE); return }
+    gameDiary.note('cube', `mode: ${to}`)
+    how.current.mode = to
+    onMode?.(to)
+    coach.fresh()
+    if (to === 'learn') { if (known) teach(guide.cube); return }
+    how.current.helped = true
+    asks.lesson = null
+    if (guide.change(null)) { setLeft(null); solve(guide.cube); sayFirst([TOGETHER_LINE], () => coach.mark('turn', performance.now())) }
   }
   /** All six sides once more. */
   const looks = (words: readonly string[]) => {
@@ -163,7 +228,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       return
     }
     if (e.type === 'restart') { sfx.play('tap'); looks([RESTART_LINE, SCAN_LINE]); return }
-    if (e.type === 'whole') { sfx.play('correct'); cubeSession.setMixed(false); looks([ALREADY_LINE]); return }
+    if (e.type === 'whole') { how.current.helped = how.current.mode === 'solve'; sfx.play('correct'); cubeSession.setMixed(false); looks([ALREADY_LINE]); return }
     if (e.type === 'lost') { looks([AGAIN_LINE]); return }
     if (e.type === 'solve') {
       sfx.play('correct')
@@ -171,15 +236,31 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       setAsked(null)
       // It pays when it is whole, however near the end the child goes on tomorrow.
       if (isMixed(e.cube)) cubeSession.setMixed(true)
-      sayFirst([KNOWN_LINE], () => coach.fresh())
+      if (how.current.mode === 'learn') {
+        if (canTeach(guide.layout)) { teach(e.cube, [KNOWN_LINE]); return }
+        how.current = { ...how.current, mode: 'solve', helped: true }
+        onMode?.('solve')
+        guide.change(null)
+        sayFirst([ODD_LINE], () => coach.fresh())
+      } else sayFirst([KNOWN_LINE], () => coach.fresh())
       solve(e.cube)
       return
     }
-    if (e.type === 'home') { over.current = true; stop(); setLeft(0); sfx.play('correct'); later(onHome, 500); return }
+    if (e.type === 'home') {
+      over.current = true
+      stop()
+      const { mode: at, helped } = how.current, learnt = at === 'learn'
+      if (learnt && lesson.teacher.last?.placed) onPieces(lesson.teacher.last.placed)
+      setLeft(0)
+      sfx.play('correct')
+      later(() => onHome({ learnt, alone: learnt && !helped && lesson.teacher.ladder.arrows === 0 && cubeSession.mixed() }), 500)
+      return
+    }
     setLeft(guide.rest.length)
     asks.fresh()
     const turn = guide.rest[0]
     next.current = { turn, more: false }
+    if (how.current.mode === 'learn') { if (e.type === 'turned') lesson.turned(now); else { sfx.play('correct'); say(null) } return }
     if (e.type === 'again') { sfx.play('correct'); say(null); coach.fresh(); return }
     coach.fresh()
     if (e.how === 'done') {
@@ -196,10 +277,10 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
   }
 
   /** What is asked, in words. */
-  const inWords = (asked: Asked): Ask =>
-    asked.what === 'nearer' ? { key: 'nearer', line: NEARER_LINE } : asked.what === 'gone' ? { key: 'gone', line: SEE_ME_LINE }
+  const inWords = (asked: Asked): Ask => (how.current.mode === 'learn' && lesson.words(asked)) ||
+    (asked.what === 'nearer' ? { key: 'nearer', line: NEARER_LINE } : asked.what === 'gone' ? { key: 'gone', line: SEE_ME_LINE }
       : asked.what === 'bring' ? { key: 'bring', line: ROUND_LINE, shown: true }
-        : next.current.more ? { key: 'more', line: MORE_LINE } : { key: 'turn', line: ARROW_LINE, shown: true }
+        : next.current.more ? { key: 'more', line: MORE_LINE } : { key: 'turn', line: ARROW_LINE, shown: true })
 
   const where = () => whereOf(guide)
   const onLook = (spots: readonly Blob[], now: number, shape: Shape): Paint | null => {
@@ -207,10 +288,11 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     onEvent(guide.follow(spots, shape.width, shape.height, now), now)
     const place = where(), far = nearer.look(place, now)
     awake.current?.tick(now, !!place)
-    if (over.current || guide.phase === 'wait') return null
+    if (over.current || guide.phase === 'wait' || lesson.over.current) return null
     // One thing at a time: while it is asked for, only the frame that is to be filled is shown.
     const come: Paint | null = far ? (t, view) => nearerOn(nearer.place!, view, shape.height, t - nearer.from) : null
     if (guide.phase === 'look') {
+      if (how.current.mode === 'learn') { const till = performance.now() + WARM_MS; warmMethod(() => performance.now() < till) }
       const g = guide.scan.grid, drawn = grid.current
       if (g) { grid.current = { grid: g, at: now }; sight.current.side = now }
       const ask = last.current = far ? inWords({ what: 'nearer' }) : help.current
@@ -224,21 +306,24 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
       const shown = g ?? (drawn.grid && now - drawn.at < GRID_MS ? drawn.grid : null), marks = shown && marksOf(shown)
       return marks ? () => marks : missing(now - (sight.current.side ||= now), now, shape, drawn.grid ? HERE_MS : FIRST_MS)
     }
+    const learning = how.current.mode === 'learn'
+    if (learning) lesson.look(now, !far && !!guide.belief!.tracked && !guide.doubt)
     const plain = asks.look(now, !!coach.key), asked: Asked | null = far ? { what: 'nearer' } : plain
     if (asked) {
-      const ask = last.current = inWords(asked), line = askLine(asked, guide)
+      const spoke = learning && lesson.speak(asked, now)
+      const ask = last.current = inWords(asked), written = ask.written ?? ask.line, line = askLine(asked, guide)
       if (noted.current !== line) gameDiary.note('cube', noted.current = line)
-      if (coming.current.line !== ask.line) coming.current = { line: ask.line, since: now }
-      if (!talking.current && now - coming.current.since >= WRITE_MS) setWords(ask.line)
-      if (!(asked.what === 'gone' && asked.quiet) && !talking.current && coach.hears(ask.key, now, !!guide.belief!.tracked, ask.shown)) say(ask.line)
+      if (coming.current.line !== written) coming.current = { line: written, since: now }
+      if (!spoke && !talking.current && now - coming.current.since >= WRITE_MS) setWords(written)
+      if (!spoke && !(asked.what === 'gone' && asked.quiet) && !talking.current && coach.hears(ask.key, now, !!guide.belief!.tracked, ask.shown)) { say(ask.line); if (ask.written) setWords(ask.written) }
     }
     if (come) return come
     if (!asks.at(now)) return missing(asks.away, now, shape)
     // Painted more often than the camera gives a picture, so it glides; what is asked is as it was at this look.
-    const lens = lensOf(shape.width, shape.height), { side, bring } = asks, turn = guide.rest[0], ticked = sight.current.turn + TICK_MS, from = Math.max(asks.since, ticked)
+    const lens = lensOf(shape.width, shape.height), { side, bring } = asks, turn = guide.rest[0], ticked = sight.current.turn + TICK_MS, from = Math.max(asks.since, ticked), dots = asked?.what === 'find' ? lesson.points() : null
     return (t) => {
       const held = asks.at(t)
-      return !held ? '' : t < ticked ? seenOn(held.pose, lens, 1 - (ticked - t) / TICK_MS) : arrowOn({ ...held, lens, turn, side, bring, age: t - from })
+      return !held ? '' : t < ticked ? seenOn(held.pose, lens, 1 - (ticked - t) / TICK_MS) : dots ? dotsOn(held.pose, lens, dots, t - Math.max(dots.since, ticked), held.fade) : arrowOn({ ...held, lens, turn, side, bring, age: t - from })
     }
   }
   /** Nothing to draw on: after a while, where the cube belongs. */
@@ -263,16 +348,19 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
 
   return (
     <CubeScreen
+      celebration={celebration}
+      mode={onMode && <ModeSwitch mode={mode} onMode={choose} />}
       above={
         // As high in both, so the picture stands still when one gives way to the other.
         <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 'calc(clamp(28px, 6vmin, 44px) + 22px)' }}>
-          {left === null ? <CubeSides {...seen} asked={asked} /> : <TurnsLeft left={left} />}
+          {left === null ? <CubeSides {...seen} asked={asked} /> : <TurnsLeft key={mode} left={left} />}
         </Box>
       }
       controls={<><HearAgain onPress={repeat} /><VoiceSwitch mute={mute} onPress={hush} /></>}
     >
-      <CubeMirror words={words} onLook={onLook} where={where} idle={covered} standStill={() => nearer.asking} onProblem={(refused) => { if (!over.current) { over.current = true; stop(); onProblem(refused) } }} />
-      {import.meta.env.DEV && <span hidden data-cube-live={left === null ? 'look' : 'turn'} data-cube-next={left ? guide.rest[0] : undefined} data-cube-state={guide.cube} />}
+      <CubeMirror words={lesson.card ? '' : words} onLook={onLook} where={where} idle={covered} standStill={() => nearer.asking} onProblem={(refused) => { if (!over.current) { over.current = true; stop(); onProblem(refused) } }} />
+      {lesson.card && <LessonCard {...lesson.card} onGo={() => { audio.updateUserInteraction(); sfx.play('tap'); lesson.show(null); if (guide.phase === 'look') looks([AGAIN_LINE]); else lesson.step() }} onSolve={() => choose('solve')} />}
+      {import.meta.env.DEV && <span hidden data-cube-live={left === null ? 'look' : 'turn'} data-cube-next={left ? guide.rest[0] : undefined} data-cube-state={guide.cube} data-cube-want={mode === 'learn' && lesson.teacher.next ? `${lesson.teacher.next.want.up}${lesson.teacher.next.want.front ?? ''}` : undefined} data-cube-trick={mode === 'learn' ? lesson.teacher.next?.trick : undefined} data-cube-stage={mode === 'learn' ? lesson.teacher.learn.stage ?? undefined : undefined} />}
     </CubeScreen>
   )
 }

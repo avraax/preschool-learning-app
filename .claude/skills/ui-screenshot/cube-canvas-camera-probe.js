@@ -5,11 +5,14 @@
 //   window.__leave | __flip | __break = n: after three turns another app for a while | the iPad turned | n pictures that throw. window.__far = n: held n times as far away as usual (20 cm), and it does not come nearer. window.__cut = n: the first n openings are cut short. window.__freeze = 'soft' | 'hard': see below. window.__cover: something lies over it for two seconds.
 //   window.__stop: 'gate' (before an adult said yes) | a number of sides | 'row' | 'front' (held straight, the turn in front: another side is asked for) | 'bring' (the turn on the child's side)
 //     | 'look' (`__mess`: at the second look) | 'empty' (nobody there) | 'gone' (nobody there any more) | 'tick' (a turn is
-//     seen): stands still there for a picture | 'said' (the words after a wrong turn, `__quiet`: with the voice off).
+//     seen)
+//   Without window.__learn it changes to Løs first. window.__learn: Lær, held as it is asked to be; every step's card, "Videre", until the cube is whole.
+//   window.__from = 1-8: with a cube that has come so far. window.__change = n: after n turns to Løs, and six turns later back.
+//   window.__stop, in Lær: 'begin' (the step's card) | 'hold' (another side in front: how it is to be held) | 'find' | 'dot' | 'rhyme' | 'arrow' | 'broke' | 'done' (the step's card with its buttons): stands still there for a picture | 'said' (the words after a wrong turn, `__quiet`: with the voice off).
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), btn = (n) => $(`[data-cube-control=${n}] button`)
   const until = async (f, ms) => { const t = performance.now(); while (performance.now() - t < ms) { const v = f(); if (v) return v; await wait(40) } return null }
-  const at = '/src/components/math/cube/', m = await import(`${at}cubeModel.ts`), k = await import(`${at}scan/fakeCube.ts`), l = await import(`${at}scan/cubePose.ts`)
+  const at = '/src/components/math/cube/', m = await import(`${at}cubeModel.ts`), hd = await import(`${at}cubeHold.ts`), lg = await import(`${at}learnGuide.ts`), k = await import(`${at}scan/fakeCube.ts`), l = await import(`${at}scan/cubePose.ts`)
   const far = window.__far ?? 1, fine = far > 1 ? 2 : 1
   let upright = innerHeight > innerWidth, W = (upright ? 240 : 320) * fine, H = (upright ? 320 : 240) * fine, lens = l.lensOf(W, H)
   // `__flip`: the iPad is turned after three turns (the picture's shape changes; the page's own does not).
@@ -54,11 +57,13 @@
   const enter = async () => { await go('/math?nogate=1', 700); await go('/math/terning?nogate=1', 900) }
   if (stop === 'gate') { localStorage.removeItem('bl-cube-camera'); await enter(); await until(() => btn('camera'), 6000); await wait(1200); return JSON.stringify({ asks: !!$('[data-cube-consent=yes]'), video: !!$('[data-cube-camera] video') }) }
   localStorage.setItem('bl-cube-camera', '1')
-  const cube = m.turnAll(m.SOLVED, ['R', 'U', "F'", 'L2', 'D', 'B', "R'", 'U2', 'F', "L'", 'D2', 'B'])
+  let cube = m.turnAll(m.SOLVED, ['R', 'U', "F'", 'L2', 'D', 'B', "R'", 'U2', 'F', "L'", 'D2', 'B', ...(window.__learn ? ['R2', "U'", 'F', 'L', "D'"] : [])])
+  if (window.__from) for (const t of lg.planOf(cube)) { if (t.stage >= window.__from) break; cube = m.turnCube(cube, t.turn) }
   draw(cube, k.poseAt(0, 0, 0, [0, 0, 10]))
   await enter()
   // A stream that is opened again gives its first picture when something is drawn.
   if (!(await until(() => { draw(cube, k.poseAt(0, 0, 0, [0, 0, 10])); return $('[data-cube-camera] video')?.videoWidth }, 20000))) return JSON.stringify({ stuck: 'no camera', path: location.pathname, seen: document.body.innerText.slice(0, 80), controls: [...document.querySelectorAll('[data-cube-control]')].map((e) => e.dataset.cubeControl) })
+  if (!window.__learn) { const other = $('[data-cube-to=solve]'); if (other) { other.click(); await wait(300) } }
   const live = () => $('[data-cube-live]')?.dataset, next = () => (live()?.cubeLive === 'turn' ? live().cubeNext : null)
   const count = () => +($('[data-cube-count]')?.dataset.cubeCount ?? -1)
   let now = cube, n = 0
@@ -81,9 +86,20 @@
   if (!(await show(next))) return JSON.stringify({ ...out, taken: $('[data-cube-taken]')?.dataset.cubeTaken, grid: !!$('[data-cube-grid]') })
   out.scan = ((performance.now() - begun) / 1000).toFixed(1); out.right = live().cubeState === cube; out.turns = count()
   const straight = { F: [0, 0], R: [0, 90], B: [0, 180], L: [0, -90], U: [90, 0], D: [-90, 0] }
-  const hold = () => { n++; draw(now, k.poseAt(24 + 10 * Math.sin(n / 9), 35 + n * 5, 6, [Math.sin(n / 8), 0.3 * Math.cos(n / 5), 10.5])) }
+  const asWanted = (want, i, loose = 1) => { const p = hd.poseOf({ up: want[0], front: want[1] ?? { D: 'F', U: 'F' }[want[0]] }, 43 + 3 * loose * Math.sin(i / 9)); return { r: p.r, t: [0.6 * Math.sin(i / 8), 0.3 * Math.cos(i / 5), 10.5] } }
+  const hold = () => { n++; const w = window.__learn && live()?.cubeWant; if (w) { draw(now, asWanted(w, n)); return } draw(now, k.poseAt(24 + 10 * Math.sin(n / 9), 35 + n * 5, 6, [Math.sin(n / 8), 0.3 * Math.cos(n / 5), 10.5])) }
   const hold2 = () => draw(now, k.poseAt(20, window.__ay ?? 40, 4, [window.__x ?? 1, window.__y ?? 0.4, 10]))
   if (stop === 'gone') return nobody()
+  const card = () => $('[data-cube-card]')?.dataset.cubeCard
+  /** Stands still for a picture. */
+  const still = async (pose, more = {}) => { const till = performance.now() + (window.__stand ?? 900); while (performance.now() < till) { draw(now, pose()); await wait(60) } setInterval(() => draw(now, pose()), 90); return JSON.stringify({ ...out, card: card(), words: $('[data-cube-camera] ~ [data-cube-words]')?.textContent, want: live()?.cubeWant, stage: live()?.cubeStage, next: next(), ask: $('[data-cube-ask]')?.dataset.cubeAsk, dots: $('[data-cube-dots]')?.dataset.cubeDots, left: count(), ...more }) }
+  if (window.__learn && stop) {
+    const usual = () => asWanted(live()?.cubeWant ?? 'DF', 0)
+    if (stop === 'begin') { out.begins = await until(() => { hold(); return card() }, 4000); return still(usual) }
+    if (stop === 'hold') { const w = live().cubeWant, other = () => asWanted(w[1] ? w[0] + { F: 'R', R: 'B', B: 'L', L: 'F' }[w[1]] : 'UF', 0); await until(() => { draw(now, other()); return !card() && $('[data-cube-ask=bring]') }, 20000); return still(other) }
+    if (stop === 'find' || stop === 'dot' || stop === 'arrow') { const ok = await until(() => { hold(); return !card() && (stop === 'find' ? next() : $(stop === 'dot' ? '[data-cube-dots]' : '[data-cube-real-arrow]')) }, 45000); return still(usual, { ok: !!ok }) }
+    if (stop === 'rhyme') { for (let i = 0; i < 9 && next() && !live().cubeTrick; i++) { const was = live().cubeState; now = m.turnCube(now, next()); await until(() => { hold(); return live().cubeState !== was }, 9000) } const ok = await until(() => { hold(); return /^(Elevatoren|Luk|Fisken|Karrusellen|Kanten|Døren)/.test($('[data-cube-camera] ~ [data-cube-words]')?.textContent ?? '') }, 60000); return still(usual, { ok: !!ok }) }
+  }
   if (stop === 'tick') {
     await until(() => { hold(); return $('[data-cube-real-arrow]') }, 6000)
     now = m.turnCube(now, next())
@@ -115,6 +131,13 @@
     const was = live().cubeState
     now = m.turnCube(now, turn)
     const ok = await until(() => { hold(); return btn('new') || !live() || live().cubeState !== was }, more ?? 14000)
+    const seen = card()
+    if (seen?.startsWith('done')) {
+      ;(out.cards ??= []).push(seen.slice(5))
+      if (stop === 'done') return false
+      if (await until(() => { hold(); return btn('go') }, 20000)) btn('go').click()
+      else note('NO BUTTONS')
+    }
     note(`${turn}${ok ? '' : ' NOT SEEN'} -> ${count()}`)
     return ok
   }
@@ -127,6 +150,7 @@
     await until(() => { hold(); const w = $('[data-cube-words]')?.textContent, l = stood[stood.length - 1]; if (l?.w === w) l.to = performance.now(); else stood.push({ w, from: performance.now(), to: performance.now() }) }, 12000)
     return JSON.stringify({ ...out, stood: stood.map((x) => `${x.w} ${((x.to - x.from) / 1000).toFixed(1)}`) })
   }
+  if (window.__learn && stop === 'broke') { await until(() => { hold(); return !card() && next() }, 9000); await make({ D: 'U', U: 'F' }[live().cubeWant[0]]); return still(() => asWanted(live()?.cubeWant ?? 'DF', 0)) }
   if (window.__wrong) for (const t of ["U'", 'L']) await make(t)
   if (window.__mess) {
     // It has to have seen for a moment how well this cube fits, to know a worse one.
@@ -163,9 +187,20 @@
   while (!btn('new') && live() && performance.now() - t0 < (window.__max || 45000)) {
     if (asked === 3 && !out.middle) { out.middle = true; await middle(); await until(() => { hold(); return false }, 2500) }
     const t = next(); if (!t) { await until(() => { hold(); return next() || btn('new') || !live() }, 4000); if (!next()) break; continue }
-    asked++; if (await until(() => { hold(); return $('[data-cube-real-arrow]') }, 4000)) arrows++
+    asked++
+    if (window.__change && (asked === window.__change || asked === window.__change + 6)) {
+      const to = asked === window.__change ? 'solve' : 'learn', was = count()
+      $(`[data-cube-to=${to}]`).click()
+      await wait(200)
+      await until(() => { hold(); return next() }, 6000)
+      note(`to ${to}: ${was} -> ${count()}, looks again: ${live()?.cubeLive === 'look'}`)
+      if (!next()) break
+      continue
+    }
+    if (!window.__hurry && await until(() => { hold(); return $('[data-cube-real-arrow]') }, window.__learn ? 20000 : 4000)) arrows++
     if (!(await make(t.endsWith('2') ? t[0] : t))) break
   }
+  if (stop === 'done') { await until(() => { hold(); return btn('go') }, 20000); return still(() => asWanted('DF', 0)) }
   await until(() => btn('new'), 9000); await wait(400)
   Object.assign(out, { asked, arrows, whole: m.isSolved(now), over: !!btn('new'), seconds: ((performance.now() - t0) / 1000).toFixed(0), events: events.join(' | ').slice(0, 700), live: streams.flatMap((x) => x.getTracks()).filter((t) => t.readyState === 'live').length })
   return JSON.stringify(out)
