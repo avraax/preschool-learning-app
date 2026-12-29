@@ -29,18 +29,27 @@ export function seenOn(pose: Pose, lens: Lens, part: number): string {
   return `<g data-cube-turn-seen opacity="${Math.min(1, (1 - part) * 4).toFixed(2)}">${tick(x, y, ((lens.f / pose.t[2]) * 0.8) * (0.6 + 0.4 * grown))}</g>`
 }
 
+/** The part of the picture that is on the screen: its middle in the picture's points, and how much larger it is shown. */
+export interface View { x: number; y: number; scale: number }
 /**
- * Held too far away: a frame grows out from the cube towards the child, again and again, as large as the cube should be.
- * Two of them after each other, so there is always one on its way.
+ * Held too far away: four corners stand still in the middle, as large as the cube should be, and a pale cube grows from
+ * the real one until it fills them, waits there, and does it again. Two frames that ran out from the cube looked like a radar
+ * (owner's iPad, 2026-12-29).
  */
-const NEARER = { ms: 1900, from: 5, to: 11, corner: 0.16 }
-export function nearerOn(x: number, y: number, size: number, now: number): string {
-  const frame = (late: number) => {
-    const t = ((now + late * NEARER.ms) % NEARER.ms) / NEARER.ms, out = 1 - (1 - t) ** 2, s = size * (NEARER.from + (NEARER.to - NEARER.from) * out)
-    const box = `x="${(x - s / 2).toFixed(1)}" y="${(y - s / 2).toFixed(1)}" width="${s.toFixed(1)}" height="${s.toFixed(1)}" rx="${(s * NEARER.corner).toFixed(1)}"`
-    return `<g opacity="${Math.min(1, t * 6, (1 - t) * 2.2).toFixed(2)}"><rect ${box} stroke="${CUBE_LOOK.arrowCasing}" stroke-width="${(size * 0.42).toFixed(1)}"/><rect ${box} stroke="${CUBE_LOOK.arrow}" stroke-width="${(size * 0.26).toFixed(1)}"/></g>`
-  }
-  return `<g data-cube-nearer fill="none">${frame(0)}${frame(0.5)}</g>`
+const NEARER = { ms: 2400, grows: 0.5, stands: 0.85, cube: 3.5, to: 0.62, arm: 0.24, corner: 0.13 }
+export function nearerOn({ x, y, size }: { x: number; y: number; size: number }, view: View, height: number, age: number): string {
+  const wide = (height / view.scale) * NEARER.to, half = wide / 2, arm = wide * NEARER.arm, r = wide * NEARER.corner, line = wide * 0.028, own = Math.min(wide * 0.9, size * NEARER.cube)
+  const n = (v: number) => v.toFixed(2)
+  const corners = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([i, j]) => {
+    const cx = view.x + i * half, cy = view.y + j * half
+    return `M${n(cx - i * arm)} ${n(cy)}L${n(cx - i * r)} ${n(cy)}Q${n(cx)} ${n(cy)} ${n(cx)} ${n(cy - j * r)}L${n(cx)} ${n(cy - j * arm)}`
+  }).join('')
+  const t = (age % NEARER.ms) / NEARER.ms, k = Math.min(1, t / NEARER.grows), out = k < 0.5 ? 2 * k * k : 1 - 2 * (1 - k) ** 2, shown = Math.min(1, t * 8, Math.max(0, (1 - t) / (1 - NEARER.stands)))
+  const s = own + (wide * 0.94 - own) * out, mx = x + (view.x - x) * out, my = y + (view.y - y) * out
+  // One side of a cube, so it is the cube that gets large and not just a square.
+  const cells = [0, 1, 2, 3, 4, 5, 6, 7, 8].map((i) => `<rect x="${n(mx + s * ((i % 3) / 3 - 0.48))}" y="${n(my + s * (Math.floor(i / 3) / 3 - 0.48))}" width="${n(s * 0.293)}" height="${n(s * 0.293)}" rx="${n(s * 0.045)}"/>`).join('')
+  const square = `<g data-cube-grows fill="${CUBE_LOOK.arrowCasing}" fill-opacity="0.22" stroke="${CUBE_LOOK.arrowCasing}" stroke-width="${n(line * 0.55)}" opacity="${shown.toFixed(2)}">${cells}</g>`
+  return `<g data-cube-nearer opacity="${Math.min(1, age / 250).toFixed(2)}">${square}<g fill="none" stroke-linecap="round"><path d="${corners}" stroke="${CUBE_LOOK.arrowCasing}" stroke-width="${n(line * 1.7)}"/><path d="${corners}" stroke="${CUBE_LOOK.arrow}" stroke-width="${n(line)}"/></g></g>`
 }
 
 /** Nobody holds a cube up: where it belongs, as a drawing of one, breathing slowly. */

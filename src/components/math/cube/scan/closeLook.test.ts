@@ -7,6 +7,7 @@ import { CubeGuide } from './cubeGuide.ts'
 import { lensOf, toPicture } from './cubePose.ts'
 import { fakeCube, poseAt } from './fakeCube.ts'
 import { findBlobs } from './stickerBlobs.ts'
+import { nearerOn } from './scanMarks.ts'
 
 const W = 320, H = 240, SHAPE = { width: W, height: H }, lens = lensOf(W, H)
 const at = (size: number, x = 160, y = 120): Place => ({ x, y, size })
@@ -93,18 +94,34 @@ test('nearer is asked for only when it is far away and that is in the way; a few
   assert.deepEqual(ask(new Nearer(), () => at(11), 0, 60_000), [], 'far, and seen well')
   assert.deepEqual(ask(new Nearer(), () => null, 0, 60_000), [], 'nobody there')
   const far = ask(new Nearer(), (t) => (t % 1000 < 300 ? at(11) : null), 0, 240_000)
-  assert.equal(far.length, 3)
-  assert.ok(far[0] > 2000 && far[0] < 12_000, `first after ${far[0]}`)
-  assert.ok(far[1] - far[0] > 20_000 && far[2] - far[1] > 20_000, String(far))
-  assert.ok(ask(new Nearer(), () => at(7), 0, 10_000)[0] < 4000, 'very far: soon, however well it is seen')
+  assert.equal(far.length, 2)
+  assert.ok(far[0] > 2000 && far[0] < 16_000, `first after ${far[0]}`)
+  assert.ok(far[1] - far[0] > 60_000, String(far))
+  assert.deepEqual(ask(new Nearer(), (t) => (t % 1000 < 600 ? at(9) : null), 0, 240_000), [], 'behind hands now and then: that is how a cube is turned')
+  assert.ok(ask(new Nearer(), () => at(6), 0, 10_000)[0] < 4000, 'very far: soon, however well it is seen')
 })
 test('it stops asking when the cube has come nearer, and by itself after a while', () => {
   const n = new Nearer()
-  ask(n, () => at(7), 0, 3000)
+  ask(n, () => at(6), 0, 3500)
   assert.ok(n.asking)
-  ask(n, () => at(20), 3000, 4500)
+  ask(n, () => at(20), 3500, 5000)
   assert.equal(n.asking, false)
   const m = new Nearer()
-  ask(m, () => at(7), 0, 9000)
+  ask(m, () => at(6), 0, 10_000)
   assert.equal(m.asking, false)
+})
+
+test('the frame to be filled stands still in the middle of what is shown, and a cube grows from the real one until it fills it', () => {
+  const view = { x: 150, y: 110, scale: 2 }, from = { x: 120, y: 130, size: 7 }
+  const box = (age: number) => { const all = [...nearerOn(from, view, 240, age).matchAll(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)"/g)].map((m) => m.slice(1).map(Number)); return { n: all.length, x: Math.min(...all.map((r) => r[0])), to: Math.max(...all.map((r) => r[0] + r[2])) } }
+  const frame = (age: number) => /<path d="([^"]*)"/.exec(nearerOn(from, view, 240, age))![1]
+  assert.equal(frame(300), frame(1500))
+  const xs = [...frame(300).matchAll(/[MLQ ]([\d.]+) ([\d.]+)/g)].map((m) => +m[1])
+  assert.ok(Math.abs((Math.min(...xs) + Math.max(...xs)) / 2 - 150) < 1)
+  assert.ok(Math.max(...xs) - Math.min(...xs) < 240 / 2, 'larger than what is shown')
+  const [small, large, stands] = [box(0), box(1300), box(1800)]
+  assert.equal(small.n, 9)
+  assert.ok(small.to - small.x < 30 && Math.abs((small.to + small.x) / 2 - 120) < 2, 'it begins as the real one')
+  assert.ok(large.to - large.x > 60 && Math.abs((large.to + large.x) / 2 - 150) < 2)
+  assert.deepEqual(stands, large)
 })

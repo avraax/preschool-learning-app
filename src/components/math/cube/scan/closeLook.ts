@@ -71,10 +71,14 @@ export function whereOf(guide: CubeGuide): Place | null {
  * When to ask for the cube to be held nearer: only when it is far away AND that is in the way. Now and then, for a moment,
  * and not without end; in between the game goes on as if nothing was the matter.
  */
-const FAR = { always: 8, trouble: 14, near: 15, seen: 0.55, over: 4000, ms: 2500, asks: 4500, rest: 20_000, most: 3 }
+const FAR = { always: 6.5, trouble: 12, near: 14, seen: 0.45, over: 6000, ms: 3000, asks: 6000, rest: 60_000, most: 2 }
 export class Nearer {
   /** Asked for just now. */
   asking = false
+  /** Where the cube is, without the shaking. */
+  place: Place | null = null
+  /** Since when it is asked for. */
+  from = 0
   private size = Infinity
   private seen = 1
   private last = 0
@@ -86,13 +90,18 @@ export class Nearer {
     const dt = Math.min(300, now - (this.last || now))
     this.last = now
     this.seen += ((place ? 1 : 0) - this.seen) * Math.min(1, dt / FAR.over)
-    if (place) this.size = this.size === Infinity ? place.size : this.size + (place.size - this.size) * Math.min(1, dt / 500)
+    if (place) {
+      const k = Math.min(1, dt / 500), was = this.place ?? place
+      this.size = this.size === Infinity ? place.size : this.size + (place.size - this.size) * k
+      this.place = { x: was.x + (place.x - was.x) * k, y: was.y + (place.y - was.y) * k, size: this.size }
+    }
     const far = this.size < FAR.always || (this.size < FAR.trouble && this.seen < FAR.seen)
     if (!far) this.since = 0
     else this.since ||= now
     if (this.asking) { if (now > this.till || this.size > FAR.near) this.asking = false }
     else if (far && now - this.since > FAR.ms && now > this.till + (this.times ? FAR.rest : 0) && this.times < FAR.most) {
       this.asking = true
+      this.from = now
       this.times++
       this.till = now + FAR.asks
     }

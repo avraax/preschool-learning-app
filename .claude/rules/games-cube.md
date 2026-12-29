@@ -54,9 +54,9 @@ shadow: the table never moves. Each step the side sets off and goes back first (
   by `StillPicture`: the video is told to go on after half a second, the camera is opened again after three. Under a dialog nothing is read (`idle`).
 - **Held far away** (over 45 cm; a guest at arm's length was in sight 10–50 % of the time, 2026-12-28) the game helps itself first:
   a small cube is read through a loupe (`closeLook.ts`: half the picture each way, twice as fine, as quick; `inWhole` puts the
-  spots back), and the picture on the screen comes nearer (`viewZoom.ts`, video and arrow together, seldom and slowly).
-  Only when that is not enough does it ask for the cube to be held nearer (`Nearer`: three times at most, a frame that grows
-  out from the cube). Drawn children held it at 20 cm for weeks, so nobody knew: measure with `CUBE_FAR=3` too.
+  spots back), and the picture on the screen comes nearer (`viewZoom.ts`, video and arrow together, seldom and softly, 2.5
+  times at most). Only when that is not enough does it ask for the cube to be held nearer (`Nearer`: twice at most; four corners
+  to fill and a pale cube that grows into them; the zoom stands still meanwhile, or the real one would not be seen to grow). Drawn children held it at 20 cm for weeks, so nobody knew: measure with `CUBE_FAR=3` too.
 - By a lamp one side soon looks like another. So NOTHING seen is thrown away: a side keeps several looks (`views`), a second
   look at one is a `spare`, and any six of all of them may be the cube. Never average the looks into one before judging.
 - `CubeGuide` holds the whole way: look → wait (solver) → turn → home. Every turn made goes in front of the way home and is
@@ -89,10 +89,17 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 - Colours: ask what THIS colour would look like in that light (`closeness`: clipped at 1, plus the lamp's shine), never
   which one it is: near a lamp orange IS yellow.
 - The belief starts from colours halfway between the scan's and the plain ones: the scan's alone were too pale (37 → 80 %).
-- On the real cube lies ONE arrow (`cubeArrow.ts`) and nothing else: a painted cube over it was in the way (owner). A row
-  turns: a flat arrow on that row, with its shade. The side faces the camera, so no row shows it: a RING round the whole
-  cube, with the colour that has to come round. The two must never look alike (owner took one for the other). Drawn in the
-  layer that is flipped with the picture, so it goes the way that row is SEEN to go.
+- On the real cube lies ONE arrow (`cubeArrow.ts`): a painted cube over it was in the way (owner). **The part that turns is
+  lit up** (`litEdge`: only what is seen of it), with a flat arrow on its row, or a round one when that side faces the
+  camera. Only a turn on the CHILD's side cannot be shown: a RING round the whole cube, nothing lit. The two must never
+  look alike (owner took one for the other). Drawn in the layer that is flipped with the picture, so it goes the way it is SEEN to go.
+- **Never name a side by its colour here** ("Drej den gule side"): on a mixed cube there is none to see (owner, 2026-12-29).
+  "Drej den del, der lyser"; the whole cube is "vend", a turn is "drej"; the scan asks for "siden, hvor midten er gul". What the
+  drawing says too (`shown`) is spoken three times a game, then only to one who is stuck; it always stands in writing.
+- **Steady before exact** (owner, 2026-12-29: everything jumped). Readings go through `SteadyPose` (one-euro filter, a
+  thrown reading must last), arrow and ring change places only when it has stayed so (`SETTLED`), an arrow grows ONCE and then a
+  light runs along it, and `CubeMirror` paints and zooms with the screen (`show`), not with the camera. Each picture is
+  read once (`requestVideoFrameCallback`).
 
 ## Trying it without a cube
 `cube-camera-film.mjs` draws a film; `cdp.mjs --camera <film> --webgl` + `cube-camera-probe.js` play it

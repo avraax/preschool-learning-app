@@ -40,6 +40,8 @@ export const ALL_SAME_LINE = 'Nu er alle sider ens.'
 export const turnLine = (f: Face): string => `Drej ${side(f)}.`
 export const followLine = (f: Face): string => `Drej ${side(f)}. Følg pilen.`
 export const twiceLine = (f: Face): string => `Drej ${side(f)} to gange.`
+/** On the real cube, where the part that turns is lit up: a mixed cube has no yellow side to be seen (owner, 2026-12-29). */
+export const LIT_LINE = 'Drej den del, der lyser. Følg pilen.'
 /** The first of the two is made. */
 export const MORE_LINE = 'Drej den én gang til.'
 export const upLine = (f: Face): string => `Drej ${side(f)} opad.`
@@ -62,22 +64,23 @@ export const OWN_SOLVED_LINE = 'Alle sider er ens. Du har løst din egen terning
 export const NO_CAMERA_LINE = 'Jeg skal bruge kameraet for at se din terning. Spørg en voksen.'
 
 // The camera (cube PRD §4.3–4.5) sees the side facing away from the child. Any side is welcome in any order; one is only
-// asked for, by the colour in the middle, when no new one comes.
+// asked for when no new one comes, and always as "hvor midten er gul": "den gule side" is not to be found on a mixed cube.
 export const SCAN_LINE = 'Hold terningen op foran kameraet. Drej hele terningen langsomt rundt.'
-export const wantLine = (f: Face): string => `Vis mig ${side(f)}.`
+const middle = (f: Face) => `siden, hvor midten er ${CUBE_COLORS[f].name}`
+export const wantLine = (f: Face): string => `Vis mig ${middle(f)}.`
 /** The lamp shines in a sticker, or a finger is in the way. */
 export const TILT_LINE = 'Hold terningen lidt skråt, så lampen ikke skinner i den.'
 /** This side does not fit the five others. */
-export const redoLine = (f: Face): string => `Jeg fik ikke set hele ${side(f)}. Vis mig den igen.`
+export const redoLine = (f: Face): string => `Vis mig ${middle(f)}, én gang til.`
 export const RESTART_LINE = 'Det passer ikke sammen. Vi begynder forfra.'
 /** A nearly solved cube fits several: where two sides meet tells which. */
 export const PAIR_LINE = 'Vis mig to sider på én gang.'
-export const KNOWN_LINE = 'Nu kender jeg din terning. Følg pilen.'
-/** The turn that is next cannot be seen from here: the whole cube comes round first. */
-export const bringLine = (f: Face): string => `Drej hele terningen, så jeg kan se ${side(f)}.`
+export const KNOWN_LINE = 'Nu kender jeg din terning.'
+/** The turn that is next cannot be seen from here: the whole cube comes round first. Another word than for a turn: "vend", not "drej". */
+export const ROUND_LINE = 'Vend hele terningen. Følg pilen.'
 export const SEE_ME_LINE = 'Hold terningen op foran kameraet, så jeg kan se den.'
 /** So far away that the turns cannot be seen well. */
-export const NEARER_LINE = 'Hold terningen lidt tættere på, så kan jeg bedre se den.'
+export const NEARER_LINE = 'Hold terningen tættere på skærmen.'
 /** It is not the cube it was: turned out of sight, or another one. */
 export const AGAIN_LINE = 'Jeg kigger på terningen igen. Drej hele terningen langsomt rundt.'
 
@@ -165,13 +168,13 @@ export const TRICK_LINES = {
 export function allCubeLines(): string[] {
   const lines = new Set<string>([
     CUBE_TITLE, CUBE_WELCOME, LEARN_WELCOME, FREE_WELCOME, FREE_MIX_LINE, FREE_SOLVE_LINE, ALL_SAME_LINE,
-    ALREADY_LINE, OWN_SOLVED_LINE, NO_CAMERA_LINE, SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, KNOWN_LINE, SEE_ME_LINE, NEARER_LINE, AGAIN_LINE,
+    ALREADY_LINE, OWN_SOLVED_LINE, NO_CAMERA_LINE, SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, KNOWN_LINE, LIT_LINE, ROUND_LINE, SEE_ME_LINE, NEARER_LINE, AGAIN_LINE,
     WRONG_WAY_LINE, TURN_BACK_LINE, MORE_LINE, WATCH_LINE, TOGETHER_LINE, ALONE_LINE,
     ...Object.values(CUBE_PARTS).map((p) => p.title),
     ...Object.values(TURN_WORDS),
     ...Object.values(TRICK_LINES),
   ])
-  for (const f of FACES) for (const line of [turnLine, followLine, twiceLine, upLine, downLine, findLine, wantLine, redoLine, bringLine]) lines.add(line(f))
+  for (const f of FACES) for (const line of [turnLine, followLine, twiceLine, upLine, downLine, findLine, wantLine, redoLine]) lines.add(line(f))
   for (const up of FACES) for (const front of FACES) if (front !== up && front !== OPPOSITE[up]) lines.add(holdLine(up, front))
   for (const w of Object.values(LESSON_WORDS) as LessonWords[]) {
     for (const text of [w.title, w.goal, w.done, w.warn]) if (text) lines.add(text)

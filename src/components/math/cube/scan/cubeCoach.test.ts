@@ -43,3 +43,19 @@ test('a shelf that looks like a cube for a blink now and then is nobody coming b
   assert.equal(all.length, 3)
   assert.equal(heard(c, 610_000, 640_000, () => 'scan').length, 2, 'but a cube held up is')
 })
+
+test('what the picture shows too is said three times in a game, and then only to one who is stuck (owner, 2026-12-29)', () => {
+  const c = new CubeCoach(), said: number[] = []
+  // Ten turns of six seconds each.
+  for (let i = 0; i < 10; i++) { c.fresh(); for (let t = 0; t < 6000; t += 100) if (c.hears('turn', i * 6000 + t, true, true)) said.push(i) }
+  assert.deepEqual(said, [0, 1, 2])
+  c.fresh()
+  const stuck: number[] = []
+  for (let t = 60_000; t < 160_000; t += 100) if (c.hears('turn', t, true, true)) stuck.push(t)
+  assert.equal(stuck.length, 2)
+  assert.equal(stuck[0], 69_000)
+  // Another thing is not learnt with it, and what no picture shows is always said.
+  c.fresh()
+  assert.equal(c.hears('bring', 200_000, true, true), true)
+  for (let i = 0; i < 6; i++) { c.fresh(); assert.equal(c.hears('more', 210_000 + i * 6000, true), true) }
+})

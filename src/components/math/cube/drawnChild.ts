@@ -146,7 +146,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     for (let n = Math.floor(some(2, 10) * many); n > 0 && !over && guide.phase === 'turn'; n--) look()
     if (over || guide.phase !== 'turn') continue
     const what = asked as Asked | null
-    if (!asks.arrow || !what || what.what === 'gone') { if (r() < often(0.3)) hold(asks.away > HERE_MS + 500 ? asDrawn() : anyWay(), 700); continue }
+    if (!asks.at(now) || !what || what.what === 'gone') { if (r() < often(0.3)) hold(asks.away > HERE_MS + 500 ? asDrawn() : anyWay(), 700); continue }
     if (what.what === 'bring') { hold(straight(what.side, 30 + 30 * rough), some(500, 1100)); continue }
 
     const turn = guide.rest[0], chance = r() / Math.max(0.001, rough)
@@ -171,7 +171,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     while (!over && guide.phase === 'turn' && guide.cube !== cube && now - from < PATIENCE_MS) {
       look()
       const side = (asked as Asked | null)?.what === 'bring' ? (asked as unknown as { side: Face }).side : null
-      if (side && asks.arrow && r() < often(0.15)) hold(straight(side, 40), 600)
+      if (side && asks.at(now) && r() < often(0.15)) hold(straight(side, 40), 600)
       else if (asks.away > HERE_MS + 500 && r() < often(0.15)) hold(asDrawn(), 700)
       else if (now > patience) { patience += 2500; if (r() < 0.5) hold(anyWay(), 700) }
     }

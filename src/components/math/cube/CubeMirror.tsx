@@ -10,7 +10,8 @@ import { Pace } from './cubeDiary'
 import { CloseLook, inWhole, type Place } from './scan/closeLook'
 import { StillPicture, TALL, WIDE, openAgainIn, openCubeCamera, type CubeCamera, type Shape } from './scan/cubeCamera'
 import { findBlobs, type Blob } from './scan/stickerBlobs'
-import { ViewZoom, ZOOM_MS } from './viewZoom'
+import type { View } from './scan/scanMarks'
+import { ViewZoom, ZoomGlide } from './viewZoom'
 
 // The child and the cube, as large as the screen allows, always as in a mirror: turning the other way round in one's head
 // was too hard (owner, 2026-12-27). Only the PREVIEW is mirrored (CSS), and what is drawn on it with it; the picture that
@@ -18,8 +19,13 @@ import { ViewZoom, ZOOM_MS } from './viewZoom'
 //
 // `captureExcludeProps`: a feedback report carries a screenshot, and a child's face must never be in it.
 
-/** Between two looks. What is painted on the cube has to keep up with it, and a slow device needs its breath: half as long as the look took. The camera gives 30 a second: to look more often is to see the same picture twice. */
-const PAUSE_MS = { least: 8, most: 60, part: 0.5, picture: 33, idle: 250 }
+/**
+ * Between two looks. Every picture of the camera is read once, as soon as it is there: by the clock some were read twice and
+ * others never, and the arrow stuttered. A slow device needs its breath: half as long as the look took. `late`: no new
+ * picture came; `alone`: nobody has held a cube up for a while, and the battery is spared.
+ */
+const PAUSE_MS = { least: 4, most: 60, part: 0.5, late: 100, idle: 250, alone: 160 }
+const ALONE_MS = 15_000
 /** A picture that cannot be read is passed over; so many in a row, and it is no use any more. */
 const BROKEN = 40
 
@@ -29,27 +35,32 @@ const cameraLine = (v: HTMLVideoElement | null): string => {
   return `camera on: ${s?.facingMode ?? 'side unknown'}, ${v?.videoWidth}x${v?.videoHeight}, ${Math.round(s?.frameRate ?? 0)} a second`
 }
 
+/** What to draw on the picture at this moment, as SVG in the picture's own measure. */
+export type Paint = (now: number, view: View) => string
+
 export interface CubeMirrorProps {
   /** What to do now, written at the foot of the picture. */
   words: string
-  /** The sticker-shaped spots of one picture; returns what to draw on it, as SVG in the picture's own measure. */
-  onLook: (spots: readonly Blob[], now: number, shape: Shape) => string
+  /** The sticker-shaped spots of one picture; returns what to draw on it until the next one: asked every time the screen is painted. */
+  onLook: (spots: readonly Blob[], now: number, shape: Shape) => Paint | null
   /** Where the cube was in the last picture, or null: a small one is looked at closer, and shown larger. */
   where: () => Place | null
   /** Something lies over the game (the feedback form): nothing is read meanwhile. */
   idle: () => boolean
+  /** The picture comes neither nearer nor goes back now: the child is to see the cube grow. */
+  standStill: () => boolean
   /** `refused`: it may not be used. Otherwise it is missing, or taken by another app. */
   onProblem: (refused: boolean) => void
 }
 
-const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, where, idle, onProblem }) => {
+const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, where, idle, standStill, onProblem }) => {
   const theme = getCategoryTheme('math')
   const video = useRef<HTMLVideoElement>(null)
   const layer = useRef<SVGSVGElement>(null)
   const lens = useRef<HTMLDivElement>(null)
   const shape = useMediaQuery(UPRIGHT, { noSsr: true }) ? TALL : WIDE
-  const live = useRef({ onLook, where, idle, onProblem, shape })
-  live.current = { onLook, where, idle, onProblem, shape }
+  const live = useRef({ onLook, where, idle, standStill, onProblem, shape })
+  live.current = { onLook, where, idle, standStill, onProblem, shape }
 
   useEffect(() => {
     let camera: CubeCamera | null = null
@@ -61,17 +72,44 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, where, idle, onP
     let pace = new Pace()
     let loupe = new CloseLook()
     let zoom = new ViewZoom()
+    let glide = new ZoomGlide()
+    let paint: Paint | null = null
+    let painted = ''
+    let frame = 0
+    let seenAt = 0
     const still = new StillPicture()
     const close = () => {
       turn++
       if (timer) clearTimeout(timer)
       timer = null
+      cancelAnimationFrame(frame)
+      paint = null
       camera?.stop()
       camera = null
       pace = new Pace()
       loupe = new CloseLook()
       zoom = new ViewZoom()
+      glide = new ZoomGlide()
       if (lens.current) lens.current.style.transform = 'none'
+    }
+    /** Every time the screen is drawn: the picture glides, and the arrow with it. */
+    const show = () => {
+      frame = requestAnimationFrame(show)
+      const now = performance.now(), { shape: s } = live.current
+      if (glide.step(zoom, now) && lens.current) lens.current.style.transform = glide.css
+      const drawn = paint?.(now, { x: glide.x * s.width, y: glide.y * s.height, scale: glide.scale }) ?? ''
+      if (layer.current && drawn !== painted) layer.current.innerHTML = painted = drawn
+    }
+    /** After the next picture, or when none comes. */
+    const again = (wait: number) => {
+      const mine = turn, v = video.current
+      timer = setTimeout(() => {
+        if (mine !== turn) return
+        if (!v?.requestVideoFrameCallback) { look(); return }
+        const next = () => { if (mine !== turn || !timer) return; clearTimeout(timer); timer = null; v.cancelVideoFrameCallback(asked); look() }
+        const asked = v.requestVideoFrameCallback(next)
+        timer = setTimeout(next, PAUSE_MS.late)
+      }, wait)
     }
     const see = () => {
       const { shape: s } = live.current, part = loupe.next(s, performance.now()), px = camera?.grab(s, part)
@@ -83,18 +121,17 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, where, idle, onP
       const now = performance.now(), spots = inWhole(findBlobs(px), part)
       if (import.meta.env.DEV) note(spots, now)
       // Many times a second, so past React.
-      const drawn = live.current.onLook(spots, now, s)
-      if (layer.current && layer.current.innerHTML !== drawn) layer.current.innerHTML = drawn
-      layer.current?.toggleAttribute('data-cube-seen', drawn !== '')
+      paint = live.current.onLook(spots, now, s)
       const place = live.current.where()
+      if (place) seenAt = now
       loupe.saw(place, now)
-      if (zoom.look(place, s, now) && lens.current) lens.current.style.transform = zoom.css
+      if (!live.current.standStill()) zoom.look(place, s, now)
       const line = gameDiary.kept && pace.look(now, performance.now() - now, place && place.size)
       if (line) gameDiary.note('cube', line)
     }
     const look = () => {
       const began = performance.now(), mine = turn
-      if (live.current.idle()) { if (layer.current) layer.current.innerHTML = ''; still.begin(began); timer = setTimeout(look, PAUSE_MS.idle); return }
+      if (live.current.idle()) { paint = null; still.begin(began); timer = setTimeout(look, PAUSE_MS.idle); return }
       // Whatever goes wrong with one picture, the next one is looked at: or the screen would stand still for ever.
       try {
         see()
@@ -106,7 +143,7 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, where, idle, onP
       // It was opened again: that opening looks for itself.
       if (mine !== turn) return
       const took = performance.now() - began
-      timer = setTimeout(look, Math.min(PAUSE_MS.most, Math.max(PAUSE_MS.least, took * PAUSE_MS.part, PAUSE_MS.picture - took)))
+      again(began - seenAt > ALONE_MS ? PAUSE_MS.alone : Math.min(PAUSE_MS.most, Math.max(PAUSE_MS.least, took * PAUSE_MS.part)))
     }
     const open = () => {
       if (!video.current || document.hidden) return
@@ -115,7 +152,9 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, where, idle, onP
         if (mine !== turn) { c.stop(); return }
         camera = c
         tried = 0
-        still.begin(performance.now())
+        seenAt = performance.now()
+        still.begin(seenAt)
+        frame = requestAnimationFrame(show)
         if (gameDiary.kept) gameDiary.note('cube', cameraLine(video.current))
         look()
       }, (err) => {
@@ -144,7 +183,7 @@ const CubeMirror: React.FC<CubeMirrorProps> = ({ words, onLook, where, idle, onP
           data-cube-camera
           sx={{ position: 'absolute', inset: 0, borderRadius: '20px', overflow: 'hidden', background: CUBE_LOOK.body, transform: 'scaleX(-1)' }}
         >
-          <Box ref={lens} data-cube-zoom sx={{ position: 'absolute', inset: 0, transition: `transform ${ZOOM_MS}ms cubic-bezier(0.22, 1, 0.36, 1)` }}>
+          <Box ref={lens} data-cube-zoom sx={{ position: 'absolute', inset: 0 }}>
             <video ref={video} muted playsInline autoPlay style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} />
             <Box component="svg" ref={layer} data-cube-layer viewBox={`0 0 ${shape.width} ${shape.height}`} sx={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} />
           </Box>

@@ -30,7 +30,7 @@ export const openAgainIn = (err: unknown, tried: number): number | null =>
  * again and again are a picture that has stopped. iPadOS does that to a video when a sound starts, without a word (reports
  * SM2MM, H9GD3: the game went on reading one old picture and never saw a turn).
  */
-const STILL = { wake: 500, open: 3000, rest: 15_000, step: 388 }
+const STILL = { wake: 300, open: 3000, rest: 15_000, step: 388 }
 export class StillPicture {
   /** The numbers of each part as it last was: through the loupe every look may be at another. */
   private readonly was = new Map<string, number>()

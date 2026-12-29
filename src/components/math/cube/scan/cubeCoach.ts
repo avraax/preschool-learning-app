@@ -9,6 +9,8 @@ const SETTLED_MS = 500
 /** Said so short a while ago, the arrow is enough. */
 const JUST_MS = 7000
 const QUIET_MS = 14000
+/** Heard so often by now that the picture is enough; said only to one who is stuck. The same two sentences before every one of 26 turns was a lot of talk (owner, 2026-12-29). */
+const KNOWN = { times: 3, stuck: 9000 }
 /** Said so often without an answer nobody listens. */
 const REMINDERS = 2
 /** Out of sight for so long, and here again: somebody is back. But not for a glimpse: a shelf looked like a cube now and then, and it talked to it without end (owner's iPad, 2026-12-28). */
@@ -27,6 +29,7 @@ export class CubeCoach {
   /** When somebody was surely here last. */
   private sureAt = -Infinity
   private readonly saidAt = new Map<string, number>()
+  private readonly told = new Map<string, number>()
 
   /** A new step: the next thing to do is said at once. */
   fresh(): void {
@@ -43,8 +46,8 @@ export class CubeCoach {
     this.saidAt.set(key, now)
   }
 
-  /** Is this to be said now? `seen`: a cube is in the picture. */
-  hears(key: string, now: number, seen: boolean): boolean {
+  /** Is this to be said now? `seen`: a cube is in the picture. `shown`: the picture says it too, so it is learnt after a few times. */
+  hears(key: string, now: number, seen: boolean, shown = false): boolean {
     if (seen) {
       if (now - this.seenAt > HERE.blink) this.hereFrom = now
       this.seenAt = now
@@ -57,7 +60,10 @@ export class CubeCoach {
       if (key !== this.coming) { this.coming = key; this.since = now }
       if (this.key && now - this.since < SETTLED_MS) return false
       const just = now - (this.saidAt.get(key) ?? -Infinity) < JUST_MS
+      const told = this.told.get(key) ?? 0
+      if (shown && told >= KNOWN.times) { this.mark(key, now, KNOWN.stuck); this.saidAt.delete(key); return false }
       this.mark(key, now)
+      if (!just) this.told.set(key, told + 1)
       return !just
     }
     this.coming = key

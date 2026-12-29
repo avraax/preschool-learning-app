@@ -1,3 +1,4 @@
+import { redoLine, wantLine } from '../../../config/cube/cubePhrases.ts'
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { readdirSync, readFileSync, statSync } from 'node:fs'
@@ -36,7 +37,11 @@ test('no animation loop: one frame on request, and a tick that stops when nothin
   const rr = scene.match(/requestRender\(\): void \{([\s\S]*?)\n {2}\}/)
   assert.ok(rr)
   assert.match(rr[1], /if \(this\.pending \|\| this\.disposed \|\| this\.lost\) return/)
-  for (const s of sources(HERE)) if (!s.rel.endsWith('CubeScene.ts')) assert.doesNotMatch(s.code, /requestAnimationFrame|repeat: Infinity/, s.rel)
+  for (const s of sources(HERE)) if (!/(CubeScene\.ts|CubeMirror\.tsx)$/.test(s.rel)) assert.doesNotMatch(s.code, /requestAnimationFrame|repeat: Infinity/, s.rel)
+  // Over a living picture the arrow has to glide with the screen. One loop, and it writes only what is new.
+  const view = read('CubeMirror.tsx')
+  assert.equal(count(view, /requestAnimationFrame\(show\)/g), 2)
+  assert.match(view, /if \(layer\.current && drawn !== painted\) layer\.current\.innerHTML = painted = drawn/)
 })
 
 test('the scene lets go of everything, and a feedback picture is not blank', () => {
@@ -101,7 +106,13 @@ test('the camera is opened in one place, behind the adult gate, never photograph
   assert.match(own, /const again = \(\) => \{ if \(!gone\) void ask\.current\(\(\) => go\.current\(\)\) \}[\s\S]*addEventListener\('visibilitychange', onVisible\)[\s\S]*addEventListener\('change', onChange\)/)
   // Held far away it is read through the loupe and shown larger, and only the picture and what lies on it move.
   assert.match(view, /part = loupe\.next\(s, performance\.now\(\)\), px = camera\?\.grab\(s, part\)[\s\S]*spots = inWhole\(findBlobs\(px\), part\)[\s\S]*loupe\.saw\(place, now\)/)
-  assert.match(view, /if \(zoom\.look\(place, s, now\) && lens\.current\) lens\.current\.style\.transform = zoom\.css/)
+  assert.match(view, /if \(!live\.current\.standStill\(\)\) zoom\.look\(place, s, now\)/, 'asked to come nearer, the child has to see the cube grow')
+  assert.match(read('CubeLive.tsx'), /standStill=\{\(\) => nearer\.asking\}/)
+  // Painted with the screen and not with the camera, or it stutters; and it ends with the camera.
+  assert.match(view, /const show = \(\) => \{\s+frame = requestAnimationFrame\(show\)[\s\S]*glide\.step\(zoom, now\)[\s\S]*paint\?\.\(now,/)
+  assert.match(view, /const close = [\s\S]*?cancelAnimationFrame\(frame\)\s+paint = null/)
+  // Every picture once: by the clock some were read twice and others never.
+  assert.match(view, /v\.requestVideoFrameCallback\(next\)\s+timer = setTimeout\(next, PAUSE_MS\.late\)/)
   assert.match(view, /ref=\{lens\}[\s\S]*<video[\s\S]*ref=\{layer\}[\s\S]*<\/Box>\s*<\/Box>\s*<Typography/, 'the words must not grow with the picture')
   // A picture that stands still is not read for ever, and nothing is read under the feedback form.
   assert.match(view, /const state = still\.look\(px, part, performance\.now\(\)\)[\s\S]*if \(state === 'wake'\) camera\?\.wake\(\)\s+if \(state === 'open'\) \{ close\(\); open\(\); return \}[\s\S]*live\.current\.onLook\(/)
@@ -130,15 +141,19 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   assert.match(live, /else \{ guide\.lookAgain\(\); looks\(\[AGAIN_LINE\]\) \}/)
   // One arrow is one turn is one less to go: a half turn is never asked for as one (it was then made four times).
   assert.doesNotMatch(live, /twiceLine|turnQuarters/)
+  // "Den gule side" is not to be found on a mixed cube: what turns is lit up, and a side is named by its middle.
+  assert.doesNotMatch(live, /followLine|turnLine|definite/)
+  assert.equal(wantLine('D'), 'Vis mig siden, hvor midten er gul.')
+  assert.equal(redoLine('D'), 'Vis mig siden, hvor midten er gul, én gang til.')
   assert.match(live, /next\.current\.more = e\.turns\[e\.turns\.length - 1\] === turn/)
-  assert.match(live, /next\.current\.more \? MORE_LINE : followLine/)
+  assert.match(live, /next\.current\.more \? \{ key: 'more', line: MORE_LINE \} : \{ key: 'turn', line: LIT_LINE, shown: true \}/)
   // A turn that was seen gets its tick before the next arrow; no cube to be seen gets a drawing of where it belongs.
-  assert.match(live, /if \(ticked < 1\) return seenOn\([\s\S]*return arrowOn\(/)
-  assert.match(live, /if \(!arrow\) return missing\(asks\.away, now, shape\)/)
+  assert.match(live, /t < ticked \? seenOn\([^\n]* : arrowOn\(\{ \.\.\.held, lens, turn, way, bring, age: t - from \}\)/)
+  assert.match(live, /if \(!asks\.at\(now\)\) return missing\(asks\.away, now, shape\)/)
   // What is said is also written: the voice may be off.
   assert.match(live, /<CubeMirror words=\{words\}/)
   // One picture that cannot be read never stops the next one from being looked at.
-  assert.match(read('CubeMirror.tsx'), /try \{\s+see\(\)\s+broken = 0\s+\} catch \(err\) \{[\s\S]*?\}\s+if \(mine !== turn\) return\s+const took = [^\n]*\s+timer = setTimeout\(look,/)
+  assert.match(read('CubeMirror.tsx'), /try \{\s+see\(\)\s+broken = 0\s+\} catch \(err\) \{[\s\S]*?\}\s+if \(mine !== turn\) return\s+const took = [^\n]*\s+again\(/)
   // Nobody touches the screen for minutes: an iPad would lock.
   assert.match(live, /const mine = \(awake\.current = new StayAwake\(performance\.now\(\)\)\)\s+return \(\) => mine\.close\(\)/)
   assert.match(live, /awake\.current\?\.tick\(now, /)
@@ -155,7 +170,7 @@ test('what once broke it stays mended (review 2026-12-26; cube-race-probe.js pla
   assert.match(stage, /else if \(!turning\.current\) scene\.animateSwing/)
   assert.equal(count(free, /landed\(\(\) => \{/g), 2, 'Fortryd and Løs den wait for the turn still landing')
   assert.match(live, /if \(e\.type === 'home'\) \{ over\.current = true;/, 'the end could come twice')
-  assert.match(live, /const onLook = [^\n]*\n\s+if \(over\.current \|\| covered\(\)\) return ''/, 'it went on talking under the feedback form')
+  assert.match(live, /const onLook = [^\n]*\n\s+if \(over\.current \|\| covered\(\)\) return null/, 'it went on talking under the feedback form')
   assert.match(live, /if \(over\.current\) return\s+guide\.take\(cube, turns\)/, 'a way found after the screen was left')
   assert.match(own, /key=\{useProfiles\(\)\.activeProfileId\}/, "one child's cube was saved over another's")
   assert.match(read('CubeLearn.tsx'), /key=\{useProfiles\(\)\.activeProfileId\}/)

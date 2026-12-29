@@ -52,7 +52,7 @@ test('a picture that stands still is noticed: the video is told to go on, and th
   for (let t = 0; t <= 1000; t += 33) assert.equal(still.look(picture(t + 1), WHOLE, t), 'ok')
   // Through the loupe every other look is somewhere else: it stands still all the same.
   for (let t = 1033, i = 0; t <= 9000; t += 33, i++) { const s = still.look(same, i % 2 ? WHOLE : left, t); if (s !== 'ok') did.push(`${s} ${Math.round(t / 100) / 10}`) }
-  assert.match(did[0], /^wake 1\.[56]$/)
+  assert.match(did[0], /^wake 1\.[34]$/)
   assert.equal(did.filter((d) => d.startsWith('open')).length, 1, `opened over and over: ${did}`)
   assert.match(did.find((d) => d.startsWith('open'))!, /^open 4\./)
 })

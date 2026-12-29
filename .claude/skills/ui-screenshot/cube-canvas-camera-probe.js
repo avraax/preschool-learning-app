@@ -3,7 +3,7 @@
 // On /math/terning/egen?nogate=1. `window.__max` ms for the way home (45000).
 //   window.__wrong: first makes two turns nobody asked for. window.__mess: then five more while the camera sees nothing.
 //   window.__leave | __flip | __break = n: after three turns another app for a while | the iPad turned | n pictures that throw. window.__far = n: held n times as far away as usual (20 cm), and it does not come nearer. window.__cut = n: the first n openings are cut short. window.__freeze = 'soft' | 'hard': see below. window.__cover: something lies over it for two seconds.
-//   window.__stop: 'gate' (before an adult said yes) | a number of sides | 'row' | 'bring' (held straight, the turn in front)
+//   window.__stop: 'gate' (before an adult said yes) | a number of sides | 'row' | 'wheel' (held straight, the turn in front) | 'bring' (the turn on the child's side)
 //     | 'look' (`__mess`: at the second look) | 'empty' (nobody there) | 'gone' (nobody there any more) | 'tick' (a turn is
 //     seen): stands still there for a picture | 'said' (the words after a wrong turn, `__quiet`: with the voice off).
 (async () => {
@@ -101,14 +101,14 @@
     setInterval(hold2, 90)
     return JSON.stringify({ ...out, zoom: $('[data-cube-zoom]')?.style.transform, asks: !!$('[data-cube-nearer]'), words: $('[data-cube-words]')?.textContent })
   }
-  if (stop === 'bring' || stop === 'row') {
-    const f = next()[0], [ax, ay] = straight[f], z = 10.5
-    const pose = stop === 'bring' ? k.poseAt(ax, ay, 3, [0.2, 0, z]) : k.poseAt(16, 'RL'.includes(f) ? 20 : ay + 40, 3, [0.2, 0, z])
+  if (stop === 'bring' || stop === 'row' || stop === 'wheel') {
+    const f = next()[0], [ax, ay] = straight[stop === 'bring' ? { F: 'B', B: 'F', R: 'L', L: 'R', U: 'D', D: 'U' }[f] : f], z = window.__z ?? 10.5
+    const pose = stop !== 'row' ? k.poseAt(ax + (window.__lean ?? 0), ay + (window.__lean ?? 0), 3, [0.2, 0, z]) : k.poseAt(16, 'RL'.includes(f) ? 20 : ay + 40, 3, [0.2, 0, z])
     await until(() => { draw(now, pose); return $(`[data-cube-ask=${stop}]`) }, 6000)
     const till = performance.now() + (window.__stand ?? 2500)
     while (performance.now() < till) { draw(now, pose); await wait(60) }
     if (window.__stay) setInterval(() => draw(now, pose), 90)
-    return JSON.stringify({ ...out, next: next(), ask: $('[data-cube-ask]')?.dataset.cubeAsk, chip: !!$('[data-cube-chip]') })
+    return JSON.stringify({ ...out, next: next(), ask: $('[data-cube-ask]')?.dataset.cubeAsk, lit: !!$('[data-cube-layer-lit]') })
   }
   const events = [], t0 = performance.now(), note = (s) => events.push(`${((performance.now() - t0) / 1000).toFixed(1)} ${s}`)
   const make = async (turn, more) => {

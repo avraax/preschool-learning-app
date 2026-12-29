@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-28T19:50:32.121Z",
+  "updatedAt": "2026-12-29T09:01:42.952Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -47520,6 +47520,134 @@
       "text": "Hold terningen lidt tættere på, så kan jeg bedre se den.",
       "group": "math",
       "updatedAt": 1798487432119
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu kender jeg din terning.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu kender jeg din terning.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej den del, der lyser. Følg pilen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drej den del, der lyser. Følg pilen.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vend hele terningen. Følg pilen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vend hele terningen. Følg pilen.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold terningen tættere på skærmen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hold terningen tættere på skærmen.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er hvid.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er hvid.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er hvid, én gang til.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er hvid, én gang til.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er rød.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er rød.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er rød, én gang til.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er rød, én gang til.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er grøn.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er grøn.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er grøn, én gang til.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er grøn, én gang til.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er gul.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er gul.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er gul, én gang til.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er gul, én gang til.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er orange.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er orange.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er orange, én gang til.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er orange, én gang til.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er blå.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er blå.",
+      "group": "math",
+      "updatedAt": 1798534902951
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig siden, hvor midten er blå, én gang til.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig siden, hvor midten er blå, én gang til.",
+      "group": "math",
+      "updatedAt": 1798534902951
     }
   }
 }
