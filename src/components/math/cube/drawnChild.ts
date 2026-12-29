@@ -7,6 +7,7 @@
  * do two turns at once or the same one twice because nobody said it was seen, and now and then mix it out of sight. The
  * lamp shines in it, and stands somewhere else a moment later. The child sees only what a child sees: the arrow, the ring.
  */
+import { facingOf } from './cubeArrow.ts'
 import { FACES, type Face } from '../../../config/cube/cubeColors.ts'
 import { ALL_TURNS, NORMAL, SOLVED, cross, invertTurn, isSolved, scrambleTurns, turnAll, turnCube, turnQuarters, type CubeState, type Turn, type Vec } from './cubeModel.ts'
 import { CubeAsks, HERE_MS, type Asked } from './cubeAsks.ts'
@@ -21,7 +22,7 @@ import { LAMP_PALETTE } from './scan/realTurns.ts'
 import { findBlobs } from './scan/stickerBlobs.ts'
 
 /** `rough` 0–1: how untidy the hands are. `glare`: how much of the lamp is on top of the colours at most. */
-export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow device: 300, the owner's iPad: 20. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number; /** Held so many times further away than the usual 20 cm; `stays`: and it does not come nearer when asked. */ far?: number; stays?: boolean }
+export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow device: 300, the owner's iPad: 20. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number; /** Held so many times further away than the usual 20 cm; `stays`: and it does not come nearer when asked. */ far?: number; stays?: boolean; /** One side straight to the camera, as the owner holds it: then a turn of that side is not to be seen. */ front?: boolean }
 export interface Played {
   seed: number
   /** 'home': it said so, and the cube IS whole. 'false home': it said so, and it is not. */
@@ -34,6 +35,10 @@ export interface Played {
   /** From a turn made until it was seen, in seconds, each of them. */
   waits: number[]
   untrue: number
+  /** Turns made on a cube that was whole already, because the arrow went on asking. */
+  past: number
+  /** How long the cube was whole before the game said so, in seconds. */
+  whole: number
   /** Another cube than the one in the hands was believed after a scan. */
   wrongCubes: number
   /** It gave the cube up although nothing had happened out of sight. */
@@ -48,7 +53,7 @@ const FACING = Object.fromEntries([[0, 0], [0, -90], [0, 180], [0, 90], [-90, 0]
   [FACES.find((f) => turnBy(poseAt(x, y, 0, [0, 0, 10]).r, NORMAL[f])[2] < -0.9)!, [x, y]])) as unknown as Record<Face, [number, number]>
 const camera = (v: number): number => 255 * Math.max(0, Math.min(1, v)) ** (1 / 2.2)
 
-export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: turnsAway, far = 1, stays = false }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true): Played {
+export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: turnsAway, far = 1, stays = false, front = false }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true): Played {
   const [W, H] = upright ? [240, 320] : [320, 240], LENS = lensOf(W, H)
   const r = seededRng(seed * 77 + 5), some = (a: number, b: number) => a + r() * (b - a), pick = <T,>(all: readonly T[]): T => all[Math.floor(r() * all.length)]
   const drawn = Math.floor(some(4, 26)), deep = turnsAway ?? drawn, start = turnAll(SOLVED, scrambleTurns(deep > 14 ? 25 : deep, seededRng(seed * 3 + 1)))
@@ -60,9 +65,10 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
   const guide = new CubeGuide(), asks = new CubeAsks(guide), loupe = new CloseLook(), nearer = new Nearer()
   /** How far away it is held now. */
   let away = far
-  const played: Played = { seed, end: 'unfinished', seconds: 0, scanned: 0, turns: 0, late: 0, waits: [], untrue: 0, wrongCubes: 0, lost: 0, mixed: false, log: [] }
+  const played: Played = { seed, end: 'unfinished', seconds: 0, scanned: 0, turns: 0, late: 0, waits: [], untrue: 0, past: 0, whole: 0, wrongCubes: 0, lost: 0, mixed: false, log: [] }
   /** The cubes there were while the hands were at it. */
   let lately: CubeState[] = [start]
+  let wholeAt: number | null = null
   let cube = start, now = 0, over = false, told = false, asked: Asked | null = null
   let held = poseAt(some(20, 35), some(30, 60), 0, [0, 0, 10.5])
   const note = (...words: unknown[]) => played.log.push(`${(now / 1000).toFixed(1)} ${words.join(' ')}`)
@@ -120,7 +126,9 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     }
     held = to
   }
-  const anyWay = (): Pose => poseAt(some(-1, 1) * (20 + 40 * rough), some(0, 360), some(-20, 20) * rough, [some(-1, 1) * rough, some(-0.6, 0.6) * rough, some(9.5, 12.5)])
+  const anyWay = (): Pose => front ? straight(nearest(), 24) : poseAt(some(-1, 1) * (20 + 40 * rough), some(0, 360), some(-20, 20) * rough, [some(-1, 1) * rough, some(-0.6, 0.6) * rough, some(9.5, 12.5)])
+  /** The side that is seen best now. */
+  const nearest = (): Face => FACES.reduce((a, b) => (facingOf(held, b) > facingOf(held, a) ? b : a))
   /** As in the drawing that comes when no cube is seen. */
   const asDrawn = (): Pose => { fingers = []; return poseAt(some(15, 35), some(0, 360), some(-10, 10), [some(-0.3, 0.3), some(-0.2, 0.2), some(9.5, 11)]) }
   const straight = (f: Face, loose: number): Pose => { const [x, y] = FACING[f]; return poseAt(x + some(-0.5, 0.5) * loose, y + some(-0.5, 0.5) * loose, some(-15, 15), [some(-0.4, 0.4), some(-0.25, 0.25), some(9.5, 11)]) }
@@ -129,6 +137,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     fingers = hands(2 + Math.floor(r() * 2))
     for (let i = 1; i < steps && !over; i++) look(r() < often(0.15 * rough) ? { empty: true } : { turning: { turn, degrees: (degrees * i) / steps } })
     cube = turnCube(cube, turn); lately.push(cube)
+    if (isSolved(cube)) wholeAt ??= now
     if (r() < 0.2 * rough) held = anyWay()
     fingers = hands(Math.floor(r() * 3))
   }
@@ -156,8 +165,9 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     else if (chance < 0.07) { made = [pick(ALL_TURNS)]; how = 'another one' }
     else if (chance < 0.12) { made = [invertTurn(turn)]; how = 'the other way' }
     else if (chance < 0.18) { made = [turn, turn]; how = 'twice' }
-    else if (chance < 0.22 && guide.rest[1]) { made = [turn, guide.rest[1]]; how = 'two at once' }
+    else if (chance < 0.22) { made = [turn, guide.rest[1] ?? pick(ALL_TURNS)]; how = 'two at once' }
     played.turns++
+    if (isSolved(cube)) { played.past++; note('PAST: it was whole already') }
     if (how !== 'as asked') note('the child:', how, made.join(' '))
     if (played.turns - 1 === mess) {
       played.mixed = true
@@ -167,11 +177,13 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     } else for (const t of made) { make(t); if (over) break }
     // Looks whether it was noticed, and after a while turns the cube a little to be seen better.
     const from = now
-    let patience = now + some(1800, 4300)
+    let patience = now + some(1800, 4300), brought = 0
     while (!over && guide.phase === 'turn' && guide.cube !== cube && now - from < PATIENCE_MS) {
       look()
       const side = (asked as Asked | null)?.what === 'bring' ? (asked as unknown as { side: Face }).side : null
-      if (side && asks.at(now) && r() < often(0.15)) hold(straight(side, 40), 600)
+      // The side was brought, and there is the arrow again: then it was not made, and it is made once more (owner's iPad, 2026-12-29).
+      if (brought && !side && asks.at(now) && now - brought > 1500) { note('again, as the arrow says'); break }
+      if (side && asks.at(now) && r() < often(0.15)) { hold(straight(side, 40), 600); brought = now }
       else if (asks.away > HERE_MS + 500 && r() < often(0.15)) hold(asDrawn(), 700)
       else if (now > patience) { patience += 2500; if (r() < 0.5) hold(anyWay(), 700) }
     }
@@ -179,5 +191,6 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     if ((guide.phase === 'turn' || over) && how !== 'MIXED OUT OF SIGHT' && now - from > LATE_MS) { played.late++; note(`LATE ${((now - from) / 1000).toFixed(1)}`) }
   }
   played.seconds = now / 1000
+  if (over && wholeAt !== null) played.whole = (now - wholeAt) / 1000
   return played
 }

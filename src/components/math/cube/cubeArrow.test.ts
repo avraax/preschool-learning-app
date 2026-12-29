@@ -2,8 +2,8 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ALL_TURNS, FACELETS, NORMAL, turnFace, turnQuarters, type Turn, type Vec } from './cubeModel.ts'
 import type { Face } from '../../../config/cube/cubeColors.ts'
-import { arrowOn, facingOf, litEdge, sideToBring, wayOf, type Way } from './cubeArrow.ts'
-import { lensOf, placeOf, sightsOf, toPicture, turnBy, type Lens, type Pose } from './scan/cubePose.ts'
+import { arrowOn, facingOf, sideFor, sideToBring } from './cubeArrow.ts'
+import { lensOf, placeOf, toPicture, turnBy, type Lens, type Pose } from './scan/cubePose.ts'
 import { poseAt } from './scan/fakeCube.ts'
 
 const lens = lensOf(320, 240)
@@ -12,7 +12,7 @@ const at = (i: number) => poseAt(25 * Math.sin(i), 40 * i, 10 * Math.cos(i), [0.
 const STRAIGHT = poseAt(0, 0, 0, [0, 0, 10])
 const FULL = 900
 type Dot = readonly [number, number]
-const draw = (pose: Pose, turn: Turn, bring: Face | null = null, age = FULL, l: Lens = lens, way: Way | null = wayOf(pose, turn, null)) => arrowOn({ pose, lens: l, turn, way, age, bring })
+const draw = (pose: Pose, turn: Turn, bring: Face | null = null, age = FULL, l: Lens = lens, side: Face | null = sideFor(pose, turn, null)) => arrowOn({ pose, lens: l, turn, side, age, bring })
 /** The arrow itself: not its shade. */
 const inkOf = (svg: string): Dot[] => [...svg.match(/data-cube-real-arrow="" d="([^"]*)"/)![1].matchAll(/[ML](-?[\d.]+) (-?[\d.]+)/g)].map((m) => [+m[1], +m[2]])
 const middleOf = (p: readonly Dot[]): Dot => [0, 1].map((k) => p.reduce((s, q) => s + q[k], 0) / p.length) as unknown as Dot
@@ -29,9 +29,9 @@ const moved = (v: Vec, turn: Turn, angle: number): Vec => {
 test('one arrow: it lies on a row the camera sees, and goes the way that row is seen to go', () => {
   let drawn = 0
   for (let i = 0; i < 24; i++) for (const turn of ALL_TURNS) {
-    const pose = at(i), way = wayOf(pose, turn, null)
-    if (way?.how !== 'row') continue
-    const svg = draw(pose, turn), { side } = way, p = inkOf(svg)
+    const pose = at(i), side = sideFor(pose, turn, null)
+    if (!side) continue
+    const svg = draw(pose, turn), p = inkOf(svg)
     assert.equal(svg.split('data-cube-real-arrow').length - 1, 1)
     drawn++
     assert.ok(facingOf(pose, side) > 0.25, `${turn} lies on a side nobody sees, held ${i}`)
@@ -49,7 +49,7 @@ test('one arrow: it lies on a row the camera sees, and goes the way that row is 
 
 test('on a side that leans away it is made broader, so it is an arrow and not a needle', () => {
   const wide = (deg: number) => {
-    const pose = poseAt(12, deg, 4, [0, 0, 10]), side = facingOf(pose, 'R') > facingOf(pose, 'L') ? 'R' as const : 'L' as const, p = inkOf(draw(pose, 'F', null, FULL, lens, { how: 'row', side })), [a, b] = [tailOf(p), tipOf(p)], l = Math.hypot(b[0] - a[0], b[1] - a[1])
+    const pose = poseAt(12, deg, 4, [0, 0, 10]), side = facingOf(pose, 'R') > facingOf(pose, 'L') ? 'R' as const : 'L' as const, p = inkOf(draw(pose, 'F', null, FULL, lens, side)), [a, b] = [tailOf(p), tipOf(p)], l = Math.hypot(b[0] - a[0], b[1] - a[1])
     const off = p.map((q) => ((q[0] - a[0]) * (b[1] - a[1]) - (q[1] - a[1]) * (b[0] - a[0])) / l)
     return { seen: facingOf(pose, side), wide: (Math.max(...off) - Math.min(...off)) / (lens.f / 10) }
   }
@@ -64,7 +64,7 @@ test('its shade lies on the stickers under it, a little lower, and it fades when
   assert.ok(+shade[0][1] > 0.5 && +shade[0][1] < 5)
   assert.ok(svg.indexOf('<g transform') < svg.indexOf('data-cube-real-arrow'), 'the shade is over the arrow')
   assert.doesNotMatch(svg, /opacity="0\.50"|filter/)
-  assert.match(arrowOn({ pose: STRAIGHT, lens, turn: 'U', way: wayOf(STRAIGHT, 'U', null), age: FULL, fade: 0.5 }), /^<g [^>]*opacity="0\.50"/)
+  assert.match(arrowOn({ pose: STRAIGHT, lens, turn: 'U', side: sideFor(STRAIGHT, 'U', null), age: FULL, fade: 0.5 }), /^<g [^>]*opacity="0\.50"/)
 })
 
 test('a half turn is asked for one quarter at a time: the same arrow as a quarter', () => {
@@ -72,50 +72,26 @@ test('a half turn is asked for one quarter at a time: the same arrow as a quarte
   assert.notEqual(draw(STRAIGHT, 'U'), draw(STRAIGHT, "U'"))
 })
 
-test('a turning side that faces the camera gets a round arrow on it, going the way it is seen to go; only one on the far side has to be brought round', () => {
-  let wheels = 0
-  for (let i = 0; i < 24; i++) for (const turn of ALL_TURNS) {
-    const pose = at(i), way = wayOf(pose, turn, null), own = facingOf(pose, turnFace(turn))
-    if (!way) { assert.ok(own < 0.55, `${turn} is in plain view, held ${i}`); continue }
-    if (way.how !== 'wheel') continue
-    wheels++
-    assert.equal(way.side, turnFace(turn))
-    assert.ok(own > 0.5, `${turn} lies on a side nobody sees, held ${i}`)
-    const p = inkOf(draw(pose, turn)), n = NORMAL[turnFace(turn)], mid = toPicture(lens, placeOf(pose, n.map((v) => 1.5 * v) as unknown as Vec))
-    const round = (a: Dot, b: Dot) => Math.sign((a[0] - mid.x) * (b[1] - mid.y) - (a[1] - mid.y) * (b[0] - mid.x)), spot = (v: Vec): Dot => { const q = toPicture(lens, placeOf(pose, v)); return [q.x, q.y] }
-    const v = n.map((x, k) => 1.5 * x + NORMAL[turnFace(turn) === 'U' || turnFace(turn) === 'D' ? 'F' : 'U'][k]) as unknown as Vec
-    // From its tail to its tip, along one edge.
-    const edge = p.slice(6, Math.floor(p.length * 0.35)), with_ = round(spot(v), spot(moved(v, turn, 0.3)))
-    assert.ok(edge.length > 8 && edge.slice(1).every((q, k) => round(edge[k], q) === with_), `${turn} goes the wrong way round, held ${i}`)
-    for (const q of p) assert.ok(Math.hypot(q[0] - mid.x, q[1] - mid.y) < (1.9 * lens.f) / 8.4, `${turn} sticks out, held ${i}`)
-  }
-  assert.ok(wheels > 40, `${wheels} drawn`)
-  // Held straight, five of the six sides can be shown as they are.
-  for (const turn of ALL_TURNS) assert.equal(wayOf(STRAIGHT, turn, null)?.how, turnFace(turn) === 'F' ? 'wheel' : turnFace(turn) === 'B' ? undefined : 'row', turn)
+test('a turn of the side that faces the camera has no arrow: made there it cannot be told from a cube held a quarter round', () => {
+  for (const turn of ALL_TURNS) assert.equal(!!sideFor(STRAIGHT, turn, null), !'FB'.includes(turnFace(turn)), turn)
+  // Turned a little to one side it has.
+  assert.ok(sideFor(poseAt(0, 35, 0, [0, 0, 10]), 'F', null))
+  assert.equal(draw(STRAIGHT, 'F').includes('data-cube-real-arrow'), false)
 })
 
-test('what turns is lit up: every sticker of it that is seen, and none that stays', () => {
-  let lit = 0
-  for (let i = 0; i < 24; i++) for (const turn of ALL_TURNS) {
-    const pose = at(i), edge = litEdge(pose, lens, turn), n = NORMAL[turnFace(turn)]
-    const inside = (q: { x: number; y: number }) => edge.reduce((is, a, k) => { const b = edge[(k + 1) % edge.length]; return (a.y > q.y) !== (b.y > q.y) && q.x < a.x + ((q.y - a.y) * (b.x - a.x)) / (b.y - a.y) ? !is : is }, false)
-    for (const s of sightsOf(pose, lens, 0.12)) {
-      const turns = FACELETS[s.index].pos.reduce((d, v, k) => d + v * n[k], 0) > 0.5
-      assert.equal(inside(s), turns, `${turn}, held ${i}: sticker ${s.index} ${turns ? 'is not lit' : 'does not turn'}`)
-      if (turns) lit++
-    }
-  }
-  assert.ok(lit > 1000)
-  assert.match(draw(STRAIGHT, 'U'), /data-cube-layer-lit/)
-  assert.doesNotMatch(draw(STRAIGHT, 'B', 'R'), /data-cube-layer-lit/, 'the whole cube is to be turned, not a part')
+test('nothing but the arrow is painted for a turn: no edge round the part that turns (owner, 2026-12-29)', () => {
+  const svg = draw(STRAIGHT, 'U', null, 400)
+  // Four layers of shade, and the arrow.
+  assert.equal(svg.match(/<path /g)!.length, 5)
+  assert.doesNotMatch(svg, /layer-lit/)
 })
 
-test('the way it is shown stays, until another is clearly better or it cannot be seen any more', () => {
-  const held = (deg: number) => poseAt(4, deg, 0, [0, 0, 10.5]), says = (deg: number, now: Way | null) => wayOf(held(deg), 'F', now)?.how
-  const [side] = (['R', 'L'] as const).filter((f) => facingOf(held(40), f) > 0), row: Way = { how: 'row', side }, wheel: Way = { how: 'wheel', side: 'F' }
-  assert.equal(says(10, null), 'wheel')
-  assert.equal(says(65, null), 'row')
-  for (const deg of [37, 39, 41, 43]) { assert.equal(says(deg, row), 'row', `${deg}`); assert.equal(says(deg, wheel), 'wheel', `${deg}`) }
+test('the side it is shown on stays, until another is clearly better or it cannot be seen any more', () => {
+  const held = (deg: number) => poseAt(4, deg, 0, [0, 0, 10.5]), one = sideFor(held(0), 'U', null)!, at = (deg: number, now: Face | null) => sideFor(held(deg), 'U', now)
+  const other = at(80, null)!
+  assert.notEqual(one, other)
+  for (const deg of [41, 44, 46, 49]) { assert.equal(at(deg, one), one, `${deg}`); assert.equal(at(deg, other), other, `${deg}`) }
+  assert.equal(at(70, one), other)
 })
 
 test('the side that is asked for is the easiest one to turn to, and stays the one', () => {

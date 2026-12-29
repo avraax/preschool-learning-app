@@ -54,8 +54,8 @@ shadow: the table never moves. Each step the side sets off and goes back first (
   by `StillPicture`: the video is told to go on after half a second, the camera is opened again after three. Under a dialog nothing is read (`idle`).
 - **Held far away** (over 45 cm; a guest at arm's length was in sight 10–50 % of the time, 2026-12-28) the game helps itself first:
   a small cube is read through a loupe (`closeLook.ts`: half the picture each way, twice as fine, as quick; `inWhole` puts the
-  spots back), and the picture on the screen comes nearer (`viewZoom.ts`, video and arrow together, seldom and softly, 2.5
-  times at most). Only when that is not enough does it ask for the cube to be held nearer (`Nearer`: twice at most; four corners
+  spots back), and the picture on the screen comes nearer (`viewZoom.ts`, video and arrow together, 2.5 times at most) ONCE, and then
+  stands still: it moves only when the cube is out of the picture, and waits 8 s for a lost one (owner, 2026-12-29: in and out disturbed). Only when that is not enough does it ask for the cube to be held nearer (`Nearer`: twice at most; four corners
   to fill and a pale cube that grows into them; the zoom stands still meanwhile, or the real one would not be seen to grow). Drawn children held it at 20 cm for weeks, so nobody knew: measure with `CUBE_FAR=3` too.
 - By a lamp one side soon looks like another. So NOTHING seen is thrown away: a side keeps several looks (`views`), a second
   look at one is a `spare`, and any six of all of them may be the cube. Never average the looks into one before judging.
@@ -69,6 +69,9 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 - Under a sheet (feedback, PIN) the game waits and is quiet (`covered`); a glimpse of a shelf is nobody coming back (`HERE`).
 - **Never follow a stranger**: a cube over three turns away, or a net of five turns nobody asked for (`ASTRAY`), is `lost` and the
   belief is thrown away. It walked from cube to cube, each fitting the two sides in sight, for four minutes.
+- **A turn that was made must not be asked for again** (owner, 2026-12-29: whole, and told to go on, so he turned past it). When the
+  side that was asked for has come round, nothing is asked until it is plain that the turn is not made (`CHECK`). Of cubes that look alike from
+  here the one asked for wins (`simplest`), and all equally good ways of holding it are kept (`BEST`: a side of one colour has four).
 - One arrow = one QUARTER = one less in "drej tilbage" (owner): a half turn is two arrows, never "to gange".
 - `CubeBelief` decides nothing picture by picture: every cube within two turns is believed in a little, each held some way,
   and every picture speaks for or against. Turn-by-turn decisions missed a turn (he made it four times) and took two quick
@@ -89,12 +92,12 @@ shadow: the table never moves. Each step the side sets off and goes back first (
 - Colours: ask what THIS colour would look like in that light (`closeness`: clipped at 1, plus the lamp's shine), never
   which one it is: near a lamp orange IS yellow.
 - The belief starts from colours halfway between the scan's and the plain ones: the scan's alone were too pale (37 → 80 %).
-- On the real cube lies ONE arrow (`cubeArrow.ts`): a painted cube over it was in the way (owner). **The part that turns is
-  lit up** (`litEdge`: only what is seen of it), with a flat arrow on its row, or a round one when that side faces the
-  camera. Only a turn on the CHILD's side cannot be shown: a RING round the whole cube, nothing lit. The two must never
-  look alike (owner took one for the other). Drawn in the layer that is flipped with the picture, so it goes the way it is SEEN to go.
+- On the real cube lies ONE arrow (`cubeArrow.ts`): a painted cube over it was in the way (owner). Nothing but
+  the arrow: an edge of light round the part was "too much" (2026-12-29). It lies on a row where the turn is SEEN
+  (`sidesThatTell`). A turn of the side in front, or on the child's side, has no arrow: a RING round the whole cube asks for
+  another side. A round arrow in front cost 9-19 s a turn: made there, it cannot be told from a cube held a quarter round. Drawn in the layer that is flipped with the picture, so it goes the way it is SEEN to go.
 - **Never name a side by its colour here** ("Drej den gule side"): on a mixed cube there is none to see (owner, 2026-12-29).
-  "Drej den del, der lyser"; the whole cube is "vend", a turn is "drej"; the scan asks for "siden, hvor midten er gul". What the
+  "Drej den vej, pilen peger"; the whole cube is "vend", a turn is "drej"; the scan asks for "siden, hvor midten er gul". What the
   drawing says too (`shown`) is spoken three times a game, then only to one who is stuck; it always stands in writing.
 - **Steady before exact** (owner, 2026-12-29: everything jumped). Readings go through `SteadyPose` (one-euro filter, a
   thrown reading must last), arrow and ring change places only when it has stayed so (`SETTLED`), an arrow grows ONCE and then a

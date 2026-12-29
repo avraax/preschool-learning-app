@@ -12,7 +12,7 @@
  */
 import { ALL_TURNS, invertTurn, isSolved, makeTurn, simplifyTurns, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from '../cubeModel.ts'
 import { STANDARD, type Layout } from './assemble.ts'
-import { CubeBelief } from './cubeBelief.ts'
+import { ALIKE, CubeBelief } from './cubeBelief.ts'
 import { halfway } from './cubeLook.ts'
 import { NOMINAL } from './facelets.ts'
 import { ScanSession, type ScanEvent } from './scanSession.ts'
@@ -62,8 +62,6 @@ const ASTRAY = 4
  * other cube may fit this picture better: a wrong turn, with fingers over it, was once taken for the last one.
  */
 const WHOLE = { ms: 400, ahead: 2.4, outdone: 0.2 }
-/** Two cubes that look alike from here, in stickers. */
-const SAME = 0.2
 const NOTHING: GuideEvent = { type: 'none' }
 
 /** Every half turn as two quarters. */
@@ -120,10 +118,10 @@ export class CubeGuide {
     this.seen = { cube: '', sides: new Set() }
   }
 
-  /** The turn that is asked for may well be made: the cube after it is as likely as the one before it, or looks as good right now. */
+  /** The turn that is asked for, or another one, may well be made: another cube is as likely as the one before it, or the one after it looks as good right now. */
   get doubt(): boolean {
     const b = this.belief, [was, next] = this.way
-    return !!b && !!next && b.best.cube === was && (b.behind(next) < AHEAD.way || b.suits(next) > b.suits(was) - SAME)
+    return !!b && !!next && (b.best.cube !== was || b.behind(next) < AHEAD.way || b.suits(next) > b.suits(was) - ALIKE)
   }
 
   private go(cube: CubeState, turns: readonly Turn[]): void {
@@ -170,7 +168,7 @@ export class CubeGuide {
   }
 
   private watch(): GuideEvent {
-    const { best: { cube, ahead, fit }, lately, looked } = this.belief!
+    const { lately, looked } = this.belief!, { cube, ahead, fit } = this.belief!.simplest(this.cube, this.way[1])
     this.strange = LOST.map((l, i) => (lately >= l.fit ? null : this.strange[i] ?? looked))
     if (LOST.some((l, i) => looked - (this.strange[i] ?? looked) > l.ms) || this.worse(lately, looked)) { this.lookAgain(); return { type: 'lost' } }
     if (!isSolved(cube) || this.belief!.outdone > WHOLE.outdone) this.whole = null

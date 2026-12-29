@@ -19,8 +19,12 @@ const SOUND = { miss: 0.09, part: 0.6, stickers: 7, looks: 2 }
 export const soundOf = (looks: readonly Look[]): Look[] => looks.filter((l) => l.miss < SOUND.miss && l.matched / l.visible >= SOUND.part && l.matched >= SOUND.stickers).slice(0, SOUND.looks)
 /** A sticker of the right colour speaks for a cube, one of another against it; one alone never very loud. */
 const EVEN = 0.6, LOUDEST = 0.2
-/** Ways of naming the sides that are kept for one cube and one picture. */
-const BEST = 4
+/**
+ * Ways of holding it that are kept for one cube and one picture; and all that say as much as the best. A side of one colour
+ * looks the same whichever way round it is, so of a WHOLE cube the way it really was held was thrown away, and it paid for
+ * being "turned round" again and again: the game did not see that it was whole (owner's iPad, 2026-12-29).
+ */
+const BEST = { ways: 4, most: 12, same: 0.05 }
 const VIEW = { degrees: 6, shift: 0.35, light: 1 }
 
 export class CubeEyes {
@@ -85,12 +89,13 @@ export class CubeEyes {
           }
           speaks += s.speaks[id]; fit += s.fit[id]
         }
-        if (out.length === BEST && speaks <= out[BEST - 1].speaks) continue
+        if (out.length === BEST.most && speaks <= out[BEST.most - 1].speaks) continue
         let i = out.length
         while (i > 0 && out[i - 1].speaks < speaks) i--
         out.splice(i, 0, { look: w.look, name: w.name, speaks, fit: fit / w.count })
-        if (out.length > BEST) out.pop()
+        if (out.length > BEST.most) out.pop()
       }
+      while (out.length > BEST.ways && out[out.length - 1].speaks < out[0].speaks - BEST.same) out.pop()
       whole.set(cube, out)
       return out
     }

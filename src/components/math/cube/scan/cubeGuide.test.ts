@@ -80,9 +80,20 @@ test('nor while another cube fits the picture better, however far ahead the whol
   // Fingers over the row that was turned the wrong way: from one side it looked whole, and the next picture said otherwise.
   const h = known(turnAll(SOLVED, ["R'"]), ['R'])
   let looked = 0, outdone = 0
-  h.guide.belief = { follow() { looked += 100 }, keep() {}, get looked() { return looked }, get outdone() { return outdone }, best: { cube: SOLVED, ahead: 5, fit: 0.8 }, lately: 0.75 } as unknown as CubeGuide['belief']
+  h.guide.belief = { follow() { looked += 100 }, keep() {}, get looked() { return looked }, get outdone() { return outdone }, best: { cube: SOLVED, ahead: 5, fit: 0.8 }, simplest: () => ({ cube: SOLVED, ahead: 5, fit: 0.8 }), lately: 0.75 } as unknown as CubeGuide['belief']
   const says = [0, 0, 0.8, 0, 0, 0, 0.3, 0, 0, 0, 0, 0].map((o) => { outdone = o; return h.guide.follow([], W, H, 0).type })
   assert.deepEqual(says.map((s, i) => (s === 'home' ? i : -1)).filter((i) => i >= 0), [11])
+})
+
+test('the whole one was asked for, and another that looks the same from here is ahead of it: it is home (owner, 2026-12-29)', () => {
+  const h = known(turnAll(SOLVED, ["R'"]), ['R'])
+  let looked = 0
+  const says: [CubeState, CubeState | undefined][] = []
+  h.guide.belief = { follow() { looked += 100 }, keep() {}, get looked() { return looked }, outdone: 0, best: { cube: turnCube(SOLVED, 'F'), ahead: 5, fit: 0.8 }, simplest(was: CubeState, asked?: CubeState) { says.push([was, asked]); return { cube: SOLVED, ahead: 5, fit: 0.8 } }, lately: 0.75 } as unknown as CubeGuide['belief']
+  let n = 0
+  while (n < 20 && h.guide.follow([], W, H, 0).type !== 'home') n++
+  assert.ok(n < 20)
+  assert.deepEqual(says[0], [turnAll(SOLVED, ["R'"]), SOLVED])
 })
 
 test('wrong turns, one after the other: the way home always begins with undoing them, and it still ends whole', () => {
@@ -196,6 +207,17 @@ test('looked at again, and it is the cube it was, or one further on its way: the
   if (h.show().type !== 'home') assert.equal(h.until(['home']).type, 'home')
 })
 
+test('the last turn, made and seen on a cube held straight: it is home at once, though the front may be turned as well (owner, 2026-12-29)', () => {
+  for (const [last, ax, ay] of [['U', 0, 0], ["R'", 0, 0], ['F', 90, 0], ['D', 0, 90], ['B', 0, 90]] as [Turn, number, number][]) {
+    const h = known(turnAll(SOLVED, [invertTurn(last)]), [last]), straight = (i: number) => poseAt(ax + 3 * Math.sin(i), ay + 3 * Math.cos(i), 2, [0.2, 0, 10])
+    for (let i = 0; i < 12; i++) assert.equal(h.look(straight(i)).type, 'none', `${last}: said too early`)
+    h.make(last)
+    let n = 0
+    while (n < 60 && h.look(straight(n)).type !== 'home') n++
+    assert.ok(n < 25, `${last}: ${n / 10} s`)
+  }
+})
+
 test('a turn that may be made and one that is not: only then is another side asked for', () => {
   const h = known()
   for (let i = 0; i < 12; i++) h.look(round(h.i++))
@@ -203,6 +225,14 @@ test('a turn that may be made and one that is not: only then is another side ask
   // The right side to the camera and nothing else: turned or not, that is the same nine colours, only rolled round.
   h.guide.belief!.suits = () => 3
   assert.equal(h.guide.doubt, true, 'the next cube looks as good as this one')
+  // Another cube is believed, only not surely yet: the arrow must not go on asking as if nothing had happened.
+  h.guide.belief!.suits = () => 0
+  h.guide.belief!.behind = () => 9
+  assert.equal(h.guide.doubt, true, 'it says the same for both')
+  const next = turnCube(START, 'L')
+  Object.defineProperty(h.guide.belief!, 'best', { value: { cube: next, ahead: 0.4, fit: 0.8 } })
+  h.guide.belief!.suits = (c) => (c === START ? 3 : 0)
+  assert.equal(h.guide.doubt, true, 'another one is the likeliest')
 })
 
 test('turn after turn that nobody asked for, and none made good: it stops explaining and looks at all sides again', () => {

@@ -141,14 +141,14 @@ test('Min egen terning is the camera and nothing else: it starts there, always m
   assert.match(live, /else \{ guide\.lookAgain\(\); looks\(\[AGAIN_LINE\]\) \}/)
   // One arrow is one turn is one less to go: a half turn is never asked for as one (it was then made four times).
   assert.doesNotMatch(live, /twiceLine|turnQuarters/)
-  // "Den gule side" is not to be found on a mixed cube: what turns is lit up, and a side is named by its middle.
+  // "Den gule side" is not to be found on a mixed cube: the arrow lies on what turns, and a side is named by its middle.
   assert.doesNotMatch(live, /followLine|turnLine|definite/)
   assert.equal(wantLine('D'), 'Vis mig siden, hvor midten er gul.')
   assert.equal(redoLine('D'), 'Vis mig siden, hvor midten er gul, én gang til.')
   assert.match(live, /next\.current\.more = e\.turns\[e\.turns\.length - 1\] === turn/)
-  assert.match(live, /next\.current\.more \? \{ key: 'more', line: MORE_LINE \} : \{ key: 'turn', line: LIT_LINE, shown: true \}/)
+  assert.match(live, /next\.current\.more \? \{ key: 'more', line: MORE_LINE \} : \{ key: 'turn', line: ARROW_LINE, shown: true \}/)
   // A turn that was seen gets its tick before the next arrow; no cube to be seen gets a drawing of where it belongs.
-  assert.match(live, /t < ticked \? seenOn\([^\n]* : arrowOn\(\{ \.\.\.held, lens, turn, way, bring, age: t - from \}\)/)
+  assert.match(live, /t < ticked \? seenOn\([^\n]* : arrowOn\(\{ \.\.\.held, lens, turn, side, bring, age: t - from \}\)/)
   assert.match(live, /if \(!asks\.at\(now\)\) return missing\(asks\.away, now, shape\)/)
   // What is said is also written: the voice may be off.
   assert.match(live, /<CubeMirror words=\{words\}/)

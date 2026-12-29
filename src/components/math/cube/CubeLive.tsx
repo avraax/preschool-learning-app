@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react'
 import { VolumeX } from 'lucide-react'
 import { Box, ButtonBase, Typography } from '@mui/material'
 import {
-  AGAIN_LINE, ALREADY_LINE, CUBE_PARTS, KNOWN_LINE, LIT_LINE, MORE_LINE, NEARER_LINE, PAIR_LINE, RESTART_LINE, ROUND_LINE, SCAN_LINE, SEE_ME_LINE, TILT_LINE, TURN_BACK_LINE, WRONG_WAY_LINE, redoLine, wantLine,
+  AGAIN_LINE, ALREADY_LINE, CUBE_PARTS, ARROW_LINE, KNOWN_LINE, MORE_LINE, NEARER_LINE, PAIR_LINE, RESTART_LINE, ROUND_LINE, SCAN_LINE, SEE_ME_LINE, TILT_LINE, TURN_BACK_LINE, WRONG_WAY_LINE, redoLine, wantLine,
 } from '../../../config/cube/cubePhrases'
 import type { Face } from '../../../config/cube/cubeColors'
 import { getCategoryTheme } from '../../../config/categoryThemes'
@@ -197,7 +197,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
   const inWords = (asked: Asked): Ask =>
     asked.what === 'nearer' ? { key: 'nearer', line: NEARER_LINE } : asked.what === 'gone' ? { key: 'gone', line: SEE_ME_LINE }
       : asked.what === 'bring' ? { key: 'bring', line: ROUND_LINE, shown: true }
-        : next.current.more ? { key: 'more', line: MORE_LINE } : { key: 'turn', line: LIT_LINE, shown: true }
+        : next.current.more ? { key: 'more', line: MORE_LINE } : { key: 'turn', line: ARROW_LINE, shown: true }
 
   const where = () => whereOf(guide)
   const onLook = (spots: readonly Blob[], now: number, shape: Shape): Paint | null => {
@@ -224,7 +224,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     }
     const plain = asks.look(now, !!coach.key), asked: Asked | null = far ? { what: 'nearer' } : plain
     if (asked) {
-      const ask = last.current = inWords(asked), line = askLine(asked, guide, asks.way?.how === 'wheel')
+      const ask = last.current = inWords(asked), line = askLine(asked, guide)
       if (noted.current !== line) gameDiary.note('cube', noted.current = line)
       if (coming.current.line !== ask.line) coming.current = { line: ask.line, since: now }
       if (!talking.current && now - coming.current.since >= WRITE_MS) setWords(ask.line)
@@ -233,15 +233,15 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, onHome, onProblem }) => {
     if (come) return come
     if (!asks.at(now)) return missing(asks.away, now, shape)
     // Painted more often than the camera gives a picture, so it glides; what is asked is as it was at this look.
-    const lens = lensOf(shape.width, shape.height), { way, bring } = asks, turn = guide.rest[0], ticked = sight.current.turn + TICK_MS, from = Math.max(asks.since, ticked)
+    const lens = lensOf(shape.width, shape.height), { side, bring } = asks, turn = guide.rest[0], ticked = sight.current.turn + TICK_MS, from = Math.max(asks.since, ticked)
     return (t) => {
       const held = asks.at(t)
-      return !held ? '' : t < ticked ? seenOn(held.pose, lens, 1 - (ticked - t) / TICK_MS) : arrowOn({ ...held, lens, turn, way, bring, age: t - from })
+      return !held ? '' : t < ticked ? seenOn(held.pose, lens, 1 - (ticked - t) / TICK_MS) : arrowOn({ ...held, lens, turn, side, bring, age: t - from })
     }
   }
   /** Nothing to draw on: after a while, where the cube belongs. */
   const missing = (away: number, now: number, { width, height }: Shape): Paint | null =>
-    away > HERE_MS ? (t) => holdHere(width, height, t, Math.min(1, (away + t - now - HERE_MS) / HERE_SLOWLY_MS)) : null
+    away > HERE_MS ? (t, view) => holdHere(width, height, t, Math.min(1, (away + t - now - HERE_MS) / HERE_SLOWLY_MS), view) : null
 
   const hush = () => {
     audio.updateUserInteraction()

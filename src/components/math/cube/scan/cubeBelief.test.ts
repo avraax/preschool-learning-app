@@ -150,6 +150,36 @@ test('one side alone does not say whether the top was turned or the bottom of a 
   }
 })
 
+test('of a side of one colour every way of holding it is kept, or a whole cube pays for being turned round that never was (owner, 2026-12-29)', () => {
+  const e = new Eyes(SOLVED)
+  for (let i = 0; i < 6; i++) e.look(SOLVED, poseAt(25, 25 - i * 4, 0, [0, 0, 10]))
+  for (let i = 0; i < 40; i++) {
+    e.look(SOLVED, poseAt(5 * Math.sin(i / 3), 5 * Math.cos(i / 4), 4 * Math.sin(i / 5), [0.2 * Math.sin(i / 6), 0, 10]))
+    assert.equal(e.b.best.cube, SOLVED)
+    assert.ok(e.b.best.ahead > SURE, `${i}: ${e.b.best.ahead.toFixed(1)}`)
+  }
+  // All four ways round of that side, not the three that happened to come first.
+  const { judged, eyes } = e.b as unknown as { judged: (c: unknown) => { look: number; name: number }[]; eyes: { know(c: CubeState): unknown } }, ways = judged(eyes.know(SOLVED)).filter((w, _, all) => w.look === all[0].look)
+  assert.ok(new Set(ways.map((w) => w.name)).size >= 4, `${ways.length}`)
+})
+
+test('the one that was asked for wins from one that looks the same from here, but never from the cube before the turn', () => {
+  // Whole, held straight: with its front turned once more it would look just like this.
+  const was = turnCube(SOLVED, "U'"), e = new Eyes(was), more = turnCube(SOLVED, 'F')
+  for (let i = 0; i < 6; i++) e.look(was, poseAt(6, 5, 0, [0, 0, 10]))
+  for (let i = 0; i < 14; i++) e.look(SOLVED, poseAt(3 * Math.sin(i), 3 * Math.cos(i), 0, [0, 0, 10]))
+  const all = (e.b as unknown as { all: { cube: { state: CubeState }; score: number }[] }).all, top = Math.max(...all.map((b) => b.score))
+  assert.ok(all.some((b) => b.cube.state === more), 'it is one of those believed in')
+  // As if that one were ahead by a lot.
+  all.find((b) => b.cube.state === more)!.score = top + 4
+  all.sort((a, b) => b.score - a.score)
+  assert.equal(e.b.best.cube, more)
+  assert.equal(e.b.simplest(was, SOLVED).cube, SOLVED)
+  // Not asked for: then it says what it believes. And one that was there before the turn is never passed over.
+  assert.equal(e.b.simplest(was, undefined).cube, more)
+  assert.equal(e.b.simplest(more, SOLVED).cube, more)
+})
+
 test('a glint that stays does not talk a turn into being, however long it is held still', () => {
   const e = new Eyes(CUBE), here = poseAt(24, 35, 4, [0, 0, 10])
   for (let i = 0; i < 5; i++) e.look(CUBE)
@@ -226,6 +256,9 @@ test('held any way, anywhere: it is found at once and drawn where it is, and aga
 })
 
 test('the side to show is one beside the turn, where it changes something', () => {
+  const first = sideToShow(CUBE, 'R')!, second = sideToShow(CUBE, 'R', [first])!
+  assert.ok(second && second !== first && second !== 'R' && second !== 'L')
+  assert.equal(sideToShow(CUBE, 'R', ['U', 'D', 'F', 'B']), null)
   for (const turn of ALL_TURNS) assert.ok(sideToShow(CUBE, turn) && sideToShow(CUBE, turn) !== turn[0], turn)
 })
 

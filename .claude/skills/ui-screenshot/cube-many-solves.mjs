@@ -4,6 +4,7 @@
 // CUBE_AT=<folder>: another copy of the project (an older version, to compare with). CUBE_JOBS: at once (half the cores).
 // CUBE_EVERY=300: a slow device's pictures; 20: the owner's iPad (it takes five times as long). CUBE_UPRIGHT=1: the camera stands upright.
 // CUBE_FAR=3: held three times as far away as usual (60 cm); CUBE_STAYS=1: and it does not come nearer when asked.
+// CUBE_FRONT=1: one side straight to the camera, as the owner holds it. CUBE_DEEP=3: only so many turns from whole, to try the ending many times.
 // `CUBE_WALL`: so many seconds for one child (150); one that is not done by then is 'unfinished'. Each one's log lies in the out dir.
 import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
@@ -19,7 +20,7 @@ if (process.env.CUBE_ONE) {
   const { playWhole } = await import(pathToFileURL(join(at, 'src/components/math/cube/drawnChild.ts')).href)
   const { shortSolve } = await import(pathToFileURL(join(here, 'src/components/math/cube/shortSolve.ts')).href)
   const until = performance.now() + wall * 1000
-  console.log(JSON.stringify(playWhole(+process.env.CUBE_ONE, { rough: +rough, glare: +glare, every: +(process.env.CUBE_EVERY ?? 100), upright: !!process.env.CUBE_UPRIGHT, far: +(process.env.CUBE_FAR ?? 1), stays: !!process.env.CUBE_STAYS }, shortSolve, 600_000, () => performance.now() < until)))
+  console.log(JSON.stringify(playWhole(+process.env.CUBE_ONE, { rough: +rough, glare: +glare, every: +(process.env.CUBE_EVERY ?? 100), upright: !!process.env.CUBE_UPRIGHT, far: +(process.env.CUBE_FAR ?? 1), stays: !!process.env.CUBE_STAYS, front: !!process.env.CUBE_FRONT, deep: process.env.CUBE_DEEP ? +process.env.CUBE_DEEP : undefined }, shortSolve, 600_000, () => performance.now() < until)))
 } else {
   mkdirSync(out, { recursive: true })
   const seeds = Array.from({ length: +count }, (_, i) => +first + i), all = []
@@ -31,8 +32,10 @@ if (process.env.CUBE_ONE) {
   })
   await Promise.all(Array.from({ length: +(process.env.CUBE_JOBS ?? Math.ceil(availableParallelism() / 2)) }, async () => { while (seeds.length) await one(seeds.shift()) }))
   const sum = (k) => all.reduce((n, r) => n + r[k], 0), ends = (e) => all.filter((r) => r.end === e).length, middle = (k, p) => all.map((r) => r[k]).sort((a, b) => a - b)[Math.min(all.length - 1, Math.floor(p * all.length))]?.toFixed(0)
-  console.log(`${all.length} children: home ${ends('home')}, FALSE HOME ${ends('false home')}, unfinished ${ends('unfinished')} | turns ${sum('turns')}: late ${sum('late')}, untrue ${sum('untrue')} | wrong cubes ${sum('wrongCubes')}, lost ${sum('lost')} | scan ${middle('scanned', 0.5)} s, 9 of 10 in ${middle('scanned', 0.9)} s`)
+  console.log(`${all.length} children: home ${ends('home')}, FALSE HOME ${ends('false home')}, unfinished ${ends('unfinished')} | turns ${sum('turns')}: late ${sum('late')}, untrue ${sum('untrue')}, made on a whole cube ${sum('past')} | wrong cubes ${sum('wrongCubes')}, lost ${sum('lost')} | scan ${middle('scanned', 0.5)} s, 9 of 10 in ${middle('scanned', 0.9)} s`)
   const waits = all.flatMap((r) => r.waits ?? []).sort((a, b) => a - b), at = (p) => waits[Math.floor(p * (waits.length - 1))]?.toFixed(1)
   if (waits.length) console.log(`a turn is seen after ${at(0.5)} s, 9 of 10 within ${at(0.9)} s, the slowest ${at(1)} s`)
+  const ended = all.filter((r) => r.whole !== undefined && r.end === 'home').map((r) => r.whole).sort((a, b) => a - b), last = (p) => ended[Math.floor(p * (ended.length - 1))]?.toFixed(1)
+  if (ended.length) console.log(`whole, and said so after ${last(0.5)} s, 9 of 10 within ${last(0.9)} s, the slowest ${last(1)} s`)
   console.log(`look at: ${all.filter((r) => r.end !== 'home' || r.untrue || r.wrongCubes || r.lost || r.late > 1).sort((a, b) => a.seed - b.seed).map((r) => r.seed + (r.end === 'home' ? '' : '!')).join(' ')}   (${out})`)
 }

@@ -45,6 +45,8 @@ const LET_IN = 1
  */
 const CLEAR = { least: 0.5, under: 0.12 }
 const MOMENT_MS = 600
+/** Two cubes that look alike from here, in stickers. */
+export const ALIKE = 0.2
 
 const at = (cube: Known): Belief => ({ cube, score: 0, pose: null, at: 0, fit: 0, speaks: 0, look: 0, name: 0 })
 
@@ -71,6 +73,21 @@ export class CubeBelief {
   get best(): { cube: CubeState; ahead: number; fit: number } {
     const [top] = this.all, other = this.all.find((b) => b.cube !== top.cube)
     return { cube: top.cube.state, ahead: other ? top.score - other.score : Infinity, fit: top.fit }
+  }
+  /**
+   * The likeliest cube, and of two that look alike from here the one that was ASKED for. A whole cube held straight looks the
+   * same with its front turned once more, and the game waited for what it could not see while the child turned on (owner's
+   * iPad, 2026-12-29). So one more turn that nothing in sight speaks for or against does not count, however far ahead: if it
+   * WAS made, the one that was asked for was made too, and the other is seen next. The cube before the turn (`was`) always counts.
+   */
+  simplest(was: CubeState, asked: CubeState | undefined): { cube: CubeState; ahead: number; fit: number } {
+    const mine = this.all.find((b) => b.cube.state === asked), [top] = this.all
+    if (!mine) return this.best
+    const more = this.eyes.nextTo(mine.cube), says = this.suits(mine.cube.state)
+    const counts = (b: Belief) => b.cube !== mine.cube && (b.cube.state === was || !more.includes(b.cube) || Math.abs(this.suits(b.cube.state) - says) > ALIKE)
+    if (counts(top)) return this.best
+    const other = this.all.find(counts)
+    return { cube: mine.cube.state, ahead: other ? top.score - other.score : Infinity, fit: mine === top ? top.fit : this.judged!(mine.cube)[0].fit }
   }
   /** So much better than the likeliest cube another one fits the last picture, in stickers. */
   get outdone(): number { const [top] = this.all; return this.all.reduce((n, b) => (b.cube === top.cube ? n : Math.max(n, b.speaks - top.speaks)), 0) }
@@ -175,10 +192,20 @@ export class CubeBelief {
   }
 }
 
-/** The side beside the turning one where most stickers change, so the one to show; null when none does. */
-export function sideToShow(cube: CubeState, turn: Turn): Face | null {
+/**
+ * The sides on which it is SEEN that this turn was made: of the three stickers that move there, two at least get another colour.
+ * On another one the arrow would lie on a row that looks the same afterwards, and nobody could say whether it was done.
+ */
+export function sidesThatTell(cube: CubeState, turn: Turn): Face[] {
+  const after = turnCube(cube, turn), n = (f: Face) => { const k = FACES.indexOf(f) * 9; return Array.from({ length: 9 }, (_, i) => cube[k + i] !== after[k + i]).filter(Boolean).length }
+  const beside = FACES.filter((f) => f !== turnFace(turn) && n(f) > 0), well = beside.filter((f) => n(f) > 1)
+  return well.length ? well : beside
+}
+
+/** The side beside the turning one where most stickers change, so the one to show; null when none does. `but`: these were shown. */
+export function sideToShow(cube: CubeState, turn: Turn, but: readonly Face[] = []): Face | null {
   const after = turnCube(cube, turn)
   const changed = FACES.map((f, k) => ({ f, n: Array.from({ length: 9 }, (_, i) => cube[k * 9 + i] !== after[k * 9 + i]).filter(Boolean).length }))
-  const best = changed.filter((c) => c.f !== turnFace(turn)).reduce((a, b) => (b.n > a.n ? b : a))
-  return best.n ? best.f : null
+  const best = changed.filter((c) => c.f !== turnFace(turn) && !but.includes(c.f)).reduce<{ f: Face; n: number } | null>((a, b) => (b.n > (a?.n ?? 0) ? b : a), null)
+  return best?.f ?? null
 }

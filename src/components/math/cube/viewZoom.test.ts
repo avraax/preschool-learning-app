@@ -15,30 +15,41 @@ test('far away the picture comes nearer, once, and only after a while; near by i
   assert.equal(run(z, () => at(10), 5000, 5600), 0, 'too hasty')
   assert.equal(run(z, () => at(10), 5600, 12_000), 1)
   assert.ok(z.scale > 2 && z.scale <= 2.5)
-  // A shaking hand, and a little to and fro, does not move it.
-  assert.equal(run(z, (t) => at(10 + Math.sin(t / 200), 160 + 15 * Math.sin(t / 700), 120), 12_000, 20_000), 0)
 })
 
-test('the cube stays in it, the picture has no edge inside the frame, and it does not creep in a corner', () => {
+test('once it is nearer it stands still while the cube is turned, moved about, held nearer and further away, and lost (owner, 2026-12-29)', () => {
+  const z = new ViewZoom()
+  run(z, () => at(11), 0, 3000)
+  const was = [z.scale, z.x, z.y]
+  // In and out between 8 and 15 as a sticker's width was in that game, to and fro, and out of sight for up to seven seconds.
+  const moves = run(z, (t) => (t % 20_000 > 13_000 ? null : at(11.5 + 3.5 * Math.sin(t / 2300), 160 + 22 * Math.sin(t / 1700), 120 + 12 * Math.cos(t / 1100))), 3000, 180_000)
+  assert.equal(moves, 0)
+  assert.deepEqual([z.scale, z.x, z.y], was)
+})
+
+test('out of the picture it goes after the cube, as near as before, and it does not creep in a corner', () => {
   const z = new ViewZoom()
   run(z, () => at(10), 0, 3000)
-  run(z, () => at(10, 290, 200), 3000, 5000)
+  const { scale } = z
+  assert.equal(run(z, () => at(10, 250, 170), 3000, 4000), 0, 'too hasty')
+  assert.equal(run(z, () => at(10, 250, 170), 4000, 9000), 1)
+  assert.equal(z.scale, scale)
   const half = 0.5 / z.scale
-  assert.ok(Math.abs(290 / 320 - z.x) < half && Math.abs(200 / 240 - z.y) < half)
+  assert.ok(Math.abs(250 / 320 - z.x) < half && Math.abs(170 / 240 - z.y) < half)
+  assert.ok(run(z, () => at(10, 312, 232), 9000, 13_000) <= 1)
   for (const v of [z.x, z.y]) assert.ok(v - half > -1e-9 && v + half < 1 + 1e-9, `${v}`)
-  assert.equal(run(z, () => at(10, 312, 232), 5000, 9000) <= 1, true)
-  assert.equal(run(z, () => at(10, 312, 232), 9000, 15_000), 0)
+  assert.equal(run(z, () => at(10, 312, 232), 13_000, 30_000), 0)
 })
 
-test('back to all of it soon when the cube comes near, and when nobody is there; a hand over it for a moment changes nothing', () => {
+test('a cube that comes so near that it has no room is shown whole, and with nobody there all of the picture comes back, not before eight seconds', () => {
   const z = new ViewZoom()
   run(z, () => at(10), 0, 3000)
-  assert.equal(run(z, () => null, 3000, 4800), 0)
-  assert.equal(run(z, () => null, 4800, 6000), 1)
+  run(z, () => at(30), 3000, 7000)
   assert.equal(z.scale, 1)
-  run(z, () => at(10), 6000, 9000)
+  run(z, () => at(10), 7000, 12_000)
   assert.ok(z.scale > 1.5)
-  run(z, () => at(28), 9000, 10_000)
+  assert.equal(run(z, () => null, 12_000, 19_800), 0)
+  assert.equal(run(z, () => null, 19_800, 21_000), 1)
   assert.equal(z.scale, 1)
 })
 

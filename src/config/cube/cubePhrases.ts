@@ -40,8 +40,8 @@ export const ALL_SAME_LINE = 'Nu er alle sider ens.'
 export const turnLine = (f: Face): string => `Drej ${side(f)}.`
 export const followLine = (f: Face): string => `Drej ${side(f)}. Følg pilen.`
 export const twiceLine = (f: Face): string => `Drej ${side(f)} to gange.`
-/** On the real cube, where the part that turns is lit up: a mixed cube has no yellow side to be seen (owner, 2026-12-29). */
-export const LIT_LINE = 'Drej den del, der lyser. Følg pilen.'
+/** On the real cube, where the arrow lies on the part that turns: a mixed cube has no yellow side to be seen (owner, 2026-12-29). */
+export const ARROW_LINE = 'Drej den vej, pilen peger.'
 /** The first of the two is made. */
 export const MORE_LINE = 'Drej den én gang til.'
 export const upLine = (f: Face): string => `Drej ${side(f)} opad.`
@@ -168,7 +168,7 @@ export const TRICK_LINES = {
 export function allCubeLines(): string[] {
   const lines = new Set<string>([
     CUBE_TITLE, CUBE_WELCOME, LEARN_WELCOME, FREE_WELCOME, FREE_MIX_LINE, FREE_SOLVE_LINE, ALL_SAME_LINE,
-    ALREADY_LINE, OWN_SOLVED_LINE, NO_CAMERA_LINE, SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, KNOWN_LINE, LIT_LINE, ROUND_LINE, SEE_ME_LINE, NEARER_LINE, AGAIN_LINE,
+    ALREADY_LINE, OWN_SOLVED_LINE, NO_CAMERA_LINE, SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, KNOWN_LINE, ARROW_LINE, ROUND_LINE, SEE_ME_LINE, NEARER_LINE, AGAIN_LINE,
     WRONG_WAY_LINE, TURN_BACK_LINE, MORE_LINE, WATCH_LINE, TOGETHER_LINE, ALONE_LINE,
     ...Object.values(CUBE_PARTS).map((p) => p.title),
     ...Object.values(TURN_WORDS),

@@ -23,7 +23,6 @@ test('everything the guide can say has a line, and nothing happening has none', 
 
 test('what is asked is told apart: arrow, ring, out of sight', () => {
   assert.equal(askLine({ what: 'turn' }, guide), 'arrow: F')
-  assert.equal(askLine({ what: 'turn' }, guide, true), 'round arrow: F')
   assert.equal(askLine({ what: 'bring', side: 'L' }, guide), 'ring: bring L, for F')
   assert.equal(askLine({ what: 'gone' }, guide), 'out of sight')
 })

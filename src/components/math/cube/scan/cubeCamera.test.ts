@@ -57,6 +57,12 @@ test('a picture that stands still is noticed: the video is told to go on, and th
   assert.match(did.find((d) => d.startsWith('open'))!, /^open 4\./)
 })
 
+test('the loupe follows a cube that moves, so no part of the picture is looked at twice: that is a living picture (forty times wrong in one game, 2026-12-29)', () => {
+  const still = new StillPicture()
+  still.begin(0)
+  for (let t = 0; t <= 20_000; t += 33) assert.equal(still.look(picture(t + 1), { x: Math.round(80 + 60 * Math.sin(t / 900)), y: Math.round(60 + (t / 33) % 57), scale: 2 }, t), 'ok', `${t}`)
+})
+
 test('a living picture is never taken for one that stands still, and a new opening starts afresh', () => {
   const still = new StillPicture()
   still.begin(0)

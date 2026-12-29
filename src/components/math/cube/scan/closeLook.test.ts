@@ -7,7 +7,7 @@ import { CubeGuide } from './cubeGuide.ts'
 import { lensOf, toPicture } from './cubePose.ts'
 import { fakeCube, poseAt } from './fakeCube.ts'
 import { findBlobs } from './stickerBlobs.ts'
-import { nearerOn } from './scanMarks.ts'
+import { holdHere, nearerOn } from './scanMarks.ts'
 
 const W = 320, H = 240, SHAPE = { width: W, height: H }, lens = lensOf(W, H)
 const at = (size: number, x = 160, y = 120): Place => ({ x, y, size })
@@ -124,4 +124,10 @@ test('the frame to be filled stands still in the middle of what is shown, and a 
   assert.ok(small.to - small.x < 30 && Math.abs((small.to + small.x) / 2 - 120) < 2, 'it begins as the real one')
   assert.ok(large.to - large.x > 60 && Math.abs((large.to + large.x) / 2 - 150) < 2)
   assert.deepEqual(stands, large)
+})
+
+test('out of sight while the picture is nearer: the drawing of where the cube belongs is on the screen, as large as ever', () => {
+  const at = (svg: string) => svg.match(/translate\((-?[\d.]+) (-?[\d.]+)\) scale\(([\d.]+)\)/)!.slice(1).map(Number)
+  assert.deepEqual(at(holdHere(320, 240, 0, 1)), [160, 120, 1])
+  assert.deepEqual(at(holdHere(320, 240, 0, 1, { x: 220, y: 80, scale: 2 })), [220, 80, 0.5])
 })

@@ -2,10 +2,10 @@
  * What to do, as one arrow on the REAL cube in the camera's picture (cube PRD §4.7) — pure: a pose and a turn in, SVG in
  * the picture's own measure out.
  *
- * Arrows that cannot be mistaken for each other (owner, 2026-12-27): the part that turns is lit up and has an arrow LYING
- * on it, with its shadow on the stickers, straight on a row and round on a side that faces the camera; the whole cube to
- * turn has a ring all the way round it, coming out from behind, and nothing is lit. All are drawn in the layer that is
- * flipped with the picture, so they go the way it will be seen to go. Nothing else is painted: a second cube over the real one was in the way.
+ * Two arrows that cannot be mistaken for each other (owner, 2026-12-27): a turn is a flat arrow LYING on the row that turns,
+ * with its shadow on the stickers; the whole cube to turn has a ring all the way round it, coming out from behind. Both are
+ * drawn in the layer that is flipped with the picture, so they go the way it will be seen to go. Nothing else is painted: a
+ * second cube over the real one was in the way, and so was an edge of light round the part that turns (2026-12-29).
  */
 import { CUBE_LOOK, FACES, type Face } from '../../../config/cube/cubeColors.ts'
 import { NORMAL, cross, turnFace, turnQuarters, type Turn, type Vec } from './cubeModel.ts'
@@ -24,27 +24,25 @@ export function facingOf(pose: Pose, side: Face): number {
 
 const beside = (turn: Turn) => FACES.filter((f) => dot(NORMAL[f], NORMAL[turnFace(turn)]) === 0)
 /**
- * How a turn can be shown from here: as a row on a side that is seen beside it, or, when the turning side itself faces the
- * camera, as a wheel on that. Only a turn of the side the CHILD looks at cannot be shown, and the whole cube has to come
- * round first: that was asked for before every other turn (owner's iPad, 2026-12-29).
+ * The side a turn is shown on, as a row: one beside the turning side, seen well enough. When the turning side itself faces the
+ * camera there is none, and the whole cube has to come round first. A round arrow lay on it for a day (2026-12-29): but turned
+ * like that it looks exactly like a cube that is held a quarter round, so the side beside it had to be shown all the same, only
+ * AFTER the turn, and on a cube that was whole by then the game asked for more. So much is needed to begin, less to go on, and
+ * another side has to be so much better.
  */
-export interface Way { how: 'row' | 'wheel'; side: Face }
-/** A row reads better than a wheel seen from the side. So much is needed to begin, less to go on, and another way has to be so much better. */
-const WAY = { wheelLess: 0.12, begins: 0.42, stays: 0.28, better: 0.16 }
-const worth = (pose: Pose, { how, side }: Way) => facingOf(pose, side) - (how === 'wheel' ? WAY.wheelLess : 0)
-/** The way to show it, or null when there is none; `now`: how it is shown until now. */
-export function wayOf(pose: Pose, turn: Turn, now: Way | null): Way | null {
-  const best = [...beside(turn).map((side): Way => ({ how: 'row', side })), { how: 'wheel', side: turnFace(turn) } as Way].map((w) => ({ w, v: worth(pose, w) })).reduce((a, b) => (b.v > a.v ? b : a))
-  const v = now ? worth(pose, now) : -1
-  if (now && v >= WAY.stays && best.v < v + WAY.better) return now
-  return best.v >= WAY.begins ? best.w : null
+const SEEN = { begins: 0.42, stays: 0.28, better: 0.16 }
+/** The side to show it on, or null when there is none; `now`: the one until now. `on`: only these are any use. */
+export function sideFor(pose: Pose, turn: Turn, now: Face | null, on: readonly Face[] = beside(turn)): Face | null {
+  const best = on.map((f) => ({ f, v: facingOf(pose, f) })).reduce((a, b) => (b.v > a.v ? b : a))
+  const v = now ? facingOf(pose, now) : -1
+  if (now && v >= SEEN.stays && best.v < v + SEEN.better) return now
+  return best.v >= SEEN.begins ? best.f : null
 }
 
 /** Turning it to one side is easier for two hands than tipping it. */
 const LEVEL = 0.15
 /** The side that has to come round to the camera before this turn can be shown. `asked`: the one asked for until now stays the one (three sides named in five seconds helped nobody, 2026-12-27). */
-export function sideToBring(pose: Pose, turn: Turn, asked: Face | null): Face {
-  const ways = beside(turn)
+export function sideToBring(pose: Pose, turn: Turn, asked: Face | null, ways: readonly Face[] = beside(turn)): Face {
   if (asked && ways.includes(asked)) return asked
   const ease = (f: Face) => facingOf(pose, f) + LEVEL * Math.abs(turnBy(pose.r, NORMAL[f])[0])
   return ways.reduce((a, b) => (ease(b) > ease(a) ? b : a))
@@ -106,8 +104,8 @@ export interface ArrowAsk {
   pose: Pose
   lens: Lens
   turn: Turn
-  /** How the turn is shown; not needed with `bring`. */
-  way: Way | null
+  /** The side the turn is shown on; not needed with `bring`. */
+  side: Face | null
   /** For so many ms it has been there. */
   age: number
   /** Bring this side to the camera first, by turning the whole cube. */
@@ -115,31 +113,10 @@ export interface ArrowAsk {
   /** 0–1: how much of it is still there when the cube is out of sight. */
   fade?: number
 }
-export function arrowOn({ pose, lens, turn, way, age, bring = null, fade = 1 }: ArrowAsk): string {
+export function arrowOn({ pose, lens, turn, side, age, bring = null, fade = 1 }: ArrowAsk): string {
   const size = lens.f / pose.t[2], there = fade * Math.max(0, Math.min(1, age / FADE_MS))
-  const drawn = bring ? ring(pose, lens, bring, size, age) : !way ? '' : layerOf(pose, lens, turn, size) + (way.how === 'row' ? row : wheel)(pose, lens, turn, way.side, size, age)
-  return `<g data-cube-ask="${bring ? 'bring' : way?.how ?? ''}"${there < 1 ? ` opacity="${there.toFixed(2)}"` : ''}>${drawn}</g>`
-}
-
-/** The part of the cube that turns, lit up: the voice says "den del, der lyser", for a mixed cube has no yellow side (owner, 2026-12-29). */
-const LAYER = { out: 1.56, from: 0.5 }
-/** Its edge, and only what is SEEN of it: at the back of the cube its outline ran over stickers that stay. */
-export function litEdge(pose: Pose, lens: Lens, turn: Turn): Spot[] {
-  const f = turnFace(turn), n = NORMAL[f], a = NORMAL[beside(turn)[0]], round = [a, cross(n, a), sum([a, -1]), cross(a, n)], { out, from } = LAYER
-  const seen = (m: Vec) => dot(turnBy(pose.r, m), placeOf(pose, sum([m, 1.5]))) < 0
-  /** The edge between side i and the one after it. */
-  const corner = (i: number, far: number) => toPicture(lens, placeOf(pose, sum([round[i % 4], out], [round[(i + 1) % 4], out], [n, far])))
-  // The turning side itself is seen: everything that is seen of it bulges out.
-  if (seen(n)) return outline([0, 1, 2, 3].flatMap((i) => [corner(i, out), corner(i, from)]))
-  const first = [0, 1, 2, 3].find((i) => seen(round[i]) && !seen(round[(i + 3) % 4]))
-  if (first === undefined) return []
-  const long = [0, 1, 2, 3].findIndex((k) => !seen(round[(first + k) % 4])), all = Array.from({ length: long + 1 }, (_, k) => first + 3 + k)
-  return [...all.map((i) => corner(i, out)), ...all.reverse().map((i) => corner(i, from))]
-}
-function layerOf(pose: Pose, lens: Lens, turn: Turn, size: number): string {
-  const d = pathOf(litEdge(pose, lens, turn))
-  const line = (color: string, wide: number, more = '') => `<path d="${d}" fill="none" stroke="${color}" stroke-width="${(size * wide).toFixed(2)}" stroke-linejoin="round"${more}/>`
-  return `<g data-cube-layer-lit><path d="${d}" fill="${CUBE_LOOK.arrowCasing}" fill-opacity="0.16"/>${line(CUBE_LOOK.arrow, 0.24, ' stroke-opacity="0.6"')}${line(CUBE_LOOK.arrowCasing, 0.11)}</g>`
+  const drawn = bring ? ring(pose, lens, bring, size, age) : side ? row(pose, lens, turn, side, size, age) : ''
+  return `<g data-cube-ask="${bring ? 'bring' : side ? 'row' : ''}"${there < 1 ? ` opacity="${there.toFixed(2)}"` : ''}>${drawn}</g>`
 }
 
 /** A half turn is asked for one quarter at a time; the first may go either way. */
@@ -153,18 +130,6 @@ function row(pose: Pose, lens: Lens, turn: Turn, side: Face, size: number, age: 
   const [mid, ahead, aside] = [spot(0, 0), spot(0.5, 0), spot(0, 0.5)], a = { x: ahead.x - mid.x, y: ahead.y - mid.y }, b = { x: aside.x - mid.x, y: aside.y - mid.y }
   const wide = (2 * Math.abs(a.x * b.y - a.y * b.x)) / (Math.hypot(a.x, a.y) || 1) / size, broad = Math.min(BROAD.most, Math.max(1, BROAD.seen / wide))
   return laid((u, w, lift) => spot(u - reach, w, lift), 2 * reach, { ...ROW_ARROW, half: ROW_ARROW.half * broad, head: ROW_ARROW.head * broad }, size, age)
-}
-
-/** The side that turns faces the camera: the arrow goes most of the way round on it, open at the foot of the picture however the cube is held. */
-const WHEEL = { radius: 1.02, half: 0.2, head: 0.48, headLong: 0.8, height: 0.13, degrees: 285 }
-function wheel(pose: Pose, lens: Lens, turn: Turn, side: Face, size: number, age: number): string {
-  const { radius, degrees } = WHEEL, n = NORMAL[side], down = turnBy([0, 3, 6, 1, 4, 7, 2, 5, 8].map((i) => pose.r[i]), [0, 1, 0]), foot = unit(sum([down, 1], [n, -dot(down, n)])), on = cross(foot, n)
-  // Clockwise seen from outside, as every plain turn is.
-  const way = turnQuarters(turn) === 3 ? -1 : 1, begins = ((360 - degrees) / 2) * DEG
-  return laid((u, w, lift) => {
-    const a = begins + u / radius, r = radius + w
-    return toPicture(lens, placeOf(pose, sum([n, 1.5 + lift], [foot, Math.cos(a) * r], [on, Math.sin(a) * r * way])))
-  }, degrees * DEG * radius, WHEEL, size, age, 0.2)
 }
 
 /**

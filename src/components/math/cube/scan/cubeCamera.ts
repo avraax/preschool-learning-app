@@ -48,7 +48,9 @@ export class StillPicture {
     const key = `${part.x},${part.y},${part.scale}`, had = this.was.get(key)
     if (this.was.size > 40) this.was.clear()
     this.was.set(key, sum)
-    if (had !== undefined && had !== sum) this.moved = now
+    // A part that was never looked at says nothing: the loupe follows the cube, and forty times in one game a living picture was
+    // taken for one that stood still (owner's iPad, 2026-12-29). Stopped, the cube in it stands still too, and so does the loupe.
+    if (had !== sum) this.moved = now
     this.since = now - this.moved
     if (this.since >= STILL.open && now - this.opened >= STILL.rest) { this.opened = now; return 'open' }
     if (this.since < STILL.wake || now - this.woken < STILL.wake) return 'ok'
