@@ -4,6 +4,7 @@ import { CubeAsks, HERE_MS, type Asked } from './cubeAsks.ts'
 import { FACES } from '../../../config/cube/cubeColors.ts'
 import { ALL_TURNS, SOLVED, turnAll, type Turn } from './cubeModel.ts'
 import { facingOf } from './cubeArrow.ts'
+import { poseOf } from './cubeHold.ts'
 import { sidesThatTell } from './scan/cubeBelief.ts'
 import type { CubeGuide } from './scan/cubeGuide.ts'
 import type { Pose } from './scan/cubePose.ts'
@@ -200,4 +201,32 @@ test('first the arrow has to be seen; whether the turn is made is asked after th
   for (let i = 0; i < 80; i++) assert.deepEqual(s.see(far), first)
   s.see(GOOD, 1000)
   assert.equal(s.see(GOOD, 1700)?.what, 'bring', 'now it is asked')
+})
+
+test('Lær: how it is to be held comes first, then the arrow; before the arrow nothing is drawn as a turn', () => {
+  const s = scene('F'), want = { up: 'D', front: 'R' } as const
+  s.asks.lesson = { want, arrow: true, points: null }
+  assert.deepEqual(s.see(poseOf({ up: 'U', front: 'R' }), 800), { what: 'hold', want })
+  assert.equal(s.asks.bring, 'D', 'the ring brings the top first')
+  assert.deepEqual(s.see(poseOf({ up: 'D', front: 'F' }), 800), { what: 'hold', want })
+  assert.equal(s.asks.bring, 'R')
+  assert.notEqual(s.see(poseOf(want), 1500)?.what, 'hold')
+  s.asks.lesson = { want: { up: 'D' }, arrow: false, points: null }
+  assert.deepEqual(s.see(poseOf(want), 1500), { what: 'find' })
+  assert.equal(s.asks.side, null)
+  assert.equal(s.asks.bring, null)
+  // Løs again: any way at all.
+  s.asks.lesson = null
+  assert.equal(s.see(GOOD, 1500)?.what === 'hold', false)
+  assert.equal(s.asks.tips, false)
+})
+
+test('Lær: what is pointed at is on the far side: that side is brought round, and not when it is in sight', () => {
+  const s = scene('F'), held = poseOf({ up: 'D', front: 'F' }), back = FACES.indexOf('B') * 9 + 1, front = FACES.indexOf('F') * 9 + 1
+  s.asks.lesson = { want: { up: 'D' }, arrow: false, points: [front] }
+  assert.deepEqual(s.see(held, 4000), { what: 'find' })
+  s.asks.lesson = { want: { up: 'D' }, arrow: false, points: [back] }
+  assert.deepEqual(s.see(held, 900), { what: 'find' }, 'the child may be turning it already')
+  assert.deepEqual(s.see(held, 900), { what: 'bring', side: 'B' })
+  assert.deepEqual(s.see(poseOf({ up: 'D', front: 'B' }), 1500), { what: 'find' })
 })

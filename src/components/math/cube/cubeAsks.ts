@@ -2,10 +2,13 @@
  * What is asked of the child at this moment, on the way home, and where on the cube it is drawn — pure, so a drawn child
  * can play the whole game in a test: the guide's belief in, one thing to do out.
  */
-import { FACES, type Face } from '../../../config/cube/cubeColors.ts'
+import { FACES, OPPOSITE, type Face } from '../../../config/cube/cubeColors.ts'
 import { facingOf, sideFor, sideToBring } from './cubeArrow.ts'
 import { sideToShow, sidesThatTell } from './scan/cubeBelief.ts'
+import { HoldAsk, firstSide } from './cubeHold.ts'
+import type { Want } from './learnGuide.ts'
 import type { CubeGuide } from './scan/cubeGuide.ts'
+import { FACELETS } from './cubeModel.ts'
 import type { Pose } from './scan/cubePose.ts'
 import { SteadyPose } from './steadyPose.ts'
 
@@ -40,6 +43,20 @@ const SAME_SIDE_MS = 5000
 
 /** `bring`: turn the whole cube until this side comes. `turn`: the next turn. `nearer`: it is held too far away. `gone`: hold it up; `quiet`: only written so far. */
 export type Asked = { what: 'bring'; side: Face } | { what: 'turn' } | { what: 'gone'; quiet?: boolean } | { what: 'nearer' }
+  /** Lær: hold it another way first; and, no arrow yet, what to look for is asked or pointed at. */
+  | { what: 'hold'; want: Want } | { what: 'find' }
+
+/** Lær: what is asked for just now (PRD 02 §3.1). */
+export interface Lesson {
+  /** How it is to be held; null when it does not matter now. */
+  want: Want | null
+  /** There is an arrow. Otherwise the child is to find out. */
+  arrow: boolean
+  /** Pointed at, for some time: one of these stickers has to be in sight. */
+  points: readonly number[] | null
+}
+/** What is pointed at is out of sight for so long: the cube is asked to be turned round. */
+const FIND = { ms: 1200, facing: 0.3 }
 
 export class CubeAsks {
   /** The side the turn is shown on; null when the whole cube has to come round first. */
@@ -50,6 +67,12 @@ export class CubeAsks {
   away = 0
   /** The side that has to come round first. */
   bring: Face | null = null
+  /** Null in Løs: held any way, and always an arrow. */
+  lesson: Lesson | null = null
+  /** It is to be held another way first. */
+  tips = false
+  private readonly holding = new HoldAsk()
+  private lost = 0
   private readonly guide: CubeGuide
   private readonly held = new SteadyPose()
   /** Not chosen yet for this turn; and since when another side would be the right one. */
@@ -101,18 +124,29 @@ export class CubeAsks {
     if (tracked) this.blind = 0
     else { this.blind ||= now; if (now - this.blind > HIDDEN.blink) this.stirred = true }
     if (tracked && this.held.pose) {
-      const was = this.bring, side = this.side
-      this.bring = this.toBring(this.held.pose, now)
-      if (this.bring) this.brought = { side: this.bring, at: now }
+      const was = this.bring, side = this.side, l = this.lesson
+      this.tips = !!l && this.holding.look(this.held.pose, l.want, now, !this.guide.doubt && !(was && !this.tips))
+      this.bring = this.tips ? firstSide(this.held.pose, l!.want!, was) : l && !l.arrow ? this.toFind(this.held.pose, l.points, now) : this.toBring(this.held.pose, now)
+      if (l && !l.arrow) { this.side = null; this.open = true }
+      if (this.bring && !this.tips) this.brought = { side: this.bring, at: now }
       if (this.bring !== was || (!was && this.side !== side)) this.since = now
     }
-    const plain: Asked = this.bring ? { what: 'bring', side: this.bring } : { what: 'turn' }
+    const plain: Asked = this.tips ? { what: 'hold', want: this.lesson!.want! } : this.lesson && !this.lesson.arrow && !this.bring ? { what: 'find' } : this.bring ? { what: 'bring', side: this.bring } : { what: 'turn' }
     this.found ||= now
     this.away = tracked ? 0 : now - this.found
     if (tracked) { this.found = now; return this.checking(now) ? null : plain }
     if (now - this.found > GONE_MS) return { what: 'gone' }
     if (told) return now - this.found > UNSEEN_MS ? { what: 'gone', quiet: true } : null
     return now - this.found > BLIND_MS ? plain : null
+  }
+
+  /** What is pointed at is on the far side: the side of the cube it is on, not the top or the bottom. */
+  private toFind(at: Pose, points: readonly number[] | null, now: number): Face | null {
+    if (!points?.length || points.some((i) => facingOf(at, FACELETS[i].face) > FIND.facing)) { this.lost = 0; return null }
+    this.lost ||= now
+    if (now - this.lost < FIND.ms) return null
+    const up = this.lesson?.want?.up, sides = points.map((i) => FACELETS[i].face), round = sides.filter((f) => f !== up && f !== (up && OPPOSITE[up]))
+    return (round.length ? round : sides).reduce((a, b) => (facingOf(at, b) > facingOf(at, a) ? b : a))
   }
 
   private checking(now: number): boolean {

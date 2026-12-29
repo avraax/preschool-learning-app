@@ -104,44 +104,56 @@ const shortest = (options: readonly MethodStep[][]): MethodStep[] =>
 
 /**
  * Distance to a daisy for every arrangement of the four white edge stickers (C(24,4) = 10 626), so the
- * hint is right from ANY position the child wanders into, not only from the one the lesson dealt.
- * Built once, on first use.
+ * hint is right from ANY position the child wanders into. Built once: a little at a time while the cube is being shown
+ * (`warmMethod`), or the picture stands still just when the first question comes; else whole, on first use.
  */
 const EDGE_FACELETS = FACELETS.filter((f) => f.pos.filter((n) => n === 0).length === 1).map((f) => f.index)
 const daisyKey = (state: CubeState) => EDGE_FACELETS.filter((i) => state[i] === WHITE).join()
-let daisyTable: Map<string, number> | null = null
+const daisy = { table: new Map<string, number>(), frontier: [] as string[], next: [] as string[], at: 0, depth: 0, done: false }
 
-function daisyDistances(): Map<string, number> {
-  if (daisyTable) return daisyTable
-  const marks = new Set(YELLOW_EDGES.map((s) => slotFacelet(s, YELLOW)))
-  const start = Array.from({ length: 54 }, (_, i) => (marks.has(i) ? WHITE : '.')).join('')
-  const table = new Map([[daisyKey(start), 0]])
-  let frontier = [start]
-  for (let depth = 1; frontier.length > 0; depth++) {
-    const next: string[] = []
-    for (const state of frontier) {
-      for (const turn of ALL_TURNS) {
-        const moved = turnCube(state, turn)
-        const key = daisyKey(moved)
-        if (!table.has(key)) { table.set(key, depth); next.push(moved) }
-      }
-    }
-    frontier = next
+/** Works at the flower's table until `goOn` says no; true when it is all there. */
+export function warmMethod(goOn: () => boolean = () => true): boolean {
+  const d = daisy
+  if (!d.table.size) {
+    const marks = new Set(YELLOW_EDGES.map((s) => slotFacelet(s, YELLOW)))
+    const start = Array.from({ length: 54 }, (_, i) => (marks.has(i) ? WHITE : '.')).join('')
+    d.table.set(daisyKey(start), 0)
+    d.frontier = [start]
+    d.depth = 1
   }
-  daisyTable = table
-  return table
+  while (!d.done && goOn()) {
+    if (d.at === d.frontier.length) {
+      if (!d.next.length) { d.done = true; d.frontier = []; break }
+      d.frontier = d.next; d.next = []; d.at = 0; d.depth++
+      continue
+    }
+    const state = d.frontier[d.at++]
+    for (const turn of ALL_TURNS) {
+      const moved = turnCube(state, turn), key = daisyKey(moved)
+      if (!d.table.has(key)) { d.table.set(key, d.depth); d.next.push(moved) }
+    }
+  }
+  return d.done
+}
+function daisyDistances(): Map<string, number> {
+  if (!daisy.done) warmMethod()
+  return daisy.table
 }
 
 /** Fewest turns to four petals. */
 export const daisyDistance = (state: CubeState): number => daisyDistances().get(daisyKey(state))!
 
-function daisySteps(state: CubeState): MethodStep[] {
+/** `other`: another, equally short flower. What comes after it is much longer from one than from another. */
+function daisySteps(state: CubeState, other = 0): MethodStep[] {
   const steps: MethodStep[] = []
   const hold = holdWhere((h) => h.F === 'F')
-  for (let left = daisyDistance(state); left > 0; left--) {
+  // Petals and edges that are home already, four in all, will do: the cross can be made.
+  for (let left = daisyDistance(state); left > 0 && !crossReady(state); left--) {
     // Among equally short ways, keep the petals already made: undoing one reads as going backwards.
     const good = ALL_TURNS.filter((t) => daisyDistance(turnCube(state, t)) === left - 1)
-    const turn = good.reduce((a, b) => (petalCount(turnCube(state, b)) > petalCount(turnCube(state, a)) ? b : a))
+    const petals = (t: Turn) => petalCount(turnCube(state, t)), ranked = good.sort((a, b) => petals(b) - petals(a))
+    const turn = ranked[other % ranked.length]
+    other = Math.floor(other / ranked.length)
     steps.push(freeStep(1, hold, [turn]))
     state = turnCube(state, turn)
   }
@@ -183,25 +195,27 @@ function elevatorUntilHome(state: CubeState, slot: readonly Face[], hold: Hold):
   throw new Error(`corner ${slot.join('')} is not above its place`)
 }
 
+/** One way home for each corner that is not there yet. */
+const cornerOptions = (state: CubeState): MethodStep[][] => WHITE_CORNERS.filter((slot) => !isHome(state, slot)).map((slot): MethodStep[] => {
+  const hold = holdWhere((h) => isCornerHold(h, slot))
+  const at = findPiece(state, slot)
+  if (at === slot) return [elevatorUntilHome(state, slot, hold)]
+  // Sitting in another white corner: one ride up brings it to the top.
+  const lift = at.includes(YELLOW) ? [] : [trickStep(3, 'elevator', holdWhere((h) => isCornerHold(h, at)))]
+  const lifted = play(state, lift)
+  const held = heldFaces(hold)
+  const q = QUARTERS.find((k) => {
+    const above = findPiece(turnAll(lifted, topTurn(k)), slot)
+    return above.includes(YELLOW) && isCornerHold(held, above)
+  })!
+  const line = q ? [freeStep(3, hold, topTurn(q))] : []
+  return [...lift, ...line, elevatorUntilHome(play(lifted, line), slot, hold)]
+})
+
 function cornerSteps(state: CubeState): MethodStep[] {
   const steps: MethodStep[] = []
   while (!allHome(state, WHITE_CORNERS)) {
-    const options = WHITE_CORNERS.filter((slot) => !isHome(state, slot)).map((slot): MethodStep[] => {
-      const hold = holdWhere((h) => isCornerHold(h, slot))
-      const at = findPiece(state, slot)
-      if (at === slot) return [elevatorUntilHome(state, slot, hold)]
-      // Sitting in another white corner: one ride up brings it to the top.
-      const lift = at.includes(YELLOW) ? [] : [trickStep(3, 'elevator', holdWhere((h) => isCornerHold(h, at)))]
-      const lifted = play(state, lift)
-      const held = heldFaces(hold)
-      const q = QUARTERS.find((k) => {
-        const above = findPiece(turnAll(lifted, topTurn(k)), slot)
-        return above.includes(YELLOW) && isCornerHold(held, above)
-      })!
-      const line = q ? [freeStep(3, hold, topTurn(q))] : []
-      return [...lift, ...line, elevatorUntilHome(play(lifted, line), slot, hold)]
-    })
-    const best = shortest(options)
+    const best = shortest(cornerOptions(state))
     steps.push(...best)
     state = play(state, best)
   }
@@ -210,28 +224,33 @@ function cornerSteps(state: CubeState): MethodStep[] {
 
 // ── Stage 4: the middle row ─────────────────────────────────────────────────────────────────────────
 
+/** The ways to bring one edge into the middle row from here. */
+function middleOptions(state: CubeState): MethodStep[][] {
+  const options: MethodStep[][] = []
+  for (const edge of MIDDLE_EDGES.filter((e) => findPiece(state, e).includes(YELLOW))) {
+    for (const q of QUARTERS) {
+      const lined = turnAll(state, topTurn(q))
+      const at = findPiece(lined, edge)
+      const side = at.find((f) => f !== YELLOW)!
+      // Lined up = the colour looking outwards meets its own centre.
+      if (lined[slotFacelet(at, side)] !== side) continue
+      const hold = holdWhere((h) => h.F === side)
+      const trick = edge.includes(heldFaces(hold).R) ? 'dropRight' : 'dropLeft'
+      options.push([...(q ? [freeStep(4, hold, topTurn(q))] : []), trickStep(4, trick, hold)])
+    }
+  }
+  if (options.length === 0) {
+    // Every edge left is stuck in the row, in the wrong place or flipped: drop anything in to push it out.
+    const stuck = MIDDLE_EDGES.find((e) => !isHome(state, e))!
+    options.push([trickStep(4, 'dropRight', holdWhere((h) => stuck.includes(h.F) && stuck.includes(h.R)))])
+  }
+  return options
+}
+
 function middleSteps(state: CubeState): MethodStep[] {
   const steps: MethodStep[] = []
   while (!allHome(state, MIDDLE_EDGES)) {
-    const options: MethodStep[][] = []
-    for (const edge of MIDDLE_EDGES.filter((e) => findPiece(state, e).includes(YELLOW))) {
-      for (const q of QUARTERS) {
-        const lined = turnAll(state, topTurn(q))
-        const at = findPiece(lined, edge)
-        const side = at.find((f) => f !== YELLOW)!
-        // Lined up = the colour looking outwards meets its own centre.
-        if (lined[slotFacelet(at, side)] !== side) continue
-        const hold = holdWhere((h) => h.F === side)
-        const trick = edge.includes(heldFaces(hold).R) ? 'dropRight' : 'dropLeft'
-        options.push([...(q ? [freeStep(4, hold, topTurn(q))] : []), trickStep(4, trick, hold)])
-      }
-    }
-    if (options.length === 0) {
-      // Every edge left is stuck in the row, in the wrong place or flipped: drop anything in to push it out.
-      const stuck = MIDDLE_EDGES.find((e) => !isHome(state, e))!
-      options.push([trickStep(4, 'dropRight', holdWhere((h) => stuck.includes(h.F) && stuck.includes(h.R)))])
-    }
-    const best = shortest(options)
+    const best = shortest(middleOptions(state))
     steps.push(...best)
     state = play(state, best)
   }
@@ -260,9 +279,27 @@ const topFix = (state: CubeState): Turn[] | null => {
   return q === undefined ? null : topTurn(q)
 }
 
+/**
+ * First the top is turned until two edges meet their centres, for only then can it be SEEN how to hold it for the fish: the
+ * child is asked exactly that (PRD 02 §3.2). One turn more than the shortest, now and then.
+ */
+const fishOptions = (state: CubeState): MethodStep[][] => {
+  const ways = QUARTERS.map((q) => ({ line: topTurn(q), lined: turnAll(state, topTurn(q)) }))
+  const home = (s: CubeState) => YELLOW_EDGES.filter((e) => isHome(s, e)).length
+  const most = Math.max(...ways.map((w) => home(w.lined)))
+  return ways.filter((w) => home(w.lined) === most).flatMap(({ line }) => HOLDS.map((hold) => [
+    ...(line.length ? [freeStep(6, hold, line)] : []), trickStep(6, 'fish', hold)]))
+}
 function yellowEdgeSteps(state: CubeState): MethodStep[] {
-  const steps = repeatTrick(6, 'fish', state, (s) => topFix(s) !== null)
-  const fix = topFix(play(state, steps))!
+  const steps: MethodStep[] = []
+  // Once when two neighbours are right, twice when they stand opposite each other.
+  while (topFix(state) === null) {
+    const options = fishOptions(state), ends = options.filter((o) => topFix(play(state, o)) !== null)
+    const best = shortest(ends.length ? ends : options)
+    steps.push(...best)
+    state = play(state, best)
+  }
+  const fix = topFix(state)!
   return fix.length ? [...steps, freeStep(6, steps[steps.length - 1]?.hold ?? HOLDS[0], fix)] : steps
 }
 
@@ -272,27 +309,26 @@ function yellowEdgeSteps(state: CubeState): MethodStep[] {
  * White up, and ONE hold all the way: between corners only the yellow bottom turns. The rest of the cube
  * looks wrecked until the last corner, which is why the voice says so beforehand.
  */
-function twistSteps(state: CubeState): MethodStep[] {
-  return shortest(holdsWithUp(WHITE).map((hold) => {
-    const held = heldFaces(hold)
-    const slot = CORNER_SLOTS.find((s) => [held.D, held.F, held.R].every((f) => s.includes(f)))!
-    const twisted = (s: CubeState) => s[slotFacelet(slot, YELLOW)] !== YELLOW
-    const steps: MethodStep[] = []
-    let s = state
-    const push = (step: MethodStep) => { steps.push(step); s = turnAll(s, step.turns) }
-    for (let corner = 0; corner < 4 && !isSolved(s); corner++) {
-      const ahead = QUARTERS.find((q) => twisted(turnAll(s, topTurn(q))))
-      if (ahead === undefined) break
-      if (ahead) push(freeStep(8, hold, topTurn(ahead)))
-      const reps = [2, 4].find((n) => !twisted(turnAll(s, trickStep(8, 'elevator', hold, n).turns)))!
-      push(trickStep(8, 'elevator', hold, reps))
-    }
-    const last = QUARTERS.find((q) => isSolved(turnAll(s, topTurn(q))))
-    if (last === undefined) throw new Error('stage 8 did not close')
-    if (last) push(freeStep(8, hold, topTurn(last)))
-    return steps
-  }))
-}
+const twistOptions = (state: CubeState): MethodStep[][] => holdsWithUp(WHITE).map((hold) => {
+  const held = heldFaces(hold)
+  const slot = CORNER_SLOTS.find((s) => [held.D, held.F, held.R].every((f) => s.includes(f)))!
+  const twisted = (s: CubeState) => s[slotFacelet(slot, YELLOW)] !== YELLOW
+  const steps: MethodStep[] = []
+  let s = state
+  const push = (step: MethodStep) => { steps.push(step); s = turnAll(s, step.turns) }
+  for (let corner = 0; corner < 4 && !isSolved(s); corner++) {
+    const ahead = QUARTERS.find((q) => twisted(turnAll(s, topTurn(q))))
+    if (ahead === undefined) break
+    if (ahead) push(freeStep(8, hold, topTurn(ahead)))
+    const reps = [2, 4].find((n) => !twisted(turnAll(s, trickStep(8, 'elevator', hold, n).turns)))!
+    push(trickStep(8, 'elevator', hold, reps))
+  }
+  const last = QUARTERS.find((q) => isSolved(turnAll(s, topTurn(q))))
+  if (last === undefined) throw new Error('stage 8 did not close')
+  if (last) push(freeStep(8, hold, topTurn(last)))
+  return steps
+})
+const twistSteps = (state: CubeState): MethodStep[] => shortest(twistOptions(state))
 
 // ── The whole method ────────────────────────────────────────────────────────────────────────────────
 
@@ -307,17 +343,35 @@ const SOLVE: Readonly<Record<Stage, (s: CubeState) => MethodStep[]>> = {
   8: twistSteps,
 }
 
+/**
+ * Other right ways to begin from here, each up to where it can be judged: another corner, another edge, the same trick held
+ * another way. A child who takes one of them is not wrong (PRD 02 D9). Only while the earlier stages stand.
+ */
+export function otherWays(state: CubeState, stage: Stage): MethodStep[][] {
+  switch (stage) {
+    case 3: return cornerOptions(state)
+    case 4: return middleOptions(state)
+    case 5: return HOLDS.map((hold) => [trickStep(5, 'door', hold)])
+    case 6: return topFix(state) ? [] : [...fishOptions(state), ...HOLDS.map((hold) => [trickStep(6, 'fish', hold)])]
+    case 7: return HOLDS.map((hold) => [trickStep(7, 'carousel', hold)])
+    case 8: return twistOptions(state)
+    default: return []
+  }
+}
+
 /** The steps of one stage from here. Empty when it is already done; earlier stages must be. */
 export const solveStage = (state: CubeState, stage: Stage): MethodStep[] =>
   stageDone(state, stage) ? [] : SOLVE[stage](state)
 
 /** Any solvable cube → every step left, in order. Throws on an impossible cube: check it first. */
-export function solveMethod(state: CubeState): MethodStep[] {
+export function solveMethod(state: CubeState, other = 0): MethodStep[] {
   const problem = cubeProblem(state)
   if (problem) throw new Error(`not a solvable cube: ${problem}`)
   const steps: MethodStep[] = []
-  for (const stage of STAGES) {
-    const part = solveStage(state, stage)
+  // A cross half made goes on: a new flower would take up again what is home.
+  const from = currentStage(state) ?? 8
+  for (const stage of STAGES.filter((s) => s >= from)) {
+    const part = stage === 1 && !stageDone(state, 1) ? daisySteps(state, other) : solveStage(state, stage)
     steps.push(...part)
     state = play(state, part)
   }

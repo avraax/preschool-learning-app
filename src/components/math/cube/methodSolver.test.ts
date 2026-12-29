@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { SOLVED, heldFaces, isSolved, scrambleTurns, turnAll, turnFace } from './cubeModel.ts'
-import { STAGES, TRICKS, currentStage, daisyDistance, petalCount, solveMethod, stageDone, type MethodStep, type Stage } from './methodSolver.ts'
+import { STAGES, TRICKS, crossReady, currentStage, daisyDistance, petalCount, solveMethod, stageDone, type MethodStep, type Stage } from './methodSolver.ts'
 import { seededRng } from './seededRng.ts'
 
 const CUBES = Array.from({ length: 1000 }, (_, seed) => turnAll(SOLVED, scrambleTurns(30, seededRng(seed))))
@@ -14,7 +14,8 @@ test('1,000 scrambled cubes are solved, stage by stage, and no stage wrecks an e
     let state = cube
     for (const stage of STAGES) {
       for (const step of solutions()[i].filter((s) => s.stage === stage)) state = turnAll(state, step.turns)
-      assert.ok(stageDone(state, stage), `cube ${i}: stage ${stage} left something undone`)
+      // Petals and edges already home, four in all: the cross can be made, so no new flower is.
+      assert.ok(stageDone(state, stage) || (stage === 1 && crossReady(state)), `cube ${i}: stage ${stage} left something undone`)
     }
     assert.ok(isSolved(state), `cube ${i}`)
   })
@@ -54,11 +55,11 @@ test('the length is the one the PRD measured (median ~157 turns)', () => {
 
 test('the daisy hint is right from anywhere, and petals count in any order and place', () => {
   const daisies = CUBES.map((cube, i) => turnAll(cube, solutions()[i].filter((s) => s.stage === 1).flatMap((s) => s.turns)))
-  daisies.forEach((s) => assert.equal(petalCount(s), 4))
+  daisies.forEach((s) => assert.ok(crossReady(s)))
   // A petal anywhere on top still counts after the top is turned round.
-  assert.equal(petalCount(turnAll(daisies[0], ['D'])), 4)
-  CUBES.forEach((cube, i) =>
-    assert.equal(daisyDistance(cube), solutions()[i].filter((s) => s.stage === 1).length))
+  assert.equal(petalCount(turnAll(daisies.find((s) => petalCount(s) === 4)!, ['D'])), 4)
+  CUBES.forEach((cube, i) => petalCount(daisies[i]) < 4 ||
+    assert.equal(daisyDistance(cube), solutions()[i].filter((s) => s.stage === 1).length, `cube ${i}`))
 })
 
 test('it starts from wherever the cube stands, and refuses an impossible one', () => {
@@ -73,4 +74,18 @@ test('it starts from wherever the cube stands, and refuses an impossible one', (
   assert.equal(currentStage(state), 5 satisfies Stage)
   assert.ok(solveMethod(state).every((s) => s.stage >= 5))
   assert.throws(() => solveMethod(SOLVED.replace('U', 'R')))
+})
+
+test('a cross half made goes on: no edge that is home is taken up again', () => {
+  let tried = 0
+  CUBES.slice(0, 200).forEach((cube, i) => {
+    let state = cube
+    for (const step of solutions()[i].filter((s) => s.stage <= 2)) {
+      state = turnAll(state, step.turns)
+      if (!crossReady(state) || petalCount(state) === 4) continue
+      tried++
+      assert.ok(solveMethod(state).every((s) => s.stage >= 2), `cube ${i}`)
+    }
+  })
+  assert.ok(tried > 300, String(tried))
 })

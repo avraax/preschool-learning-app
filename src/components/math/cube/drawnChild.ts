@@ -11,6 +11,10 @@ import { facingOf } from './cubeArrow.ts'
 import { FACES, type Face } from '../../../config/cube/cubeColors.ts'
 import { ALL_TURNS, NORMAL, SOLVED, cross, invertTurn, isSolved, scrambleTurns, turnAll, turnCube, turnQuarters, type CubeState, type Turn, type Vec } from './cubeModel.ts'
 import { CubeAsks, HERE_MS, type Asked } from './cubeAsks.ts'
+import { poseOf } from './cubeHold.ts'
+import { standing, type Want } from './learnGuide.ts'
+import type { Stage } from './methodSolver.ts'
+import { Teacher } from './teacher.ts'
 import { seededRng } from './seededRng.ts'
 import { CloseLook, Nearer, inWhole, whereOf } from './scan/closeLook.ts'
 import { CubeGuide, type GuideEvent } from './scan/cubeGuide.ts'
@@ -22,7 +26,7 @@ import { LAMP_PALETTE } from './scan/realTurns.ts'
 import { findBlobs } from './scan/stickerBlobs.ts'
 
 /** `rough` 0–1: how untidy the hands are. `glare`: how much of the lamp is on top of the colours at most. */
-export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow device: 300, the owner's iPad: 20. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number; /** Held so many times further away than the usual 20 cm; `stays`: and it does not come nearer when asked. */ far?: number; stays?: boolean; /** One side straight to the camera, as the owner holds it: then a turn of that side is not to be seen. */ front?: boolean }
+export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow device: 300, the owner's iPad: 20. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number; /** Held so many times further away than the usual 20 cm; `stays`: and it does not come nearer when asked. */ far?: number; stays?: boolean; /** One side straight to the camera, as the owner holds it: then a turn of that side is not to be seen. */ front?: boolean; /** Lær: how often it finds the turn alone, 0–1; with this, how often it has done each step before. */ learns?: number; times?: number; /** Lær: so many turns before it changes to Løs for a while, and back. */ changes?: number }
 export interface Played {
   seed: number
   /** 'home': it said so, and the cube IS whole. 'false home': it said so, and it is not. */
@@ -44,6 +48,12 @@ export interface Played {
   /** It gave the cube up although nothing had happened out of sight. */
   lost: number
   mixed: boolean
+  /** Lær: steps that were done, pieces paid, turns of its own, turns that needed an arrow, and how often another hold was asked for. */
+  steps: Stage[]
+  paid: number
+  own: number
+  arrows: number
+  holds: number
   log: string[]
 }
 
@@ -53,7 +63,7 @@ const FACING = Object.fromEntries([[0, 0], [0, -90], [0, 180], [0, 90], [-90, 0]
   [FACES.find((f) => turnBy(poseAt(x, y, 0, [0, 0, 10]).r, NORMAL[f])[2] < -0.9)!, [x, y]])) as unknown as Record<Face, [number, number]>
 const camera = (v: number): number => 255 * Math.max(0, Math.min(1, v)) ** (1 / 2.2)
 
-export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: turnsAway, far = 1, stays = false, front = false }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true): Played {
+export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: turnsAway, far = 1, stays = false, front = false, learns, times = 0, changes = 0 }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true): Played {
   const [W, H] = upright ? [240, 320] : [320, 240], LENS = lensOf(W, H)
   const r = seededRng(seed * 77 + 5), some = (a: number, b: number) => a + r() * (b - a), pick = <T,>(all: readonly T[]): T => all[Math.floor(r() * all.length)]
   const drawn = Math.floor(some(4, 26)), deep = turnsAway ?? drawn, start = turnAll(SOLVED, scrambleTurns(deep > 14 ? 25 : deep, seededRng(seed * 3 + 1)))
@@ -63,9 +73,12 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
   // Hands and lamp are as fast before a quick camera as before any other: so many pictures there are where there was one.
   const many = Math.max(1, 100 / every), often = (chance: number) => (many === 1 ? chance : 1 - (1 - chance) ** (1 / many))
   const guide = new CubeGuide(), asks = new CubeAsks(guide), loupe = new CloseLook(), nearer = new Nearer()
+  const teacher = learns === undefined ? null : new Teacher(asks, () => times)
+  /** Taught just now; off while it has changed to Løs. */
+  let taught = !!teacher, silentAt = 0, task: unknown = null, holding = false
   /** How far away it is held now. */
   let away = far
-  const played: Played = { seed, end: 'unfinished', seconds: 0, scanned: 0, turns: 0, late: 0, waits: [], untrue: 0, past: 0, whole: 0, wrongCubes: 0, lost: 0, mixed: false, log: [] }
+  const played: Played = { seed, end: 'unfinished', seconds: 0, scanned: 0, turns: 0, late: 0, waits: [], untrue: 0, past: 0, whole: 0, wrongCubes: 0, lost: 0, mixed: false, steps: [], paid: 0, own: 0, arrows: 0, holds: 0, log: [] }
   /** The cubes there were while the hands were at it. */
   let lately: CubeState[] = [start]
   let wholeAt: number | null = null
@@ -105,12 +118,26 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     if (nearer.look(place, now) && !stays && r() < often(0.05)) { away = Math.max(1, away * 0.6); note('comes nearer') }
     if (e.type === 'solve') {
       if (e.cube !== cube) { played.wrongCubes++; note(`a WRONG CUBE is believed, ${[...cube].filter((c, i) => c !== e.cube[i]).length} stickers off${room.turning ? ' in the middle of a turn' : ''}: ${e.cube} is ${cube}`) }
-      guide.take(e.cube, solve(e.cube)); asks.begin(); told = false; note('knows it,', guide.rest.length, 'turns')
+      if (taught) guide.change(teacher)
+      guide.take(e.cube, taught ? teacher!.begin(e.cube) : solve(e.cube)); asks.begin(); told = false; note('knows it,', guide.rest.length, 'turns')
     } else if (e.type === 'turned' || e.type === 'again') {
       asks.fresh(); told = false
       if (guide.cube !== cube && !room.turning && !lately.includes(guide.cube)) { played.untrue++; note('UNTRUE', e.type === 'turned' ? e.turns.join(' ') : '') } else note(e.type, e.type === 'turned' ? e.turns.join(' ') : '', guide.rest.length)
     } else if (e.type === 'lost') { if (!played.mixed) played.lost++; note('LOST') } else if (e.type === 'home') { over = true; played.end = isSolved(cube) || (room.turning && isSolved(turnCube(cube, room.turning.turn))) ? 'home' : 'false home'; note(played.end, room.turning ? `in the middle of ${room.turning.turn}, ${Math.round(room.turning.degrees)}` : '') } else if (e.type !== 'none' && e.type !== 'side') note(e.type)
+    if (taught && (e.type === 'turned' || e.type === 'home') && teacher!.last) {
+      const { placed, done, broke, back, on } = teacher!.last
+      played.paid += placed
+      if (done) { played.steps.push(done); silentAt = now + 4000; note(`STEP ${done} done`) }
+      if (broke) note('said to be broken')
+      if (!on && !back) played.own++
+    }
+    if (guide.phase === 'turn' && taught) {
+      // A question is said, some seconds long; the next one does not wait for hands.
+      if (teacher!.next?.task !== task) { task = teacher!.next?.task; silentAt = Math.max(silentAt, now) + 3000 }
+      teacher!.look(now, now > silentAt && !!guide.belief?.tracked && !guide.doubt)
+    } else asks.lesson = null
     asked = guide.phase === 'turn' ? asks.look(now, told) : null
+    if (asked?.what === 'hold') { if (!holding) { played.holds++; note(`hold it ${asked.want.up}${asked.want.front ?? ''}`) } holding = true } else if (asked) holding = false
     if (asked) told = true
     return e
   }
@@ -126,7 +153,13 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     }
     held = to
   }
-  const anyWay = (): Pose => front ? straight(nearest(), 24) : poseAt(some(-1, 1) * (20 + 40 * rough), some(0, 360), some(-20, 20) * rough, [some(-1, 1) * rough, some(-0.6, 0.6) * rough, some(9.5, 12.5)])
+  /** Tipped towards the camera, as Lær asks for it; small hands are not exact. */
+  const asHeld = ({ up, front: f }: Want, loose: number): Pose => {
+    const p = poseOf({ up, front: f ?? pick(FACES.filter((x) => NORMAL[x].every((v, i) => !v || !NORMAL[up][i]))) }, 45 + some(-0.6, 0.4) * loose), turned = poseAt(0, some(-0.5, 0.5) * loose, some(-0.4, 0.4) * loose, [0, 0, 1]), flip = [1, -1, -1]
+    const m = [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => [0, 1, 2].reduce((s, k) => s + turned.r[i * 3 + k] * flip[k] * p.r[k * 3 + j], 0)))
+    return { r: m, t: [some(-1, 1) * rough, some(-0.6, 0.6) * rough, some(9.5, 12.5)] }
+  }
+  const anyWay = (): Pose => taught && teacher!.next && guide.phase === 'turn' ? asHeld(asks.lesson?.want ?? teacher!.next.want, 30 + 40 * rough) : front ? straight(nearest(), 24) : poseAt(some(-1, 1) * (20 + 40 * rough), some(0, 360), some(-20, 20) * rough, [some(-1, 1) * rough, some(-0.6, 0.6) * rough, some(9.5, 12.5)])
   /** The side that is seen best now. */
   const nearest = (): Face => FACES.reduce((a, b) => (facingOf(held, b) > facingOf(held, a) ? b : a))
   /** As in the drawing that comes when no cube is seen. */
@@ -155,9 +188,25 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     for (let n = Math.floor(some(2, 10) * many); n > 0 && !over && guide.phase === 'turn'; n--) look()
     if (over || guide.phase !== 'turn') continue
     const what = asked as Asked | null
+    if (taught && what?.what === 'hold') { hold(asHeld(what.want, 20 + 30 * rough), some(600, 1300)); continue }
+    if (changes && teacher && (played.turns === changes || (!taught && played.turns >= changes + 6)) && guide.phase === 'turn') {
+      // The switch is pressed: the same cube, another way home for it.
+      changes = taught ? changes : 0
+      taught = !taught
+      note(taught ? 'to Lær' : 'to Løs')
+      if (guide.change(taught ? teacher : null)) { guide.take(guide.cube, taught ? teacher.begin(guide.cube) : solve(guide.cube)); asks.begin(); task = null; told = false }
+      played.turns++
+      continue
+    }
     if (!asks.at(now) || !what || what.what === 'gone') { if (r() < often(0.3)) hold(asks.away > HERE_MS + 500 ? asDrawn() : anyWay(), 700); continue }
     if (what.what === 'bring') { hold(straight(what.side, 30 + 30 * rough), some(500, 1100)); continue }
 
+    if (what.what === 'find') {
+      // No arrow yet: it thinks, finds it alone, or tries something of its own.
+      if (r() > often(0.25)) continue
+      const s = teacher!.next!.stage, free = s <= 2 || (!teacher!.next!.trick && standing(cube, s))
+      if (r() > learns!) { if (!(free && r() < 0.5)) continue; const t = pick(ALL_TURNS.filter((x) => turnQuarters(x) !== 2 && (s === 1 || x[0] === 'D'))); lately = [cube]; played.turns++; note('the child: tries', t); make(t); continue }
+    }
     const turn = guide.rest[0], chance = r() / Math.max(0.001, rough)
     let made: Turn[] = [turn], how = 'as asked'
     lately = [cube]
@@ -191,6 +240,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     if ((guide.phase === 'turn' || over) && how !== 'MIXED OUT OF SIGHT' && now - from > LATE_MS) { played.late++; note(`LATE ${((now - from) / 1000).toFixed(1)}`) }
   }
   played.seconds = now / 1000
+  played.arrows = teacher?.ladder.arrows ?? 0
   if (over && wholeAt !== null) played.whole = (now - wholeAt) / 1000
   return played
 }

@@ -289,3 +289,17 @@ test('a camera that gives fifty pictures a second is no quicker to believe: it i
   assert.equal(quick.b.best.cube, CUBE)
   assert.ok(JUDGE_MS <= 90, 'slower than the pictures it was measured with')
 })
+
+test('it forgets the cubes of an hour ago in the middle of a game, and the next picture is read all the same (it threw, 2026-12-29)', () => {
+  const random = seededRng(5), was = turnAll(SOLVED, ['R', 'U']), next = turnCube(was, "U'")
+  const b = new CubeBelief(was), eyes = (b as unknown as { eyes: object }).eyes
+  b.keep([was, next])
+  let cube = was, now = 0
+  const look = (i: number) => b.follow(findBlobs(fakeCube(cube, poseAt(24, 35 + i * 6, 6, [0, 0, 10.5]), lens, W, H, { random, mark: true })), W, H, (now += 100))
+  for (let i = 0; i < 6; i++) look(i)
+  // So many were met: from now on it forgets after every picture. And the likeliest is one turn past the one that is asked for.
+  Object.defineProperty(eyes, 'size', { get: () => 6001 })
+  cube = turnCube(next, "R'")
+  for (let i = 6; i < 30; i++) { look(i); assert.equal(b.simplest(was, next).cube.length, 54, `picture ${i}`) }
+  assert.equal(b.best.cube, cube)
+})

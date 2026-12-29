@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { SOLVED, invertTurn, isSolved, turnAll, turnCube, type CubeState, type Turn } from '../cubeModel.ts'
 import { seededRng } from '../seededRng.ts'
+import { LearnGuide } from '../learnGuide.ts'
 import { CubeGuide, turnsBetween, type GuideEvent } from './cubeGuide.ts'
 import { lensOf, type Pose } from './cubePose.ts'
 import { fakeCube, poseAt } from './fakeCube.ts'
@@ -263,4 +264,68 @@ test('an answer for another cube is too late, and a cube that was whole all alon
   w.bright = true
   assert.equal(w.show().type, 'whole')
   assert.equal(w.guide.phase, 'look')
+})
+
+/** Mixed so well that the flower has to be made. */
+const MIXED = turnAll(SOLVED, ['R', 'U', "F'", 'L2', 'D', 'B', "R'", 'U2', 'F', "L'", 'D2', 'B', 'R', "U'", 'F2'])
+const taught = (cube = MIXED) => {
+  const h = new Hands(cube), learn = new LearnGuide()
+  assert.deepEqual(h.show(), { type: 'solve', cube })
+  h.guide.change(learn)
+  h.guide.take(cube, learn.begin(cube))
+  assert.equal(h.guide.phase, 'turn')
+  assert.deepEqual(h.guide.rest, learn.rest)
+  return { h, learn }
+}
+
+test('a child who tries things in the flower is not a stranger; a cube that was swapped still is', () => {
+  // Nine turns, none of them asked for: in Løs the fifth one is too many.
+  const tries: Turn[] = ['D', 'F', "D'", 'R', 'D', "B'", 'D', 'L', "D'"]
+  const { h, learn } = taught()
+  for (const t of tries) {
+    h.make(t)
+    const e = h.until(['turned', 'lost'], 60)
+    assert.equal(e.type, 'turned', `after ${t}`)
+    assert.equal(h.guide.cube, h.cube)
+    assert.deepEqual(h.guide.rest, learn.rest)
+  }
+  h.make('F', 'U', "L'", 'B2', 'D', "R'", 'U2')
+  assert.equal(h.until(['lost', 'home'], 200).type, 'lost')
+  // One that only ever gets further from the end is not followed for ever either.
+  const s = taught()
+  let n = 0, e: GuideEvent = { type: 'none' }
+  s.learn.moved = function (cube: CubeState) { this.begin(cube); return { helps: false, on: false, placed: 0, done: null, broke: false, back: true, away: true } }
+  for (const t of ['U', 'F', 'U', "R'", 'U', "F'", 'U', 'L', 'U', 'B'] as Turn[]) { s.h.make(t); n++; e = s.h.until(['turned', 'lost'], 60); if (e.type === 'lost') break }
+  assert.equal(e.type, 'lost')
+  assert.ok(n > 5, String(n))
+})
+
+test('from Lær to Løs and back: the same cube, no new look, and another way home', () => {
+  const { h, learn } = taught()
+  const way = [...h.guide.rest]
+  h.make(way[0]); h.until(['turned'])
+  assert.equal(h.guide.change(null), true)
+  assert.equal(h.guide.phase, 'wait')
+  assert.equal(h.look(round(h.i++)).type, 'none')
+  // What is turned while the way is being found is seen after.
+  h.make('F')
+  h.guide.take(h.guide.cube, way.slice(1))
+  assert.equal(h.guide.phase, 'turn')
+  assert.equal(h.until(['turned']).type, 'turned')
+  assert.equal(h.guide.cube, h.cube)
+  assert.equal(h.guide.change(learn), true)
+  h.guide.take(h.guide.cube, learn.begin(h.guide.cube))
+  assert.ok(isSolved(turnAll(h.cube, h.guide.rest)))
+  assert.deepEqual(h.guide.rest, learn.rest)
+  // While it is still being looked at there is nothing to plan.
+  assert.equal(new CubeGuide().change(null), false)
+})
+
+test('taught, the number falls by one for each turn of the way, also where a trick ends as the next thing begins', () => {
+  const { h } = taught()
+  for (let n = h.guide.rest.length, k = 0; k < 24; k++) {
+    h.make(h.guide.rest[0])
+    assert.equal(h.until(['turned', 'lost']).type, 'turned')
+    assert.equal(h.guide.rest.length, --n)
+  }
 })

@@ -87,7 +87,7 @@ export class CubeBelief {
     const counts = (b: Belief) => b.cube !== mine.cube && (b.cube.state === was || !more.includes(b.cube) || Math.abs(this.suits(b.cube.state) - says) > ALIKE)
     if (counts(top)) return this.best
     const other = this.all.find(counts)
-    return { cube: mine.cube.state, ahead: other ? top.score - other.score : Infinity, fit: mine === top ? top.fit : this.judged!(mine.cube)[0].fit }
+    return { cube: mine.cube.state, ahead: other ? top.score - other.score : Infinity, fit: mine === top ? top.fit : this.judged?.(mine.cube)[0]?.fit ?? mine.fit }
   }
   /** So much better than the likeliest cube another one fits the last picture, in stickers. */
   get outdone(): number { const [top] = this.all; return this.all.reduce((n, b) => (b.cube === top.cube ? n : Math.max(n, b.speaks - top.speaks)), 0) }
@@ -111,7 +111,8 @@ export class CubeBelief {
     this.tracked = null
     const weighed = !!sound.length && this.weigh(sound, now)
     this.place(sound.length ? sound : seen.slice(0, 2), lens, now, weighed)
-    if (this.eyes.size > 6000) { this.judged = null; this.eyes.forget([...this.all.map((b) => b.cube), ...this.kept]) }
+    // What the last picture said of them goes on being asked for (`simplest`, `suits`): it was thrown away here, and a long game broke.
+    if (this.eyes.size > 6000) { this.eyes.forget([...this.all.map((b) => b.cube), ...this.kept]) }
   }
 
   /** False: seen before, and it says nothing new. */

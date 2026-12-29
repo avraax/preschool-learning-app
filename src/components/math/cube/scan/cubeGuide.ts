@@ -10,7 +10,7 @@
  * One turn is always one QUARTER: one arrow, one less to go. A half turn that counted as one had two arrows, and the
  * number stood still after the first (owner, 2026-12-27).
  */
-import { ALL_TURNS, invertTurn, isSolved, makeTurn, simplifyTurns, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from '../cubeModel.ts'
+import { ALL_TURNS, invertTurn, isSolved, quartersOf, simplifyTurns, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from '../cubeModel.ts'
 import { STANDARD, type Layout } from './assemble.ts'
 import { ALIKE, CubeBelief } from './cubeBelief.ts'
 import { halfway } from './cubeLook.ts'
@@ -58,17 +58,31 @@ const WORSE = { by: 0.165, first: 2500, now: 5000, usual: 30_000, slow: 90_000 }
  */
 const ASTRAY = 4
 /**
+ * With a teacher the child is asked to find out for themselves, and tries things: only a turn after which it is FURTHER to the end of
+ * the step counts, and there may be more of them.
+ */
+const ASTRAY_TAUGHT = 6
+/**
  * Whole is said once and ends the game, so it has to stay so for a moment (of new pictures), further ahead, and no
  * other cube may fit this picture better: a wrong turn, with fingers over it, was once taken for the last one.
  */
 const WHOLE = { ms: 400, ahead: 2.4, outdone: 0.2 }
 const NOTHING: GuideEvent = { type: 'none' }
 
-/** Every half turn as two quarters. */
-export const quartersOf = (turns: readonly Turn[]): Turn[] =>
-  turns.flatMap((t) => (turnQuarters(t) === 2 ? [makeTurn(turnFace(t), 1), makeTurn(turnFace(t), 1)] : [t]))
+/**
+ * Another way home than the shortest: Lær (PRD 02 §4.3). It knows what becomes of the way when something else is turned, so the
+ * turns are never shortened or planned anew here.
+ */
+export interface Route {
+  /** The turns that are left, in quarters. */
+  readonly rest: readonly Turn[]
+  /** The cube is this one now, by these turns. */
+  moved(cube: CubeState, made: readonly Turn[]): { helps: boolean; away: boolean }
+}
 
 export class CubeGuide {
+  /** Null: the short way (Løs). */
+  private route: Route | null = null
   phase: 'look' | 'wait' | 'turn' | 'home' = 'look'
   scan = new ScanSession()
   belief: CubeBelief | null = null
@@ -105,6 +119,19 @@ export class CubeGuide {
     this.go(cube, quartersOf(turns))
     this.long = this.rest.length
     this.phase = turns.length ? 'turn' : 'home'
+  }
+
+  /**
+   * Another mode, and the same cube: nothing is shown to the camera again (PRD 02 D3). True when it is known, and a way for it is to be
+   * given to `take`.
+   */
+  change(route: Route | null): boolean {
+    this.route = route
+    if (this.phase !== 'turn' && this.phase !== 'wait') return false
+    this.go(this.cube, [])
+    this.astray = 0
+    this.phase = 'wait'
+    return true
   }
 
   /** Nobody could find a way, or it is a stranger: look at all of it once more. */
@@ -153,12 +180,15 @@ export class CubeGuide {
     this.fits = { usual: 0, now: 0, looked: 0, since: 0 }
     this.layout = e.layout
     if (isSolved(e.cube)) {
-      if (this.rest.length) { this.go(e.cube, []); this.phase = 'home'; return { type: 'home' } }
+      if (this.rest.length) {
+        this.route?.moved(e.cube, this.rest)
+        this.go(e.cube, []); this.phase = 'home'; return { type: 'home' } }
       this.lookAgain()
       this.belief = null
       return { type: 'whole' }
     }
     const at = this.way.indexOf(e.cube)
+    if (at > 0 && this.route) return this.moved(e.cube, this.rest.slice(0, at), 'again')
     if (at >= 0) { this.go(e.cube, this.rest.slice(at)); this.phase = 'turn'; return { type: 'again' } }
     return this.ask(e.cube)
   }
@@ -206,13 +236,14 @@ export class CubeGuide {
 
   /** How it got from the cube it was to this one; null = too far. */
   private madeFor(cube: CubeState): readonly Turn[] | null {
-    const at = this.way.lastIndexOf(cube)
+    const at = this.route ? this.way.indexOf(cube, 1) : this.way.lastIndexOf(cube)
     return at > 0 ? this.rest.slice(0, at) : turnsBetween(this.cube, cube)
   }
   /** It is another cube now: what is left? */
   private moved(cube: CubeState, made: readonly Turn[], as: 'turned' | 'again'): GuideEvent {
     this.phase = 'turn'
     this.fits.looked = this.belief!.looked
+    if (this.route) return this.taught(this.route, cube, made, as)
     const at = this.way.lastIndexOf(cube), before = this.rest.length
     const rest = at > 0 ? this.rest.slice(at) : simplifyTurns([...made.map(invertTurn).reverse(), ...this.rest])
     const left = backAgain(quartersOf(rest), made)
@@ -222,6 +253,14 @@ export class CubeGuide {
     this.go(cube, left)
     if (!this.rest.length) { this.phase = 'home'; return { type: 'home' } }
     return as === 'again' ? { type: 'again' } : { type: 'turned', how: this.rest.length < before ? 'done' : 'other', turns: made }
+  }
+  private taught(route: Route, cube: CubeState, made: readonly Turn[], as: 'turned' | 'again'): GuideEvent {
+    const { helps, away } = route.moved(cube, made)
+    if (as === 'turned') this.astray = Math.max(0, this.astray + (away ? made.length : helps ? -made.length : 0))
+    if (this.astray > ASTRAY_TAUGHT) return this.stranger()
+    this.go(cube, route.rest)
+    if (!this.rest.length) { this.phase = 'home'; return { type: 'home' } }
+    return as === 'again' ? { type: 'again' } : { type: 'turned', how: helps ? 'done' : 'other', turns: made }
   }
 }
 

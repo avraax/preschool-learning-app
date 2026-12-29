@@ -102,6 +102,10 @@ export const makeTurn = (face: Face, quarters: 1 | 2 | 3): Turn =>
 export const invertTurn = (turn: Turn): Turn =>
   makeTurn(turnFace(turn), (4 - turnQuarters(turn)) as 1 | 2 | 3)
 
+/** Every half turn as two quarters: one arrow each. */
+export const quartersOf = (turns: readonly Turn[]): Turn[] =>
+  turns.flatMap((t) => (turnQuarters(t) === 2 ? [makeTurn(turnFace(t), 1), makeTurn(turnFace(t), 1)] : [t]))
+
 /**
  * The same result in fewer turns: neighbours on one side merge, and a pair of OPPOSITE sides commutes,
  * so `R L R'` is just `L`.

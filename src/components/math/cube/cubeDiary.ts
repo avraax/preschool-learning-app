@@ -25,9 +25,9 @@ export function eventLine(e: GuideEvent, guide: CubeGuide): string | null {
   }
 }
 
-/** What is asked of the child: the arrow, the ring, or to hold it up. */
+/** What is asked of the child: the arrow, the ring, to hold it up, or (Lær) to find it alone. */
 export const askLine = (asked: Asked, guide: CubeGuide): string =>
-  asked.what === 'nearer' ? 'far away: hold it nearer' : asked.what === 'bring' ? `ring: bring ${asked.side}, for ${guide.rest[0]}` : asked.what === 'gone' ? 'out of sight' : `arrow: ${guide.rest[0]}`
+  asked.what === 'nearer' ? 'far away: hold it nearer' : asked.what === 'bring' ? `ring: bring ${asked.side}, for ${guide.rest[0]}` : asked.what === 'gone' ? 'out of sight' : asked.what === 'hold' ? `hold it ${asked.want.up}${asked.want.front ?? ''} first` : asked.what === 'find' ? `no arrow yet: ${guide.rest[0]}` : `arrow: ${guide.rest[0]}`
 
 const PACE_MS = 10_000
 
