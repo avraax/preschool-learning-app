@@ -167,6 +167,16 @@ test('Lær is the default, and the cube stays the one it is when the mode is cha
   assert.match(own, /pieces = useTaskRun\(\{ tasksInRound: CUBE_TASKS, gameId: 'math\.cube' \}\)/)
 })
 
+test('the help goes by what THIS child has done, and nothing else: no level, and the last step counts too (PRD 02 D7)', () => {
+  const lesson = read('useLesson.ts'), live = read('CubeLive.tsx')
+  assert.match(lesson, /new StepMemory\(cubeSession\)/)
+  assert.match(lesson, /new Teacher\(deps\.asks, memory\.times, memory\.tooHard\)/)
+  assert.match(lesson, /const finished = [\s\S]{0,160}memory\.done\(stage\)/)
+  assert.match(live, /if \(learnt\) \{ lesson\.home\(\)/)
+  assert.match(live, /e\.type === 'whole'\) \{ lesson\.anew\(\)/)
+  for (const f of ['useLesson.ts', 'teacher.ts', 'helpLadder.ts', 'stepMemory.ts']) assert.doesNotMatch(read(f), /config\/difficulty|useDifficulty/, f)
+})
+
 test('what once broke it stays mended (review 2026-12-26)', () => {
   const live = read('CubeLive.tsx'), own = read('CubeOwn.tsx')
   assert.match(live, /if \(e\.type === 'home'\) \{\s+over\.current = true/, 'the end could come twice')

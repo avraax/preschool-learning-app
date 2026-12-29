@@ -144,7 +144,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
     if (quiet.current) later(done, readMs(words[words.length - 1]))
     else lines.sayAll(words, done)
   }
-  const lesson = useLesson({ guide, asks, coach, say, sayFirst, silent, write: (line) => { setWords(line); takes(line) }, onPieces, onCheer, onStep })
+  const lesson = useLesson({ guide, asks, coach, say, sayFirst, silent, aloud: (line) => { if (quiet.current) lines.say(line) }, write: (line) => { setWords(line); takes(line) }, onPieces, onCheer, onStep })
 
   useEffect(() => {
     const t = later(() => sayFirst(mode === 'learn' && !greeted ? [LEARN_LINE, SCAN_LINE] : [SCAN_LINE], () => coach.mark('scan', performance.now())), 200)
@@ -228,7 +228,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
       return
     }
     if (e.type === 'restart') { sfx.play('tap'); looks([RESTART_LINE, SCAN_LINE]); return }
-    if (e.type === 'whole') { how.current.helped = how.current.mode === 'solve'; sfx.play('correct'); cubeSession.setMixed(false); looks([ALREADY_LINE]); return }
+    if (e.type === 'whole') { lesson.anew(); how.current.helped = how.current.mode === 'solve'; sfx.play('correct'); cubeSession.setMixed(false); looks([ALREADY_LINE]); return }
     if (e.type === 'lost') { looks([AGAIN_LINE]); return }
     if (e.type === 'solve') {
       sfx.play('correct')
@@ -250,7 +250,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
       over.current = true
       stop()
       const { mode: at, helped } = how.current, learnt = at === 'learn'
-      if (learnt && lesson.teacher.last?.placed) onPieces(lesson.teacher.last.placed)
+      if (learnt) { lesson.home(); if (lesson.teacher.last?.placed) onPieces(lesson.teacher.last.placed) }
       setLeft(0)
       sfx.play('correct')
       later(() => onHome({ learnt, alone: learnt && !helped && lesson.teacher.ladder.arrows === 0 && cubeSession.mixed() }), 500)
@@ -340,6 +340,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
   }
   const repeat = () => {
     audio.updateUserInteraction()
+    if (how.current.mode === 'learn' && (lesson.over.current || guide.phase === 'turn') && lesson.again(performance.now(), last.current.key)) return
     stop()
     talking.current = false
     coach.mark(last.current.key, performance.now())
@@ -360,7 +361,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
     >
       <CubeMirror words={lesson.card ? '' : words} onLook={onLook} where={where} idle={covered} standStill={() => nearer.asking} onProblem={(refused) => { if (!over.current) { over.current = true; stop(); onProblem(refused) } }} />
       {lesson.card && <LessonCard {...lesson.card} onGo={() => { audio.updateUserInteraction(); sfx.play('tap'); lesson.show(null); if (guide.phase === 'look') looks([AGAIN_LINE]); else lesson.step() }} onSolve={() => choose('solve')} />}
-      {import.meta.env.DEV && <span hidden data-cube-live={left === null ? 'look' : 'turn'} data-cube-next={left ? guide.rest[0] : undefined} data-cube-state={guide.cube} data-cube-want={mode === 'learn' && lesson.teacher.next ? `${lesson.teacher.next.want.up}${lesson.teacher.next.want.front ?? ''}` : undefined} data-cube-trick={mode === 'learn' ? lesson.teacher.next?.trick : undefined} data-cube-stage={mode === 'learn' ? lesson.teacher.learn.stage ?? undefined : undefined} />}
+      {import.meta.env.DEV && <span hidden data-cube-live={left === null ? 'look' : 'turn'} data-cube-next={left ? guide.rest[0] : undefined} data-cube-state={guide.cube} data-cube-want={mode === 'learn' && lesson.teacher.next ? `${lesson.teacher.next.want.up}${lesson.teacher.next.want.front ?? ''}` : undefined} data-cube-rung={mode === 'learn' ? lesson.teacher.ladder.rung : undefined} data-cube-trick={mode === 'learn' ? lesson.teacher.next?.trick : undefined} data-cube-stage={mode === 'learn' ? lesson.teacher.learn.stage ?? undefined : undefined} />}
     </CubeScreen>
   )
 }

@@ -70,3 +70,35 @@ test('the clock of the help stands while it has to be held another way first', (
   for (let now = 60_000; !at; now += 100) if (t.look(now, true) === 'point') at = now
   assert.ok(at - 60_000 <= LEARN_HELP[1].point + 200)
 })
+
+test('"Hør igen" is the next help at once, never over the rhyme, and it never comes later for having asked', () => {
+  const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as CubeAsks, () => 4), row = LEARN_HELP[2]
+  t.speaks = true
+  t.begin(cubeOf(2))
+  let now = 0
+  const look = (silent = true) => t.look((now += 100), true, silent)
+  assert.equal(look(), 'ask')
+  t.up()
+  assert.equal(look(), 'point')
+  const from = now
+  while (look() !== 'arrow') assert.ok(now < 60_000)
+  assert.ok(now - from <= row.arrow - row.point + 200, 'as if it had been pointed at by itself')
+  const u = new Teacher(asks as unknown as CubeAsks, () => 4)
+  u.speaks = true
+  let cube = cubeOf(2)
+  for (const p of planOf(cube)) { if (p.stage >= 5) break; cube = turnCube(cube, p.turn) }
+  u.begin(cube)
+  u.look((now += 100), true)
+  u.up(); u.up()
+  assert.equal(u.look((now += 100), true, true), 'arrow')
+  assert.deepEqual([!!u.due, asks.lesson!.arrow], [true, false], 'a child who sees an arrow turns, and hears no rhyme')
+  u.told()
+  u.look((now += 100), true, false)
+  assert.equal(asks.lesson!.arrow, false, 'it is being said')
+  u.look((now += 100), true, true)
+  assert.equal(asks.lesson!.arrow, true)
+  // Another cube: nothing of it is held against the child.
+  assert.equal(u.ladder.arrows, 1)
+  u.ladder.anew()
+  assert.equal(u.ladder.arrows, 0)
+})

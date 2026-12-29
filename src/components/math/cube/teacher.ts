@@ -31,6 +31,8 @@ export class Teacher implements Route {
   begin(cube: CubeState): readonly Turn[] { this.rhymed = this.due = null; return this.learn.begin(cube) }
   /** This trick has been said: it stands in writing until it is made. */
   get underWay(): boolean { return !!this.next?.trick && (this.ladder.inTrick || this.rhymed === this.next.task) }
+  /** "Hør igen": the next help at once; before a trick its rhyme all the same, and then the arrow. */
+  up(): Rung { this.ladder.up(); return this.ladder.rung }
   /** The trick's line is being said. */
   told(): void { this.rhymed = this.due?.task ?? null; this.due = null }
   moved(cube: CubeState, made: readonly Turn[]): Moved {

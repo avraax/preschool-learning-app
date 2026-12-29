@@ -7,6 +7,7 @@
 //     | 'look' (`__mess`: at the second look) | 'empty' (nobody there) | 'gone' (nobody there any more) | 'tick' (a turn is
 //     seen)
 //   Without window.__learn it changes to Løs first. window.__learn: Lær, held as it is asked to be; every step's card, "Videre", until the cube is whole.
+//   window.__times = n: a child who has done every step so often. __stop = 'help': presses "Hør igen" under the card and three times after.
 //   window.__seed = n: another mixed cube (3: all eight steps). window.__from = 1-8: with a cube that has come so far. window.__change = n: after n turns to Løs, and six turns later back.
 //   window.__stop, in Lær: 'begin' (the step's card) | 'hold' (another side in front: how it is to be held) | 'find' | 'dot' | 'rhyme' | 'arrow' | 'broke' | 'done' (the step's card with its buttons): stands still there for a picture | 'said' (the words after a wrong turn, `__quiet`: with the voice off).
 (async () => {
@@ -61,6 +62,7 @@
   if (window.__seed) cube = m.turnAll(m.SOLVED, m.scrambleTurns(25, (await import(`${at}seededRng.ts`)).seededRng(window.__seed)))
   if (window.__from) for (const t of lg.planOf(cube)) { if (t.stage >= window.__from) break; cube = m.turnCube(cube, t.turn) }
   draw(cube, k.poseAt(0, 0, 0, [0, 0, 10]))
+  if (window.__times) { /* The very copy the app has: after an edit Vite adds a stamp, and another copy knows no child. */ const { cubeSession } = await import(performance.getEntriesByType('resource').find((e) => e.name.includes('/services/cubeSession.ts'))?.name ?? '/src/services/cubeSession.ts'); if (!cubeSession.profileId) return JSON.stringify({ stuck: 'no child' }); for (const id of ['blomst', 'kors', 'hjoerner', 'midte', 'gulkors', 'gulkanter', 'plads', 'sidste']) cubeSession.setTimes(id, window.__times) }
   await enter()
   // A stream that is opened again gives its first picture when something is drawn.
   if (!(await until(() => { draw(cube, k.poseAt(0, 0, 0, [0, 0, 10])); return $('[data-cube-camera] video')?.videoWidth }, 20000))) return JSON.stringify({ stuck: 'no camera', path: location.pathname, seen: document.body.innerText.slice(0, 80), controls: [...document.querySelectorAll('[data-cube-control]')].map((e) => e.dataset.cubeControl) })
@@ -96,6 +98,14 @@
   const still = async (pose, more = {}) => { const till = performance.now() + (window.__stand ?? 900); while (performance.now() < till) { draw(now, pose()); await wait(60) } setInterval(() => draw(now, pose()), 90); return JSON.stringify({ ...out, card: card(), words: $('[data-cube-camera] ~ [data-cube-words]')?.textContent, want: live()?.cubeWant, stage: live()?.cubeStage, next: next(), ask: $('[data-cube-ask]')?.dataset.cubeAsk, dots: $('[data-cube-dots]')?.dataset.cubeDots, left: count(), ...more }) }
   if (window.__learn && stop) {
     const usual = () => asWanted(live()?.cubeWant ?? 'DF', 0)
+    if (stop === 'help') {
+      const said = () => ({ rung: live()?.cubeRung, words: $('[data-cube-camera] ~ [data-cube-words]')?.textContent, ask: $('[data-cube-ask]')?.dataset.cubeAsk, dots: $('[data-cube-dots]')?.dataset.cubeDots, card: card() }), log = []
+      const look = async (ms) => { const till = performance.now() + ms; while (performance.now() < till) { hold(); await wait(60) } log.push(said()) }
+      await until(() => { hold(); return card() }, 4000); btn('repeat').click(); await look(300)
+      await until(() => { hold(); return !card() && next() }, 15000); await look(3500)
+      for (let i = 0; i < 3; i++) { btn('repeat').click(); await look(1500) }
+      return still(usual, { log })
+    }
     if (stop === 'begin') { out.begins = await until(() => { hold(); return card() }, 4000); return still(usual) }
     if (stop === 'hold') { const w = live().cubeWant, other = () => asWanted(w[1] ? w[0] + { F: 'R', R: 'B', B: 'L', L: 'F' }[w[1]] : 'UF', 0); await until(() => { draw(now, other()); return !card() && $('[data-cube-ask=bring]') }, 20000); return still(other) }
     if (stop === 'find' || stop === 'dot' || stop === 'arrow') { const ok = await until(() => { hold(); return !card() && (stop === 'find' ? next() : $(stop === 'dot' ? '[data-cube-dots]' : '[data-cube-real-arrow]')) }, 45000); return still(usual, { ok: !!ok }) }

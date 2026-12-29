@@ -74,8 +74,14 @@ export class HelpLadder {
     if (made?.trick) this.at = 0
   }
 
-  /** "Hør igen": the next help now. */
-  up(): void { this.at = Math.min(2, this.at + 1); this.clock = 0; this.count() }
+  /** "Hør igen": the next help now, and the arrow no later than if nobody had asked. */
+  up(): void {
+    this.at = Math.min(2, this.at + 1)
+    if (this.turn) this.clock = Math.max(this.clock, this.row(this.turn.stage).point)
+    this.count()
+  }
+  /** Another cube: how hard the last one was is forgotten. */
+  anew(): void { this.arrows = this.hard = this.more = 0; this.task = null }
 
   private climb(to: number): void { if (to > this.at) this.at = to; this.count() }
   private count(): void {
