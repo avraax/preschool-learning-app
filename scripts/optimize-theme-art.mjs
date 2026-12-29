@@ -764,19 +764,20 @@ async function optimizeRewards() {
 // Door icons (Category restructure PRD-01 D7) — art-src/icons/letters.jpg (green screen, the
 // Bogstaver og Ord door: books + clay A/B/Æ) → src/assets/themes/icons/letters.webp, at the five
 // section icons' 512² / 0.81 fill. No green in the subject, so the default thresholds hold.
-// Professorterning (cube PRD, owner's art 2026-12-26) — art-src/cube/: the tile and the three cards on the green
-// screen (no green in any subject), and the playroom in two orientations (opaque).
+// Professorterning — art-src/cube/: the tile, the eight steps and the two screens without a camera picture
+// (plans/cube/cube-02.art.mjs, already transparent), and the playroom in two orientations (opaque).
+const CUBE_PICTURES = ['mangler', 'loest', 'blomst', 'kors', 'hjoerner', 'midte', 'gulkors', 'gulkanter', 'plads', 'sidste']
 async function optimizeCube() {
   const srcDir = join(SRC_ROOT, 'cube'), outDir = join(ROOT, 'src', 'assets', 'games', 'cube')
   await mkdir(outDir, { recursive: true })
   console.log('\n=== cube ===')
   const said = async (path) => console.log(`  ${basename(path).padEnd(16)} ${String(kb((await stat(path)).size)).padStart(4)} KB`)
   const tile = join(ROOT, 'src', 'assets', 'themes', 'icons', 'games', 'math.cube.webp')
-  await greenKeySprite(join(srcDir, 'icon.webp'), tile, { size: 512, fill: UI_FILL })
+  await greenKeySprite(join(srcDir, 'icon-02.webp'), tile, { size: 512, fill: UI_FILL })
   await said(tile)
-  for (const id of ['laer', 'fri', 'egen']) {
+  for (const id of CUBE_PICTURES) {
     const out = join(outDir, `${id}.webp`)
-    await greenKeySprite(join(srcDir, `${id}.webp`), out, { size: 512, fill: 0.94, ...CUBE_KEY_OVERRIDES[id] })
+    await greenKeySprite(join(srcDir, `${id}.webp`), out, { size: 768, fill: 0.96 })
     await said(out)
   }
   for (const [id, width] of [['room-wide', 2048], ['room-tall', 1280]]) {
@@ -832,10 +833,6 @@ async function cubeNear(srcDir, outDir) {
     made.push(out)
   }
   return made
-}
-const CUBE_KEY_OVERRIDES = {
-  egen: { keepParts: 0.15 }, // the camera stands beside the cube, not touching it
-  fri: { keepParts: 0.05 },
 }
 
 async function optimizeDoors() {

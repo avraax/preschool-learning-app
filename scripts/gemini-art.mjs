@@ -94,6 +94,7 @@ async function loadSpec(path, flags) {
     .map(([id, v]) => ({ aspect: '1:1', size: '1K', look: LOOK, scene: false, ...spec.defaults, ...(typeof v === 'string' ? { prompt: v } : v), id }))
   for (const i of items) {
     if (!/^[a-z0-9-]+$/i.test(i.id)) throw new Unknown(`"${i.id}": an id is a file name, so ASCII letters, digits and - only`)
+    if (i.base && !existsSync(resolve(ROOT, i.base))) throw new Unknown(`${i.id}: missing drawing ${i.base}`)
     if (!USD[i.size]) throw new Unknown(`${i.id}: size must be ${Object.keys(USD).join(', ')}`)
   }
   return { out: inRepo(flags.out ?? spec.out), refs, items }
@@ -108,6 +109,12 @@ const isDone = (spec, item) => ['webp', 'png', 'jpg', 'jpeg'].some((x) => exists
 const MIME = { '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg' }
 
 function apiPrompt(item, hasRefs) {
+  // `base`: a drawing the picture must follow to the letter, where words were never enough (a cube, sticker by sticker).
+  if (item.base) {
+    const { base, ...rest } = item
+    return `The FIRST image is an exact drawing of the subject: keep its shape, its position and every colour in it. ${apiPrompt(rest, false)}`
+      + (hasRefs ? ' The other images show the clay material, lighting and softness to use; do not draw their subjects.' : '')
+  }
   const refs = hasRefs
     ? ' Match the clay material, lighting, colour softness and rounded shapes of the reference images. They show the STYLE only: do not draw their subjects.'
     : ''
@@ -123,7 +130,7 @@ async function generate(item, refs) {
     model: MODEL,
     store: false,
     input: [
-      ...refs.map((f) => ({ type: 'image', mime_type: MIME[extname(f).toLowerCase()], data: readFileSync(f).toString('base64') })),
+      ...[...(item.base ? [resolve(ROOT, item.base)] : []), ...refs].map((f) => ({ type: 'image', mime_type: MIME[extname(f).toLowerCase()], data: readFileSync(f).toString('base64') })),
       { type: 'text', text: apiPrompt(item, refs.length > 0) },
     ],
     response_format: {

@@ -30,7 +30,9 @@ gemini.google.com; that is only the fallback (below).
    Write only the subject: the script adds the house style and the transparent background. Never name a
    background colour. `scene: true` is a full-bleed opaque picture. `size` is `1K` (default, enough for
    anything shipped at 512 px or less), `2K` or `4K`. `look` replaces the house style, e.g. for a
-   straight-on view. `defaults: {…}` applies to every item.
+   straight-on view. `defaults: {…}` applies to every item. When a picture must be right to the
+   detail (how many, which colour where), draw it first and give it as `base: '<png>'`: `cube-02.art.mjs` got eight
+   cubes right to the sticker on the first try, where words alone gave four rows for three.
 3. `node scripts/gemini-art.mjs make <spec>` (`--dry-run` first to read the prompts and the cost). It skips
    what is already on disk. To redo one: fix its prompt, then `--only badeand --force`.
 4. **Look at every picture**, first on the magenta sheet it prints, then the ones you doubt at full size.
