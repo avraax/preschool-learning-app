@@ -5,7 +5,7 @@
 import type { CubeAsks } from './cubeAsks.ts'
 import { HelpLadder, type Rung } from './helpLadder.ts'
 import { LearnGuide, pointsOf, type LearnTurn, type Moved, type Task, type Want } from './learnGuide.ts'
-import type { CubeState, Turn } from './cubeModel.ts'
+import { FACELETS, type CubeState, type Turn } from './cubeModel.ts'
 import type { Stage } from './methodSolver.ts'
 import type { Route } from './scan/cubeGuide.ts'
 
@@ -29,6 +29,8 @@ export class Teacher implements Route {
   get next(): LearnTurn | null { return this.learn.now }
   /** This cube is known, or it went on without us. */
   begin(cube: CubeState): readonly Turn[] { this.rhymed = this.due = null; return this.learn.begin(cube) }
+  /** This trick has been said: it stands in writing until it is made. */
+  get underWay(): boolean { return !!this.next?.trick && (this.ladder.inTrick || this.rhymed === this.next.task) }
   /** The trick's line is being said. */
   told(): void { this.rhymed = this.due?.task ?? null; this.due = null }
   moved(cube: CubeState, made: readonly Turn[]): Moved {
@@ -55,11 +57,13 @@ export class Teacher implements Route {
     const { next } = this
     if (!next) { this.asks.lesson = this.due = null; return null }
     const rung = this.ladder.look(next, now, clear && silent && !this.asks.tips && !this.due, this.learn.mends), { piece, place } = pointsOf(next.task, this.learn.cube)
+    // Which middle a petal belongs to is told by its other colour, and that one is on the side.
+    const aside = next.stage === 2 || next.stage === 4 ? piece.filter((i) => FACELETS[i].face !== next.want.up) : piece
     this.due = this.speaks && next.trick && next.first && !next.again && this.rhymed !== next.task && (rung === 'arrow' || this.ladder.inTrick || this.over) ? next : null
     // No arrow over the rhyme: a child who sees one turns at once.
     const arrow = rung === 'arrow' && !this.due && (silent || !next.first || !this.speaks)
     // Where it goes can be out of sight; the piece itself has to be found. When the arrow comes at once it says where to turn.
-    this.asks.lesson = { want: this.wants(next, rung), arrow, points: rung === 'point' && this.ladder.row(next.stage).point > 0 ? (piece.length ? piece : place) : null }
+    this.asks.lesson = { want: this.wants(next, rung), arrow, points: rung === 'point' && this.ladder.row(next.stage).point > 0 ? (aside.length ? aside : place) : null }
     return rung
   }
 }

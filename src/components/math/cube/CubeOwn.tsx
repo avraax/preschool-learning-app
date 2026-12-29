@@ -30,8 +30,6 @@ import { useCubeLines, type CubeAudio } from './useCubeLines'
 
 /** One solved cube is about as many turns as a round elsewhere. */
 const TASKS_IN_ROUND = 1
-/** Lær is not whole yet (PRD 02 W3): only seen while it is made. */
-const LEARN = import.meta.env.DEV
 
 /** Another child on the same screen starts with their own. */
 const CubeOwn: React.FC = () => <OwnCube key={useProfiles().activeProfileId} />
@@ -43,7 +41,7 @@ const OwnCube: React.FC = () => {
   /** In Lær each piece that comes into place is one task (PRD 02 D16). */
   const pieces = useTaskRun({ tasksInRound: CUBE_TASKS, gameId: 'math.cube' })
   /** Lær every time it is begun (PRD 02 D2); what was chosen stays for the next cube. */
-  const [mode, setMode] = useState<CubeMode>(LEARN ? 'learn' : 'solve')
+  const [mode, setMode] = useState<CubeMode>('learn')
   const [words, setWords] = useState<string>(OWN_SOLVED_LINE)
   const fx = useCelebration()
   const [reaction, setReaction] = useState<GuideReaction>(null)
@@ -85,7 +83,7 @@ const OwnCube: React.FC = () => {
     setAt('live')
   }
 
-  if (at === 'live') return <CubeLive audio={audio} mode={mode} onMode={LEARN ? setMode : undefined} celebration={celebration} onHome={home} onPieces={placed} onCheer={cheer} onStep={step} onProblem={(no) => { setRefused(no); setAt('stopped') }} />
+  if (at === 'live') return <CubeLive audio={audio} mode={mode} onMode={setMode} celebration={celebration} onHome={home} onPieces={placed} onCheer={cheer} onStep={step} onProblem={(no) => { setRefused(no); setAt('stopped') }} />
   if (at !== 'whole') return <NoCamera audio={audio} first={at === 'gate'} refused={refused} onCamera={() => setAt('live')} />
   return (
     <CubeScreen

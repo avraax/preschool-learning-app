@@ -65,6 +65,22 @@ test('nobody is left without an arrow for longer than the table says, in any ste
   }
 })
 
+test('in every trick each arrow comes when the table says, also for one who has only just come to it', () => {
+  let tricks = 0
+  // Three things that needed the arrow, and all the help is back: so each step is met by a child who comes fresh to it.
+  for (const times of [2, 4]) for (const stage of [3, 4, 5, 6, 7, 8] as Stage[]) {
+    const row = LEARN_HELP[helpRow(times)], c = new Child(times).to(stage), k = new Child(times, c.cube)
+    for (let n = 0; k.guide.now && n < 14; n++) {
+      let waited = 0
+      const within = () => k.ladder.inTrick && k.ladder.row(stage) === row
+      while (k.ladder.look(k.guide.now, (k.now += 100), true) !== 'arrow') { waited += 100; if (within()) assert.ok(waited <= row.trick + 100, `step ${stage}, ${waited} ms`) }
+      if (within()) { tricks++; assert.ok(waited >= row.trick - 200, `step ${stage}, already after ${waited} ms`) }
+      k.make()
+    }
+  }
+  assert.ok(tricks > 40, String(tricks))
+})
+
 test('a turn that does not help brings the next help at once, two in a row the arrow; a broken part is shown the way back at once', () => {
   const c = new Child(4)
   c.wait(500)

@@ -7,7 +7,7 @@
 //     | 'look' (`__mess`: at the second look) | 'empty' (nobody there) | 'gone' (nobody there any more) | 'tick' (a turn is
 //     seen)
 //   Without window.__learn it changes to Løs first. window.__learn: Lær, held as it is asked to be; every step's card, "Videre", until the cube is whole.
-//   window.__from = 1-8: with a cube that has come so far. window.__change = n: after n turns to Løs, and six turns later back.
+//   window.__seed = n: another mixed cube (3: all eight steps). window.__from = 1-8: with a cube that has come so far. window.__change = n: after n turns to Løs, and six turns later back.
 //   window.__stop, in Lær: 'begin' (the step's card) | 'hold' (another side in front: how it is to be held) | 'find' | 'dot' | 'rhyme' | 'arrow' | 'broke' | 'done' (the step's card with its buttons): stands still there for a picture | 'said' (the words after a wrong turn, `__quiet`: with the voice off).
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), btn = (n) => $(`[data-cube-control=${n}] button`)
@@ -58,6 +58,7 @@
   if (stop === 'gate') { localStorage.removeItem('bl-cube-camera'); await enter(); await until(() => btn('camera'), 6000); await wait(1200); return JSON.stringify({ asks: !!$('[data-cube-consent=yes]'), video: !!$('[data-cube-camera] video') }) }
   localStorage.setItem('bl-cube-camera', '1')
   let cube = m.turnAll(m.SOLVED, ['R', 'U', "F'", 'L2', 'D', 'B', "R'", 'U2', 'F', "L'", 'D2', 'B', ...(window.__learn ? ['R2', "U'", 'F', 'L', "D'"] : [])])
+  if (window.__seed) cube = m.turnAll(m.SOLVED, m.scrambleTurns(25, (await import(`${at}seededRng.ts`)).seededRng(window.__seed)))
   if (window.__from) for (const t of lg.planOf(cube)) { if (t.stage >= window.__from) break; cube = m.turnCube(cube, t.turn) }
   draw(cube, k.poseAt(0, 0, 0, [0, 0, 10]))
   await enter()

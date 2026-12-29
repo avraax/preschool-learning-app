@@ -52,7 +52,7 @@ export function useLesson(deps: LessonDeps) {
   /** What was asked last, how often each question was said, and since when the dots are there. */
   const mind = useRef({ task: '', said: new Map<string, number>(), rung: null as Rung | null, since: 0, warned: false })
 
-  const keyOf = (next: LearnTurn) => (next.trick && teacher.ladder.inTrick ? `trick${next.trick}` : `find${nameOf(next.task)}`)
+  const keyOf = (next: LearnTurn) => (teacher.underWay ? `trick${next.trick}` : `find${nameOf(next.task)}`)
   const nameOf = (t: Task) => `${t.stage}${t.kind}${t.piece?.join('') ?? ''}`
 
   /** The picture of the step, for as long as its line lasts. */
@@ -138,7 +138,7 @@ export function useLesson(deps: LessonDeps) {
     if (!next) return null
     if (asked.what === 'hold') { const line = holdLine(asked.want, asks.bring, guide.layout); return { key: `hold${line}`, line, shown: true } }
     const row = teacher.ladder.row(next.stage), rhyme = next.trick && !next.undo ? (row.rhyme ? TRICK_LINES : TRICK_NAMES)[next.trick] : undefined
-    if (asked.what === 'find') return { key: keyOf(next), line: teacher.ladder.inTrick && rhyme ? rhyme : questionOf(next.task, guide.cube) }
+    if (asked.what === 'find') return { key: keyOf(next), line: teacher.underWay && rhyme ? rhyme : questionOf(next.task, guide.cube) }
     if (asked.what !== 'turn' || !rhyme) return null
     // The first times every turn has its word; the rhyme stands in writing all the way.
     return row.words && next.word ? { key: `word${guide.rest.length}`, line: next.word, written: rhyme } : { key: 'turn', line: ARROW_LINE, shown: true, written: rhyme }

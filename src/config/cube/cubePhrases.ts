@@ -168,17 +168,22 @@ export const ALONE_LINE = 'Du løste den helt selv.'
 
 // ── Everything ──────────────────────────────────────────────────────────────────────────────────────
 
+/** All that can be said before Lær or Løs is known, and in Løs: the cube is held any way there, so no turn goes "op" or "ned". */
+export const solveLines = (): string[] => [
+  CUBE_TITLE,
+  ALREADY_LINE, OWN_SOLVED_LINE, NO_CAMERA_LINE, SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, KNOWN_LINE, ARROW_LINE, ROUND_LINE, SEE_ME_LINE, NEARER_LINE, AGAIN_LINE,
+  TURN_BACK_LINE, MORE_LINE, ODD_LINE, TOGETHER_LINE,
+  ...FACES.flatMap((f) => [wantLine(f), redoLine(f)]),
+]
+
 export function allCubeLines(): string[] {
   const lines = new Set<string>([
-    CUBE_TITLE,
-    ALREADY_LINE, OWN_SOLVED_LINE, NO_CAMERA_LINE, SCAN_LINE, PAIR_LINE, TILT_LINE, RESTART_LINE, KNOWN_LINE, ARROW_LINE, ROUND_LINE, SEE_ME_LINE, NEARER_LINE, AGAIN_LINE,
-    TURN_BACK_LINE, MORE_LINE,
+    ...solveLines(),
     ...Object.values(TURN_WORDS),
     ...Object.values(TRICK_LINES), ...Object.values(TRICK_NAMES),
-    LEARN_LINE, ODD_LINE, TOGETHER_LINE, BROKE_LINE, LEARNT_LINE, ALONE_LINE,
+    LEARN_LINE, BROKE_LINE, LEARNT_LINE, ALONE_LINE,
     ...Object.values(HOLD_LINES), ...Object.values(QUESTIONS),
   ])
-  for (const f of FACES) for (const line of [wantLine, redoLine]) lines.add(line(f))
   // White and yellow are top and bottom in Lær.
   for (const f of FACES) if (f !== 'U' && f !== 'D') lines.add(frontLine(f))
   for (const w of Object.values(LESSON_WORDS) as LessonWords[]) {

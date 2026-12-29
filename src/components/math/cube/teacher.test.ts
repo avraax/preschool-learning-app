@@ -2,6 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { HARD_IN_A_ROW, LEARN_HELP } from '../../../config/cube/cubeHelp.ts'
 import type { CubeAsks, Lesson } from './cubeAsks.ts'
+import { planOf } from './learnGuide.ts'
 import { SOLVED, scrambleTurns, turnAll, turnCube } from './cubeModel.ts'
 import { seededRng } from './seededRng.ts'
 import { Teacher } from './teacher.ts'
@@ -36,6 +37,20 @@ test('the front is only asked for with a trick, or it would give the answer away
       if (next.trick && l.arrow) assert.deepEqual(l.want, next.want, `${i}`)
     })
   })
+  // While the child still looks for which trick it is, the front that belongs to it is kept back. Fresh for each step: after three
+  // that needed the arrow all the help is back, and nothing is kept back any more.
+  const kept = new Set<number>()
+  for (const stage of [3, 4, 5, 6, 7]) for (const seed of [2, 3, 4, 5]) {
+    const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as CubeAsks, () => 4)
+    let cube = cubeOf(seed)
+    for (const p of planOf(cube)) { if (p.stage >= stage) break; cube = turnCube(cube, p.turn) }
+    t.begin(cube)
+    if (t.next?.stage !== stage || !t.next.trick) continue
+    assert.equal(t.look(100, true), 'ask')
+    assert.deepEqual(asks.lesson!.want, { up: 'D' }, `step ${stage}`)
+    kept.add(stage)
+  }
+  assert.ok(kept.has(5) && kept.size > 1, [...kept].join())
 })
 
 test('the first times the arrow is there at once and nothing has to be found; later it is pointed at first', () => {

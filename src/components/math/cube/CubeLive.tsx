@@ -68,9 +68,9 @@ let greeted = false
 
 export interface CubeLiveProps {
   audio: CubeAudio
-  /** Lær or Løs, and the switch between them; without `onMode` there is none. */
+  /** Lær or Løs, and the switch between them. */
   mode: CubeMode
-  onMode?: (mode: CubeMode) => void
+  onMode: (mode: CubeMode) => void
   celebration?: CubeScreenProps['celebration']
   /** The cube is whole. `learnt`: in Lær; `alone`: without a single arrow. */
   onHome: (how: { learnt: boolean; alone: boolean }) => void
@@ -192,7 +192,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
     if (to === 'learn' && known && !canTeach(guide.layout)) { say(ODD_LINE); return }
     gameDiary.note('cube', `mode: ${to}`)
     how.current.mode = to
-    onMode?.(to)
+    onMode(to)
     coach.fresh()
     if (to === 'learn') { if (known) teach(guide.cube); return }
     how.current.helped = true
@@ -239,7 +239,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
       if (how.current.mode === 'learn') {
         if (canTeach(guide.layout)) { teach(e.cube, [KNOWN_LINE]); return }
         how.current = { ...how.current, mode: 'solve', helped: true }
-        onMode?.('solve')
+        onMode('solve')
         guide.change(null)
         sayFirst([ODD_LINE], () => coach.fresh())
       } else sayFirst([KNOWN_LINE], () => coach.fresh())
@@ -349,7 +349,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
   return (
     <CubeScreen
       celebration={celebration}
-      mode={onMode && <ModeSwitch mode={mode} onMode={choose} />}
+      mode={<ModeSwitch mode={mode} onMode={choose} />}
       above={
         // As high in both, so the picture stands still when one gives way to the other.
         <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 'calc(clamp(28px, 6vmin, 44px) + 22px)' }}>

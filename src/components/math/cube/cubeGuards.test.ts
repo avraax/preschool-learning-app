@@ -152,6 +152,21 @@ test('the game is the camera and nothing else: it starts there, always mirrored,
   assert.match(live, /!\(asked\.what === 'gone' && asked\.quiet\) && !talking\.current && coach\.hears\(ask\.key/)
 })
 
+test('Lær is the default, and the cube stays the one it is when the mode is changed (PRD 02 D2, D3)', () => {
+  const own = read('CubeOwn.tsx'), live = read('CubeLive.tsx')
+  assert.match(own, /useState<CubeMode>\('learn'\)/)
+  assert.match(own, /<CubeLive [^\n]*mode=\{mode\} onMode=\{setMode\}/)
+  assert.doesNotMatch(own + live, /DEV \?|DEV &&(?! <span hidden)/, 'half of the game would be missing for families')
+  // Changing it never asks for the sides again.
+  const choose = live.match(/const choose = [\s\S]*?\n {2}\}/)![0]
+  assert.match(choose, /if \(to === 'learn'\) \{ if \(known\) teach\(guide\.cube\); return \}/)
+  assert.match(choose, /if \(guide\.change\(null\)\) \{ setLeft\(null\); solve\(guide\.cube\)/)
+  assert.doesNotMatch(choose, /looks\(|lookAgain/)
+  // A piece is paid in Lær, a whole cube in Løs, never both for the last one.
+  assert.match(own, /const pays = cubeSession\.mixed\(\) && !learnt/)
+  assert.match(own, /pieces = useTaskRun\(\{ tasksInRound: CUBE_TASKS, gameId: 'math\.cube' \}\)/)
+})
+
 test('what once broke it stays mended (review 2026-12-26)', () => {
   const live = read('CubeLive.tsx'), own = read('CubeOwn.tsx')
   assert.match(live, /if \(e\.type === 'home'\) \{\s+over\.current = true/, 'the end could come twice')
