@@ -14,14 +14,30 @@ addresses lead here. Never say "Rubik" anywhere public (trademark; guarded).
   one whose steps a child can learn. `shortSolve.ts` (min2phase) is only the short way home; its tables
   freeze a screen, so only `shortSolve.worker.ts` imports it statically. One route first, then always one shorter; in tests on a
   COUNTED clock, or a busy machine gets another route.
-- The cube is held any way at all, so no line says "op" or "ned" of a turn.
+- **One game, two modes (PRD 02): Lær is the default and teaches; Løs is the short way home.** The switch keeps the cube: another way, never
+  another scan. In Løs the cube is held any way, so no line of `solveLines()` says "op" or "ned" of a turn (guarded); Løs is as the owner likes it.
 - **Colours are not places.** A real cube may have another colour layout: `Layout` maps place → colour;
   a cube is always places, and what is said or shown of it goes through the layout.
 - **Every line is built in `config/cube/cubePhrases.ts` and listed by `allCubeLines()`**, then baked. Adult
   text that is only read lives in `cameraConsent.ts`, because the PIN dialog is in the first load.
-- It pays per cube that was mixed when it was read (`cubeSession.mixed`).
+- Løs pays per cube that was mixed when it was read (`cubeSession.mixed`), Lær per piece that comes into place, never both.
 - **The game is the camera and nothing else (owner, 2026-12-27)**: always mirrored, and always
-  shows the next thing from what is held up NOW. No Næste/Tilbage, no tapping colours in, no Knap, no saved cube. Only "Hør igen" and silence can be pressed. Don't put any of it back.
+  shows the next thing from what is held up NOW. No Næste/Tilbage, no tapping colours in, no Knap, no saved cube. Only the switch, "Hør igen" and silence can be pressed (and Videre / Løs den when a step is done). Don't put any of it back.
+
+## Lær
+`mirrorMethod` → `learnGuide` (the way as tasks) → `helpLadder` (how much help) → `teacher` → `useLesson` (cards, words, pay). All but the last are pure.
+- **The method is solved for the cube IN THE MIRROR** (`mirrorMethod.ts`): given to the real cube, "Op, hen, ned, hjem" was seen backwards on
+  the screen, with the wrong hand, and would fail without the app.
+- **One hold**: yellow on top through step 7, white in step 8, tipped a little towards the camera. The front is only asked for with a
+  trick, or it gives the answer away. `HoldAsk` asks again only after 1.5 s far off, or it nags a small hand.
+- **Ask → dot → arrow** (`cubeHelp.ts`), by how often THIS child has done THIS step (`StepMemory`, read when a cube begins, still until the
+  next). The clock runs only while the child can use it: cube in sight, voice silent, held right. Three things in a row that needed the
+  arrow: all help back for this cube, and one less remembered. Not Let/Normal/Svær. "Hør igen" is the next help at once, never over a rhyme.
+- **Any turn that helps is right** (D9, D10): the child's own way is followed in silence, its piece is never taken out, only a finished part
+  that breaks is told. The whole way is never planned again for every turn, or it wanders. `ASTRAY_TAUGHT`: one who tries is no stranger.
+- The questions must be TRUE of this cube (`questionOf`): "find a corner in its place" when there is none is a lie. Said twice a game, then written.
+- Steps can need no turns (step 5 in 13 % of cubes, 7 in 9 %), so a lesson can end at step 6 or 7. Yellow not opposite white: `canTeach` says no, and it is Løs.
+- A test with one child from start to end soon has all the help back and sees nothing more: begin a fresh one at each step.
 
 ## How it looks
 `CubeRoom` is the table seen close; `StepCard` is the one card (picture, words, buttons) for "you need a cube" and the whole cube.
@@ -81,7 +97,7 @@ Step pictures are generated ON TOP of an exact drawing (`plans/cube/cube-02.art.
   usually fits (`WORSE`), and a jump of several turns needs a usual fit. The belief goes on during the new scan (`again`).
 - The lamp's shine is taken off sides of ANY number of colours: near the end, one odd sticker beat the right cube.
 - **Measure before and after any change here**, never ask the owner to try first: `cube-many-solves.mjs` lets drawn children play
-  whole games (`drawnChild.ts`: sloppy hands, lamp, mixed out of sight). 0 wrong cubes, 0 false homes. `realTurns.ts` and
+  whole games (`drawnChild.ts`: sloppy hands, lamp, mixed out of sight; `CUBE_LEARN=0.6` learns, `CUBE_TIMES`, `CUBE_CHANGE`). 0 wrong cubes, 0 false homes. `realTurns.ts` and
   `realTry.ts` are the owner's own tries. Everything was tuned at ten pictures a second and his iPad gave fifty, so its
   smoothing forgot in a blink (turns nobody made, new scans; 2026-12-28): judge by the CLOCK (`JUDGE_MS`, `NOTE_MS`), never
   by counting pictures, and measure with `CUBE_EVERY=20` too.
@@ -106,6 +122,6 @@ Step pictures are generated ON TOP of an exact drawing (`plans/cube/cube-02.art.
 `cube-camera-film.mjs` draws a film; `cdp.mjs --camera <film> --webgl` + `cube-camera-probe.js` play it
 (rung 1: drawn stickers prove the logic, not a real lens). `cube-canvas-camera-probe.js` solves a whole drawn cube, also in
 WebKit, with wrong turns (`__wrong`), mixed out of sight (`__mess`), another app (`__leave`), the iPad turned (`__flip`) or
-pictures that throw (`__break`); two at a time at most, or it starves. In WebKit a WebGL
+pictures that throw (`__break`); Lær with `__learn` (`__from` step, `__times` done, `__stop` at a card, dot, rhyme or `help`, `__press` all buttons at random); two at a time at most, or it starves. In WebKit a WebGL
 canvas goes blank once RESIZED (a bare red square does too: the Windows build, not Safari);
 `cube-live-monitor.mjs` logs a person with a real cube (numbers, never pictures). `cube-stress-probe.js`: rough hands, broken saves.

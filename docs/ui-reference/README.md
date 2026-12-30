@@ -15,8 +15,9 @@ folder always reflects the shipped UI.
   which rides the Krea gate — dev/staging only until v1.3. `ordleg.jpg` shows the menu only production
   still has (it goes at the 1.3 release). The Krea menu shot was deleted: with four doors `/krea`
   redirects to Farver og Krea and production never shows it, so it can no longer appear anywhere.
-- **Professorterning** (`cube-*.jpg`, 2026-12-26): the three cards, and Min egen terning (2026-12-27, a drawn cube as
-  the camera, `cube-canvas-camera-probe.js`): the look at the sides, a row to turn, and the whole cube to turn (`cube-bring`).
+- **Professorterning** (`cube-*.jpg`, 2026-12-30, a drawn cube as the camera, `cube-canvas-camera-probe.js`): one game, Lær and Løs.
+  `cube-needs` (a cube and an adult's yes), `cube-scan`, in Lær `cube-step` (a step begins), `cube-find` (what to look for, pointed at),
+  `cube-hold`, `cube-trick` (the rhyme and its arrow), `cube-done` (Videre or Løs den) and `cube-whole`; in Løs `cube-own-run`.
 - **Theme**: Regnbue (default — forced via `?theme=kid`). Other skins (Havet, Rummet, Junglen,
   Slikland, Dinosaurer) share the same layout; only tokens differ.
 - **Capture tool**: `.claude/skills/ui-screenshot/cdp.mjs` (headless Chrome). JPEG q85. The route

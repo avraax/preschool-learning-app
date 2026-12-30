@@ -1,5 +1,6 @@
 // Professorterning with a DRAWN picture as the camera, so it runs in WebKit too (rung 2). Turns a cube round until the
 // game knows it, then does what the game asks, quarter by quarter, held tilted, until the cube is whole.
+//   window.__press = 1: presses the switch, "Hør igen" and the voice at random all the way.
 // On /math?nogate=1. `window.__max` ms for the way home (45000).
 //   window.__wrong: first makes two turns nobody asked for. window.__mess: then five more while the camera sees nothing.
 //   window.__leave | __flip | __break = n: after three turns another app for a while | the iPad turned | n pictures that throw. window.__far = n: held n times as far away as usual (20 cm), and it does not come nearer. window.__cut = n: the first n openings are cut short. window.__freeze = 'soft' | 'hard': see below. window.__cover: something lies over it for two seconds.
@@ -209,6 +210,20 @@
       continue
     }
     if (!window.__hurry && await until(() => { hold(); return $('[data-cube-real-arrow]') }, window.__learn ? 20000 : 4000)) arrows++
+    if (window.__press) {
+      // A child who also presses whatever there is, now and then twice; what is asked is looked at anew after it.
+      out.presses ??= {}
+      for (let k = Math.floor(Math.random() * 3); k > 0; k--) {
+        const all = [...document.querySelectorAll('[data-cube-control] button,[data-cube-ui],[data-cube-to]')].filter((b) => !b.closest('[data-cube-control=new]')), b = all[Math.floor(Math.random() * all.length)], name = b?.dataset.cubeTo ?? b?.dataset.cubeUi ?? b?.closest('[data-cube-control]')?.dataset.cubeControl
+        if (!b) continue
+        b.click(); if (Math.random() < 0.3) b.click()
+        out.presses[name] = (out.presses[name] ?? 0) + 1
+        const till = performance.now() + Math.random() * 900; while (performance.now() < till) { hold(); await wait(60) }
+      }
+      if (!(await until(() => { hold(); return next() || btn('new') }, 9000)) || btn('new')) { if (btn('go')) btn('go').click(); continue }
+      if (!(await make(next().endsWith('2') ? next()[0] : next(), 9000))) { note('again'); if (live()?.cubeState !== now) out.unseen = (out.unseen ?? 0) + 1 }
+      continue
+    }
     if (!(await make(t.endsWith('2') ? t[0] : t))) break
   }
   if (stop === 'done') { await until(() => { hold(); return btn('go') }, 20000); return still(() => asWanted('DF', 0)) }

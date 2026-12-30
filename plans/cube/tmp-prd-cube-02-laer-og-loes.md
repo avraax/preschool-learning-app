@@ -353,7 +353,29 @@ long sitting.
 
 ---
 
-## 10. Kickoff prompt
+## 10. Built 2026-12-29/30 (W0–W6), and what was decided on the way
+
+The owner asked for all of it without stops, and for open questions to be settled and written down:
+
+- **The adult's code comes with "Brug kameraet"**, not by itself: the tile leads here now, and a curious child met a code.
+- **How the hold is said:** "Den gule midte skal være øverst. Vip terningen lidt frem mod skærmen." and "Den røde midte skal være forrest."
+- **Step pictures are grey where it does not matter yet**, generated on top of an exact drawing. One card for all of them.
+- **Step 6 lines the top up first.** The carousel got a real rhyme, the fish was reworded (the recogniser misheard both).
+- **A question is said twice in a game**, then only written; the coach says it to one who is stuck.
+- **A child's own right beginning is followed**; a half-made cross is never taken apart.
+- **The chosen mode stays for "En til"**; opened anew it is Lær. A cube whose yellow is not opposite white changes to Løs by itself.
+- **"Du løste den helt selv."** only for a mixed cube, without one arrow, and never after Løs.
+- **What is remembered:** a step counts once for each cube. One it was too hard for gets one less, and that has the last word. The help
+  stands still until the next cube.
+- **"Hør igen"** never lays an arrow over a rhyme: the rhyme first, then the arrow.
+- **Usage:** `route:math_cube`; the old names stay known.
+- **Found on the way, in the live game too:** the tracker threw in a long game, when it forgot old cubes (`cubeBelief.ts`, `judged`). Mended.
+
+Not known until the owner's iPad (rung 3): the list at the end of §8.
+
+---
+
+## 11. Kickoff prompt
 
 > Implement `plans/cube/tmp-prd-cube-02-laer-og-loes.md`, starting at W0 (the art), because W1 deletes the 3D cube those pictures
 > replace. Read §4 first, then `.claude/rules/games-cube.md`, `audio-system.md`, `game-development.md` and
