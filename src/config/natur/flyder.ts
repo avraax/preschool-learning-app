@@ -79,7 +79,7 @@ export const FLYDER_ITEMS: readonly FlyderItem[] = [
   it('blad', 'et blad', 'Bladet', true, 'blad', 'Blade flyder.', 'a fresh leaf rests on the surface', true, undefined, 0.1),
   it('badebold', 'en badebold', 'Badebolden', true, 'luft', 'Den er fuld af luft.', 'an inflated ball', false, undefined, 0.1),
   it('aeble', 'et æble', 'Æblet', true, 'frugt', 'Der er luft inde i æblet.', 'about a quarter air, ≈ 0.8', true, undefined, 0.8),
-  it('isterning', 'en isterning', 'Isterningen', true, 'is', 'Is flyder.', 'ice 0.92', true, undefined, 0.92),
+  it('isterning', 'en isterning', 'Isterningen', true, 'is', 'Is er lettere end vand.', 'ice 0.92', true, undefined, 0.92),
   it('plastboette', 'en plastbøtte med låg', 'Plastbøtten', true, 'luft', 'Den er fuld af luft.', 'sealed air; the lid is on in the picture', true, undefined, 0.3),
   it('badeand', 'en badeand', 'Badeanden', true, 'luft', 'Den er fuld af luft.', 'a hollow rubber duck', true, undefined, 0.3),
   // ── synker ──

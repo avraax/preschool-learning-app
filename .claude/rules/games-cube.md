@@ -22,7 +22,7 @@ addresses lead here. Never say "Rubik" anywhere public (trademark; guarded).
   text that is only read lives in `cameraConsent.ts`, because the PIN dialog is in the first load.
 - Løs pays per cube that was mixed when it was read (`cubeSession.mixed`), Lær per piece that comes into place, never both.
 - **The game is the camera and nothing else (owner, 2026-12-27)**: always mirrored, and always
-  shows the next thing from what is held up NOW. No Næste/Tilbage, no tapping colours in, no Knap, no saved cube. Only the switch, "Hør igen" and silence can be pressed (and Videre / Løs den when a step is done). Don't put any of it back.
+  shows the next thing from what is held up NOW. No Næste/Tilbage, no tapping colours in, no Knap, no saved cube. Only the switch, "Hør igen" and silence can be pressed (and the goal's picture above, and Videre when a step is done; "Løs den" beside it was one too many, 2026-12-30). Don't put any of it back.
 
 ## Lær
 `mirrorMethod` → `learnGuide` (the way as tasks) → `helpLadder` (how much help) → `teacher` → `useLesson` (cards, words, pay). All but the last are pure.
@@ -31,6 +31,13 @@ addresses lead here. Never say "Rubik" anywhere public (trademark; guarded).
 - **One hold**: yellow on top through step 7, white in step 8, tipped a little towards the camera. The front is only asked for with a
   trick, or it gives the answer away. `HoldAsk` asks again only after 1.5 s far off, or it nags a small hand,
   and after 20 s in vain it goes on with the arrow (`PATIENT_MS`): with a wrong cube believed, a child who held it right was asked for ever.
+  The ring goes first about the top, then ROUND it like a carousel (`wayTo`), the way the cube really has to go. Bringing the front straight to the
+  camera tipped the top away and it named the two in turns: whoever did what it showed got there one time in four. The drawn child follows ONLY the ring.
+  A hold that is let through too loose (42°) costs the camera: more turns misread than with 28°.
+- **A word is said only when the arrow goes that way NOW** (`wordFor`, `headingOf`): the hold had been let go, and "Op" pointed to the side.
+- **What for, always** (owner: "what did I learn, and why?"): the three layers once (`PLAN_LINE`), a goal says what is made and what it is good for, `done` what it
+  leads to, and `GoalChip` shows it all the time. A piece is called by its own colours, never "its own middle".
+- `guide.doubt` stops the help for 1.2 s only (`UNSURE_MS`): a side that cannot say whether the turn is made left him without anything for 24 s.
 - **Ask → dot → arrow** (`cubeHelp.ts`), by how often THIS child has done THIS step (`StepMemory`, read when a cube begins, still until the
   next). The clock runs only while the child can use it: cube in sight, voice silent, held right. Three things in a row that needed the
   arrow: all help back for this cube, and one less remembered. Not Let/Normal/Svær. "Hør igen" is the next help at once, never over a rhyme.

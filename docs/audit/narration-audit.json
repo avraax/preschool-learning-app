@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29T21:51:01.415Z",
+  "updatedAt": "2026-12-30T11:57:56.457Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -47920,6 +47920,454 @@
       "text": "Den blå midte skal være forrest.",
       "group": "math",
       "updatedAt": 1798581061414
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Du er der næsten!": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Du er der næsten!",
+      "group": "phrases",
+      "updatedAt": 1798631876454
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Du er der næsten! Prøv igen!": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Du er der næsten! Prøv igen!",
+      "group": "phrases",
+      "updatedAt": 1798631876454
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Prøv bare igen!": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Prøv bare igen!",
+      "group": "phrases",
+      "updatedAt": 1798631876454
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Luk døren op.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Luk døren op.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Luk døren i.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Luk døren i.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vi løser terningen lag for lag. Vi begynder med det nederste, så kommer det midterste, og til sidst det øverste.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vi løser terningen lag for lag. Vi begynder med det nederste, så kommer det midterste, og til sidst det øverste.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej toppen, til et hvidt blad er hos sin egen farve.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drej toppen, til et hvidt blad er hos sin egen farve.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Drej toppen, til to af de gule kanter passer med siderne.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Drej toppen, til to af de gule kanter passer med siderne.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|To af de gule kanter passer med siderne. Fisken bytter rundt på de andre.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "To af de gule kanter passer med siderne. Fisken bytter rundt på de andre.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nederst er der et gult hjørne, som vender forkert. Elevatoren drejer det, til det passer.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nederst er der et gult hjørne, som vender forkert. Elevatoren drejer det, til det passer.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den røde midte skal pege mod skærmen. Vend hele terningen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den røde midte skal pege mod skærmen. Vend hele terningen.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide blad med rødt på siden. Drej toppen, så det kommer hen over den røde midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide blad med rødt på siden. Drej toppen, så det kommer hen over den røde midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Et hvidt blad er lige over den røde midte. Drej den side to gange.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et hvidt blad er lige over den røde midte. Drej den side to gange.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den grønne midte skal pege mod skærmen. Vend hele terningen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den grønne midte skal pege mod skærmen. Vend hele terningen.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide blad med grønt på siden. Drej toppen, så det kommer hen over den grønne midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide blad med grønt på siden. Drej toppen, så det kommer hen over den grønne midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Et hvidt blad er lige over den grønne midte. Drej den side to gange.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et hvidt blad er lige over den grønne midte. Drej den side to gange.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den orange midte skal pege mod skærmen. Vend hele terningen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den orange midte skal pege mod skærmen. Vend hele terningen.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide blad med orange på siden. Drej toppen, så det kommer hen over den orange midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide blad med orange på siden. Drej toppen, så det kommer hen over den orange midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Et hvidt blad er lige over den orange midte. Drej den side to gange.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et hvidt blad er lige over den orange midte. Drej den side to gange.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Den blå midte skal pege mod skærmen. Vend hele terningen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Den blå midte skal pege mod skærmen. Vend hele terningen.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide blad med blåt på siden. Drej toppen, så det kommer hen over den blå midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide blad med blåt på siden. Drej toppen, så det kommer hen over den blå midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Et hvidt blad er lige over den blå midte. Drej den side to gange.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et hvidt blad er lige over den blå midte. Drej den side to gange.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide hjørne med rødt og grønt. Drej toppen, så det kommer hen mellem den røde og den grønne midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide hjørne med rødt og grønt. Drej toppen, så det kommer hen mellem den røde og den grønne midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med rødt og grønt. Drej toppen, så det røde kommer hen over den røde midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med rødt og grønt. Drej toppen, så det røde kommer hen over den røde midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide hjørne med rødt og orange. Drej toppen, så det kommer hen mellem den røde og den orange midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide hjørne med rødt og orange. Drej toppen, så det kommer hen mellem den røde og den orange midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med rødt og orange. Drej toppen, så det røde kommer hen over den røde midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med rødt og orange. Drej toppen, så det røde kommer hen over den røde midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide hjørne med rødt og blåt. Drej toppen, så det kommer hen mellem den røde og den blå midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide hjørne med rødt og blåt. Drej toppen, så det kommer hen mellem den røde og den blå midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med rødt og blåt. Drej toppen, så det røde kommer hen over den røde midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med rødt og blåt. Drej toppen, så det røde kommer hen over den røde midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med grønt og rødt. Drej toppen, så det grønne kommer hen over den grønne midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med grønt og rødt. Drej toppen, så det grønne kommer hen over den grønne midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide hjørne med grønt og orange. Drej toppen, så det kommer hen mellem den grønne og den orange midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide hjørne med grønt og orange. Drej toppen, så det kommer hen mellem den grønne og den orange midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med grønt og orange. Drej toppen, så det grønne kommer hen over den grønne midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med grønt og orange. Drej toppen, så det grønne kommer hen over den grønne midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide hjørne med grønt og blåt. Drej toppen, så det kommer hen mellem den grønne og den blå midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide hjørne med grønt og blåt. Drej toppen, så det kommer hen mellem den grønne og den blå midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med grønt og blåt. Drej toppen, så det grønne kommer hen over den grønne midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med grønt og blåt. Drej toppen, så det grønne kommer hen over den grønne midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med orange og rødt. Drej toppen, så det orange kommer hen over den orange midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med orange og rødt. Drej toppen, så det orange kommer hen over den orange midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med orange og grønt. Drej toppen, så det orange kommer hen over den orange midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med orange og grønt. Drej toppen, så det orange kommer hen over den orange midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide hjørne med orange og blåt. Drej toppen, så det kommer hen mellem den orange og den blå midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide hjørne med orange og blåt. Drej toppen, så det kommer hen mellem den orange og den blå midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med orange og blåt. Drej toppen, så det orange kommer hen over den orange midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med orange og blåt. Drej toppen, så det orange kommer hen over den orange midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med blåt og rødt. Drej toppen, så det blå kommer hen over den blå midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med blåt og rødt. Drej toppen, så det blå kommer hen over den blå midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med blåt og grønt. Drej toppen, så det blå kommer hen over den blå midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med blåt og grønt. Drej toppen, så det blå kommer hen over den blå midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find kanten med blåt og orange. Drej toppen, så det blå kommer hen over den blå midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find kanten med blåt og orange. Drej toppen, så det blå kommer hen over den blå midte.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vi begynder altid med en blomst. Fire hvide blade skal sidde rundt om den gule midte. Bagefter laver vi dem om til et kors.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vi begynder altid med en blomst. Fire hvide blade skal sidde rundt om den gule midte. Bagefter laver vi dem om til et kors.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Se, en blomst med fire hvide blade. Nu kan bladene blive til et hvidt kors.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Se, en blomst med fire hvide blade. Nu kan bladene blive til et hvidt kors.",
+      "group": "math",
+      "updatedAt": 1798631876455
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu laver vi blomsten om til et hvidt kors i bunden. Først skal hvert blad hen til sin egen farve, og så drejer vi det ned til bunden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu laver vi blomsten om til et hvidt kors i bunden. Først skal hvert blad hen til sin egen farve, og så drejer vi det ned til bunden.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Kig under terningen. Der er det hvide kors. Det er starten på det nederste lag.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kig under terningen. Der er det hvide kors. Det er starten på det nederste lag.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu mangler det nederste lag kun sine fire hvide hjørner. Dem kører vi ned med elevatoren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu mangler det nederste lag kun sine fire hvide hjørner. Dem kører vi ned med elevatoren.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Kig under terningen. Den er helt hvid. Det nederste lag er på plads.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kig under terningen. Den er helt hvid. Det nederste lag er på plads.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu kommer det midterste lag. Det mangler fire kanter. Hver kant skal hen til sin egen farve, og så ned på plads.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu kommer det midterste lag. Det mangler fire kanter. Hver kant skal hen til sin egen farve, og så ned på plads.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu er to lag på plads. Kun det øverste lag mangler.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu er to lag på plads. Kun det øverste lag mangler.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu kommer det øverste lag. Først laver vi et gult kors på toppen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu kommer det øverste lag. Først laver vi et gult kors på toppen.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu er der et gult kors på toppen. Så skal kanterne passe med siderne.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu er der et gult kors på toppen. Så skal kanterne passe med siderne.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|De gule kanter skal passe med siderne. Fisken bytter rundt på kanterne, og bagefter er resten på plads igen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "De gule kanter skal passe med siderne. Fisken bytter rundt på kanterne, og bagefter er resten på plads igen.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu passer alle kanterne. Kun hjørnerne mangler.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu passer alle kanterne. Kun hjørnerne mangler.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Karrusellen flytter hjørnerne hen til deres egne pladser. Det gør ikke noget, at de vender forkert.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Karrusellen flytter hjørnerne hen til deres egne pladser. Det gør ikke noget, at de vender forkert.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu er hjørnerne på deres pladser. De skal bare drejes.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu er hjørnerne på deres pladser. De skal bare drejes.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu vender vi terningen på hovedet. Elevatoren drejer de sidste hjørner, ét hjørne ad gangen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu vender vi terningen på hovedet. Elevatoren drejer de sidste hjørner, ét hjørne ad gangen.",
+      "group": "math",
+      "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r0.95|lex1|Isterningen flyder. Is er lettere end vand.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Isterningen flyder. Is er lettere end vand.",
+      "group": "natur",
+      "updatedAt": 1798631876456
     }
   }
 }

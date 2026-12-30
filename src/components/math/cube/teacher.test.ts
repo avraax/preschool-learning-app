@@ -102,3 +102,30 @@ test('"Hør igen" is the next help at once, never over the rhyme, and it never c
   u.ladder.anew()
   assert.equal(u.ladder.arrows, 0)
 })
+
+test('a child who does nothing gets help also when it cannot be seen whether the turn is made (owner\'s iPad, 2026-12-30: 24 seconds with nothing on the cube)', () => {
+  const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as CubeAsks, () => 0)
+  t.begin(cubeOf(4))
+  let at = -1
+  for (let now = 0; now < 30_000 && at < 0; now += 100) { t.look(now, true, true, true); if (asks.lesson!.arrow) at = now }
+  // Not at once: mostly it is a hand, in the middle of the turn.
+  assert.ok(at >= 1000 && at <= 2000, String(at))
+})
+
+test('the arrow stays while the word of its turn is said ("Op" took it away; owner\'s iPad, 2026-12-30)', () => {
+  const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as CubeAsks, () => 0)
+  t.speaks = true
+  let cube = cubeOf(2)
+  for (const p of planOf(cube)) { if (p.stage >= 5) break; cube = turnCube(cube, p.turn) }
+  t.begin(cube)
+  let now = 0
+  while (!t.next!.trick) { cube = turnCube(cube, t.next!.turn); t.moved(cube, [t.next!.turn]) }
+  t.look((now += 100), true, true)
+  t.look((now += 100), true, true)
+  if (t.due) t.told()
+  t.look((now += 100), true, false)
+  assert.equal(asks.lesson!.arrow, false, 'the rhyme is being said')
+  t.look((now += 100), true, true)
+  assert.equal(asks.lesson!.arrow, true)
+  for (let i = 0; i < 10; i++) { t.look((now += 100), true, false); assert.equal(asks.lesson!.arrow, true, 'its word is being said') }
+})

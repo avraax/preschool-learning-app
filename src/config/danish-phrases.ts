@@ -26,15 +26,16 @@ export const DANISH_PHRASES = {
   encouragement: [
     'Prøv igen!',
     'Du kan det!',
-    'Næsten der!',
+    // Not "Næsten der!" and "Bliv ved!": the stress lay on the wrong word.
+    'Du er der næsten!',
     'Godt forsøg!',
-    'Næsten der! Prøv igen!',
+    'Du er der næsten! Prøv igen!',
     'Godt forsøg! Du kan det!',
     'Det er okay. Prøv en gang til!',
     'Kom så! Du er så tæt på!',
     'Bare rolig!',
     'Du lærer hurtigt!',
-    'Bliv ved!',
+    'Prøv bare igen!',
     'Prøv lige igen!'
   ],
 

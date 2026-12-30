@@ -7,6 +7,7 @@ import gulkanter from './gulkanter.webp'
 import gulkors from './gulkors.webp'
 import hjoerner from './hjoerner.webp'
 import kors from './kors.webp'
+import lag1 from './lag1.webp'
 import loest from './loest.webp'
 import mangler from './mangler.webp'
 import midte from './midte.webp'
@@ -17,6 +18,8 @@ import sidste from './sidste.webp'
 
 /** How the cube looks when a step is done. What does not matter yet is grey. */
 export const CUBE_STEP_ART = { blomst, kors, hjoerner, midte, gulkors, gulkanter, plads, sidste } as const
+/** The way in Lær: the lowest layer, the middle one, the whole cube. */
+export const CUBE_LAYER_ART = [lag1, midte, sidste] as const
 /** A child holding a cube up to the camera, and a cube that is whole. */
 export const CUBE_MISSING = mangler
 export const CUBE_SOLVED = loest

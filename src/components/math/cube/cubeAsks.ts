@@ -3,12 +3,12 @@
  * can play the whole game in a test: the guide's belief in, one thing to do out.
  */
 import { FACES, OPPOSITE, type Face } from '../../../config/cube/cubeColors.ts'
-import { facingOf, sideFor, sideToBring } from './cubeArrow.ts'
+import { facingOf, headingOf, sideFor, sideToBring } from './cubeArrow.ts'
 import { sideToShow, sidesThatTell } from './scan/cubeBelief.ts'
-import { HoldAsk, firstSide } from './cubeHold.ts'
+import { HoldAsk, heldSo } from './cubeHold.ts'
 import type { Want } from './learnGuide.ts'
 import type { CubeGuide } from './scan/cubeGuide.ts'
-import { FACELETS } from './cubeModel.ts'
+import { FACELETS, type Vec } from './cubeModel.ts'
 import type { Pose } from './scan/cubePose.ts'
 import { SteadyPose } from './steadyPose.ts'
 
@@ -67,6 +67,8 @@ export class CubeAsks {
   away = 0
   /** The side that has to come round first. */
   bring: Face | null = null
+  /** Lær: about what the whole cube is to be turned; else null, and the ring brings `bring` the shortest way. */
+  about: Vec | null = null
   /** Null in Løs: held any way, and always an arrow. */
   lesson: Lesson | null = null
   /** It is to be held another way first. */
@@ -112,6 +114,10 @@ export class CubeAsks {
     const old = now - this.held.seen, pose = this.held.at(now)
     return pose && old < ARROW.gone ? { pose, fade: Math.max(0, Math.min(1, (ARROW.gone - old) / (ARROW.gone - ARROW.stands))) } : null
   }
+  /** The cube is held as it is wanted for this turn, so "op" is up: a hold that did not succeed is let go, and it was said all the same (owner's iPad, 2026-12-30). */
+  heldFor(want: Want): boolean { return !!this.held.pose && heldSo(this.held.pose, want) }
+  /** Which way the arrow goes as it is drawn now (`headingOf`); null when there is none. */
+  get heading(): number | null { return this.held.pose && this.side && !this.bring ? headingOf(this.held.pose, this.guide.rest[0], this.side) : null }
   /** A new way home. */
   begin(): void { this.fresh(); this.found = 0 }
 
@@ -126,7 +132,8 @@ export class CubeAsks {
     if (tracked && this.held.pose) {
       const was = this.bring, side = this.side, l = this.lesson
       this.tips = !!l && this.holding.look(this.held.pose, l.want, now, !this.guide.doubt && !(was && !this.tips))
-      this.bring = this.tips ? firstSide(this.held.pose, l!.want!, was) : l && !l.arrow ? this.toFind(this.held.pose, l.points, now) : this.toBring(this.held.pose, now)
+      this.about = this.tips ? this.holding.way!.axis : null
+      this.bring = this.tips ? this.holding.way!.side : l && !l.arrow ? this.toFind(this.held.pose, l.points, now) : this.toBring(this.held.pose, now)
       if (l && !l.arrow) { this.side = null; this.open = true }
       if (this.bring && !this.tips) this.brought = { side: this.bring, at: now }
       if (this.bring !== was || (!was && this.side !== side)) this.since = now

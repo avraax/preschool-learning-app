@@ -61,6 +61,12 @@ const LATE_MS = 4000, PATIENCE_MS = 14_000
 /** The pose that shows this side straight to the camera. */
 const FACING = Object.fromEntries([[0, 0], [0, -90], [0, 180], [0, 90], [-90, 0], [90, 0]].map(([x, y]) =>
   [FACES.find((f) => turnBy(poseAt(x, y, 0, [0, 0, 10]).r, NORMAL[f])[2] < -0.9)!, [x, y]])) as unknown as Record<Face, [number, number]>
+/** The whole cube turned so far about this axis, as the camera sees it. */
+export function turnedAbout(pose: Pose, axis: Vec, degrees: number): Pose {
+  const l = Math.hypot(...axis) || 1, [x, y, z] = axis.map((v) => v / l), a = (degrees * Math.PI) / 180, c = Math.cos(a), s = Math.sin(a), k = 1 - c
+  const m = [c + x * x * k, x * y * k - z * s, x * z * k + y * s, y * x * k + z * s, c + y * y * k, y * z * k - x * s, z * x * k - y * s, z * y * k + x * s, c + z * z * k]
+  return { ...pose, r: [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => m[i * 3] * pose.r[j] + m[i * 3 + 1] * pose.r[3 + j] + m[i * 3 + 2] * pose.r[6 + j])) }
+}
 const camera = (v: number): number => 255 * Math.max(0, Math.min(1, v)) ** (1 / 2.2)
 
 export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: turnsAway, far = 1, stays = false, front = false, learns, times = 0, changes = 0 }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true): Played {
@@ -134,7 +140,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     if (guide.phase === 'turn' && taught) {
       // A question is said, some seconds long; the next one does not wait for hands.
       if (teacher!.next?.task !== task) { task = teacher!.next?.task; silentAt = Math.max(silentAt, now) + 3000 }
-      teacher!.look(now, now > silentAt && !!guide.belief?.tracked && !guide.doubt)
+      teacher!.look(now, now > silentAt && !!guide.belief?.tracked, true, guide.doubt)
     } else asks.lesson = null
     asked = guide.phase === 'turn' ? asks.look(now, told) : null
     if (asked?.what === 'hold') { if (!holding) { played.holds++; note(`hold it ${asked.want.up}${asked.want.front ?? ''}`) } holding = true } else if (asked) holding = false
@@ -188,7 +194,17 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     for (let n = Math.floor(some(2, 10) * many); n > 0 && !over && guide.phase === 'turn'; n--) look()
     if (over || guide.phase !== 'turn') continue
     const what = asked as Asked | null
-    if (taught && what?.what === 'hold') { hold(asHeld(what.want, 20 + 30 * rough), some(600, 1300)); continue }
+    if (taught && what?.what === 'hold') {
+      // It does what the ring shows, nothing else: the eye follows a moment late, and the hands are not exact.
+      const speed = some(50, 100)
+      let axis: Vec | null = null
+      for (let n = 0; !over && asks.about && guide.phase === 'turn' && n < 60 * many; n++) {
+        if (n % Math.ceil(3 * many) === 0 && asks.about) axis = asks.about.map((v) => v + some(-0.25, 0.25)) as unknown as Vec
+        held = turnedAbout(held, axis!, (speed * every) / 1000)
+        look()
+      }
+      continue
+    }
     if (changes && teacher && (played.turns === changes || (!taught && played.turns >= changes + 6)) && guide.phase === 'turn') {
       // The switch is pressed: the same cube, another way home for it.
       changes = taught ? changes : 0

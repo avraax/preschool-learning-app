@@ -8,7 +8,8 @@ import { boxSoftShadow } from '../../../theme/depth'
 // It is a card of its own size in the middle of the room it is given (owner: a void is not to be filled).
 
 export interface StepCardProps {
-  art: string
+  /** More than one: a way, from the first to the last. */
+  art: string | readonly string[]
   /** The line that is said, in writing. */
   words: string
   /** Under the words, for the adult. */
@@ -21,7 +22,7 @@ export interface StepCardProps {
 }
 
 const StepCard: React.FC<StepCardProps> = ({ art, words, note, children, buttons = 0, dataId }) => {
-  const theme = getCategoryTheme('math')
+  const theme = getCategoryTheme('math'), many = typeof art === 'string' ? null : art
   return (
     <Box data-cube-card={dataId} sx={{ position: 'absolute', inset: 0, containerType: 'size', display: 'grid', placeItems: 'center' }}>
       <Box
@@ -32,18 +33,22 @@ const StepCard: React.FC<StepCardProps> = ({ art, words, note, children, buttons
           maxWidth: '96cqw', maxHeight: '100cqh', boxSizing: 'border-box',
           p: 'clamp(10px, 3cqmin, 28px)', borderRadius: '28px', border: `3px solid ${theme.borderColor}`,
           background: `${theme.tileSurface}, #FFFFFF`, color: theme.onTileColor, boxShadow: boxSoftShadow(1.3),
-          '@container (orientation: landscape)': { flexDirection: 'row', gap: 'clamp(14px, 4cqmin, 40px)' },
+          '@container (orientation: landscape)': many ? {} : { flexDirection: 'row', gap: 'clamp(14px, 4cqmin, 40px)' },
         }}
       >
-        <Box
-          component="img" src={art} alt="" draggable={false}
+        {many ? (
+          <Box sx={{ flex: 'none', display: 'flex', gap: 'clamp(6px, 2.4cqmin, 24px)' }}>
+            {many.map((src) => <Box key={src} component="img" src={src} alt="" draggable={false} sx={{ display: 'block', objectFit: 'contain', width: 'min(26cqw, 50cqh, 240px)', height: 'min(26cqw, 50cqh, 240px)' }} />)}
+          </Box>
+        ) : <Box
+          component="img" src={art as string} alt="" draggable={false}
           sx={{
             flex: 'none', display: 'block', objectFit: 'contain',
             width: 'min(76cqw, 46cqh, 380px)', height: 'min(76cqw, 46cqh, 380px)',
             '@container (orientation: landscape)': { width: 'min(38cqw, 74cqh, 400px)', height: 'min(38cqw, 74cqh, 400px)' },
           }}
-        />
-        <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'clamp(8px, 2.4cqmin, 20px)', width: 'min(84cqw, 520px)', '@container (orientation: landscape)': { width: 'min(46cqw, 480px)' } }}>
+        />}
+        <Box sx={{ minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 'clamp(8px, 2.4cqmin, 20px)', width: 'min(84cqw, 520px)', '@container (orientation: landscape)': { width: many ? 'min(84cqw, 640px)' : 'min(46cqw, 480px)' } }}>
           <Typography data-cube-words sx={{ fontWeight: 700, fontSize: 'clamp(1.05rem, 3.6cqmin, 1.95rem)', lineHeight: 1.3, textAlign: 'center', textWrap: 'balance' }}>{words}</Typography>
           {note}
           {(children || buttons > 0) && (

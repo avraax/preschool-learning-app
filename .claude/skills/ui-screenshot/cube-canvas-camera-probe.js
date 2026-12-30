@@ -107,10 +107,12 @@
       for (let i = 0; i < 3; i++) { btn('repeat').click(); await look(1500) }
       return still(usual, { log })
     }
-    if (stop === 'begin') { out.begins = await until(() => { hold(); return card() }, 4000); return still(usual) }
+    // Before the first step of the first cube comes the whole way ('plan'), and then the step's own card.
+    if (stop === 'plan') { out.begins = await until(() => { hold(); return card() === 'plan' }, 4000); return still(usual) }
+    if (stop === 'begin') { out.begins = await until(() => { hold(); return card()?.startsWith('begin') }, 30000); return still(usual) }
     if (stop === 'hold') { const w = live().cubeWant, other = () => asWanted(w[1] ? w[0] + { F: 'R', R: 'B', B: 'L', L: 'F' }[w[1]] : 'UF', 0); await until(() => { draw(now, other()); return !card() && $('[data-cube-ask=bring]') }, 20000); return still(other) }
     if (stop === 'find' || stop === 'dot' || stop === 'arrow') { const ok = await until(() => { hold(); return !card() && (stop === 'find' ? next() : $(stop === 'dot' ? '[data-cube-dots]' : '[data-cube-real-arrow]')) }, 45000); return still(usual, { ok: !!ok }) }
-    if (stop === 'rhyme') { for (let i = 0; i < 9 && next() && !live().cubeTrick; i++) { const was = live().cubeState; now = m.turnCube(now, next()); await until(() => { hold(); return live().cubeState !== was }, 9000) } const ok = await until(() => { hold(); return /^(Elevatoren|Luk|Fisken|Karrusellen|Kanten|Døren)/.test($('[data-cube-camera] ~ [data-cube-words]')?.textContent ?? '') }, 60000); return still(usual, { ok: !!ok }) }
+    if (stop === 'rhyme') { for (let i = 0; i < 9 && next() && !live().cubeTrick; i++) { const was = live().cubeState; now = m.turnCube(now, next()); await until(() => { hold(); return live().cubeState !== was }, 9000) } const ok = await until(() => { hold(); return !card() && /^(Elevatoren|Luk|Fisken|Karrusellen|Kanten kører|Døren)(?! flytter)/.test($('[data-cube-camera] ~ [data-cube-words]')?.textContent ?? '') }, 60000); return still(usual, { ok: !!ok }) }
   }
   if (stop === 'tick') {
     await until(() => { hold(); return $('[data-cube-real-arrow]') }, 6000)

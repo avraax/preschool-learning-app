@@ -16,9 +16,10 @@ import { CubeScreen, HearAgain, type CubeScreenProps } from './CubeScreen'
 import CubeSides from './CubeSides'
 import ModeSwitch, { type CubeMode } from './ModeSwitch'
 import LessonCard from './LessonCard'
+import GoalChip from './GoalChip'
 import { arrowOn } from './cubeArrow'
 import { dotsOn } from './cubeDots'
-import { canTeach, wordsOf } from './learnWords'
+import { canTeach, lineOf } from './learnWords'
 import { warmMethod } from './methodSolver'
 import { useLesson, type Ask } from './useLesson'
 import { CubeAsks, HERE_MS, type Asked } from './cubeAsks'
@@ -134,7 +135,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
   }
   /** Said to the end, and then `after`: the next thing to do. */
   const sayFirst = (words: readonly string[], after: () => void = () => {}) => {
-    const card = lesson.over.current, own = card && words.includes(wordsOf(card.stage)[card.done ? 'done' : 'goal'])
+    const card = lesson.over.current, own = card && words.includes(lineOf(card))
     if (card?.done && !own) { after(); return }
     if (!own) lesson.show(null)
     stop()
@@ -307,7 +308,7 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
       return marks ? () => marks : missing(now - (sight.current.side ||= now), now, shape, drawn.grid ? HERE_MS : FIRST_MS)
     }
     const learning = how.current.mode === 'learn'
-    if (learning) lesson.look(now, !far && !!guide.belief!.tracked && !guide.doubt)
+    if (learning) lesson.look(now, !far && !!guide.belief!.tracked)
     const plain = asks.look(now, !!coach.key), asked: Asked | null = far ? { what: 'nearer' } : plain
     if (asked) {
       const spoke = learning && lesson.speak(asked, now)
@@ -320,10 +321,10 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
     if (come) return come
     if (!asks.at(now)) return missing(asks.away, now, shape)
     // Painted more often than the camera gives a picture, so it glides; what is asked is as it was at this look.
-    const lens = lensOf(shape.width, shape.height), { side, bring } = asks, turn = guide.rest[0], ticked = sight.current.turn + TICK_MS, from = Math.max(asks.since, ticked), dots = asked?.what === 'find' ? lesson.points() : null
+    const lens = lensOf(shape.width, shape.height), { side, bring, about } = asks, turn = guide.rest[0], ticked = sight.current.turn + TICK_MS, from = Math.max(asks.since, ticked), dots = asked?.what === 'find' ? lesson.points() : null
     return (t) => {
       const held = asks.at(t)
-      return !held ? '' : t < ticked ? seenOn(held.pose, lens, 1 - (ticked - t) / TICK_MS) : dots ? dotsOn(held.pose, lens, dots, t - Math.max(dots.since, ticked), held.fade) : arrowOn({ ...held, lens, turn, side, bring, age: t - from })
+      return !held ? '' : t < ticked ? seenOn(held.pose, lens, 1 - (ticked - t) / TICK_MS) : dots ? dotsOn(held.pose, lens, dots, t - Math.max(dots.since, ticked), held.fade) : arrowOn({ ...held, lens, turn, side, bring, about, age: t - from })
     }
   }
   /** Nothing to draw on: after a while, where the cube belongs. */
@@ -354,13 +355,16 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
       above={
         // As high in both, so the picture stands still when one gives way to the other.
         <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 'calc(clamp(28px, 6vmin, 44px) + 22px)' }}>
-          {left === null ? <CubeSides {...seen} asked={asked} /> : <TurnsLeft key={mode} left={left} />}
+          {left === null ? <CubeSides {...seen} asked={asked} /> : <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            {mode === 'learn' && lesson.goal && <GoalChip stage={lesson.goal} onPress={() => { audio.updateUserInteraction(); sfx.play('tap'); lesson.step() }} />}
+            <TurnsLeft key={mode} left={left} />
+          </Box>}
         </Box>
       }
       controls={<><HearAgain onPress={repeat} /><VoiceSwitch mute={mute} onPress={hush} /></>}
     >
       <CubeMirror words={lesson.card ? '' : words} onLook={onLook} where={where} idle={covered} standStill={() => nearer.asking} onProblem={(refused) => { if (!over.current) { over.current = true; stop(); onProblem(refused) } }} />
-      {lesson.card && <LessonCard {...lesson.card} onGo={() => { audio.updateUserInteraction(); sfx.play('tap'); lesson.show(null); if (guide.phase === 'look') looks([AGAIN_LINE]); else lesson.step() }} onSolve={() => choose('solve')} />}
+      {lesson.card && <LessonCard {...lesson.card} onGo={() => { audio.updateUserInteraction(); sfx.play('tap'); lesson.show(null); if (guide.phase === 'look') looks([AGAIN_LINE]); else lesson.step() }} />}
       {import.meta.env.DEV && <span hidden data-cube-live={left === null ? 'look' : 'turn'} data-cube-next={left ? guide.rest[0] : undefined} data-cube-state={guide.cube} data-cube-want={mode === 'learn' && lesson.teacher.next ? `${lesson.teacher.next.want.up}${lesson.teacher.next.want.front ?? ''}` : undefined} data-cube-rung={mode === 'learn' ? lesson.teacher.ladder.rung : undefined} data-cube-trick={mode === 'learn' ? lesson.teacher.next?.trick : undefined} data-cube-stage={mode === 'learn' ? lesson.teacher.learn.stage ?? undefined : undefined} />}
     </CubeScreen>
   )

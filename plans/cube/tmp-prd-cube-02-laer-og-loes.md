@@ -71,7 +71,7 @@ fast ones, so nothing has to be unlearnt. `methodSolver.ts` already solves any c
 - **D12** Lær asks for **one hold**, so "Op, hen, ned, hjem" is true and can be learnt by heart. Løs is held any way.
 - **D13** Lær shows **the number of turns left for the whole cube** (about 150 at the start) **and no other progress**: no pieces,
   no dots, no list of steps.
-- **D14** A step is done: a small celebration, then two buttons, **Videre** and **Løs den**. A natural place to stop.
+- **D14** A step is done: a small celebration, then ~~two buttons, **Videre** and **Løs den**~~ only **Videre** (owner, 2026-12-30: Løs is in the switch above). A natural place to stop.
 - **D15** The cube shown is already whole: the child is asked to mix it, any way they like.
 - **D16** Lær pays **per piece in place**, Løs per whole cube as today, the same with or without help.
 - **D17** The whole cube solved in Lær: **its own ending**, picture, line and bigger celebration; without one single arrow the
@@ -371,6 +371,17 @@ The owner asked for all of it without stops, and for open questions to be settle
 - **Usage:** `route:math_cube`; the old names stay known.
 - **Nobody is asked for ever:** a hold that does not succeed in 20 s is let go, and the arrow finds its own side as in Løs.
 - **Found on the way, in the live game too:** a wrong cube could come back after "known again" (now thrown away the second time), and the tracker threw in a long game, when it forgot old cubes (`cubeBelief.ts`, `judged`). Mended.
+
+**After the owner's first try of Lær (2026-12-30, six reports, build 80):**
+
+- **Why and what for.** He did not know what a flower is good for, nor that the white cross had been the goal. Now: the whole way in three
+  pictures before the first step (once while the app is open, until the flower is done three times), a goal that says what it is for, a
+  done line that says what it leads to, and the goal's picture above the camera all the time (pressed, it is told again). That picture is no
+  count and no score, so it does not break D13.
+- **"Find et hvidt blad. Drej toppen, til den anden farve møder sin egen midte."** was not to be understood. Pieces are called by their colours
+  now, and half of the petals were over their middle already, so "drej toppen" was untrue as well.
+- **"Løs den"** is off the card. **"Op"** is said only when the arrow goes up. **The ring** leads there (72 of 300 before, 300 of 300 now).
+- **Two faults nobody reported**, found in the diary: no help for 24 s and more while it was in doubt, and an arrow that went away while its own word was said.
 
 Not known until the owner's iPad (rung 3): the list at the end of §8.
 

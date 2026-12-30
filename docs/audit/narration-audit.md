@@ -3,9 +3,9 @@
 > AUTO-GENERATED (by the `/audit` harness via the dev-server, or `npm run audit:approve-all`).
 > Do not hand-edit — source of truth is `narration-audit.json`.
 
-Last updated: 2026-12-29T21:51:01.415Z
+Last updated: 2026-12-30T11:57:56.457Z
 
-**5989 OK · 1 wrong · 0 unaudited** (of 5990 clips)
+**6045 OK · 1 wrong · 0 unaudited** (of 6046 clips)
 
 ## Bogstaver
 
@@ -1186,6 +1186,8 @@ Last updated: 2026-12-29T21:51:01.415Z
 | ✅ | Dansk til Engelsk | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Dejligt! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Det er okay. Prøv en gang til! | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Du er der næsten! | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Du er der næsten! Prøv igen! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Du er dygtig! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Du har et point | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Du har ingen point endnu | Bulk-approved (PRD-11 owner listen pass) |  |
@@ -1242,6 +1244,7 @@ Last updated: 2026-12-29T21:51:01.415Z
 | ✅ | Plus Opgaver | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Plusopgaver | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Professorterningen. Hvad har du lyst til? | Bulk-approved (PRD-11 owner listen pass) |  |
+| ✅ | Prøv bare igen! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Prøv igen! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Prøv lige igen! | Bulk-approved (PRD-11 owner listen pass) |  |
 | ✅ | Ram Farven | Bulk-approved (PRD-11 owner listen pass) |  |

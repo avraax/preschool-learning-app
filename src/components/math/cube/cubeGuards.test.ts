@@ -114,7 +114,9 @@ test('the game is the camera and nothing else: it starts there, always mirrored,
   // What can be pressed while it is played: Lær or Løs, hear it again, and the voice on or off (PRD 02 D3). The two buttons of a
   // step that is done are on its card, and only when it is done.
   assert.deepEqual([...live.matchAll(/<(CubeButton|HearAgain|VoiceSwitch|ModeSwitch|ButtonBase|Button|IconButton|TactilePill)\b(?![,>\w])/g)].map((m) => m[1]).sort(), ['ButtonBase', 'HearAgain', 'ModeSwitch', 'VoiceSwitch'])
-  assert.match(read('LessonCard.tsx'), /\{done && rest && <>\s+<CubeButton dataId="go"[^\n]* strong \/>\s+<CubeButton dataId="solve"[^\n]*(?<!strong) \/>\s+<\/>\}/)
+  assert.match(read('LessonCard.tsx'), /\{done && rest && <CubeButton dataId="go"[^\n]* strong \/>\}/)
+  // Løs is in the switch above all the time (owner, 2026-12-30).
+  assert.equal(read('LessonCard.tsx').match(/<CubeButton /g)!.length, 1)
   assert.doesNotMatch(read('useLesson.ts') + read('StepCard.tsx'), /onClick|onPointer|onTouch/)
   assert.equal(count(live, /onClick=/g), 1)
   // Refused once, the system never asks again: the button alone was a dead end, and nothing said why.
@@ -133,7 +135,7 @@ test('the game is the camera and nothing else: it starts there, always mirrored,
   assert.match(live, /next\.current\.more = e\.turns\[e\.turns\.length - 1\] === turn/)
   assert.match(live, /next\.current\.more \? \{ key: 'more', line: MORE_LINE \} : \{ key: 'turn', line: ARROW_LINE, shown: true \}/)
   // A turn that was seen gets its tick before the next arrow; no cube to be seen gets a drawing of where it belongs.
-  assert.match(live, /t < ticked \? seenOn\([^\n]* : arrowOn\(\{ \.\.\.held, lens, turn, side, bring, age: t - from \}\)/)
+  assert.match(live, /t < ticked \? seenOn\([^\n]* : arrowOn\(\{ \.\.\.held, lens, turn, side, bring, about, age: t - from \}\)/)
   assert.match(live, /if \(!asks\.at\(now\)\) return missing\(asks\.away, now, shape\)/)
   // The first drawing shows how to begin; once a cube was seen, hands get their time in the scan too.
   assert.match(live, /missing\([^\n]*, now, shape, drawn\.grid \? HERE_MS : FIRST_MS\)/)

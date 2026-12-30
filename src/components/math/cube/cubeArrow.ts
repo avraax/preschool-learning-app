@@ -110,13 +110,22 @@ export interface ArrowAsk {
   age: number
   /** Bring this side to the camera first, by turning the whole cube. */
   bring?: Face | null
+  /** … about this axis, as the camera sees it. Else the shortest way. */
+  about?: Vec | null
   /** 0–1: how much of it is still there when the cube is out of sight. */
   fade?: number
 }
-export function arrowOn({ pose, lens, turn, side, age, bring = null, fade = 1 }: ArrowAsk): string {
+export function arrowOn({ pose, lens, turn, side, age, bring = null, about = null, fade = 1 }: ArrowAsk): string {
   const size = lens.f / pose.t[2], there = fade * Math.max(0, Math.min(1, age / FADE_MS))
-  const drawn = bring ? ring(pose, lens, bring, size, age) : side ? row(pose, lens, turn, side, size, age) : ''
+  const drawn = bring ? ring(pose, lens, bring, about, size, age) : side ? row(pose, lens, turn, side, size, age) : ''
   return `<g data-cube-ask="${bring ? 'bring' : side ? 'row' : ''}"${there < 1 ? ` opacity="${there.toFixed(2)}"` : ''}>${drawn}</g>`
+}
+
+/** Which way the arrow goes for the child, who sees all of it in a mirror, in degrees: 90 is up, 0 is to the right. */
+export function headingOf(pose: Pose, turn: Turn, side: Face): number {
+  const m = NORMAL[side], n = NORMAL[turnFace(turn)], along = sum([cross(m, n), turnQuarters(turn) === 3 ? -1 : 1])
+  const [a, b] = [-1, 1].map((u) => { const [x, y, z] = placeOf(pose, sum([m, 1.5], [n, 1], [along, u])); return { x: x / z, y: y / z } })
+  return Math.atan2(a.y - b.y, a.x - b.x) / DEG
 }
 
 /** A half turn is asked for one quarter at a time; the first may go either way. */
@@ -136,10 +145,11 @@ function row(pose: Pose, lens: Lens, turn: Turn, side: Face, size: number, age: 
  * The ring lies round the cube like the rim of a turntable that is tipped a little towards the camera: out from behind
  * it on the side that is wanted, below it (above, when there is no room), and up on the other side.
  */
-const RING = { radius: 2.95, half: 0.27, head: 0.66, headLong: 1.05, height: 0, tip: 34, from: 158, to: -58 }
-function ring(pose: Pose, lens: Lens, bring: Face, size: number, age: number): string {
-  const { radius, half, tip, from, to } = RING, { t } = pose
-  const eye = unit(sum([t, -1])), n = turnBy(pose.r, NORMAL[bring]), side = unit(sum([n, 1], [eye, -dot(n, eye)])), up = cross(eye, side)
+const RING = { radius: 2.95, half: 0.27, head: 0.66, headLong: 1.05, height: 0, tip: 34, most: 68, from: 158, to: -58 }
+function ring(pose: Pose, lens: Lens, bring: Face, about: Vec | null, size: number, age: number): string {
+  const { radius, half, tip, most, from, to } = RING, { t } = pose
+  const eye = unit(sum([t, -1])), n = turnBy(pose.r, NORMAL[bring]), across = about && cross(eye, about)
+  const side = !across ? unit(sum([n, 1], [eye, -dot(n, eye)])) : Math.hypot(...across) > 0.05 ? unit(across) : unit(cross(eye, [0, 1, 0])), up = cross(eye, side)
   const spot = (tilt: number, deg: number, r: number): Spot => {
     const a = deg * DEG, e = tilt * DEG, front = sum([eye, Math.cos(e)], [up, Math.sin(e)])
     return toPicture(lens, sum([t, 1], [front, Math.cos(a) * r], [side, Math.sin(a) * r]))
@@ -148,10 +158,13 @@ function ring(pose: Pose, lens: Lens, bring: Face, size: number, age: number): s
   /** How far the front of the ring is outside the picture. */
   const out = (tilt: number) => Math.max(...[60, 30, 0, -30, to].map((d) => { const p = spot(tilt, d, radius + half); return Math.max(-p.x, p.x - width, -p.y, p.y - height) }))
   // Under the cube rather than over it, where the picture has room for it.
-  const down = spot(tip, 0, radius).y > spot(-tip, 0, radius).y ? tip : -tip, tilt = out(down) > 2 && out(-down) < out(down) ? -down : down
+  const down = spot(tip, 0, radius).y > spot(-tip, 0, radius).y ? tip : -tip
+  // Round an axis that leans, like the top of a cube that is tipped: the ring leans with it, or it is no carousel round the cube.
+  const front = about && cross(about, side), leans = front ? Math.atan2(dot(front, up), dot(front, eye)) / DEG : 0
+  const tilt = Math.abs(leans) > 12 ? Math.sign(leans) * Math.min(most, Math.max(tip, Math.abs(leans))) : out(down) > 2 && out(-down) < out(down) ? -down : down
   const arrow = laid((u, w) => spot(tilt, from - u / radius / DEG, radius + w), (from - to) * DEG * radius, RING, size, age, 0.3)
   // Seen everywhere but where the cube is in front of the far half of the ring.
-  const mid = toPicture(lens, t), front = spot(tilt, 0, radius), behind = (p: Spot) => (mid.x - p.x) * (front.x - mid.x) + (mid.y - p.y) * (front.y - mid.y)
+  const mid = toPicture(lens, t), near = spot(tilt, 0, radius), behind = (p: Spot) => (mid.x - p.x) * (near.x - mid.x) + (mid.y - p.y) * (near.y - mid.y)
   const cube = outline(Array.from({ length: 8 }, (_, i) => toPicture(lens, placeOf(pose, [i & 1 ? 1.5 : -1.5, i & 2 ? 1.5 : -1.5, i & 4 ? 1.5 : -1.5]))))
   const hides = cube.flatMap((p, i) => {
     const q = cube[(i + 1) % cube.length], v = behind(p), w = behind(q)

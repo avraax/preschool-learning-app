@@ -9,6 +9,12 @@ import { FACELETS, type CubeState, type Turn } from './cubeModel.ts'
 import type { Stage } from './methodSolver.ts'
 import type { Route } from './scan/cubeGuide.ts'
 
+/**
+ * It is seen, but not whether the turn is made. For so long the help waits; then it goes on, for a child who has done nothing is not to
+ * be left alone with it: the owner sat for 24 seconds, and once for more than a minute, with the cube in sight and nothing on it (2026-12-30).
+ */
+const UNSURE_MS = 1200
+
 export class Teacher implements Route {
   readonly learn = new LearnGuide()
   readonly ladder: HelpLadder
@@ -18,6 +24,9 @@ export class Teacher implements Route {
   due: LearnTurn | null = null
   speaks = false
   private rhymed: Task | null = null
+  /** Its arrow has been there. */
+  private drawn: LearnTurn | null = null
+  private unsure = 0
   private readonly asks: CubeAsks
 
   constructor(asks: CubeAsks, times: (stage: Stage) => number = () => 0, tooHard?: (stage: Stage) => void) {
@@ -54,16 +63,20 @@ export class Teacher implements Route {
   /** The piece is over its place already: there is nothing to look for, only the trick to do. */
   get over(): boolean { const n = this.next; return !!n?.first && (n.task.kind === 'corner' || n.task.kind === 'edge') }
 
-  /** With every picture, before `asks.look`. `clear`: the cube is in sight, nothing lies over the game. `silent`: nothing is being said. */
-  look(now: number, clear: boolean, silent = true): Rung | null {
+  /** With every picture, before `asks.look`. `clear`: the cube is in sight, nothing lies over the game. `silent`: nothing is being said. `doubt`: the turn may be made already. */
+  look(now: number, clear: boolean, silent = true, doubt = false): Rung | null {
     const { next } = this
     if (!next) { this.asks.lesson = this.due = null; return null }
-    const rung = this.ladder.look(next, now, clear && silent && !this.asks.tips && !this.due, this.learn.mends), { piece, place } = pointsOf(next.task, this.learn.cube)
+    if (!doubt) this.unsure = 0
+    else this.unsure ||= now
+    const sure = !doubt || now - this.unsure >= UNSURE_MS
+    const rung = this.ladder.look(next, now, clear && sure && silent && !this.asks.tips && !this.due, this.learn.mends), { piece, place } = pointsOf(next.task, this.learn.cube)
     // Which middle a petal belongs to is told by its other colour, and that one is on the side.
     const aside = next.stage === 2 || next.stage === 4 ? piece.filter((i) => FACELETS[i].face !== next.want.up) : piece
     this.due = this.speaks && next.trick && next.first && !next.again && this.rhymed !== next.task && (rung === 'arrow' || this.ladder.inTrick || this.over) ? next : null
-    // No arrow over the rhyme: a child who sees one turns at once.
-    const arrow = rung === 'arrow' && !this.due && (silent || !next.first || !this.speaks)
+    // No arrow over the rhyme: a child who sees one turns at once. Once it is there it stays: the turn's own word, "Op", took it away again.
+    const arrow = rung === 'arrow' && !this.due && (silent || !next.first || !this.speaks || this.drawn === next)
+    if (arrow) this.drawn = next
     // Where it goes can be out of sight; the piece itself has to be found. When the arrow comes at once it says where to turn.
     this.asks.lesson = { want: this.wants(next, rung), arrow, points: rung === 'point' && this.ladder.row(next.stage).point > 0 ? (aside.length ? aside : place) : null }
     return rung

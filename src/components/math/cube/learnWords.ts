@@ -3,10 +3,10 @@
  * just now is decided here.
  */
 import type { Face } from '../../../config/cube/cubeColors.ts'
-import { HOLD_LINES, LESSON_WORDS, QUESTIONS, TRICK_LINES, TRICK_NAMES, frontLine, type LessonId, type LessonWords } from '../../../config/cube/cubePhrases.ts'
+import { HOLD_LINES, LESSON_WORDS, PLAN_LINE, QUESTIONS, TRICK_LINES, TRICK_NAMES, TURN_WORDS, cornerLine, crossLine, edgeLine, frontLine, overLine, type LessonId, type LessonWords } from '../../../config/cube/cubePhrases.ts'
 import type { HelpRow } from '../../../config/cube/cubeHelp.ts'
-import { pointsOf, type LearnTurn, type Task, type Want } from './learnGuide.ts'
-import type { CubeState } from './cubeModel.ts'
+import { pointsOf, type LearnTurn, type Want } from './learnGuide.ts'
+import { FACELETS, type CubeState } from './cubeModel.ts'
 import type { Stage } from './methodSolver.ts'
 import type { Layout } from './scan/assemble.ts'
 
@@ -18,15 +18,39 @@ export const wordsOf = (stage: Stage): LessonWords => LESSON_WORDS[stepOf(stage)
 /** The words name white, yellow and what lies between them, so those two have to be opposite each other. */
 export const canTeach = (layout: Layout): boolean => layout.D === 'D'
 
-export function questionOf(task: Task, cube: CubeState): string {
-  if (task.kind === 'placed' && !pointsOf(task, cube).piece.length) return QUESTIONS.unplaced
-  return QUESTIONS[task.kind]
+/** A card's own line: what the whole way is, what the step is for, or what it made. */
+export const lineOf = (card: { stage: Stage; done: boolean; plan?: boolean }): string => (card.plan ? PLAN_LINE : wordsOf(card.stage)[card.done ? 'done' : 'goal'])
+
+/**
+ * The piece is called by its own colours: "the other colour meets its own middle" was not to be understood, not even by an adult
+ * (owner, 2026-12-30). Half of the petals are over their middle already, and then nobody is asked to turn the top.
+ */
+export function questionOf(next: LearnTurn, cube: CubeState, layout: Layout): string {
+  const { task: { kind, piece }, task, want } = next, lined = next.turn[0] !== want.up
+  if (kind === 'placed' && !pointsOf(task, cube).piece.length) return QUESTIONS.unplaced
+  if (kind === 'match' && next.trick) return QUESTIONS.matched
+  const colours = piece?.filter((f) => f !== 'U') ?? []
+  if (kind === 'cross' && colours.length === 1) return (lined ? overLine : crossLine)(layout[colours[0]])
+  if (kind === 'corner' && colours.length === 2) return cornerLine(layout[colours[0]], layout[colours[1]])
+  if (kind === 'edge' && colours.length === 2) {
+    const side = pointsOf(task, cube).piece.find((i) => FACELETS[i].face !== want.up)
+    if (side !== undefined) return edgeLine(layout[cube[side] as Face], layout[colours.find((f) => f !== cube[side])!])
+  }
+  return QUESTIONS[kind]
 }
+
+/** The turn's word, or null when the arrow goes another way as the cube is held now ("Op", and it pointed to the side: owner's iPad, 2026-12-30). `heading`: 90 is up. */
+export function wordFor(word: string | undefined, heading: number | null): string | null {
+  if (!word || heading === null) return null
+  const to = ({ [TURN_WORDS.op]: 90, [TURN_WORDS.ned]: -90, [TURN_WORDS.hen]: 180, [TURN_WORDS.hjem]: 0 } as Record<string, number>)[word]
+  return to === undefined || Math.cos(((heading - to) * Math.PI) / 180) >= WORD_FITS ? word : null
+}
+const WORD_FITS = 0.5
 
 /** The top first; the front when the top is where it belongs. `bring`: the side the ring brings round. */
 export const holdLine = (want: Want, bring: Face | null, layout: Layout): string =>
   want.front && bring === want.front ? frontLine(layout[want.front]) : HOLD_LINES[want.up as 'U' | 'D']
 
-/** Before the first turn of a trick: its name with the rhyme, later only the name. Null when none begins here. */
-export const trickLine = (next: LearnTurn, row: HelpRow): string | null =>
-  !next.trick || !next.first || next.again ? null : (row.rhyme ? TRICK_LINES : TRICK_NAMES)[next.trick]
+/** Before the first turn of a trick: its name with the rhyme, later only the name, and only the name when the cube is held another way than the rhyme goes. Null when none begins here. */
+export const trickLine = (next: LearnTurn, row: HelpRow, held = true): string | null =>
+  !next.trick || !next.first || next.again ? null : (row.rhyme && held ? TRICK_LINES : TRICK_NAMES)[next.trick]

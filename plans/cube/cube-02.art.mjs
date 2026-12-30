@@ -25,6 +25,8 @@ const STEPS = {
   // The two corners in front are where they belong, and turned: blue on top, yellow and orange on the sides.
   plads: ['yyy' + 'yyy' + 'byb', 'obr' + 'bbb' + 'bbb', 'yrr' + 'rrr' + 'rrr'],
   sidste: ['yyy' + 'yyy' + 'yyy', 'bbb' + 'bbb' + 'bbb', 'rrr' + 'rrr' + 'rrr'],
+  // The first of the three layers as it is held in Lær, yellow up: then `midte`, then `sidste`.
+  lag1: ['...' + '.y.' + '...', '...' + '.b.' + 'bbb', '...' + '.r.' + 'rrr'],
 }
 
 /** The tile: any mixed cube without green. It came back with four rows when only words said three. */
@@ -73,6 +75,7 @@ export default {
       step('gulkanter', 'on the top five yellow squares that make a cross, and four grey corners; the left side is blue except its two grey upper corners; the right side is red except its two grey upper corners.'),
       step('plads', 'the top is yellow except its left corner and the corner nearest to us, which are blue; the upper row of the left side is orange, blue, red and its two other rows are blue; the upper row of the right side is yellow, red, red and its two other rows are red.'),
       step('sidste', 'the whole top is yellow, the whole left side is blue, the whole right side is red.'),
+      step('lag1', 'the top is grey with one yellow square in the middle; the left side has a grey upper row, then a row with only its middle square blue, and a whole blue bottom row; the right side has a grey upper row, then a row with only its middle square red, and a whole red bottom row.'),
     ]),
   },
 }

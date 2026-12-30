@@ -164,7 +164,8 @@ sprite), re-encoded with `node scripts/transcode-sfx.mjs`, into `public/sounds/u
 - **Editing the lexicon alone changes NOTHING you can hear.** The cache key records the lexicon
   as a boolean (`lex…` via `shared-tts-key.js`), not a content hash, and prebake reuses any existing
   file on disk — so a prebaked clip keeps its old pronunciation until you DELETE its mp3 + manifest
-  line and re-run. Two more lexicon traps: PLS graphemes are **case-sensitive and lowercase**, so a
+  line and re-run. Azure caches a lexicon by its address, so a changed one gets a NEW file name (`LEXICON_FILE`, `vercel.json`),
+  pushed BEFORE the bake. A stress mark inside a word needs a syllable dot before it (`ba.ˈlʌŋʔ`; `baˈlʌŋ` was said BA-lon). Two more lexicon traps: PLS graphemes are **case-sensitive and lowercase**, so a
   capitalised content word never matches (the shipped `hund` stød entry has never applied to `"Hund"`);
   and prebake synthesizes against the **prod** lexicon URL while local dev has none (Azure can't fetch
   localhost), so a local `/voicelab` audition is not necessarily the baked clip.
