@@ -65,9 +65,9 @@ test('the signature is JOSE r||s, not DER — the failure that only shows in pro
   const sig = Buffer.from(s, 'base64url')
 
   // P-256: r and s are 32 bytes each, so a JOSE signature is EXACTLY 64 bytes. A DER one is ~70-72
-  // and starts with 0x30 (SEQUENCE) — the single cheapest way to tell them apart.
+  // and is refused by the check below too. Its first byte (0x30) is no sign: r is random, so a right one
+  // starts with it one time in 256, and that stopped an app build (2026-12-30).
   assert.equal(sig.length, 64, 'not a 64-byte P-256 JOSE signature (DER leaks in at ~70 bytes)')
-  assert.notEqual(sig[0], 0x30, 'signature is DER-encoded; Apple will answer invalid_client')
 
   // And it must actually verify under the same encoding.
   const ok = cryptoVerify(
