@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { CUBE_LAYER_ART, CUBE_STEP_ART } from '../../../assets/games/cube'
-import { BROKE_LINE, ARROW_LINE, PLAN_LINE, TRICK_LINES, TRICK_NAMES, TURN_BACK_LINE } from '../../../config/cube/cubePhrases'
+import { BROKE_LINE, ARROW_LINE, PLAN_LINE, SCREEN_LINE, TRICK_LINES, TRICK_NAMES, TURN_BACK_LINE } from '../../../config/cube/cubePhrases'
 import { cubeSession } from '../../../services/cubeSession'
 import { gameDiary } from '../../../services/gameDiary'
 import { mascotBus } from '../../../services/mascotBus'
@@ -46,6 +46,10 @@ export interface LessonDeps {
 /** How the whole cube is done is said once while the app is open, to one who has not done the first step often. */
 const PLAN_TIMES = 3
 let planned = false
+/** That the colours are those on the screen is said once too, before the first time a side is called by its middle. */
+let looked = false
+/** The trick's line waits so long for the cube to be held as the rhyme goes: just after a turn it is read as standing otherwise. */
+const RHYME_WAITS_MS = 1500
 
 /** The same question is said so often in a game; then it stands in writing, and the coach says it to one who is stuck. */
 const ASKED = 2
@@ -62,8 +66,8 @@ export function useLesson(deps: LessonDeps) {
   // While the sides are shown: a card is up for some seconds only, and came without its picture.
   useEffect(() => { for (const src of [...CUBE_LAYER_ART, ...Object.values(CUBE_STEP_ART)]) new Image().src = src }, [])
   /** What was asked last, how often each question was said, and since when the dots are there. */
-  const mind = useRef({ task: '', said: new Map<string, number>(), rung: null as Rung | null, since: 0, warned: false, given: false })
-  /** For the turn that is asked for: its word, if the arrow goes that way. Decided once, or it would change with every shake. */
+  const mind = useRef({ task: '', said: new Map<string, number>(), rung: null as Rung | null, since: 0, warned: false, given: false, due: 0 })
+  /** For the turn that is asked for: its word, if the arrow goes that way. Decided when it is said, or it would change with every shake. */
   const word = useRef({ of: null as LearnTurn | null, is: null as string | null })
 
   const keyOf = (next: LearnTurn) => (teacher.underWay ? `trick${next.trick}` : `find${nameOf(next.task)}`)
@@ -87,7 +91,15 @@ export function useLesson(deps: LessonDeps) {
     live.current.sayFirst([...first, wordsOf(stage).goal], begun)
   }
 
-  const begun = () => { if (over.current && !over.current.done) show(null) }
+  const begun = () => {
+    if (!over.current || over.current.done) return
+    const { stage } = over.current
+    show(null)
+    // The first thing to do says it by itself ("så du kan se den gule midte på skærmen"), and there was twenty seconds of talk before it.
+    if (looked || stage === 1 || memory.times(stage) >= PLAN_TIMES) return
+    looked = true
+    live.current.sayFirst([SCREEN_LINE])
+  }
 
   /** A turn was seen. */
   const turned = (now: number): void => {
@@ -132,7 +144,7 @@ export function useLesson(deps: LessonDeps) {
   /** Whole in the hands of the child: the last step was done too. */
   const home = () => { const m = teacher.last; if (m?.done) memory.done(m.done) }
   /** Another cube than before. */
-  const anew = () => { memory.anew(); teacher.ladder.anew(); mind.current = { task: '', said: new Map(), rung: null, since: 0, warned: false, given: false } }
+  const anew = () => { memory.anew(); teacher.ladder.anew(); mind.current = { task: '', said: new Map(), rung: null, since: 0, warned: false, given: false, due: 0 } }
 
   /**
    * "Hør igen": under a card its line once more, otherwise the next help at once (PRD 02 D8), so nobody who is stuck is without
@@ -169,8 +181,10 @@ export function useLesson(deps: LessonDeps) {
   /** After it: is there something to say that is said once? True when there was. */
   const speak = (asked: Asked, now: number): boolean => {
     const next = teacher.next, m = mind.current, { say, write, silent, guide, coach } = live.current
-    if (!next || !silent() || asked.what === 'hold' || asked.what === 'gone' || asked.what === 'nearer') return false
-    const name = nameOf(next.task)
+    if (!next || asked.what === 'hold' || asked.what === 'gone' || asked.what === 'nearer') return false
+    const name = nameOf(next.task), asks = m.task !== name && !next.undo && !teacher.over && asked.what === 'find'
+    // Its question, or the trick's rhyme, is still to be said, when the last line is over and the cube is in sight. Until then nobody else says it: it was heard twice in five seconds.
+    if (!silent() || (m.task !== name && !guide.belief?.tracked)) return asks || !!teacher.due && asked.what === 'find'
     if (m.task !== name && !next.undo) {
       m.task = name
       if (!teacher.over && asked.what !== 'turn') {
@@ -185,7 +199,10 @@ export function useLesson(deps: LessonDeps) {
       }
     }
     if (teacher.due) {
-      const line = trickLine(teacher.due, teacher.ladder.row(next.stage), live.current.asks.heldFor(next.want))
+      const row = teacher.ladder.row(next.stage), held = live.current.asks.heldFor(next.want)
+      if (row.rhyme && !held && now - (m.due ||= now) < RHYME_WAITS_MS) return asked.what === 'find'
+      m.due = 0
+      const line = trickLine(teacher.due, row, held)
       teacher.told()
       if (line) { say(line); coach.mark(`trick${next.trick}`, now); return true }
     }
@@ -199,10 +216,11 @@ export function useLesson(deps: LessonDeps) {
     if (asked.what === 'hold') { const line = holdLine(asked.want, asks.bring, guide.layout); return { key: `hold${line}`, line, shown: true } }
     const row = teacher.ladder.row(next.stage), w = word.current
     if (asked.what !== 'turn') w.of = null
-    else if (w.of !== next && asks.heading !== null) { w.of = next; w.is = wordFor(next.word, asks.heading) }
-    // Its words are true only while it is held as they go.
+    // Until it is said it may still change: the first look after a turn is often a quarter wrong.
+    else if (asks.heading !== null && (w.of !== next || live.current.coach.key !== `word${guide.rest.length}`)) { w.of = next; w.is = wordFor(next.word, asks.heading) }
+    // What is said is true only while it is held as the words go; what stands in writing is the rhyme all the way, or it flickered after every turn.
     const held = asked.what === 'turn' && next.word ? w.of === next && w.is !== null : asks.heldFor(next.want)
-    const rhyme = next.trick && !next.undo ? (row.rhyme && held ? TRICK_LINES : TRICK_NAMES)[next.trick] : undefined
+    const rhyme = next.trick && !next.undo ? (row.rhyme ? TRICK_LINES : TRICK_NAMES)[next.trick] : undefined
     if (asked.what === 'find') return { key: keyOf(next), line: teacher.underWay && rhyme ? rhyme : questionOf(next, guide.cube, guide.layout) }
     if (asked.what !== 'turn' || !rhyme) return null
     // The first times every turn has its word; the rhyme stands in writing all the way.

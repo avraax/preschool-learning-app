@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T11:57:56.457Z",
+  "updatedAt": "2026-12-30T17:26:44.864Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -48368,6 +48368,30 @@
       "text": "Isterningen flyder. Is er lettere end vand.",
       "group": "natur",
       "updatedAt": 1798631876456
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold den gule midte øverst. Vip terningen frem, så du kan se den gule midte på skærmen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hold den gule midte øverst. Vip terningen frem, så du kan se den gule midte på skærmen.",
+      "group": "math",
+      "updatedAt": 1798649869040
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Hold den hvide midte øverst. Vip terningen frem, så du kan se den hvide midte på skærmen.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Hold den hvide midte øverst. Vip terningen frem, så du kan se den hvide midte på skærmen.",
+      "group": "math",
+      "updatedAt": 1798649869040
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Kig på terningen på skærmen. Når jeg siger en farve, skal du finde den der.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Kig på terningen på skærmen. Når jeg siger en farve, skal du finde den der.",
+      "group": "math",
+      "updatedAt": 1798651604864
     }
   }
 }

@@ -28,19 +28,20 @@ function lesson(times: number, seed: number, each: (l: Lesson[], t: Teacher) => 
   return t
 }
 
-test('the front is only asked for with a trick, or it would give the answer away; yellow is on top through steps 1 to 7', () => {
+test('in steps 2 to 4 the middle that is spoken of is in front from the beginning; after them only with a trick, or it would give the answer away; yellow is on top through steps 1 to 7', () => {
   for (const times of [0, 4]) lesson(times, 2, (all, t) => {
     const next = t.next!
     all.forEach((l, i) => {
       if (next.stage < 8) assert.equal(l.want!.up, 'D')
-      if (next.stage < 8 && !next.trick) assert.equal(l.want!.front, undefined)
+      if (next.stage > 4 && next.stage < 8 && !next.trick) assert.equal(l.want!.front, undefined)
+      if (next.stage > 1 && next.stage < 5 && !next.undo) assert.equal(l.want!.front, next.want.front ?? 'none', `step ${next.stage}, ${i}`)
       if (next.trick && l.arrow) assert.deepEqual(l.want, next.want, `${i}`)
     })
   })
   // While the child still looks for which trick it is, the front that belongs to it is kept back. Fresh for each step: after three
   // that needed the arrow all the help is back, and nothing is kept back any more.
   const kept = new Set<number>()
-  for (const stage of [3, 4, 5, 6, 7]) for (const seed of [2, 3, 4, 5]) {
+  for (const stage of [5, 6, 7]) for (const seed of [2, 3, 4, 5]) {
     const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as CubeAsks, () => 4)
     let cube = cubeOf(seed)
     for (const p of planOf(cube)) { if (p.stage >= stage) break; cube = turnCube(cube, p.turn) }

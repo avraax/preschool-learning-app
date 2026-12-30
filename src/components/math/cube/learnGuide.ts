@@ -18,7 +18,7 @@ import { crossReady, currentStage, otherWays, petalCount, solveMethod, stageDone
 import { mirrorCube, mirrorHold, mirrorTurn } from './mirrorMethod.ts'
 
 /** How the cube is to be held, in the picture: what is on top, and what faces the camera when that matters. */
-export interface Want { up: Face; front?: Face }
+export interface Want { up: Face; front?: Face; /** Beside the front, and also to be seen: a corner goes between two middles, and both are named. */ aside?: Face }
 /**
  * What the child is asked to find. `deep`: the piece sits in the wrong place further down and has to come up first. `bottom`: only
  * the last side is to be turned right.
@@ -84,7 +84,7 @@ type Raw = Omit<LearnTurn, 'task'>
 /** Quarter by quarter, for the real cube. `steps` are those of the cube in the mirror. */
 function quarters(steps: readonly MethodStep[]): Raw[] {
   return steps.flatMap((step, n): Raw[] => {
-    const turns = quartersOf(step.turns).map(mirrorTurn), per = turns.length / step.reps, hold = mirrorHold(step.hold)
+    const turns = quartersOf(step.turns).map(mirrorTurn), per = turns.length / step.reps, held = mirrorHold(step.hold), hold: Want = step.stage === 3 && step.trick ? { ...held, aside: turnFace(turns[0]) } : held
     // Any front will do while the top is looked at and lined up. In step 8 the cube stays as it is held all the way.
     const free: Want = step.stage === 8 ? hold : { up: hold.up }
     const last = steps[n - 1], again = !!step.trick && last?.trick === step.trick && last.stage === step.stage && step.stage !== 3
@@ -129,6 +129,15 @@ function taskOf(stage: Stage, from: CubeState, to: CubeState, part: readonly Raw
   }
 }
 
+/**
+ * The middle that a piece belongs to is in front from the beginning, while the top is turned too: "lige over den orange midte" was said
+ * with green in front, and there was no orange to be seen (owner's iPad, WJ47S and B83FS, 2026-12-30).
+ */
+const frontOf = (task: Task, part: readonly Raw[]): Omit<Want, 'up'> | undefined => {
+  if (task.stage === 2) { const front = task.piece?.find((f) => f !== WHITE); return front && { front } }
+  return task.stage === 3 || task.stage === 4 ? part.find((t) => t.trick)?.want : undefined
+}
+
 /** Cut where a piece comes into place, where a trick is done, and where a step ends. */
 function tasks(cube: CubeState, raw: readonly Raw[]): LearnTurn[] {
   const out: LearnTurn[] = []
@@ -144,7 +153,9 @@ function tasks(cube: CubeState, raw: readonly Raw[]): LearnTurn[] {
     came = false
     const task = taskOf(t.stage, from, now, part, !twists)
     if (t.mark) twists++
-    out.push(...part.map((p): LearnTurn => ({ ...p, task })))
+    // What is said names the middle it is about, and that one has to be in sight (`frontOf`).
+    const front = frontOf(task, part)
+    out.push(...part.map((p): LearnTurn => ({ ...p, ...(front && !p.trick ? { want: { ...front, up: p.want.up } } : {}), task })))
     part = []
     from = now
     best = ends && next ? piecesPlaced(now, next.stage) : Math.max(best, placed)

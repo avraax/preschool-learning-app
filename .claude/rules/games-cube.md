@@ -28,12 +28,19 @@ addresses lead here. Never say "Rubik" anywhere public (trademark; guarded).
 `mirrorMethod` → `learnGuide` (the way as tasks) → `helpLadder` (how much help) → `teacher` → `useLesson` (cards, words, pay). All but the last are pure.
 - **The method is solved for the cube IN THE MIRROR** (`mirrorMethod.ts`): given to the real cube, "Op, hen, ned, hjem" was seen backwards on
   the screen, with the wrong hand, and would fail without the app.
-- **One hold**: yellow on top through step 7, white in step 8, tipped a little towards the camera. The front is only asked for with a
-  trick, or it gives the answer away. `HoldAsk` asks again only after 1.5 s far off, or it nags a small hand,
+- **One hold**: yellow on top through step 7, white in step 8, tipped a little towards the camera. In steps 2 to 4 the middle that is
+  spoken of is in front from the beginning (a corner lies between two: `aside`, both in sight); later the front is only asked for with a trick,
+  or it gives the answer away. **What is named must be on the SCREEN** ("there was no orange there"). `HoldAsk` asks again only after 1.5 s far off, or it nags a small hand,
   and after 20 s in vain it goes on with the arrow (`PATIENT_MS`): with a wrong cube believed, a child who held it right was asked for ever.
   The ring goes first about the top, then ROUND it like a carousel (`wayTo`), the way the cube really has to go. Bringing the front straight to the
   camera tipped the top away and it named the two in turns: whoever did what it showed got there one time in four. The drawn child follows ONLY the ring.
+  When the arrow finds no side, the hold is asked for a little better (`again`), never a ring to a third side. In Lær the arrow lies on
+  the front, where "op" is up, whenever the top shows the turn (`ways`). A piece on the far side is brought round once, looked at (`LOOK_MS`), and then the
+  front counts again. Two thresholds for one thing (seen enough for the hold, not for the arrow) made ring and voice take turns: keep them equal.
   A hold that is let through too loose (42°) costs the camera: more turns misread than with 28°.
+- **Nothing is decided in the first half second after a turn** (`FRESH_MS`): the cube is read as standing a quarter round, and that gave the wrong
+  hold, a ring for nothing and "Drej den vej" instead of "ned". A question has ONE speaker (`speak`; the coach only reminds).
+- **The person sees the BACK of the cube in the hands and the front on the screen.** The colours are those on the screen (`SCREEN_LINE` says it once).
 - **A word is said only when the arrow goes that way NOW** (`wordFor`, `headingOf`): the hold had been let go, and "Op" pointed to the side.
 - **What for, always** (owner: "what did I learn, and why?"): the three layers once (`PLAN_LINE`), a goal says what is made and what it is good for, `done` what it
   leads to, and `GoalChip` shows it all the time. A piece is called by its own colours, never "its own middle".
@@ -91,6 +98,8 @@ Step pictures are generated ON TOP of an exact drawing (`plans/cube/cube-02.art.
 - Under a sheet (feedback, PIN) the game waits and is quiet (`covered`); a glimpse of a shelf is nobody coming back (`HERE`).
 - **Never follow a stranger**: a cube over three turns away, or a net of five turns nobody asked for (`ASTRAY`), is `lost` and the
   belief is thrown away; so it is when a cube that was "known again" is lost once more within 90 s (`TWICE_MS`). It walked from cube to cube, each fitting the two sides in sight, for four minutes.
+- **`CubeWitness` keeps an account of every sticker**, wherever it is turned to: four that have another colour each time they are seen, and it is another
+  cube. A whole picture's fit does not tell: one with 8 of 54 wrong was followed for 24 minutes (now half a minute).
 - **A turn that was made must not be asked for again** (owner, 2026-12-29: whole, and told to go on, so he turned past it). When the
   side that was asked for has come round, nothing is asked until it is plain that the turn is not made (`CHECK`). Of cubes that look alike from
   here the one asked for wins (`simplest`), and all equally good ways of holding it are kept (`BEST`: a side of one colour has four).
@@ -127,6 +136,9 @@ Step pictures are generated ON TOP of an exact drawing (`plans/cube/cube-02.art.
   read once (`requestVideoFrameCallback`).
 
 ## Trying it without a cube
+**Before a build goes to the owner: `cube-story.mjs`.** It plays Lær in the page as a newcomer (follows, does nothing, turns wrong, has done it before) and
+writes every line beside what is on the screen and in the hands at that moment, with a picture. READ it: the tests and the drawn children were all
+green while he reported nine things in a day that make no sense when seen (2026-12-30). Run it on a copy: an edit in `src` reloads the page.
 `cube-camera-film.mjs` draws a film; `cdp.mjs --camera <film> --webgl` + `cube-camera-probe.js` play it
 (rung 1: drawn stickers prove the logic, not a real lens). `cube-canvas-camera-probe.js` solves a whole drawn cube, also in
 WebKit, with wrong turns (`__wrong`), mixed out of sight (`__mess`), another app (`__leave`), the iPad turned (`__flip`) or

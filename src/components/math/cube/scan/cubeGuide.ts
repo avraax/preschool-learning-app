@@ -15,6 +15,7 @@ import { STANDARD, type Layout } from './assemble.ts'
 import { ALIKE, CubeBelief } from './cubeBelief.ts'
 import { halfway } from './cubeLook.ts'
 import { NOMINAL } from './facelets.ts'
+import { CubeWitness, WRONG } from './cubeWitness.ts'
 import { ScanSession, type ScanEvent } from './scanSession.ts'
 import type { Blob } from './stickerBlobs.ts'
 
@@ -101,6 +102,8 @@ export class CubeGuide {
   private returned: number | null = null
   /** Turns nobody asked for, less those made good. */
   private astray = 0
+  /** Sticker by sticker: is it this cube at all? */
+  witness = new CubeWitness()
   /** Since when it has looked whole. */
   private whole: number | null = null
   /** Since when it has fitted worse than each of `LOST`. */
@@ -183,6 +186,7 @@ export class CubeGuide {
     // what is seen next better than either (both of the owner's long tries).
     this.belief = new CubeBelief(e.cube, e.layout, halfway(e.palette, NOMINAL))
     this.returned = null
+    this.witness = new CubeWitness()
     this.fits = { usual: 0, now: 0, looked: 0, since: 0 }
     this.layout = e.layout
     if (isSolved(e.cube)) {
@@ -213,6 +217,9 @@ export class CubeGuide {
       this.lookAgain()
       return { type: 'lost' }
     }
+    const { told, best } = this.belief!
+    // While a turn is being made its stickers are on their way: nothing is asked of them.
+    if (told && best.cube === this.cube && !this.doubt) { this.witness.saw(told.stickers, told.close, told.ms); if (this.witness.against >= WRONG) return this.stranger() }
     if (!isSolved(cube) || this.belief!.outdone > WHOLE.outdone) this.whole = null
     else this.whole ??= looked
     if (cube === this.cube || fit < FITS.now || ahead < AHEAD.way) return NOTHING
@@ -253,6 +260,7 @@ export class CubeGuide {
   private moved(cube: CubeState, made: readonly Turn[], as: 'turned' | 'again'): GuideEvent {
     this.phase = 'turn'
     this.fits.looked = this.belief!.looked
+    this.witness.turned(made)
     if (this.route) return this.taught(this.route, cube, made, as)
     const at = this.way.lastIndexOf(cube), before = this.rest.length
     const rest = at > 0 ? this.rest.slice(at) : simplifyTurns([...made.map(invertTurn).reverse(), ...this.rest])

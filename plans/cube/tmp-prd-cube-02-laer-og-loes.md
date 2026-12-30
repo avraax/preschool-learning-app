@@ -383,6 +383,20 @@ The owner asked for all of it without stops, and for open questions to be settle
 - **"Løs den"** is off the card. **"Op"** is said only when the arrow goes up. **The ring** leads there (72 of 300 before, 300 of 300 now).
 - **Two faults nobody reported**, found in the diary: no help for 24 s and more while it was in doubt, and an arrow that went away while its own word was said.
 
+**After three more reports, and then all of Lær played through as a newcomer (2026-12-30, build 82; `cube-story.mjs`):**
+
+- **Colours that are not there** (WJ47S, B83FS): the middle that is spoken of is in front already while the top is turned, in steps 2 to 4; for a corner
+  the cube stands a little round, so both middles are seen. Once it is said that the colours are those on the screen.
+- **How to hold it** (VNYQ6): "Vip terningen frem, så du kan se den gule midte på skærmen."
+- **The cube that was another one**: found out in half a minute, by an account of every sticker (`cubeWitness.ts`).
+- **Found by ourselves:** a question said twice in five seconds; "hold den gule midte øverst" cut off by "den blå midte"; "Drej den vej, pilen peger" in the
+  middle of a rhyme; a ring for half a second after a turn; ring and hold taking turns for ten seconds; a ring to the white side while yellow should be on
+  top; asked for the same hold again after a wrong turn; the card's text flashing by below; twenty seconds of talk before the first turn;
+  a piece on the far side brought round, and the front asked for a second later, and round again (30 s: now it is brought round ONCE and looked at for 4 s);
+  a ring to a side that was in front already, only held a little steep.
+- **Known and left:** whoever makes the last turn and one more in the same go, on a side out of sight, can hear that it is whole (1 of 60 rough drawn
+  children, before and after this). The cure is to wait longer before "whole", and that was the worse fault ("told to go on, so he turned past it").
+
 Not known until the owner's iPad (rung 3): the list at the end of §8.
 
 ---

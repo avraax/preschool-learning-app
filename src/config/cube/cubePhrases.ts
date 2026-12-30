@@ -140,14 +140,19 @@ export const TRICK_NAMES = { ...TRICK_LINES, elevator: 'Elevatoren.', door: 'Dø
 
 /** Once, the first time. */
 export const LEARN_LINE = 'Her lærer du at løse din egen terning.'
+/**
+ * Once, after the card of the cross (or the step one begins with): the child sees the back of the cube in its hands and the front on the screen, and every colour that is
+ * said is one on the screen (owner: "is it the colours facing camera or me being mentioned?", B83FS, 2026-12-30).
+ */
+export const SCREEN_LINE = 'Kig på terningen på skærmen. Når jeg siger en farve, skal du finde den der.'
 /** White is not opposite yellow on it: these words are not true of it. */
 export const ODD_LINE = 'Din terning har andre farver end den, jeg kan lære dig. Så løser vi den sammen.'
 /** The other mode was chosen. */
 export const TOGETHER_LINE = 'Vi løser den sammen. Følg pilen.'
-/** What is on top, in the picture. */
+/** What is on top, in the picture. "Øverst … lidt frem" was both too little and unclear: straight up, or towards the camera? (owner, VNYQ6, 2026-12-30). Now it is seen when it is right. */
 export const HOLD_LINES = {
-  D: 'Den gule midte skal være øverst. Vip terningen lidt frem mod skærmen.',
-  U: 'Den hvide midte skal være øverst. Vip terningen lidt frem mod skærmen.',
+  D: 'Hold den gule midte øverst. Vip terningen frem, så du kan se den gule midte på skærmen.',
+  U: 'Hold den hvide midte øverst. Vip terningen frem, så du kan se den hvide midte på skærmen.',
 } as const
 /** `color`: the colour of the middle itself, whatever cube it is. Not "forrest": is that towards the child or the screen? */
 export const frontLine = (color: Face): string => `Den ${CUBE_COLORS[color].definite} midte skal pege mod skærmen. Vend hele terningen.`
@@ -199,7 +204,7 @@ export function allCubeLines(): string[] {
     ...solveLines(),
     ...Object.values(TURN_WORDS),
     ...Object.values(TRICK_LINES), ...Object.values(TRICK_NAMES),
-    LEARN_LINE, PLAN_LINE, BROKE_LINE, LEARNT_LINE, ALONE_LINE,
+    LEARN_LINE, SCREEN_LINE, PLAN_LINE, BROKE_LINE, LEARNT_LINE, ALONE_LINE,
     ...Object.values(HOLD_LINES), ...Object.values(QUESTIONS),
   ])
   // White and yellow are top and bottom in Lær.

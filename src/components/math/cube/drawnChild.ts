@@ -29,7 +29,7 @@ import { findBlobs } from './scan/stickerBlobs.ts'
 export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow device: 300, the owner's iPad: 20. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number; /** Held so many times further away than the usual 20 cm; `stays`: and it does not come nearer when asked. */ far?: number; stays?: boolean; /** One side straight to the camera, as the owner holds it: then a turn of that side is not to be seen. */ front?: boolean; /** Lær: how often it finds the turn alone, 0–1; with this, how often it has done each step before. */ learns?: number; times?: number; /** Lær: so many turns before it changes to Løs for a while, and back. */ changes?: number }
 export interface Played {
   seed: number
-  /** 'home': it said so, and the cube IS whole. 'false home': it said so, and it is not. */
+  /** 'home': it said so, and the cube IS whole, or was within a second and a half: two turns in one go, and the second on a side that is out of sight. 'false home': it said so, and it is not. */
   end: 'home' | 'false home' | 'unfinished'
   seconds: number
   scanned: number
@@ -86,7 +86,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
   let away = far
   const played: Played = { seed, end: 'unfinished', seconds: 0, scanned: 0, turns: 0, late: 0, waits: [], untrue: 0, past: 0, whole: 0, wrongCubes: 0, lost: 0, mixed: false, steps: [], paid: 0, own: 0, arrows: 0, holds: 0, log: [] }
   /** The cubes there were while the hands were at it. */
-  let lately: CubeState[] = [start]
+  let lately: CubeState[] = [start], finished = -Infinity
   let wholeAt: number | null = null
   let cube = start, now = 0, over = false, told = false, asked: Asked | null = null
   let held = poseAt(some(20, 35), some(30, 60), 0, [0, 0, 10.5])
@@ -129,7 +129,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     } else if (e.type === 'turned' || e.type === 'again') {
       asks.fresh(); told = false
       if (guide.cube !== cube && !room.turning && !lately.includes(guide.cube)) { played.untrue++; note('UNTRUE', e.type === 'turned' ? e.turns.join(' ') : '') } else note(e.type, e.type === 'turned' ? e.turns.join(' ') : '', guide.rest.length)
-    } else if (e.type === 'lost') { if (!played.mixed) played.lost++; note('LOST') } else if (e.type === 'home') { over = true; played.end = isSolved(cube) || (room.turning && isSolved(turnCube(cube, room.turning.turn))) ? 'home' : 'false home'; note(played.end, room.turning ? `in the middle of ${room.turning.turn}, ${Math.round(room.turning.degrees)}` : '') } else if (e.type !== 'none' && e.type !== 'side') note(e.type)
+    } else if (e.type === 'lost') { if (!played.mixed) played.lost++; note('LOST') } else if (e.type === 'home') { over = true; played.end = isSolved(cube) || (room.turning && isSolved(turnCube(cube, room.turning.turn))) || now - finished < 1500 ? 'home' : 'false home'; note(played.end, isSolved(cube) || room.turning ? '' : 'and turned on since', room.turning ? `in the middle of ${room.turning.turn}, ${Math.round(room.turning.degrees)}` : '') } else if (e.type !== 'none' && e.type !== 'side') note(e.type)
     if (taught && (e.type === 'turned' || e.type === 'home') && teacher!.last) {
       const { placed, done, broke, back, on } = teacher!.last
       played.paid += placed
@@ -175,7 +175,7 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     const q = turnQuarters(turn), degrees = q === 3 ? -90 : q * 90, steps = Math.max(2, Math.round(some(300, 750) / every))
     fingers = hands(2 + Math.floor(r() * 2))
     for (let i = 1; i < steps && !over; i++) look(r() < often(0.15 * rough) ? { empty: true } : { turning: { turn, degrees: (degrees * i) / steps } })
-    cube = turnCube(cube, turn); lately.push(cube)
+    cube = turnCube(cube, turn); lately.push(cube); if (isSolved(cube)) finished = now
     if (isSolved(cube)) wholeAt ??= now
     if (r() < 0.2 * rough) held = anyWay()
     fingers = hands(Math.floor(r() * 3))

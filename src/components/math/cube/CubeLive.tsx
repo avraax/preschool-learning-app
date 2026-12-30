@@ -140,12 +140,16 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
     if (!own) lesson.show(null)
     stop()
     talking.current = true
-    setWords(words[words.length - 1])
+    // Its card has it in writing: it must not flash by below when the card goes.
+    setWords(own ? '' : words[words.length - 1])
     const done = () => { talking.current = false; after() }
     if (quiet.current) later(done, readMs(words[words.length - 1]))
     else lines.sayAll(words, done)
   }
   const lesson = useLesson({ guide, asks, coach, say, sayFirst, silent, aloud: (line) => { if (quiet.current) lines.say(line) }, write: (line) => { setWords(line); takes(line) }, onPieces, onCheer, onStep })
+
+  // For `cube-story.mjs`, that plays a whole game and holds every line against what is in sight.
+  if (import.meta.env.DEV) Object.assign(window, { __cube: { asks, guide, lesson, busy: () => !silent() } })
 
   useEffect(() => {
     const t = later(() => sayFirst(mode === 'learn' && !greeted ? [LEARN_LINE, SCAN_LINE] : [SCAN_LINE], () => coach.mark('scan', performance.now())), 200)
@@ -311,7 +315,9 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
     if (learning) lesson.look(now, !far && !!guide.belief!.tracked)
     const plain = asks.look(now, !!coach.key), asked: Asked | null = far ? { what: 'nearer' } : plain
     if (asked) {
-      const spoke = learning && lesson.speak(asked, now)
+      const half = asked.what === 'hold' && coach.key.startsWith('hold') && !silent() && inWords(asked).key !== coach.key
+      // First the top and then the front: the one is said to its end, or it is cut off by whoever turns the cube at once.
+      const spoke = half || (learning && lesson.speak(asked, now))
       const ask = last.current = inWords(asked), written = ask.written ?? ask.line, line = askLine(asked, guide)
       if (noted.current !== line) gameDiary.note('cube', noted.current = line)
       if (coming.current.line !== written) coming.current = { line: written, since: now }

@@ -1,5 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
+import { CUBE_COLORS, FACES, type Face } from '../../../config/cube/cubeColors.ts'
 import { LEARN_HELP } from '../../../config/cube/cubeHelp.ts'
 import { allCubeLines } from '../../../config/cube/cubePhrases.ts'
 import { SOLVED, scrambleTurns, turnAll, turnCube, type CubeState } from './cubeModel.ts'
@@ -56,7 +57,7 @@ test('what is asked is true: nobody is asked to find a corner in its place when 
 test('a middle is called by the colour it HAS, and a cube with yellow somewhere else is not taught', () => {
   const swapped = { ...STANDARD, R: 'L', L: 'R' } as const
   assert.equal(holdLine({ up: 'D', front: 'R' }, 'R', swapped), 'Den orange midte skal pege mod skærmen. Vend hele terningen.')
-  assert.equal(holdLine({ up: 'D', front: 'R' }, 'D', swapped), 'Den gule midte skal være øverst. Vip terningen lidt frem mod skærmen.')
+  assert.equal(holdLine({ up: 'D', front: 'R' }, 'D', swapped), 'Hold den gule midte øverst. Vip terningen frem, så du kan se den gule midte på skærmen.')
   assert.ok(canTeach(STANDARD) && canTeach(swapped))
   assert.ok(!canTeach({ ...STANDARD, D: 'B', B: 'D' }))
 })
@@ -108,4 +109,17 @@ test('a petal that is over its middle is not asked to be turned there, and a pie
     }
   }
   assert.ok(over > 30 && turn > 30 && edges > 30, `${over} ${turn} ${edges}`)
+})
+
+test('a middle that is named is the one in front, so it is on the screen when it is said ("there was no orange there"; owner\'s iPad, WJ47S, 2026-12-30)', () => {
+  const seen = new Set<string>()
+  for (let seed = 0; seed < 60; seed++) {
+    let cube = turnAll(SOLVED, scrambleTurns(25, seededRng(seed + 900)))
+    for (const next of planOf(cube)) {
+      const line = questionOf(next, cube, STANDARD), named = FACES.filter((f) => line.includes(`den ${CUBE_COLORS[f].definite} midte`) || line.includes(`og den ${CUBE_COLORS[f].definite} midte`) || line.includes(`mellem den ${CUBE_COLORS[f].definite} og`)).filter((f) => f !== 'D')
+      if (named.length) { const { front, aside } = next.want; assert.ok(named.every((f: Face) => f === front || f === aside), `${line} with ${front} in front and ${aside} beside it`); seen.add(next.task.kind) }
+      cube = turnCube(cube, next.turn)
+    }
+  }
+  assert.deepEqual([...seen].sort(), ['corner', 'cross', 'edge'])
 })

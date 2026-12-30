@@ -56,6 +56,8 @@ export class CubeBelief {
   lately = LATELY.start
   /** For how long it has seen something NEW, in ms: a cube that lies still says nothing more. */
   looked = 0
+  /** What the last judged picture said of each sticker of the likeliest cube, and how much of it was new, in ms. Null: nothing. */
+  told: { stickers: readonly Sticker[]; close: readonly number[]; ms: number } | null = null
   private readonly eyes: CubeEyes
   private all: Belief[]
   private view: { look: Look; at: number } | null = null
@@ -108,7 +110,7 @@ export class CubeBelief {
   follow(spots: readonly Blob[], width: number, height: number, now: number): void {
     const lens = lensOf(width, height), before = this.all[0].pose && now - this.poseAt < MOMENT_MS ? this.all[0].pose : null
     const seen = looksIn(null, lens, spots, undefined, before), sound = soundOf(seen)
-    this.tracked = null
+    this.tracked = this.told = null
     const weighed = !!sound.length && this.weigh(sound, now)
     this.place(sound.length ? sound : seen.slice(0, 2), lens, now, weighed)
     // What the last picture said of them goes on being asked for (`simplest`, `suits`): it was thrown away here, and a long game broke.
@@ -175,6 +177,8 @@ export class CubeBelief {
     }
     this.all = best
     fitted(best[0].fit)
+    const stickers = stickersOf(looks[best[0].look], NAMES[best[0].name])
+    this.told = { stickers, close: this.eyes.close(stickers, best[0].cube), ms: weight * STALE.picture }
     return true
   }
 

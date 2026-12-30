@@ -5,7 +5,7 @@ import { arrowOn, facingOf } from './cubeArrow.ts'
 import { NORMAL, type Vec } from './cubeModel.ts'
 import { HoldAsk, heldSo, offBy, poseOf, wayTo, type Way } from './cubeHold.ts'
 import { turnedAbout } from './drawnChild.ts'
-import { lensOf, turnBy } from './scan/cubePose.ts'
+import { lensOf, turnBy, type Pose } from './scan/cubePose.ts'
 import { poseAt } from './scan/fakeCube.ts'
 import { seededRng } from './seededRng.ts'
 
@@ -113,4 +113,42 @@ test('one who cannot hold it so is not asked for ever: after a while it goes on 
   assert.equal(asked(poseOf(want)), false)
   let n = 0
   while (!asked(other)) assert.ok(++n < 30)
+})
+
+test('a corner goes between two middles: whoever holds it as the ring shows sees them both ("there was no orange there"; owner\'s iPad, WJ47S)', () => {
+  let missed = 0
+  for (const front of sides('D')) for (const aside of sides('D').filter((f) => f !== front && f !== OPPOSITE[front])) {
+    const want = { up: 'D', front, aside } as const, seen = (p: Pose) => [front, aside].every((f) => facingOf(p, f) > 0.02)
+    assert.ok(seen(poseOf(want)) && facingOf(poseOf(want), aside) > 0.2 && heldSo(poseOf(want), want))
+    for (let seed = 0; seed < 25; seed++) {
+      const r = seededRng(seed * 7 + 1), h = new HoldAsk()
+      let p = poseAt(-90 + 180 * r(), 360 * r(), 40 * (r() - 0.5), [0, 0, 10.5]), t = 0
+      for (; h.look(p, want, t, true); t += 50) { assert.ok(t < 8000, 'never held as asked'); p = turnedAbout(p, h.way!.axis, 3) }
+      if (!seen(p)) missed++
+    }
+  }
+  // Held lopsided, as far as is let go: now and then. Straight to the front it was every other time.
+  assert.ok(missed <= 14, `${missed} of 200`)
+})
+
+test('yellow is on top already: it goes on with the front, and never begins to say the top (cut short after half a second; 2026-12-30)', () => {
+  for (const front of sides('D').filter((f) => f !== 'F')) for (const more of [-32, -20, 0, 20]) {
+    const h = new HoldAsk(), want = { up: 'D', front } as const
+    assert.equal(h.look(poseOf({ up: 'D', front: 'F' }, 45 + more), want, 0, true), true)
+    assert.equal(h.way!.of, 'round')
+  }
+})
+
+test('a wrong turn is made good, and then it goes on: it is not asked to be held as it is held already', () => {
+  const h = new HoldAsk(), want = { up: 'D', front: 'F' } as const
+  h.look(poseOf(want), want, 0, true)
+  // A little off, as hands are after two turns: more than is let go when it is asked for, less than is asked for by itself.
+  const p = poseOf(want, 45 - 40)
+  for (let t = 100; t < 3000; t += 100) assert.equal(h.look(p, { up: 'D' }, t, true), false)
+  for (let t = 3000; t < 6000; t += 100) assert.equal(h.look(p, want, t, true), false)
+  assert.equal(h.look(p, { up: 'D', front: 'R' }, 6100, true), true, 'another front is asked for')
+  // Between the two: that is not held with the other one in front.
+  const other = new HoldAsk(), between = turnedAbout(poseOf(want), turnBy(poseOf(want).r, NORMAL.D), 45)
+  other.look(poseOf(want), want, 0, true)
+  for (const front of ['R', 'L'] as const) assert.equal(other.look(between, { up: 'D', front }, 100, true), true, front)
 })

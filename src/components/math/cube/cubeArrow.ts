@@ -22,7 +22,7 @@ export function facingOf(pose: Pose, side: Face): number {
   return -dot(m, p) / Math.hypot(...p)
 }
 
-const beside = (turn: Turn) => FACES.filter((f) => dot(NORMAL[f], NORMAL[turnFace(turn)]) === 0)
+export const beside = (turn: Turn) => FACES.filter((f) => dot(NORMAL[f], NORMAL[turnFace(turn)]) === 0)
 /**
  * The side a turn is shown on, as a row: one beside the turning side, seen well enough. When the turning side itself faces the
  * camera there is none, and the whole cube has to come round first. A round arrow lay on it for a day (2026-12-29): but turned
@@ -30,13 +30,13 @@ const beside = (turn: Turn) => FACES.filter((f) => dot(NORMAL[f], NORMAL[turnFac
  * AFTER the turn, and on a cube that was whole by then the game asked for more. So much is needed to begin, less to go on, and
  * another side has to be so much better.
  */
-const SEEN = { begins: 0.42, stays: 0.28, better: 0.16 }
+export const SEEN = { begins: 0.42, stays: 0.28, better: 0.16 }
 /** The side to show it on, or null when there is none; `now`: the one until now. `on`: only these are any use. */
-export function sideFor(pose: Pose, turn: Turn, now: Face | null, on: readonly Face[] = beside(turn)): Face | null {
+export function sideFor(pose: Pose, turn: Turn, now: Face | null, on: readonly Face[] = beside(turn), begins = SEEN.begins): Face | null {
   const best = on.map((f) => ({ f, v: facingOf(pose, f) })).reduce((a, b) => (b.v > a.v ? b : a))
   const v = now ? facingOf(pose, now) : -1
   if (now && v >= SEEN.stays && best.v < v + SEEN.better) return now
-  return best.v >= SEEN.begins ? best.f : null
+  return best.v >= begins ? best.f : null
 }
 
 /** Turning it to one side is easier for two hands than tipping it. */

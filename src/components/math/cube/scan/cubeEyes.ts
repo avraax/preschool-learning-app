@@ -61,6 +61,9 @@ export class CubeEyes {
   /** The cube after each of `ALL_TURNS`. */
   nextTo(cube: Known): Known[] { return (cube.next ??= ALL_TURNS.map((t) => this.know(turnCube(cube.state, t)))) }
 
+  /** How near each of these stickers is to the colour this cube has there, 0–1. */
+  close(stickers: readonly Sticker[], cube: Known): number[] { return closeness(stickers, cube.colours, this.palette) }
+
   /** How each cube, held each way, would look here: the best few ways. */
   judge(looks: readonly Look[]): (cube: Known) => readonly Judged[] {
     // A side with the same nine colours looks the same on every cube that has it: asked once.

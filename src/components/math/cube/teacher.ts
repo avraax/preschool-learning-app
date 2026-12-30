@@ -51,11 +51,11 @@ export class Teacher implements Route {
   }
 
   /**
-   * How it is to be held now. A front is only asked for when a trick is about to be done or shown: before that it would give the
-   * answer away, and while the top is looked at any front will do.
+   * How it is to be held now. In steps 2 to 4 the middle that is spoken of is in front, or the words are about something out of sight.
+   * After them a front is only asked for when a trick is about to be done or shown: before that it would give the answer away.
    */
   private wants({ want, trick, stage }: LearnTurn, rung: Rung): Want {
-    return stage === 8 || (trick && (rung === 'arrow' || this.ladder.inTrick)) ? want : { up: want.up }
+    return stage === 8 || stage <= 4 || (trick && (rung === 'arrow' || this.ladder.inTrick)) ? want : { up: want.up }
   }
 
   /** What is pointed at. */
