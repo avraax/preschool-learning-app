@@ -67,6 +67,8 @@ const ASTRAY_TAUGHT = 6
  * other cube may fit this picture better: a wrong turn, with fingers over it, was once taken for the last one.
  */
 const WHOLE = { ms: 400, ahead: 2.4, outdone: 0.2 }
+/** Known again, and lost once more so soon: then what is believed is wrong, and it came back with it for two minutes (a drawn child, 2026-12-30). */
+const TWICE_MS = 90_000
 const NOTHING: GuideEvent = { type: 'none' }
 
 /**
@@ -95,6 +97,8 @@ export class CubeGuide {
   private way: CubeState[] = []
   /** How many turns the way had when it was found. */
   private long = 0
+  /** Known again by what was believed before, not by six new sides: when. */
+  private returned: number | null = null
   /** Turns nobody asked for, less those made good. */
   private astray = 0
   /** Since when it has looked whole. */
@@ -169,7 +173,8 @@ export class CubeGuide {
       if (!tracked || tracked.fit < FITS.again) return e
       for (const s of tracked.stickers) this.seen.sides.add(Math.floor(s.index / 9))
       if (this.seen.sides.size < SIDES || ahead < AHEAD.again || lately < Math.max(FITS.again, this.fits.usual - FITS.againUnder)) return e
-      if (cube !== this.cube) { const way = this.madeFor(cube); return way ? this.moved(cube, way, 'again') : e }
+      if (cube !== this.cube) { const way = this.madeFor(cube); if (!way) return e; this.returned = this.belief.looked; return this.moved(cube, way, 'again') }
+      this.returned = this.belief.looked
       this.fits.looked = this.belief.looked
       this.phase = 'turn'
       return { type: 'again' }
@@ -177,6 +182,7 @@ export class CubeGuide {
     // The six sides stood each in its own light, and pale ones make every colour paler: halfway to the plain colours fits
     // what is seen next better than either (both of the owner's long tries).
     this.belief = new CubeBelief(e.cube, e.layout, halfway(e.palette, NOMINAL))
+    this.returned = null
     this.fits = { usual: 0, now: 0, looked: 0, since: 0 }
     this.layout = e.layout
     if (isSolved(e.cube)) {
@@ -202,7 +208,11 @@ export class CubeGuide {
   private watch(): GuideEvent {
     const { lately, looked } = this.belief!, { cube, ahead, fit } = this.belief!.simplest(this.cube, this.way[1])
     this.strange = LOST.map((l, i) => (lately >= l.fit ? null : this.strange[i] ?? looked))
-    if (LOST.some((l, i) => looked - (this.strange[i] ?? looked) > l.ms) || this.worse(lately, looked)) { this.lookAgain(); return { type: 'lost' } }
+    if (LOST.some((l, i) => looked - (this.strange[i] ?? looked) > l.ms) || this.worse(lately, looked)) {
+      if (this.returned !== null && looked - this.returned < TWICE_MS) return this.stranger()
+      this.lookAgain()
+      return { type: 'lost' }
+    }
     if (!isSolved(cube) || this.belief!.outdone > WHOLE.outdone) this.whole = null
     else this.whole ??= looked
     if (cube === this.cube || fit < FITS.now || ahead < AHEAD.way) return NOTHING

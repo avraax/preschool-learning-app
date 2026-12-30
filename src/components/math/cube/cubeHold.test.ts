@@ -51,3 +51,24 @@ test('any front will do now: nothing is asked when the top is where it was; anot
   assert.equal(h.look(p, null, 300, true), false)
   assert.equal(h.look(p, { up: 'U' }, 400, true), true)
 })
+
+test('one who cannot hold it so is not asked for ever: after a while it goes on as it is, until it is held so or another way is wanted', () => {
+  const h = new HoldAsk(), want = { up: 'D', front: 'F' } as const, other = poseOf({ up: 'D', front: 'R' })
+  let t = 0
+  const asked = (pose: ReturnType<typeof poseOf> | null, w: { up: Face; front?: Face } = want) => h.look(pose, w, (t += 100), true)
+  while (asked(other)) assert.ok(t < 25_000)
+  assert.ok(t > 15_000, `given up already after ${t} ms`)
+  for (let i = 0; i < 400; i++) assert.equal(asked(other), false)
+  // Out of sight is no reason to ask again, and another front is something new.
+  assert.equal(asked(null), false)
+  assert.equal(asked(other, { up: 'D', front: 'B' }), true)
+  assert.equal(asked(other), true)
+  // The time does not run while nobody looks.
+  t += 600_000
+  assert.equal(asked(other), true)
+  // Held so after all: from then on it is asked for as before.
+  while (asked(other));
+  assert.equal(asked(poseOf(want)), false)
+  let n = 0
+  while (!asked(other)) assert.ok(++n < 30)
+})

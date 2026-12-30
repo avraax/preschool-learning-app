@@ -29,7 +29,8 @@ addresses lead here. Never say "Rubik" anywhere public (trademark; guarded).
 - **The method is solved for the cube IN THE MIRROR** (`mirrorMethod.ts`): given to the real cube, "Op, hen, ned, hjem" was seen backwards on
   the screen, with the wrong hand, and would fail without the app.
 - **One hold**: yellow on top through step 7, white in step 8, tipped a little towards the camera. The front is only asked for with a
-  trick, or it gives the answer away. `HoldAsk` asks again only after 1.5 s far off, or it nags a small hand.
+  trick, or it gives the answer away. `HoldAsk` asks again only after 1.5 s far off, or it nags a small hand,
+  and after 20 s in vain it goes on with the arrow (`PATIENT_MS`): with a wrong cube believed, a child who held it right was asked for ever.
 - **Ask → dot → arrow** (`cubeHelp.ts`), by how often THIS child has done THIS step (`StepMemory`, read when a cube begins, still until the
   next). The clock runs only while the child can use it: cube in sight, voice silent, held right. Three things in a row that needed the
   arrow: all help back for this cube, and one less remembered. Not Let/Normal/Svær. "Hør igen" is the next help at once, never over a rhyme.
@@ -82,7 +83,7 @@ Step pictures are generated ON TOP of an exact drawing (`plans/cube/cube-02.art.
   seen, then whether the turn is made is asked: two sides are never named after each other (`SAME_SIDE_MS`).
 - Under a sheet (feedback, PIN) the game waits and is quiet (`covered`); a glimpse of a shelf is nobody coming back (`HERE`).
 - **Never follow a stranger**: a cube over three turns away, or a net of five turns nobody asked for (`ASTRAY`), is `lost` and the
-  belief is thrown away. It walked from cube to cube, each fitting the two sides in sight, for four minutes.
+  belief is thrown away; so it is when a cube that was "known again" is lost once more within 90 s (`TWICE_MS`). It walked from cube to cube, each fitting the two sides in sight, for four minutes.
 - **A turn that was made must not be asked for again** (owner, 2026-12-29: whole, and told to go on, so he turned past it). When the
   side that was asked for has come round, nothing is asked until it is plain that the turn is not made (`CHECK`). Of cubes that look alike from
   here the one asked for wins (`simplest`), and all equally good ways of holding it are kept (`BEST`: a side of one colour has four).

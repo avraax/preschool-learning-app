@@ -369,7 +369,8 @@ The owner asked for all of it without stops, and for open questions to be settle
   stands still until the next cube.
 - **"Hør igen"** never lays an arrow over a rhyme: the rhyme first, then the arrow.
 - **Usage:** `route:math_cube`; the old names stay known.
-- **Found on the way, in the live game too:** the tracker threw in a long game, when it forgot old cubes (`cubeBelief.ts`, `judged`). Mended.
+- **Nobody is asked for ever:** a hold that does not succeed in 20 s is let go, and the arrow finds its own side as in Løs.
+- **Found on the way, in the live game too:** a wrong cube could come back after "known again" (now thrown away the second time), and the tracker threw in a long game, when it forgot old cubes (`cubeBelief.ts`, `judged`). Mended.
 
 Not known until the owner's iPad (rung 3): the list at the end of §8.
 

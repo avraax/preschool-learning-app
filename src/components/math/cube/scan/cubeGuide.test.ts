@@ -192,6 +192,16 @@ test('five turns out of sight: no cube that only nearly looks like it is believe
   assert.fail('it was not noticed')
 })
 
+test('known again and lost once more soon after: what was believed is thrown away, or it comes back with the same wrong cube', () => {
+  const lost = (h: Hands) => { h.make('F', 'U', "L'", 'B2', 'D', "R'", 'U2'); assert.equal(h.until(['lost'], 200).type, 'lost'); return h.guide.belief }
+  assert.notEqual(lost(known()), null, 'the first time it may well be the lamp')
+  const again = known()
+  again.guide.lookAgain()
+  assert.equal(again.until(['again'], 120).type, 'again')
+  assert.equal(lost(again), null)
+  assert.deepEqual(again.show(), { type: 'solve', cube: again.cube })
+})
+
 test('looked at again, and it is the cube it was, or one further on its way: the way goes on', () => {
   const h = known()
   h.guide.lookAgain()
