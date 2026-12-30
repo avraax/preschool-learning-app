@@ -143,4 +143,25 @@
   <lexeme><grapheme>tungest</grapheme><phoneme>ˈtɔŋəsd</phoneme></lexeme>
   <lexeme><grapheme>Tungest</grapheme><phoneme>ˈtɔŋəsd</phoneme></lexeme>
 
+  <!-- v6 (owner, 2026-12-30: "listen to all of it"). Every Danish clip was played to a listening model; what it doubted was
+       played against a corrected one BLIND, in both orders, to two models, and only what all four answers preferred is here
+       (two planted faults, "Hund" as hound and "Bil" as bile, were found all eight times). The owner has not heard them one by one.
+       * Read as ENGLISH: "Find" before "en hvid" (/faɪnd/), "Sky" (/skaɪ/), "minus" in "to minus to" (/maɪnəs/), "Is" (i-is).
+       * A letter that is silent: "Klods" had a soft d. "Ballon" ended in n, not ng.
+       * The end was gone: "alfabetet"; "ovaler" had its stress on the o; "knop" the o of "ko".
+       Tried and NOT better, so nobody adds them: madaffald, ballonen, oval, tag, løve, mariehøne, karrusellen, gedden, sky (small s),
+       jordbærret and paraplyen (better in one line, worse in two), Et æg, lilla, Trøje, haletudsen, Luk op, and "dén vej" for "den vej". The letter names are as they were.
+       Only the case that is wrong: "find" at the end of "Lyt og find" is right as it is. -->
+  <lexeme><grapheme>Find</grapheme><phoneme>ˈfenʔ</phoneme></lexeme>
+  <lexeme><grapheme>Sky</grapheme><phoneme>ˈsɡyːʔ</phoneme></lexeme>
+  <lexeme><grapheme>Is</grapheme><phoneme>ˈiːʔs</phoneme></lexeme>
+  <lexeme><grapheme>minus</grapheme><phoneme>ˈmiːnus</phoneme></lexeme>
+  <lexeme><grapheme>klods</grapheme><phoneme>ˈklʌs</phoneme></lexeme>
+  <lexeme><grapheme>Klods</grapheme><phoneme>ˈklʌs</phoneme></lexeme>
+  <lexeme><grapheme>ballon</grapheme><phoneme>baˈlʌŋ</phoneme></lexeme>
+  <lexeme><grapheme>Ballon</grapheme><phoneme>baˈlʌŋ</phoneme></lexeme>
+  <lexeme><grapheme>ovaler</grapheme><phoneme>oˈvæːʔlɐ</phoneme></lexeme>
+  <lexeme><grapheme>knop</grapheme><phoneme>ˈkʰnʌb</phoneme></lexeme>
+  <lexeme><grapheme>alfabetet</grapheme><phoneme>alfaˈbeːʔdəð</phoneme></lexeme>
+
 </lexicon>
