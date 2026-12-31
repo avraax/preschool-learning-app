@@ -28,19 +28,24 @@ addresses lead here. Never say "Rubik" anywhere public (trademark; guarded).
 `mirrorMethod` → `learnGuide` (the way as tasks) → `helpLadder` (how much help) → `teacher` → `useLesson` (cards, words, pay). All but the last are pure.
 - **The method is solved for the cube IN THE MIRROR** (`mirrorMethod.ts`): given to the real cube, "Op, hen, ned, hjem" was seen backwards on
   the screen, with the wrong hand, and would fail without the app.
-- **One hold**: yellow on top through step 7, white in step 8, tipped a little towards the camera. In steps 2 to 4 the middle that is
-  spoken of is in front from the beginning (a corner lies between two: `aside`, both in sight); later the front is only asked for with a trick,
-  or it gives the answer away. **What is named must be on the SCREEN** ("there was no orange there"). `HoldAsk` asks again only after 1.5 s far off, or it nags a small hand,
-  and after 20 s in vain it goes on with the arrow (`PATIENT_MS`): with a wrong cube believed, a child who held it right was asked for ever.
-  The ring goes first about the top, then ROUND it like a carousel (`wayTo`), the way the cube really has to go. Bringing the front straight to the
-  camera tipped the top away and it named the two in turns: whoever did what it showed got there one time in four. The drawn child follows ONLY the ring.
-  When the arrow finds no side, the hold is asked for a little better (`again`), never a ring to a third side. In Lær the arrow lies on
-  the front, where "op" is up, whenever the top shows the turn (`ways`). A piece on the far side is brought round once, looked at (`LOOK_MS`), and then the
-  front counts again. Two thresholds for one thing (seen enough for the hold, not for the arrow) made ring and voice take turns: keep them equal.
-  A hold that is let through too loose (42°) costs the camera: more turns misread than with 28°.
+- **Held as people hold one up** (`cubeHold.ts`): one side straight to the camera, yellow on top through step 7, white in step 8. It was asked for
+  tipped 45°; every hand sank back from there, and arrow and ring came in turns for half a minute (owner, SU7K9, 2026-12-31). For a piece between
+  two middles a little round (`ASIDE`), so both are in sight, the front staying the nearer one.
+- **The arrow lies on the side in front, always** (`learnAsks.ts`, not `cubeAsks.ts`, which is Løs): a row there, or ROUND on it (`wheel`) when it is the one that
+  turns. A side beside it, as in Løs, turned what had just been named away. What makes the round arrow readable: `belief.stand(up)`, "nobody
+  rolls the cube over to make a turn" (`ROLLED`); without it 38 of 40 front turns were never seen. But a cube turned over to look below (the game asks for it), or
+  another way up after a new look, has to be believed all the same (`plain`, `begin`): it became another cube, for five minutes (2026-12-31).
+- **The words name what is in FRONT, on the SCREEN, now**; a named colour has a swatch in the text (`ColorWords`), rings lie on the very middles the words
+  name (`pointsOf`), and a piece on the far side is brought round once first. Step pictures show the cube as it is held: from below where the words
+  say "under" (`kors`, `hjoerner`), white up in step 8 (`vendt`). A piece deep down is TWO tasks: bring it up, then its own question.
+- The ring for the hold goes first about the top, then ROUND it like a carousel (`wayTo`), the way the cube really has to go; the drawn child follows ONLY the ring.
+  Held right is loose once reached (`HELD`), and asked again only after 1.5 s far off. After 20 s in vain it goes on (`PATIENT_MS`, `gone`): then the ARROW COMES
+  ALONE on what is seen, no rhyme, no word of a top that is not on top (`gaveUp`). While it is not known what to ask for nothing is drawn (`waits`).
+- **A right turn is never blamed.** Seen straight on, near the end, "that one and a far side" got ahead of the asked turn: when the asked one fits as well it is
+  the asked one (`simplest`, `unsure`, `trust`), and any cube off the way must stay likeliest 0.7 s before it is told of (`OTHER_MS`).
 - **Nothing is decided in the first half second after a turn** (`FRESH_MS`): the cube is read as standing a quarter round, and that gave the wrong
   hold, a ring for nothing and "Drej den vej" instead of "ned". A question has ONE speaker (`speak`; the coach only reminds).
-- **The person sees the BACK of the cube in the hands and the front on the screen.** The colours are those on the screen (`SCREEN_LINE` says it once).
+- **The person sees the BACK of the cube in the hands and the front on the screen.** Everything said is of what is on the SCREEN.
 - **A word is said only when the arrow goes that way NOW** (`wordFor`, `headingOf`): the hold had been let go, and "Op" pointed to the side.
 - **What for, always** (owner: "what did I learn, and why?"): the three layers once (`PLAN_LINE`), a goal says what is made and what it is good for, `done` what it
   leads to, and `GoalChip` shows it all the time. A piece is called by its own colours, never "its own middle".
@@ -126,7 +131,7 @@ Step pictures are generated ON TOP of an exact drawing (`plans/cube/cube-02.art.
 - On the real cube lies ONE arrow (`cubeArrow.ts`): a painted cube over it was in the way (owner). Nothing but
   the arrow: an edge of light round the part was "too much" (2026-12-29). It lies on a row where the turn is SEEN
   (`sidesThatTell`). A turn of the side in front, or on the child's side, has no arrow: a RING round the whole cube asks for
-  another side. A round arrow in front cost 9-19 s a turn: made there, it cannot be told from a cube held a quarter round. Drawn in the layer that is flipped with the picture, so it goes the way it is SEEN to go.
+  another side (Løs only; Lær has its round arrow, see above). In Løs a round arrow in front cost 9-19 s a turn: made there, it cannot be told from a cube held a quarter round. Drawn in the layer that is flipped with the picture, so it goes the way it is SEEN to go.
 - **Never name a side by its colour here** ("Drej den gule side"): on a mixed cube there is none to see (owner, 2026-12-29).
   "Drej den vej, pilen peger"; the whole cube is "vend", a turn is "drej"; the scan asks for "siden, hvor midten er gul". What the
   drawing says too (`shown`) is spoken three times a game, then only to one who is stuck; it always stands in writing.
@@ -137,7 +142,7 @@ Step pictures are generated ON TOP of an exact drawing (`plans/cube/cube-02.art.
 
 ## Trying it without a cube
 **Before a build goes to the owner: `cube-story.mjs`.** It plays Lær in the page as a newcomer (follows, does nothing, turns wrong, has done it before) and
-writes every line beside what is on the screen and in the hands at that moment, with a picture. READ it: the tests and the drawn children were all
+writes every line beside what is on the screen and in the hands at that moment, with a picture, and marks a line UNTRUE when what it names is not in sight, the wrong way up, or not where the arrow is. READ it all the same: the tests and the drawn children were all
 green while he reported nine things in a day that make no sense when seen (2026-12-30). Run it on a copy: an edit in `src` reloads the page.
 `cube-camera-film.mjs` draws a film; `cdp.mjs --camera <film> --webgl` + `cube-camera-probe.js` play it
 (rung 1: drawn stickers prove the logic, not a real lens). `cube-canvas-camera-probe.js` solves a whole drawn cube, also in

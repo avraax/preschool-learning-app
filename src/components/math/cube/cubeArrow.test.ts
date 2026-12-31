@@ -2,7 +2,9 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ALL_TURNS, FACELETS, NORMAL, turnFace, turnQuarters, type Turn, type Vec } from './cubeModel.ts'
 import type { Face } from '../../../config/cube/cubeColors.ts'
-import { arrowOn, facingOf, sideFor, sideToBring } from './cubeArrow.ts'
+import { arrowOn, facingOf, headingOf, sideFor, sideToBring } from './cubeArrow.ts'
+import { poseOf } from './cubeHold.ts'
+import { turnedAbout } from './drawnChild.ts'
 import { lensOf, placeOf, toPicture, turnBy, type Lens, type Pose } from './scan/cubePose.ts'
 import { poseAt } from './scan/fakeCube.ts'
 
@@ -145,4 +147,22 @@ test('it grows once from its tail and then lies still, with a light running alon
     assert.ok(lit.size > 20, 'nothing moves')
   }
   assert.match(draw(STRAIGHT, 'U', null, 40), /^<g [^>]*opacity="0\.25"/, 'it comes softly')
+})
+
+test('the side in front is the one that turns: the arrow lies round on it, and goes the way it is seen to go (Lær, 2026-12-31)', () => {
+  for (const front of ['F', 'R', 'B', 'L', 'U', 'D'] as Face[]) for (const back of ['', "'"]) for (const [tip, yaw] of [[0, 0], [14, 12], [-16, -20]]) {
+    const turn = `${front}${back}` as Turn, up = front === 'U' || front === 'D' ? 'F' : 'D'
+    const pose = turnedAbout(poseOf({ up, front }, tip), turnBy(poseOf({ up, front }, tip).r, NORMAL[up]), yaw), svg = draw(pose, turn, null, FULL, lens, front), p = inkOf(svg)
+    assert.match(svg, /data-cube-ask="round"/)
+    const middle = toPicture(lens, placeOf(pose, NORMAL[front].map((v) => v * 1.5) as unknown as Vec)), size = lens.f / 10
+    assert.ok(p.every((q) => Math.hypot(q[0] - middle.x, q[1] - middle.y) < 1.9 * lens.f / 8.2), 'on the side, not beside the cube')
+    const over = p.filter((q) => q[1] < middle.y - 0.3 * size)
+    assert.ok(over.length > p.length / 3, 'it goes over the middle, never hidden under the hand')
+    // A sticker of the top row, a little later: it goes the way the arrow grows.
+    const early = inkOf(draw(pose, turn, null, 20, lens, front)), dx = middleOf(p)[0] - middleOf(early)[0]
+    const top = FACELETS.filter((f) => f.face === front).map((f) => ({ f, at: toPicture(lens, placeOf(pose, f.pos)) })).reduce((a, b) => (b.at.y < a.at.y ? b : a))
+    const after = toPicture(lens, placeOf(pose, moved(top.f.pos, turn, 0.3)))
+    assert.ok(dx * (after.x - top.at.x) > 0, `${turn} ${tip}: grows to ${dx.toFixed(1)}, the top row goes to ${(after.x - top.at.x).toFixed(1)}`)
+    assert.equal(headingOf(pose, turn, front), 0)
+  }
 })

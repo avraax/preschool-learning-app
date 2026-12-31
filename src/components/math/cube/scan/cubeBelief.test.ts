@@ -4,7 +4,11 @@ import { ALL_TURNS, SOLVED, invertTurn, scrambleTurns, turnAll, turnCube, type C
 import { seededRng } from '../seededRng.ts'
 import { CubeBelief, JUDGE_MS, sideToShow, type Tracked } from './cubeBelief.ts'
 import { lensOf, turnBetween, type Pose } from './cubePose.ts'
+import { closeness, type Palette } from './cubeLook.ts'
+import { NOMINAL, type Light } from './facelets.ts'
 import { fakeCube, poseAt, type Room } from './fakeCube.ts'
+import { poseOf } from '../cubeHold.ts'
+import { turnedAbout } from '../drawnChild.ts'
 import { BRIGHT_CUBE, FLEETING_PALETTE, FLEETING_SPOTS, REAL_CUBE, REAL_SPOTS } from './realTry.ts'
 import { AGAIN, AGAIN_FROM, LAMP_PALETTE, QUICK, QUICK_FROM } from './realTurns.ts'
 import { findBlobs } from './stickerBlobs.ts'
@@ -302,4 +306,78 @@ test('it forgets the cubes of an hour ago in the middle of a game, and the next 
   cube = turnCube(next, "R'")
   for (let i = 6; i < 30; i++) { look(i); assert.equal(b.simplest(was, next).cube.length, 54, `picture ${i}`) }
   assert.equal(b.best.cube, cube)
+})
+
+/** Lær: yellow on top, the side in front straight to the camera, as people hold it. */
+const STRAIGHT = (i: number): Pose => poseOf({ up: 'D', front: 'F' }, 4 + 4 * Math.sin(i))
+/** After so many pictures of the front turned like this it is certain of that cube; -1: never. */
+const seenInFront = (up: 'D' | null, made: Turn, asked: Turn = made): number => {
+  const e = new Eyes(CUBE), after = turnCube(CUBE, made)
+  e.b.stand(up)
+  e.b.keep([CUBE, turnCube(CUBE, asked)])
+  for (let i = 0; i < 6; i++) e.look(CUBE, STRAIGHT(i))
+  for (let n = 1; n <= 40; n++) { e.look(after, STRAIGHT(n)); if (e.is(after)) return n }
+  return -1
+}
+
+test('the side in front is turned, straight to the camera: seen when it is known which side is on top, and it is not without (38 of 40 were missed; SU7K9, 2026-12-31)', () => {
+  for (const turn of ['F', "F'"] as Turn[]) {
+    const n = seenInFront('D', turn)
+    assert.ok(n > 0 && n < 25, `${turn}: ${n}`)
+    assert.equal(seenInFront(null, turn), -1)
+  }
+})
+
+test('turned over in the hands to look below, and the side that comes into sight is upside down: the same cube, not one whose front was turned twice (2026-12-31)', () => {
+  const e = new Eyes(CUBE)
+  e.b.stand('D')
+  for (let i = 0; i < 8; i++) e.look(CUBE, STRAIGHT(i))
+  for (let a = 15; a <= 180; a += 15) e.look(CUBE, turnedAbout(STRAIGHT(a), [1, 0, 0], a))
+  for (let i = 0; i < 40; i++) { e.look(CUBE, turnedAbout(STRAIGHT(i), [1, 0, 0], 180)); assert.equal(e.b.best.cube, CUBE, `picture ${i}`) }
+})
+
+test('the front turned the WRONG way is not as good as the turn that was asked for: it was praised first, and then blamed (2026-12-31)', () => {
+  for (const [made, asked] of [["F'", 'F'], ['F', "F'"]] as [Turn, Turn][]) {
+    const e = new Eyes(CUBE), after = turnCube(CUBE, made), want = turnCube(CUBE, asked)
+    e.b.stand('D')
+    e.b.keep([CUBE, want])
+    for (let i = 0; i < 6; i++) e.look(CUBE, STRAIGHT(i))
+    for (let n = 0; n < 30; n++) {
+      e.look(after, STRAIGHT(n))
+      const s = e.b.simplest(CUBE, want)
+      assert.ok(s.cube !== want || s.ahead < SURE, `${asked} was believed, picture ${n}`)
+    }
+    assert.ok(e.is(after))
+    assert.ok(e.b.suits(want) < e.b.suits(after) - 1)
+    // Nobody knows what is on top: then the two look alike.
+    e.b.stand(null)
+    assert.ok(Math.abs(e.b.suits(want) - e.b.suits(after)) < 0.01)
+  }
+})
+
+test('a white side by a warm lamp is white, not yellow in a shine: the scan saw what white looks like there (2026-12-31)', () => {
+  const warm = [0.62, 0.46, 0.2] as const, side = Array.from({ length: 9 }, (_, index) => ({ index, clear: true, light: warm.map((v) => v * (0.94 + 0.012 * index)) as unknown as Light }))
+  const yellow = `${'D'.repeat(9)}${SOLVED.slice(9)}`, all = (cube: string, palette: Palette) => closeness(side, cube as CubeState, palette).reduce((s, v) => s + v, 0) / 9
+  assert.ok(all(SOLVED, { ...NOMINAL, white: warm }) > Math.max(0.97, all(yellow, { ...NOMINAL, white: warm }) + 0.02))
+  assert.ok(all(SOLVED, NOMINAL) < all(yellow, NOMINAL) - 0.3, 'without it, it is yellow')
+})
+
+test('the asked turn is made and fits as well as anything, and "that one and the front" got ahead while the row was on its way: it is the asked one (2026-12-31)', () => {
+  const e = new Eyes(NEAR), asked = turnCube(NEAR, "L'"), both = turnAll(NEAR, ["F'", "L'"] as Turn[])
+  e.b.stand('D')
+  e.b.keep([NEAR, asked])
+  for (let i = 0; i < 4; i++) e.look(NEAR, STRAIGHT(i))
+  for (let i = 0; i < 12; i++) e.look(asked, STRAIGHT(i))
+  assert.ok(e.is(asked))
+  type Row = { cube: { state: CubeState }; score: number; lean: number }
+  const all = (e.b as unknown as { all: Row[] }).all, mine = all.find((b) => b.cube.state === asked)!, eyes = (e.b as unknown as { eyes: { know(c: CubeState): Row['cube'] } }).eyes
+  for (const b of all) b.score -= 4
+  all.unshift({ ...mine, cube: eyes.know(both), score: 0 })
+  assert.equal(e.b.best.cube, both)
+  const s = e.b.simplest(NEAR, asked)
+  assert.deepEqual([s.cube, s.unsure], [asked, true])
+  // Not when the asked one does not fit what is seen, and never from the cube before the turn.
+  assert.notEqual(e.b.simplest(NEAR, turnCube(NEAR, 'R')).cube, turnCube(NEAR, 'R'))
+  e.b.trust(asked)
+  assert.ok(e.is(asked))
 })

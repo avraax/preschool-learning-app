@@ -766,7 +766,7 @@ async function optimizeRewards() {
 // section icons' 512² / 0.81 fill. No green in the subject, so the default thresholds hold.
 // Professorterning — art-src/cube/: the tile, the eight steps and the two screens without a camera picture
 // (plans/cube/cube-02.art.mjs, already transparent), and the playroom in two orientations (opaque).
-const CUBE_PICTURES = ['mangler', 'loest', 'blomst', 'kors', 'hjoerner', 'midte', 'gulkors', 'gulkanter', 'plads', 'sidste', 'lag1']
+const CUBE_PICTURES = ['mangler', 'loest', 'blomst', 'kors', 'hjoerner', 'midte', 'gulkors', 'gulkanter', 'plads', 'sidste', 'vendt', 'lag1']
 async function optimizeCube() {
   const srcDir = join(SRC_ROOT, 'cube'), outDir = join(ROOT, 'src', 'assets', 'games', 'cube')
   await mkdir(outDir, { recursive: true })

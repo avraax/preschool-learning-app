@@ -68,6 +68,11 @@ const ASTRAY_TAUGHT = 6
  * other cube may fit this picture better: a wrong turn, with fingers over it, was once taken for the last one.
  */
 const WHOLE = { ms: 400, ahead: 2.4, outdone: 0.2 }
+/**
+ * With a teacher a turn nobody asked for is told of ("Drej den tilbage"), so it has to stay so for a moment (of new pictures): with the asked
+ * one half made it looked like another, was blamed, and was right again half a second later (story of step 5, 2026-12-31).
+ */
+const OTHER_MS = 700
 /** Known again, and lost once more so soon: then what is believed is wrong, and it came back with it for two minutes (a drawn child, 2026-12-30). */
 const TWICE_MS = 90_000
 const NOTHING: GuideEvent = { type: 'none' }
@@ -106,6 +111,8 @@ export class CubeGuide {
   witness = new CubeWitness()
   /** Since when it has looked whole. */
   private whole: number | null = null
+  /** A cube nobody asked for: since when it is the likeliest. */
+  private other = { cube: '' as CubeState, since: 0 }
   /** Since when it has fitted worse than each of `LOST`. */
   private strange: (number | null)[] = []
   /** How well it fits as a rule, and these last seconds; after how long a look. */
@@ -134,6 +141,7 @@ export class CubeGuide {
    */
   change(route: Route | null): boolean {
     this.route = route
+    if (!route) this.belief?.stand(null)
     if (this.phase !== 'turn' && this.phase !== 'wait') return false
     this.go(this.cube, [])
     this.astray = 0
@@ -145,6 +153,8 @@ export class CubeGuide {
   lookAgain(): void {
     this.phase = 'look'
     this.astray = 0
+    // All sides are shown now: none of them is on top all the time.
+    this.belief?.stand(null)
     this.scan = new ScanSession()
     this.strange = []
     this.whole = null
@@ -183,8 +193,8 @@ export class CubeGuide {
       return { type: 'again' }
     }
     // The six sides stood each in its own light, and pale ones make every colour paler: halfway to the plain colours fits
-    // what is seen next better than either (both of the owner's long tries).
-    this.belief = new CubeBelief(e.cube, e.layout, halfway(e.palette, NOMINAL))
+    // what is seen next better than either (both of the owner's long tries). White is the exception: it has the lamp's colour.
+    this.belief = new CubeBelief(e.cube, e.layout, { ...halfway(e.palette, NOMINAL), white: e.palette.U })
     this.returned = null
     this.witness = new CubeWitness()
     this.fits = { usual: 0, now: 0, looked: 0, since: 0 }
@@ -210,7 +220,7 @@ export class CubeGuide {
   }
 
   private watch(): GuideEvent {
-    const { lately, looked } = this.belief!, { cube, ahead, fit } = this.belief!.simplest(this.cube, this.way[1])
+    const { lately, looked } = this.belief!, { cube, ahead, fit, unsure } = this.belief!.simplest(this.cube, this.way[1])
     this.strange = LOST.map((l, i) => (lately >= l.fit ? null : this.strange[i] ?? looked))
     if (LOST.some((l, i) => looked - (this.strange[i] ?? looked) > l.ms) || this.worse(lately, looked)) {
       if (this.returned !== null && looked - this.returned < TWICE_MS) return this.stranger()
@@ -222,12 +232,15 @@ export class CubeGuide {
     if (told && best.cube === this.cube && !this.doubt) { this.witness.saw(told.stickers, told.close, told.ms); if (this.witness.against >= WRONG) return this.stranger() }
     if (!isSolved(cube) || this.belief!.outdone > WHOLE.outdone) this.whole = null
     else this.whole ??= looked
+    if (cube !== this.other.cube) this.other = { cube, since: looked }
     if (cube === this.cube || fit < FITS.now || ahead < AHEAD.way) return NOTHING
+    if (this.route && (unsure || !this.way.includes(cube)) && looked - this.other.since < OTHER_MS) return NOTHING
     if (isSolved(cube) && (this.whole === null || looked - this.whole < WHOLE.ms || ahead < WHOLE.ahead)) return NOTHING
     const near = this.way[1] === cube || ALL_TURNS.some((t) => turnCube(this.cube, t) === cube)
     if (!near && lately < Math.max(FITS.far, this.fits.usual - FITS.farUnder)) return NOTHING
     if (!this.way.includes(cube) && ahead < AHEAD.other) return NOTHING
     const made = this.madeFor(cube)
+    if (made && unsure) this.belief!.trust(cube)
     if (made) return this.moved(cube, made, 'turned')
     // Further than anybody turns it between two looks. It got there step by step, on what two sides looked like: that is
     // no knowledge of the other four, however well it fits.

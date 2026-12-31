@@ -1,13 +1,12 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { FACES, type Face } from '../../../config/cube/cubeColors.ts'
+import { FACES, OPPOSITE, type Face } from '../../../config/cube/cubeColors.ts'
 import { ALL_TURNS, SOLVED, isValidCube, scrambleTurns, turnAll, turnCube, turnFace, turnsInHold } from './cubeModel.ts'
 import { facingOf } from './cubeArrow.ts'
 import { planOf } from './learnGuide.ts'
 import { TRICKS, solveMethod } from './methodSolver.ts'
 import { MIRRORED, mirrorCube, mirrorFace, mirrorStep, mirrorTurn } from './mirrorMethod.ts'
 import { poseOf } from './cubeHold.ts'
-import { sidesThatTell } from './scan/cubeBelief.ts'
 import { seededRng } from './seededRng.ts'
 
 const CUBES = Array.from({ length: 150 }, (_, seed) => turnAll(SOLVED, scrambleTurns(25, seededRng(seed + 900))))
@@ -52,25 +51,23 @@ test('the trick seen on the screen is the right-hand one, and the real cube come
   assert.ok(tricks > 1500, String(tricks))
 })
 
-test('held as asked, every turn of the method has a side in sight to lie on', () => {
+test('held as asked, every turn of the method lies on the side in front: as a row, or round on it; never on the far side', () => {
   let turns = 0, dull = 0
   for (const cube of CUBES) {
     let now = cube
     for (const t of planOf(cube)) {
       const fronts = t.want.front ? [t.want.front] : FACES.filter((f) => f !== t.want.up && f !== mirrorFace(t.want.up) && f !== (t.want.up === 'D' ? 'U' : 'D'))
       for (const front of fronts) {
-        const pose = poseOf({ up: t.want.up, front }), seen = FACES.filter((f) => facingOf(pose, f) >= 0.42)
-        assert.deepEqual([...seen].sort(), [t.want.up, front].sort(), 'the top and the front are both seen well')
-        // A turn of the front lies on the top, any other on the front or the top.
-        assert.ok(seen.some((f) => f !== turnFace(t.turn)), `${t.turn} held ${t.want.up}${front}`)
+        assert.ok(facingOf(poseOf({ up: t.want.up, front }), front) > 0.9)
+        if (t.want.front) assert.notEqual(turnFace(t.turn), OPPOSITE[front], `${t.turn} held ${t.want.up}${front}`)
       }
       turns++
-      const pose = poseOf({ up: t.want.up, front: t.want.front ?? 'F' })
-      if (!sidesThatTell(now, t.turn).some((f) => facingOf(pose, f) >= 0.42)) dull++
+      // Does the front look otherwise afterwards?
+      if (t.want.front) { const k = FACES.indexOf(t.want.front) * 9, after = turnCube(now, t.turn); if (now.slice(k, k + 9) === after.slice(k, k + 9)) dull++ }
       now = turnCube(now, t.turn)
     }
     assert.equal(now, SOLVED)
   }
-  // A few change no colour that is in sight: then a side is asked for, as in Løs.
-  assert.ok(dull / turns < 0.06, `${dull} of ${turns}`)
+  // A very few change nothing there: then another side is asked for, once.
+  assert.ok(dull / turns < 0.01, `${dull} of ${turns}`)
 })

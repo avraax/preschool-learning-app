@@ -9,16 +9,16 @@
  * The colours are NOT learnt on the way: a cube believed in by mistake then taught its own colours.
  */
 import { FACES, type Face } from '../../../../config/cube/cubeColors.ts'
-import { ALL_TURNS, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from '../cubeModel.ts'
+import { ALL_TURNS, NORMAL, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from '../cubeModel.ts'
 import { CubeEyes, changed, soundOf, wholeOf, type Judged, type Known } from './cubeEyes.ts'
 import { NAMES, looksIn, named, stickersOf, type Look, type Palette, type Sticker } from './cubeLook.ts'
-import { lensOf, turnBetween, type Lens, type Pose } from './cubePose.ts'
+import { lensOf, turnBetween, turnBy, type Lens, type Pose } from './cubePose.ts'
 import type { Layout } from './assemble.ts'
 import type { Blob } from './stickerBlobs.ts'
 
 export interface Tracked { pose: Pose; lens: Lens; /** How well the colours fit, 0–1. */ fit: number; matched: number; visible: number; stickers: readonly Sticker[]; look: Look }
 
-interface Belief { cube: Known; score: number; pose: Pose | null; at: number; fit: number; /** What the last picture said for it. */ speaks: number; look: number; name: number }
+interface Belief { cube: Known; score: number; pose: Pose | null; at: number; fit: number; /** What the last picture said for it. */ speaks: number; look: number; name: number; /** Against it for how it is held (`upright`); not in the score. */ lean: number }
 
 /** What a quarter turn costs, in stickers: that many have to speak for it. */
 const TURN = 4
@@ -47,8 +47,22 @@ const CLEAR = { least: 0.5, under: 0.12 }
 const MOMENT_MS = 600
 /** Two cubes that look alike from here, in stickers. */
 export const ALIKE = 0.2
+/**
+ * Lær asks for one side on top, and a side turned in FRONT looks just like the whole cube rolled over: seen straight on nothing tells them apart, and
+ * a turn there was never seen (38 of 40 tries, held as the owner holds it). But nobody rolls the cube over to make a turn. So a way of holding it
+ * with that side round at the edge has so much against it, from so many degrees on, and all of it so many further. It is no part of the score, and
+ * counts only while ONE side is in sight (`alone`: so well the next one is seen): two sides say by themselves how it is held, also a cube that IS rolled over.
+ */
+const ROLLED = { cost: 9, from: 40, over: 25, alone: 0.6, two: 0.75, /** Nobody rolls it over to make a turn, but to look below they do, and then nothing held upright looks like it, by so much. */ plain: 0.5 }
+/** So much speaks against holding it like this, 0–1: the side that should be on top is round towards the edge, and nothing but the front is seen. */
+export function rolledOver(pose: Pose, up: Face): number {
+  const [x, y] = turnBy(pose.r, NORMAL[up]), next = [0, 1, 2].map((k) => Math.abs(pose.r[6 + k])).sort((a, b) => b - a)[1]
+  const part = (v: number, from: number, over: number) => Math.max(0, Math.min(1, (v - from) / over))
+  return part((Math.abs(Math.atan2(x, -y)) * 180) / Math.PI, ROLLED.from, ROLLED.over) * part(ROLLED.two - next, 0, ROLLED.two - ROLLED.alone)
+}
 
-const at = (cube: Known): Belief => ({ cube, score: 0, pose: null, at: 0, fit: 0, speaks: 0, look: 0, name: 0 })
+const at = (cube: Known): Belief => ({ cube, score: 0, pose: null, at: 0, fit: 0, speaks: 0, look: 0, name: 0, lean: 0 })
+const worth = (b: Belief): number => b.score - b.lean
 
 export class CubeBelief {
   tracked: Tracked | null = null
@@ -58,12 +72,16 @@ export class CubeBelief {
   looked = 0
   /** What the last judged picture said of each sticker of the likeliest cube, and how much of it was new, in ms. Null: nothing. */
   told: { stickers: readonly Sticker[]; close: readonly number[]; ms: number } | null = null
+  /** Lær: this side is on top all the time (`ROLLED`). */
+  private upright: Face | null = null
   private readonly eyes: CubeEyes
   private all: Belief[]
   private view: { look: Look; at: number } | null = null
   private last = 0
   private poseAt = 0
   private judged: ((cube: Known) => readonly Judged[]) | null = null
+  /** How each hold of the last judged picture stands. */
+  private poses: Pose[][] = []
   private kept: readonly Known[] = []
 
   constructor(cube: CubeState, layout?: Layout, palette?: Palette) {
@@ -74,7 +92,7 @@ export class CubeBelief {
   /** The likeliest cube, and how far it is ahead of every other one. */
   get best(): { cube: CubeState; ahead: number; fit: number } {
     const [top] = this.all, other = this.all.find((b) => b.cube !== top.cube)
-    return { cube: top.cube.state, ahead: other ? top.score - other.score : Infinity, fit: top.fit }
+    return { cube: top.cube.state, ahead: other ? worth(top) - worth(other) : Infinity, fit: top.fit }
   }
   /**
    * The likeliest cube, and of two that look alike from here the one that was ASKED for. A whole cube held straight looks the
@@ -82,29 +100,54 @@ export class CubeBelief {
    * iPad, 2026-12-29). So one more turn that nothing in sight speaks for or against does not count, however far ahead: if it
    * WAS made, the one that was asked for was made too, and the other is seen next. The cube before the turn (`was`) always counts.
    */
-  simplest(was: CubeState, asked: CubeState | undefined): { cube: CubeState; ahead: number; fit: number } {
+  simplest(was: CubeState, asked: CubeState | undefined): { cube: CubeState; ahead: number; fit: number; unsure?: boolean } {
     const mine = this.all.find((b) => b.cube.state === asked), [top] = this.all
     if (!mine) return this.best
     const more = this.eyes.nextTo(mine.cube), says = this.suits(mine.cube.state)
     const counts = (b: Belief) => b.cube !== mine.cube && (b.cube.state === was || !more.includes(b.cube) || Math.abs(this.suits(b.cube.state) - says) > ALIKE)
+    // In Lær the side in front is straight to the camera, and near the end it is all but one colour: while a row was on its way round, "that one and
+    // the front" got ahead, and stayed there though the asked one alone fitted as well as anything by then. The child was told to turn it back.
+    if (this.upright && top.cube !== mine.cube && top.cube.state !== was && says > this.suits(was) + ALIKE && says >= this.suits(top.cube.state) - ALIKE) return { cube: mine.cube.state, ahead: this.behind(was), fit: this.judged?.(mine.cube)[0]?.fit ?? 0, unsure: true }
     if (counts(top)) return this.best
     const other = this.all.find(counts)
-    return { cube: mine.cube.state, ahead: other ? top.score - other.score : Infinity, fit: mine === top ? top.fit : this.judged?.(mine.cube)[0]?.fit ?? mine.fit }
+    return { cube: mine.cube.state, ahead: other ? worth(top) - worth(other) : Infinity, fit: mine === top ? top.fit : this.judged?.(mine.cube)[0]?.fit ?? mine.fit }
   }
   /** So much better than the likeliest cube another one fits the last picture, in stickers. */
   get outdone(): number { const [top] = this.all; return this.all.reduce((n, b) => (b.cube === top.cube ? n : Math.max(n, b.speaks - top.speaks)), 0) }
   /** How far this cube is behind the likeliest one. */
-  behind(cube: CubeState): number { const b = this.all.find((x) => x.cube.state === cube); return b ? this.all[0].score - b.score : Infinity }
+  behind(cube: CubeState): number { const b = this.all.find((x) => x.cube.state === cube); return b ? worth(this.all[0]) - worth(b) : Infinity }
+
+  /** It is this one, whatever else was ahead until now (`unsure`). */
+  trust(cube: CubeState): void {
+    const mine = this.all.filter((b) => b.cube.state === cube), high = worth(this.all[0])
+    if (!mine.length) return
+    const by = high - Math.max(...mine.map(worth))
+    for (const b of this.all) b.score += mine.includes(b) ? by : -TURN
+    this.all.sort((a, b) => worth(b) - worth(a))
+    const top = this.all[0].score
+    for (const b of this.all) b.score -= top
+  }
+
+  /** From now on this side is on top; null: nobody knows. What was unlikely until now stays as unlikely, or a cube held on its head won in that moment. */
+  stand(up: Face | null): void {
+    if (up === this.upright) return
+    this.upright = up
+    for (const b of this.all) { b.score = worth(b); b.lean = 0 }
+  }
 
   /** These are never given up, whatever a few bad pictures say: the cube it was, and the one that is asked for. */
   keep(cubes: readonly CubeState[]): void { this.kept = cubes.map((c) => this.eyes.know(c)) }
-  /** How much of what is in sight right now speaks for this cube, in stickers; however it is held. */
-  suits(cube: CubeState): number { return this.judged?.(this.eyes.know(cube))[0]?.speaks ?? 0 }
+  /**
+   * How much of what is in sight right now speaks for this cube, in stickers; however it is held, but in Lær never rolled over: the front turned the
+   * WRONG way was as good as the turn that was asked for, half round, and it was praised and then blamed (2026-12-31).
+   */
+  suits(cube: CubeState): number { return this.judged?.(this.eyes.know(cube)).reduce((n, j) => Math.max(n, j.speaks - this.against(this.poses[j.look][j.name])), -Infinity) ?? 0 }
+  private against(pose: Pose): number { return this.upright ? ROLLED.cost * rolledOver(pose, this.upright) : 0 }
 
   /** Could this turn be told from what is in sight? */
   telling(turn: Turn): boolean {
     const [{ cube: { state } }] = this.all, after = turnCube(state, turn), own = FACES.indexOf(turnFace(turn))
-    return !!this.tracked?.stickers.some((s) => s.clear && Math.floor(s.index / 9) !== own && state[s.index] !== after[s.index])
+    return !!this.tracked?.stickers.some((s) => s.clear && (this.upright || Math.floor(s.index / 9) !== own) && state[s.index] !== after[s.index])
   }
 
   follow(spots: readonly Blob[], width: number, height: number, now: number): void {
@@ -125,7 +168,7 @@ export class CubeBelief {
     this.last = now
     this.looked += weight * STALE.picture
     if (fresh < STALE.least) return false
-    const judged = (this.judged = this.eyes.judge(looks)), poses = looks.map((l) => NAMES.map((n) => named(l.pose, n)))
+    const judged = (this.judged = this.eyes.judge(looks)), poses = (this.poses = looks.map((l) => NAMES.map((n) => named(l.pose, n))))
     let fits = 0
     for (const b of this.all) if (this.all[0].score - b.score <= KEPT.grow) for (const c of [b.cube, ...this.eyes.nextTo(b.cube)]) fits = Math.max(fits, judged(c)[0]?.fit ?? 0)
     // Hands at work for some seconds, and it was "another cube", of which all sides had to be shown again (owner, 2026-12-29):
@@ -147,7 +190,7 @@ export class CubeBelief {
       if (!mine) next.set(cube, (mine = []))
       judged(cube).forEach((j, i) => {
         const score = b.score - cost - heldCost(b, j) + weight * j.speaks, was = mine[i]
-        if (!was || score > was.score) mine[i] = { cube, score, pose: poses[j.look][j.name], at: now, fit: j.fit, speaks: j.speaks, look: j.look, name: j.name }
+        if (!was || score > was.score) { const pose = poses[j.look][j.name]; mine[i] = { cube, score, pose, at: now, fit: j.fit, speaks: j.speaks, look: j.look, name: j.name, lean: this.against(pose) } }
       })
     }
     const top = this.all[0].score, grown = new Set<Known>()
@@ -158,18 +201,28 @@ export class CubeBelief {
       grown.add(b.cube)
       this.eyes.nextTo(b.cube).forEach((c, i) => add(b, c, (turnQuarters(ALL_TURNS[i]) === 2 ? 2 : 1) * TURN))
     }
+    if (this.upright) {
+      // Seen from below, or on its head: said for only by how badly everything else fits. Without this it lost to a cube with two turns nobody made.
+      let right = -Infinity
+      next.forEach((mine) => { for (const b of mine) if (b && !b.lean && b.score > top - KEPT.behind) right = Math.max(right, b.speaks) })
+      next.forEach((mine) => { for (const b of mine) if (b && b.lean) b.lean *= Math.max(0, Math.min(1, 2 - (b.speaks - right) / ROLLED.plain)) })
+    }
     const best: Belief[] = []
     let high = -Infinity, says = 0
-    next.forEach((mine) => { for (const b of mine) if (b && b.score > high) { high = b.score; says = b.speaks } })
+    next.forEach((mine) => { for (const b of mine) if (b && worth(b) > high) { high = worth(b); says = b.speaks } })
     next.forEach((mine) => {
-      mine.sort((a, b) => b!.score - a!.score)
+      mine.sort((a, b) => worth(b!) - worth(a!))
       // A half turn and another grip at once cost more than anything may: the right cube fitted best for a minute and was never asked.
       const [b] = mine
-      if (b!.score < high - KEPT.behind && b!.speaks > says + LET_IN) b!.score = high - KEPT.behind
-      mine.slice(0, KEPT.holds).forEach((b, i) => { if (b!.score >= high - (i ? TURN : KEPT.behind)) best.push(b!) })
+      // Never one that would have to be rolled over: let in for that, it won as soon as it was seen upright, with two turns nobody made.
+      if (!b!.lean && b!.score < high - KEPT.behind && b!.speaks > says + LET_IN) b!.score = high - KEPT.behind
+      mine.slice(0, KEPT.holds).forEach((b, i) => { if (worth(b!) >= high - (i ? TURN : KEPT.behind)) best.push(b!) })
     })
-    best.sort((a, b) => b.score - a.score)
+    best.sort((a, b) => worth(b) - worth(a))
     if (best.length > KEPT.most) best.length = KEPT.most
+    // A side turned in front looks as if the cube were rolled over, and that costs no turn: it got further ahead with every one that was made.
+    if (this.upright) { const right = best.reduce((n, b) => (b.lean ? n : Math.max(n, b.score)), -Infinity); if (right > -Infinity) for (const b of best) if (b.lean) b.score = Math.min(b.score, right) }
+    best.sort((a, b) => worth(b) - worth(a))
     for (const b of best) b.score -= high
     for (const c of this.kept) {
       const mine = next.get(c)?.[0] ?? this.all.find((b) => b.cube === c)

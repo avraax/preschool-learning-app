@@ -47,7 +47,7 @@ test('the pace is one line in ten seconds, and starts afresh after it', () => {
 test('the diary gets the way home, every event, every new thing asked, and why there is no camera', () => {
   const live = read('CubeLive.tsx'), view = read('CubeMirror.tsx')
   assert.match(live, /if \(e\.type === 'none'\) return\s*gameDiary\.note\('cube', eventLine\(e, guide\)!\)/)
-  assert.match(live, /if \(noted\.current !== line\) gameDiary\.note\('cube', noted\.current = line\)/)
+  assert.match(live, /if \(noted\.current !== line\) \{ noted\.current = line; gameDiary\.note\('cube', line \+ \(learning \? heldLine\(taught\) : ''\)\) \}/)
   assert.match(live, /gameDiary\.note\('cube', `way home/)
   assert.match(view, /gameDiary\.note\('cube', `no camera: \$\{\(err as Error\)\?\.name\}`\)/)
   assert.match(view, /gameDiary\.kept && pace\.look\(/)

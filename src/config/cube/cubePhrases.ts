@@ -16,7 +16,8 @@
  * Lær (2026-12-30): "Vend hele terningen, til den …" is heard as "terning"; "til det er lige over" loses its "er"; "og rødt på toppen" as "ryk";
  * "Elevatoren kører dem ned" as "kørte ned"; "Hvert blad" at the start as "plads"; "Fisken bytter rundt på dem, og" as "den"; "Se det gule kors
  * på toppen" as "til det"; "Vend terningen på hovedet" as "vendt"; "Luk op" and "Luk i" get the stress on "Luk" ("Luk døren op." does not).
- * "forrest" could be the far side as well as the near one, so it is "mod skærmen".
+ * "forrest" could be the far side as well as the near one, and "skal pege mod skærmen" is not to be seen by one who looks AT the screen: it is
+ * "vis mig", as in the scan a moment before (2026-12-31). "Løft terningen, og kig" loses its -en ("Løft terningen op, og" does not), "Hvert blad har" its t.
  *
  * Never grades, never counts mistakes; a wrong turn is "Hovsa". The word "Rubik" is never used (D2).
  */
@@ -76,6 +77,8 @@ export interface LessonWords {
   done: string
   /** Said after the goal, where a warning belongs. */
   warn?: string
+  /** Instead of `done`, where that is not true of every cube. */
+  fewer?: string
 }
 
 export const LESSON_WORDS = {
@@ -83,20 +86,22 @@ export const LESSON_WORDS = {
     title: 'Blomsten',
     goal: 'Vi begynder altid med en blomst. Fire hvide blade skal sidde rundt om den gule midte. Bagefter laver vi dem om til et kors.',
     done: 'Se, en blomst med fire hvide blade. Nu kan bladene blive til et hvidt kors.',
+    // Some of the white edges are home already: then there are not four petals (owner's iPad, SU7K9).
+    fewer: 'Nu er alle de hvide kanter klar. Så kan vi lave et hvidt kors i bunden.',
   },
   kors: {
     title: 'Det hvide kors',
-    goal: 'Nu laver vi blomsten om til et hvidt kors i bunden. Først skal hvert blad hen til sin egen farve, og så drejer vi det ned til bunden.',
-    done: 'Kig under terningen. Der er det hvide kors. Det er starten på det nederste lag.',
+    goal: 'Nu laver vi et hvidt kors i bunden. Bladene har hver en farve på siden. Når farven passer med midten under sig, drejer vi bladet ned i bunden.',
+    done: 'Løft terningen op, og kig under den. Der er det hvide kors. Det er starten på det nederste lag.',
   },
   hjoerner: {
     title: 'De hvide hjørner',
-    goal: 'Nu mangler det nederste lag kun sine fire hvide hjørner. Dem kører vi ned med elevatoren.',
-    done: 'Kig under terningen. Den er helt hvid. Det nederste lag er på plads.',
+    goal: 'Nu mangler det nederste lag kun de hvide hjørner. Dem kører vi ned med elevatoren.',
+    done: 'Løft terningen op, og kig under den. Bunden er helt hvid. Det nederste lag er på plads.',
   },
   midte: {
     title: 'Det midterste lag',
-    goal: 'Nu kommer det midterste lag. Det mangler fire kanter. Hver kant skal hen til sin egen farve, og så ned på plads.',
+    goal: 'Nu kommer det midterste lag. Hver kant skal først hen til sin egen farve, og så ned på plads.',
     done: 'Nu er to lag på plads. Kun det øverste lag mangler.',
   },
   gulkors: {
@@ -136,33 +141,36 @@ export const TRICK_LINES = {
 /** The third time round the child says the rhyme alone. */
 export const TRICK_NAMES = { ...TRICK_LINES, elevator: 'Elevatoren.', door: 'Døren.', fish: 'Fisken.', carousel: 'Karrusellen.' } as const
 
+const name = (f: Face) => CUBE_COLORS[f].definite
+/** The same two are always named in the same order. */
+const inOrder = (a: Face, b: Face): [Face, Face] => ('RFLB'.indexOf(a) < 'RFLB'.indexOf(b) ? [a, b] : [b, a])
+
 // ── Lær: what the child is asked to find (PRD 02 §3.2) ──────────────────────────────────────────────
 
 /** Once, the first time. */
 export const LEARN_LINE = 'Her lærer du at løse din egen terning.'
-/**
- * Once, after the card of the cross (or the step one begins with): the child sees the back of the cube in its hands and the front on the screen, and every colour that is
- * said is one on the screen (owner: "is it the colours facing camera or me being mentioned?", B83FS, 2026-12-30).
- */
-export const SCREEN_LINE = 'Kig på terningen på skærmen. Når jeg siger en farve, skal du finde den der.'
 /** White is not opposite yellow on it: these words are not true of it. */
 export const ODD_LINE = 'Din terning har andre farver end den, jeg kan lære dig. Så løser vi den sammen.'
 /** The other mode was chosen. */
 export const TOGETHER_LINE = 'Vi løser den sammen. Følg pilen.'
-/** What is on top, in the picture. "Øverst … lidt frem" was both too little and unclear: straight up, or towards the camera? (owner, VNYQ6, 2026-12-30). Now it is seen when it is right. */
+/** What is on top. Nothing about how it is tipped: any hand tips it as it likes, and was told off for it (2026-12-31). */
 export const HOLD_LINES = {
-  D: 'Hold den gule midte øverst. Vip terningen frem, så du kan se den gule midte på skærmen.',
-  U: 'Hold den hvide midte øverst. Vip terningen frem, så du kan se den hvide midte på skærmen.',
+  D: 'Vend hele terningen, så den gule midte kommer øverst.',
+  U: 'Vend hele terningen, så den hvide midte kommer øverst.',
 } as const
-/** `color`: the colour of the middle itself, whatever cube it is. Not "forrest": is that towards the child or the screen? */
-export const frontLine = (color: Face): string => `Den ${CUBE_COLORS[color].definite} midte skal pege mod skærmen. Vend hele terningen.`
+/** `color`: the colour of the middle itself, whatever cube it is. As the sides were asked for in the scan: held out to the screen, and there it is seen. */
+export const frontLine = (color: Face, up: 'U' | 'D'): string => `Vis mig den ${name(color)} midte, og hold den ${name(up)} øverst.`
+/** A corner goes between two middles. */
+export const pairLine = (a: Face, b: Face): string => { const [x, y] = inOrder(a, b); return `Vis mig både den ${name(x)} og den ${name(y)} midte.` }
 /** A task by its kind (`learnGuide.ts`); each is only asked where it is true. */
 export const QUESTIONS = {
   petal: 'Find en hvid kant. Den skal op til den gule midte.',
   cross: 'Drej toppen, til et hvidt blad er hos sin egen farve.',
   corner: 'Find et hvidt hjørne øverst. Drej toppen, til hjørnet kommer hen over sin plads.',
+  overcorner: 'Et hvidt hjørne er lige over sin plads. Nu kører elevatoren det ned på plads.',
   deepcorner: 'Et hvidt hjørne sidder forkert længere nede. Elevatoren kan hente det op.',
   edge: 'Find en kant øverst uden gul farve. Drej toppen, til farven møder sin egen midte.',
+  overedge: 'Nu passer kanten med midten under sig. Så skal den ned på plads.',
   deepedge: 'En kant sidder forkert i det midterste lag. Den skal op i toppen først.',
   yellow: 'Se på toppen. Er der en gul streg, en krog eller kun en prik?',
   match: 'Drej toppen, til to af de gule kanter passer med siderne.',
@@ -174,14 +182,12 @@ export const QUESTIONS = {
   twist: 'Nu kommer det næste gule hjørne. Drej kun bunden.',
   bottom: 'Drej kun bunden, så alle sider bliver ens.',
 } as const
-const name = (f: Face) => CUBE_COLORS[f].definite
 const neuter: Readonly<Record<Face, string>> = { U: 'hvidt', R: 'rødt', F: 'grønt', D: 'gult', L: 'orange', B: 'blåt' }
 /** The same with the piece's own colours, as they are on this cube: "its own middle" said nothing to anybody. */
-export const crossLine = (f: Face): string => `Find det hvide blad med ${neuter[f]} på siden. Drej toppen, så det kommer hen over den ${name(f)} midte.`
-/** It is there already. */
-export const overLine = (f: Face): string => `Et hvidt blad er lige over den ${name(f)} midte. Drej den side to gange.`
-const ORDER = 'RFLB'
-export const cornerLine = (a: Face, b: Face): string => { const [x, y] = ORDER.indexOf(a) < ORDER.indexOf(b) ? [a, b] : [b, a]; return `Find det hvide hjørne med ${neuter[x]} og ${neuter[y]}. Drej toppen, så det kommer hen mellem den ${name(x)} og den ${name(y)} midte.` }
+export const crossLine = (f: Face): string => `Find det hvide blad med ${neuter[f]} på siden. Drej toppen, så det ${name(f)} kommer hen over den ${name(f)} midte.`
+/** It is there already: colour over colour, that is what is seen in front. Not "den side": he took it for another one (SU7K9). */
+export const overLine = (f: Face): string => `Nu er der ${neuter[f]} lige over den ${name(f)} midte. Drej to gange, så kommer det hvide blad ned i bunden.`
+export const cornerLine = (a: Face, b: Face): string => { const [x, y] = inOrder(a, b); return `Find det hvide hjørne med ${neuter[x]} og ${neuter[y]}. Drej toppen, så det kommer hen mellem den ${name(x)} og den ${name(y)} midte.` }
 /** `side`: the colour on the side of the cube, that has to come over its middle; `top`: the other one. */
 export const edgeLine = (side: Face, top: Face): string => `Find kanten med ${neuter[side]} og ${neuter[top]}. Drej toppen, så det ${name(side)} kommer hen over den ${name(side)} midte.`
 export const BROKE_LINE = 'Hovsa, nu gik noget i stykker. Følg pilen tilbage.'
@@ -204,15 +210,15 @@ export function allCubeLines(): string[] {
     ...solveLines(),
     ...Object.values(TURN_WORDS),
     ...Object.values(TRICK_LINES), ...Object.values(TRICK_NAMES),
-    LEARN_LINE, SCREEN_LINE, PLAN_LINE, BROKE_LINE, LEARNT_LINE, ALONE_LINE,
+    LEARN_LINE, PLAN_LINE, BROKE_LINE, LEARNT_LINE, ALONE_LINE,
     ...Object.values(HOLD_LINES), ...Object.values(QUESTIONS),
   ])
   // White and yellow are top and bottom in Lær.
-  for (const f of FACES) if (f !== 'U' && f !== 'D') lines.add(frontLine(f)).add(crossLine(f)).add(overLine(f))
+  for (const f of FACES) if (f !== 'U' && f !== 'D') lines.add(frontLine(f, 'D')).add(frontLine(f, 'U')).add(crossLine(f)).add(overLine(f))
   const round = FACES.filter((f) => f !== 'U' && f !== 'D')
-  for (const a of round) for (const b of round) if (a !== b) lines.add(cornerLine(a, b)).add(edgeLine(a, b))
+  for (const a of round) for (const b of round) if (a !== b) lines.add(cornerLine(a, b)).add(edgeLine(a, b)).add(pairLine(a, b))
   for (const w of Object.values(LESSON_WORDS) as LessonWords[]) {
-    for (const text of [w.title, w.goal, w.done, w.warn]) if (text) lines.add(text)
+    for (const text of [w.title, w.goal, w.done, w.warn, w.fewer]) if (text) lines.add(text)
   }
   return [...lines]
 }

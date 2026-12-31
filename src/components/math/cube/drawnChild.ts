@@ -10,8 +10,10 @@
 import { facingOf } from './cubeArrow.ts'
 import { FACES, type Face } from '../../../config/cube/cubeColors.ts'
 import { ALL_TURNS, NORMAL, SOLVED, cross, invertTurn, isSolved, scrambleTurns, turnAll, turnCube, turnQuarters, type CubeState, type Turn, type Vec } from './cubeModel.ts'
-import { CubeAsks, HERE_MS, type Asked } from './cubeAsks.ts'
-import { poseOf } from './cubeHold.ts'
+import { CubeAsks, type Asked } from './cubeAsks.ts'
+import { HERE_MS } from './cubeInSight.ts'
+import { LearnAsks } from './learnAsks.ts'
+import { poseOf, standOf as standAs } from './cubeHold.ts'
 import { standing, type Want } from './learnGuide.ts'
 import type { Stage } from './methodSolver.ts'
 import { Teacher } from './teacher.ts'
@@ -54,6 +56,8 @@ export interface Played {
   own: number
   arrows: number
   holds: number
+  /** What was drawn went away and came back while one and the same turn was asked for: arrow, ring, arrow. (To find, a ring, and to find again is as it should be.) */
+  flips: number
   log: string[]
 }
 
@@ -69,7 +73,7 @@ export function turnedAbout(pose: Pose, axis: Vec, degrees: number): Pose {
 }
 const camera = (v: number): number => 255 * Math.max(0, Math.min(1, v)) ** (1 / 2.2)
 
-export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: turnsAway, far = 1, stays = false, front = false, learns, times = 0, changes = 0 }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true): Played {
+export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: turnsAway, far = 1, stays = false, front = false, learns, times = 0, changes = 0 }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true, peek?: (now: number, cube: CubeState, held: Pose, guide: CubeGuide, asks: CubeAsks | LearnAsks, e: GuideEvent) => void): Played {
   const [W, H] = upright ? [240, 320] : [320, 240], LENS = lensOf(W, H)
   const r = seededRng(seed * 77 + 5), some = (a: number, b: number) => a + r() * (b - a), pick = <T,>(all: readonly T[]): T => all[Math.floor(r() * all.length)]
   const drawn = Math.floor(some(4, 26)), deep = turnsAway ?? drawn, start = turnAll(SOLVED, scrambleTurns(deep > 14 ? 25 : deep, seededRng(seed * 3 + 1)))
@@ -78,13 +82,13 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
   const roomSeed = Math.floor(r() * 1e6)
   // Hands and lamp are as fast before a quick camera as before any other: so many pictures there are where there was one.
   const many = Math.max(1, 100 / every), often = (chance: number) => (many === 1 ? chance : 1 - (1 - chance) ** (1 / many))
-  const guide = new CubeGuide(), asks = new CubeAsks(guide), loupe = new CloseLook(), nearer = new Nearer()
-  const teacher = learns === undefined ? null : new Teacher(asks, () => times)
+  const guide = new CubeGuide(), together = new CubeAsks(guide), learning = new LearnAsks(guide), loupe = new CloseLook(), nearer = new Nearer()
+  const teacher = learns === undefined ? null : new Teacher(learning, () => times)
   /** Taught just now; off while it has changed to Løs. */
-  let taught = !!teacher, silentAt = 0, task: unknown = null, holding = false
+  let taught = !!teacher, asks: CubeAsks | LearnAsks = teacher ? learning : together, silentAt = 0, task: unknown = null, holding = false
   /** How far away it is held now. */
   let away = far
-  const played: Played = { seed, end: 'unfinished', seconds: 0, scanned: 0, turns: 0, late: 0, waits: [], untrue: 0, past: 0, whole: 0, wrongCubes: 0, lost: 0, mixed: false, steps: [], paid: 0, own: 0, arrows: 0, holds: 0, log: [] }
+  const played: Played = { seed, end: 'unfinished', seconds: 0, scanned: 0, turns: 0, late: 0, waits: [], untrue: 0, past: 0, whole: 0, wrongCubes: 0, lost: 0, mixed: false, steps: [], paid: 0, own: 0, arrows: 0, holds: 0, flips: 0, log: [] }
   /** The cubes there were while the hands were at it. */
   let lately: CubeState[] = [start], finished = -Infinity
   let wholeAt: number | null = null
@@ -106,10 +110,23 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     return { r: m, t: [p.t[0] * away + some(-0.06, 0.06), p.t[1] * away + some(-0.06, 0.06), p.t[2] * away + some(-0.1, 0.1)] }
   }
 
+  /** Lær: nobody holds still. Between the turns the cube sinks slowly to another way of holding it, the same side in front. */
+  let sinks: { yaw: number; tip: number; until: number } | null = null, still = false
+  const sink = (up: Face): void => {
+    if (!sinks || now > sinks.until) sinks = { yaw: some(-30, 30) * (0.4 + rough), tip: 4 + some(-18, 18) * (0.4 + rough), until: now + some(2500, 7000) }
+    const s = standAs(held, { up, front: FACES.filter((f) => NORMAL[f].every((v, i) => !v || !NORMAL[up][i])).reduce((a, b) => (facingOf(held, b) > facingOf(held, a) ? b : a)) })
+    if (Math.abs(s.roll) > 60 || Math.abs(s.tip) > 60) return
+    const by = (from: number, to: number) => Math.max(-1, Math.min(1, (to - from) / 8)) * (12 * every) / 1000
+    const top = turnBy(held.r, NORMAL[up])
+    held = turnedAbout(turnedAbout(held, top, -by(s.round, sinks.yaw)), [1, 0, 0], by(s.tip, sinks.tip))
+  }
+  /** What was drawn for this turn until now. */
+  let drew: string[] = [], drewFor: readonly Turn[] = []
   /** One picture. */
   const look = (room: Partial<Room> = {}): GuideEvent => {
     if (r() < often(0.04)) shine = lamp(r() < 0.4 ? 0 : r() * glare)
     now += every * some(0.9, 1.1)
+    if (taught && !still && !room.turning && guide.phase === 'turn' && teacher!.next) sink(teacher!.next.want.up)
     const back = seededRng(roomSeed)
     let n = 0
     // The room behind stands still; only the noise is new.
@@ -141,15 +158,35 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
       // A question is said, some seconds long; the next one does not wait for hands.
       if (teacher!.next?.task !== task) { task = teacher!.next?.task; silentAt = Math.max(silentAt, now) + 3000 }
       teacher!.look(now, now > silentAt && !!guide.belief?.tracked, true, guide.doubt)
-    } else asks.lesson = null
+    }
     asked = guide.phase === 'turn' ? asks.look(now, told) : null
+    if (guide.rest !== drewFor) { drewFor = guide.rest; drew = [] }
+    if (asked && asked.what !== 'gone' && asks.at(now)) {
+      const is = asks.bring ? `ring ${asks.bring}` : asked.what === 'find' ? 'find' : `arrow on ${asks.side}`
+      if (is !== drew[drew.length - 1]) { drew.push(is); if (is !== 'find' && drew.length > 2 && drew[drew.length - 3] === is) { played.flips++; note(`FLIP ${drew.slice(-3).join(', ')} for ${guide.rest[0]}`) } }
+    }
     if (asked?.what === 'hold') { if (!holding) { played.holds++; note(`hold it ${asked.want.up}${asked.want.front ?? ''}`) } holding = true } else if (asked) holding = false
     if (asked) told = true
+    peek?.(now, cube, held, guide, asks, e)
     return e
   }
   /** Turned to another way of holding it, in so many ms. */
   const hold = (to: Pose, ms: number): void => {
     const from = held, steps = Math.max(2, Math.floor(ms / every))
+    if (taught && guide.phase === 'turn') {
+      // The short way round, as a hand turns it: with the top kept on top it goes round like a carousel, and is never stood on its head on the way.
+      const m = [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => [0, 1, 2].reduce((s, k) => s + to.r[i * 3 + k] * from.r[j * 3 + k], 0)))
+      const angle = Math.acos(Math.max(-1, Math.min(1, (m[0] + m[4] + m[8] - 1) / 2))), axis: Vec = [m[7] - m[5], m[2] - m[6], m[3] - m[1]]
+      const about: Vec = Math.hypot(...axis) > 0.02 ? axis : turnBy(from.r, NORMAL[teacher!.next?.want.up ?? 'D'])
+      still = true
+      for (let i = 1; i <= steps && !over; i++) {
+        held = { r: turnedAbout(from, about, (angle * 180 * i) / steps / Math.PI).r, t: from.t.map((v, k) => v + ((to.t[k] - v) * i) / steps) as unknown as Vec }
+        look()
+      }
+      held = to
+      still = false
+      return
+    }
     for (let i = 1; i <= steps && !over; i++) {
       const f = i / steps, mix = (k: number) => from.r[k] + (to.r[k] - from.r[k]) * f, unit = (v: Vec): Vec => { const l = Math.hypot(...v) || 1; return [v[0] / l, v[1] / l, v[2] / l] }
       const a = unit([mix(0), mix(3), mix(6)]), b: Vec = [mix(1), mix(4), mix(7)], along = a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
@@ -159,13 +196,13 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     }
     held = to
   }
-  /** Tipped towards the camera, as Lær asks for it; small hands are not exact. */
+  /** As anybody holds one up, with that side on top (the owner's own tries: tipped −14 to 21 degrees, one side straight to the camera); small hands are not exact. */
   const asHeld = ({ up, front: f }: Want, loose: number): Pose => {
-    const p = poseOf({ up, front: f ?? pick(FACES.filter((x) => NORMAL[x].every((v, i) => !v || !NORMAL[up][i]))) }, 45 + some(-0.6, 0.4) * loose), turned = poseAt(0, some(-0.5, 0.5) * loose, some(-0.4, 0.4) * loose, [0, 0, 1]), flip = [1, -1, -1]
+    const p = poseOf({ up, front: f ?? pick(FACES.filter((x) => NORMAL[x].every((v, i) => !v || !NORMAL[up][i]))) }, 4 + some(-0.45, 0.45) * loose), turned = poseAt(0, some(-0.4, 0.4) * loose, some(-0.15, 0.15) * loose, [0, 0, 1]), flip = [1, -1, -1]
     const m = [0, 1, 2].flatMap((i) => [0, 1, 2].map((j) => [0, 1, 2].reduce((s, k) => s + turned.r[i * 3 + k] * flip[k] * p.r[k * 3 + j], 0)))
     return { r: m, t: [some(-1, 1) * rough, some(-0.6, 0.6) * rough, some(9.5, 12.5)] }
   }
-  const anyWay = (): Pose => taught && teacher!.next && guide.phase === 'turn' ? asHeld(asks.lesson?.want ?? teacher!.next.want, 30 + 40 * rough) : front ? straight(nearest(), 24) : poseAt(some(-1, 1) * (20 + 40 * rough), some(0, 360), some(-20, 20) * rough, [some(-1, 1) * rough, some(-0.6, 0.6) * rough, some(9.5, 12.5)])
+  const anyWay = (): Pose => taught && teacher!.next && guide.phase === 'turn' ? asHeld(learning.lesson?.want ?? teacher!.next.want, 30 + 40 * rough) : front ? straight(nearest(), 24) : poseAt(some(-1, 1) * (20 + 40 * rough), some(0, 360), some(-20, 20) * rough, [some(-1, 1) * rough, some(-0.6, 0.6) * rough, some(9.5, 12.5)])
   /** The side that is seen best now. */
   const nearest = (): Face => FACES.reduce((a, b) => (facingOf(held, b) > facingOf(held, a) ? b : a))
   /** As in the drawing that comes when no cube is seen. */
@@ -194,27 +231,30 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     for (let n = Math.floor(some(2, 10) * many); n > 0 && !over && guide.phase === 'turn'; n--) look()
     if (over || guide.phase !== 'turn') continue
     const what = asked as Asked | null
-    if (taught && what?.what === 'hold') {
+    if (taught && (what?.what === 'hold' || what?.what === 'bring')) {
       // It does what the ring shows, nothing else: the eye follows a moment late, and the hands are not exact.
       const speed = some(50, 100)
       let axis: Vec | null = null
+      still = true
       for (let n = 0; !over && asks.about && guide.phase === 'turn' && n < 60 * many; n++) {
         if (n % Math.ceil(3 * many) === 0 && asks.about) axis = asks.about.map((v) => v + some(-0.25, 0.25)) as unknown as Vec
         held = turnedAbout(held, axis!, (speed * every) / 1000)
         look()
       }
+      still = false
       continue
     }
     if (changes && teacher && (played.turns === changes || (!taught && played.turns >= changes + 6)) && guide.phase === 'turn') {
       // The switch is pressed: the same cube, another way home for it.
       changes = taught ? changes : 0
       taught = !taught
+      asks = taught ? learning : together
       note(taught ? 'to Lær' : 'to Løs')
       if (guide.change(taught ? teacher : null)) { guide.take(guide.cube, taught ? teacher.begin(guide.cube) : solve(guide.cube)); asks.begin(); task = null; told = false }
       played.turns++
       continue
     }
-    if (!asks.at(now) || !what || what.what === 'gone') { if (r() < often(0.3)) hold(asks.away > HERE_MS + 500 ? asDrawn() : anyWay(), 700); continue }
+    if (!asks.at(now) || !what || what.what === 'gone') { if (r() < often(0.3)) hold(asks.away > HERE_MS + 500 && !taught ? asDrawn() : anyWay(), 700); continue }
     if (what.what === 'bring') { hold(straight(what.side, 30 + 30 * rough), some(500, 1100)); continue }
 
     if (what.what === 'find') {
@@ -248,8 +288,8 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
       const side = (asked as Asked | null)?.what === 'bring' ? (asked as unknown as { side: Face }).side : null
       // The side was brought, and there is the arrow again: then it was not made, and it is made once more (owner's iPad, 2026-12-29).
       if (brought && !side && asks.at(now) && now - brought > 1500) { note('again, as the arrow says'); break }
-      if (side && asks.at(now) && r() < often(0.15)) { hold(straight(side, 40), 600); brought = now }
-      else if (asks.away > HERE_MS + 500 && r() < often(0.15)) hold(asDrawn(), 700)
+      if (side && asks.at(now) && r() < often(0.15)) { hold(taught ? asHeld({ up: teacher!.next!.want.up, front: side }, 30 + 40 * rough) : straight(side, 40), 600); brought = now }
+      else if (asks.away > HERE_MS + 500 && r() < often(0.15)) hold(taught ? anyWay() : asDrawn(), 700)
       else if (now > patience) { patience += 2500; if (r() < 0.5) hold(anyWay(), 700) }
     }
     if (guide.cube === cube || over) played.waits.push((now - from) / 1000)

@@ -90,7 +90,9 @@
   if (!(await show(next))) return JSON.stringify({ ...out, taken: $('[data-cube-taken]')?.dataset.cubeTaken, grid: !!$('[data-cube-grid]') })
   out.scan = ((performance.now() - begun) / 1000).toFixed(1); out.right = live().cubeState === cube; out.turns = count()
   const straight = { F: [0, 0], R: [0, 90], B: [0, 180], L: [0, -90], U: [90, 0], D: [-90, 0] }
-  const asWanted = (want, i, loose = 1) => { const p = hd.poseOf({ up: want[0], front: want[1] ?? { D: 'F', U: 'F' }[want[0]] }, 43 + 3 * loose * Math.sin(i / 9)); return { r: p.r, t: [0.6 * Math.sin(i / 8), 0.3 * Math.cos(i / 5), 10.5] } }
+  // As people hold one up: a side straight to the camera. Any front will do: the one of the ring, and that stays the one.
+  let front = 'F'
+  const asWanted = (want, i, loose = 1) => { const { bring } = window.__cube?.asks ?? {}; front = want[1] ?? ('FRBL'.includes(bring ?? '-') ? bring : front); const p = hd.poseOf({ up: want[0], front, aside: want[2] }, 10 + 6 * loose * Math.sin(i / 9)); return { r: p.r, t: [0.6 * Math.sin(i / 8), 0.3 * Math.cos(i / 5), 10.5] } }
   const hold = () => { n++; const w = window.__learn && live()?.cubeWant; if (w) { draw(now, asWanted(w, n)); return } draw(now, k.poseAt(24 + 10 * Math.sin(n / 9), 35 + n * 5, 6, [Math.sin(n / 8), 0.3 * Math.cos(n / 5), 10.5])) }
   const hold2 = () => draw(now, k.poseAt(20, window.__ay ?? 40, 4, [window.__x ?? 1, window.__y ?? 0.4, 10]))
   if (stop === 'gone') return nobody()

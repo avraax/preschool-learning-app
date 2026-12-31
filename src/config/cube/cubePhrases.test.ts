@@ -27,6 +27,11 @@ test('no line says left or right, grades, counts mistakes, or uses the trade mar
   assert.ok(Object.values(TURN_WORDS).length === 6)
 })
 
+test('no line ends with "ned.": it is heard as "nederst", and the very thing to do is lost (2026-12-27, and again 2026-12-31)', () => {
+  // The rhymes end with "ned igen", and one word alone is no line to mishear.
+  for (const line of LINES) if (line !== TURN_WORDS.ned) assert.doesNotMatch(line, /[^a-zæøå]ned\.$/i, line)
+})
+
 test('no line that Løs can say gives a turn\'s direction as "op" or "ned": the cube is held any way there', async () => {
   const said = solveLines()
   for (const line of said) assert.doesNotMatch(line.replace('Hold terningen op foran kameraet', ''), /(^|[^a-zæøå])(op|ned|opad|nedad|hen|hjem)([^a-zæøå]|$)/i, line)

@@ -25,12 +25,13 @@ const more = async () => {
 }
 while (over === null) { await more(); await new Promise((r) => setTimeout(r, 120)) }
 await more()
+const untrue = await page.evaluate(() => window.__untrue ?? []).catch(() => [])
 await browser.close()
 const facts = (s) => `screen ${s.sees} (in the hands: ${s.hand}) | ${s.asked} | step ${s.stage} ${s.task}${s.trick ? ' ' + s.trick : ''} ${s.rung} next ${s.turn}${s.undo ? ' (back)' : ''}, ${s.left} left${s.right === false ? ' | WRONG CUBE' : ''}`
 let n = 0
 const lines = [], own = new Map(shots.map((s, i) => [s.at, i]))
 story.forEach((s, i) => { lines.push(`${String(s.t).padStart(6)} ${s.what.padEnd(6)} ${s.text}`, `              ${facts(s)}`); if (own.has(i)) lines.push(`              ── picture ${own.get(i) + 1}`) })
-writeFileSync(`${out}/story.txt`, [...lines, over, ...errors].join('\n'))
+writeFileSync(`${out}/story.txt`, [...lines, over, ...errors, '', `${untrue.length} UNTRUE`, ...untrue.map((u) => `${u.t} ${u.why}: ${u.text} | ${facts(u)}`)].join('\n'))
 writeFileSync(`${out}/story.json`, JSON.stringify(story))
 const cw = 480, ch = Math.round((cw * h) / w), esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;')
 for (let i = 0; i < shots.length; i += 12) {
@@ -41,4 +42,4 @@ for (let i = 0; i < shots.length; i += 12) {
   }))
   await sharp({ create: { width: 4 * (cw + 6), height: 3 * (ch + 64), channels: 3, background: '#404' } }).composite(cells.flat()).jpeg({ quality: 82 }).toFile(`${out}/sheet-${String(++n).padStart(2, '0')}.jpg`)
 }
-console.log(`${over}; ${story.length} lines, ${shots.length} pictures${errors.length ? ', ERRORS ' + errors.slice(0, 2).join(' | ') : ''} → ${out}`)
+console.log(`${over}; ${story.length} lines, ${shots.length} pictures, ${untrue.length} UNTRUE${errors.length ? ', ERRORS ' + errors.slice(0, 2).join(' | ') : ''} → ${out}`)

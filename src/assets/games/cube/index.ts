@@ -15,9 +15,10 @@ import nearTall from './near-tall.webp'
 import nearWide from './near-wide.webp'
 import plads from './plads.webp'
 import sidste from './sidste.webp'
+import vendt from './vendt.webp'
 
-/** How the cube looks when a step is done. What does not matter yet is grey. */
-export const CUBE_STEP_ART = { blomst, kors, hjoerner, midte, gulkors, gulkanter, plads, sidste } as const
+/** How the cube looks when a step is done. What does not matter yet is grey. The last one is worked at upside down, and is shown so. */
+export const CUBE_STEP_ART = { blomst, kors, hjoerner, midte, gulkors, gulkanter, plads, sidste: vendt } as const
 /** The way in Lær: the lowest layer, the middle one, the whole cube. */
 export const CUBE_LAYER_ART = [lag1, midte, sidste] as const
 /** A child holding a cube up to the camera, and a cube that is whole. */

@@ -63,7 +63,10 @@ function spotAt(px: Pixels, x: number, y: number): Light | null {
 
 /** This far from its colour a sticker says nothing more: a finger or a glint. */
 const FAR = 45
-export type Palette = Readonly<Record<Face, Light>>
+export type Palette = Readonly<Record<Face, Light>> & {
+  /** White as the scan saw it: the lamp's own colour. By a warm lamp a white side was nearer to yellow in a shine than to plain white (2026-12-31). */
+  readonly white?: Light
+}
 
 /** The stickers of a look that can be judged, by their place on the named cube. */
 export interface Sticker { index: number; light: Light; clear: boolean }
@@ -124,18 +127,32 @@ export function litOf(side: readonly Sticker[], cube: CubeState, palette: Palett
   }
   return { k, veil }
 }
-const sidesOf = (stickers: readonly Sticker[]): Sticker[][] => { const out: Sticker[][] = [[], [], [], [], [], []]; for (const s of stickers) out[Math.floor(s.index / 9)].push(s); return out }
 
-const NONE: Partial<Record<Face, Lab>> = {}
+
 /** How well each sticker has the colour this cube has there: 0–1. Each side stands in its own light. */
 export function closeness(stickers: readonly Sticker[], cube: CubeState, palette: Palette): number[] {
-  const lamp = white(palette), looks = sidesOf(stickers).map((side) => {
-    if (!side.length) return { k: 1, veil: 0, scale: 1, would: NONE }
-    const { k, veil } = litOf(side, cube, palette, lamp)
-    return { k, veil, scale: Math.min(1, k), would: {} as Partial<Record<Face, Lab>> }
-  })
-  return stickers.map(({ index, light }) => {
-    const { k, veil, scale, would } = looks[Math.floor(index / 9)], f = cube[index] as Face, p = palette[f]
+  const out = new Array<number>(stickers.length), at: number[][] = []
+  stickers.forEach((s, i) => { (at[Math.floor(s.index / 9)] ??= []).push(i) })
+  const warm = palette.white && warmOf(palette)
+  for (const own of at) {
+    if (!own) continue
+    const side = own.map((i) => stickers[i])
+    let got = closeIn(side, cube, palette)
+    // White has the lamp's own colour, and the scan saw which: a white side is that or plain white, whichever is nearer.
+    if (warm && side.some((s) => cube[s.index] === 'U') && sum(got) < SURELY * got.length) { const other = closeIn(side, cube, warm); if (sum(other) > sum(got)) got = other }
+    own.forEach((i, n) => { out[i] = got[n] })
+  }
+  return out
+}
+/** As near as this is near enough. */
+const SURELY = 0.93
+const warmed = new WeakMap<Palette, Palette>()
+const warmOf = (p: Palette): Palette => { let w = warmed.get(p); if (!w) warmed.set(p, (w = { ...p, U: p.white! })); return w }
+const sum = (all: readonly number[]): number => { let n = 0; for (const v of all) n += v; return n }
+function closeIn(side: readonly Sticker[], cube: CubeState, palette: Palette): number[] {
+  const lamp = white(palette), { k, veil } = litOf(side, cube, palette, lamp), scale = Math.min(1, k), would: Partial<Record<Face, Lab>> = {}
+  return side.map(({ index, light }) => {
+    const f = cube[index] as Face, p = palette[f]
     const like = (would[f] ??= labOf([Math.min(1, k * p[0] + veil * lamp[0]) / scale, Math.min(1, k * p[1] + veil * lamp[1]) / scale, Math.min(1, k * p[2] + veil * lamp[2]) / scale]))
     return Math.max(0, 1 - apart(labOf([light[0] / scale, light[1] / scale, light[2] / scale]), like) / FAR)
   })

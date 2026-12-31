@@ -1,16 +1,14 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { CubeAsks, HERE_MS, type Asked } from './cubeAsks.ts'
+import { CubeAsks, type Asked } from './cubeAsks.ts'
+import { HERE_MS } from './cubeInSight.ts'
 import { FACES } from '../../../config/cube/cubeColors.ts'
-import { ALL_TURNS, NORMAL, SOLVED, scrambleTurns, turnAll, type Turn } from './cubeModel.ts'
+import { ALL_TURNS, SOLVED, turnAll, type Turn } from './cubeModel.ts'
 import { facingOf } from './cubeArrow.ts'
-import { poseOf } from './cubeHold.ts'
-import { turnedAbout } from './drawnChild.ts'
 import { sidesThatTell } from './scan/cubeBelief.ts'
 import type { CubeGuide } from './scan/cubeGuide.ts'
-import { turnBy, type Pose } from './scan/cubePose.ts'
+import type { Pose } from './scan/cubePose.ts'
 import { poseAt } from './scan/fakeCube.ts'
-import { seededRng } from './seededRng.ts'
 
 /** Held so that a turn of the right side is a row that is plainly seen. */
 const GOOD = poseAt(20, 30, 0, [0, 0, 10.5])
@@ -205,38 +203,6 @@ test('first the arrow has to be seen; whether the turn is made is asked after th
   assert.equal(s.see(GOOD, 1700)?.what, 'bring', 'now it is asked')
 })
 
-test('Lær: how it is to be held comes first, then the arrow; before the arrow nothing is drawn as a turn', () => {
-  const s = scene('F'), want = { up: 'D', front: 'R' } as const
-  s.asks.lesson = { want, arrow: true, points: null }
-  assert.deepEqual(s.see(poseOf({ up: 'U', front: 'R' }), 800), { what: 'hold', want })
-  assert.equal(s.asks.bring, 'D', 'the ring brings the top first')
-  assert.deepEqual(s.see(poseOf({ up: 'D', front: 'F' }), 800), { what: 'hold', want })
-  assert.equal(s.asks.bring, 'R')
-  assert.notEqual(s.see(poseOf(want), 1500)?.what, 'hold')
-  s.asks.lesson = { want: { up: 'D' }, arrow: false, points: null }
-  assert.deepEqual(s.see(poseOf(want), 1500), { what: 'find' })
-  assert.equal(s.asks.side, null)
-  assert.equal(s.asks.bring, null)
-  // Løs again: any way at all.
-  s.asks.lesson = null
-  assert.equal(s.see(GOOD, 1500)?.what === 'hold', false)
-  assert.equal(s.asks.tips, false)
-})
-
-test('Lær: what is pointed at is on the far side: that side is brought round, and not when it is in sight', () => {
-  const s = scene('F'), held = poseOf({ up: 'D', front: 'F' }), back = FACES.indexOf('B') * 9 + 1, front = FACES.indexOf('F') * 9 + 1
-  s.asks.lesson = { want: { up: 'D' }, arrow: false, points: [front] }
-  assert.deepEqual(s.see(held, 4000), { what: 'find' })
-  s.asks.lesson = { want: { up: 'D' }, arrow: false, points: [back] }
-  assert.deepEqual(s.see(held, 900), { what: 'find' }, 'the child may be turning it already')
-  assert.deepEqual(s.see(held, 900), { what: 'bring', side: 'B' })
-  // Round, like a carousel, and yellow stays on top all the way.
-  let p = held
-  for (let i = 0; i < 90 && s.asks.bring; i++) { p = turnedAbout(p, s.asks.about!, 5); s.see(p); assert.ok(facingOf(p, 'D') > 0.4, 'yellow is on top all the way') }
-  assert.equal(s.asks.bring, null)
-  assert.deepEqual(s.see(poseOf({ up: 'D', front: 'B' }), 1500), { what: 'find' })
-})
-
 test('just after a turn the hands are still on it: no ring for the first half second, then there is one (it stood there for nothing; 2026-12-30)', () => {
   const s = scene()
   s.see(GOOD, 1000)
@@ -247,99 +213,4 @@ test('just after a turn the hands are still on it: no ring for the first half se
   assert.deepEqual(s.last, { what: 'turn' })
   s.asks.fresh()
   assert.equal(s.see(FRONT, 900)?.what, 'bring')
-})
-
-test('Lær: just after a turn nobody is asked to hold it otherwise: it is read as standing wrong for a moment, and the wrong thing was said', () => {
-  const want = { up: 'D', front: 'F' } as const, s = scene('F')
-  s.asks.lesson = { want, arrow: true, points: null }
-  s.see(poseOf(want), 1500)
-  s.asks.fresh()
-  s.asks.lesson = { want: { up: 'D', front: 'R' }, arrow: true, points: null }
-  for (let i = 0; i < 4; i++) { assert.equal(s.see(poseOf({ up: 'F', front: 'U' })), null); assert.equal(s.asks.bring, null) }
-  assert.deepEqual(s.see(poseOf(want), 1000), { what: 'hold', want: { up: 'D', front: 'R' } })
-  assert.equal(s.asks.bring, 'R')
-})
-
-test('Lær: when the arrow finds no side, it is asked to be held as it was asked for, never to bring the side below (owner: "it flies around"; 2026-12-30)', () => {
-  const want = { up: 'D', front: 'F' } as const, s = scene('F')
-  s.asks.lesson = { want, arrow: true, points: null }
-  assert.deepEqual(s.see(poseOf(want), 1500), { what: 'turn' })
-  // Tipped back, but not so far that it would be asked for by itself: the front looks straight into the camera, and it is the one that turns.
-  const back = poseOf(want, 4)
-  s.asks.fresh()
-  for (let i = 0; i < 30; i++) { s.see(back); assert.ok(s.asks.bring === null || s.asks.bring === 'D', `${s.asks.bring}`) }
-  assert.deepEqual(s.last, { what: 'bring', side: 'D' }, 'yellow is on top already: the ring says it, not the words')
-  assert.ok(s.asks.about, 'tipped, not turned round')
-  // As the ring shows, and then there is the arrow: they came in turns.
-  let p = back
-  for (let i = 0; i < 60 && s.asks.bring; i++) { p = turnedAbout(p, s.asks.about!, 6); s.see(p) }
-  for (let i = 0; i < 30; i++) { s.see(p); assert.equal(s.asks.bring, null) }
-  assert.deepEqual(s.last, { what: 'turn' })
-})
-
-test('Lær: the arrow lies on the front when that is what the words go by, and the top shows the turn: nobody is asked to turn the cube away from it', () => {
-  const want = { up: 'D', front: 'F' } as const
-  for (const turn of ['D', "D'", 'R', 'L'] as Turn[]) for (let seed = 0; seed < 12; seed++) {
-    const s = scene(turn)
-    s.guide.cube = turnAll(SOLVED, scrambleTurns(20, seededRng(seed + 3)))
-    s.asks.lesson = { want, arrow: true, points: null }
-    assert.deepEqual(s.see(poseOf(want), 1500), { what: 'turn' }, `${turn} ${seed}`)
-    assert.equal(s.asks.side, 'F')
-  }
-})
-
-test('Lær: however far it is tipped, only the front it was asked for is wanted: arrow, or the hold again, never a ring to a third side (thirty seconds in turns, 2026-12-30)', () => {
-  const want = { up: 'D', front: 'L' } as const
-  let blind = 0
-  for (let seed = 1; seed <= 400 && blind < 6; seed++) {
-    const cube = turnAll(SOLVED, scrambleTurns(25, seededRng(seed)))
-    // The row in front looks the same after the turn: only the top tells it.
-    if (sidesThatTell(cube, "D'").includes('L')) continue
-    blind++
-    for (const turn of ["D'", 'L'] as Turn[]) for (const round of [-40, 0, 40]) for (let tip = 45; tip >= 0; tip--) {
-      const s = scene(turn), at = poseOf(want, tip)
-      s.guide.cube = cube
-      s.asks.lesson = { want, arrow: true, points: null }
-      s.see(poseOf(want), 1500)
-      s.asks.fresh()
-      s.see(turnedAbout(at, turnBy(at.r, NORMAL.D), round), 2500)
-      assert.ok(s.last?.what === 'turn' ? turn === 'L' || s.asks.side === 'L' : s.last?.what === 'hold' || (s.last?.what === 'bring' && s.last.side === 'D'), `${seed} ${turn} ${tip} ${round} ${JSON.stringify(s.last)}`)
-    }
-  }
-  assert.ok(blind >= 6, 'there are such cubes')
-})
-
-test('Lær: a piece on the far side is brought round once and looked at, and then the front is asked for once: the cube is not sent to and fro (2026-12-30)', () => {
-  const want = { up: 'D', front: 'L' } as const, s = scene("D'"), far = FACES.indexOf('R') * 9 + 1
-  const said: string[] = []
-  let p = poseOf(want), looked = 0
-  const run = (ms: number) => { for (let t = 0; t < ms; t += 100) {
-    s.see(p)
-    if (s.asks.about) p = turnedAbout(p, s.asks.about, 9)
-    const now = s.last ? s.last.what + ('side' in s.last ? s.last.side : '') : ''
-    if (now && now !== said[said.length - 1]) said.push(now)
-    if (said.length === 3) looked++
-  } }
-  s.asks.lesson = { want, arrow: false, points: null }
-  run(3000)
-  s.asks.lesson = { want, arrow: false, points: [far] }
-  run(14_000)
-  assert.deepEqual(said, ['find', 'bringR', 'find', 'hold', 'find'])
-  assert.ok(looked >= 35, `it is looked at for ${looked / 10} s`)
-  assert.ok(facingOf(p, 'L') > 0.5, 'and there it is turned')
-  s.asks.lesson = { want, arrow: true, points: null }
-  run(4000)
-  assert.deepEqual(said.slice(5), ['turn'])
-})
-
-test('Lær: held about as it was asked for there is always the arrow: a corner between two middles, tipped steeply, got a ring to the side that was in front (2026-12-30)', () => {
-  const want = { up: 'D', front: 'F', aside: 'R' } as const
-  for (const turn of ['D', "D'", "R'"] as Turn[]) for (let tip = 32; tip <= 56; tip += 3) for (const round of [-11, 0, 11]) {
-    const s = scene(turn), at = poseOf(want, tip)
-    s.guide.cube = turnAll(SOLVED, scrambleTurns(20, seededRng(5)))
-    s.asks.lesson = { want, arrow: true, points: null }
-    s.see(poseOf(want), 1500)
-    s.asks.fresh()
-    assert.deepEqual(s.see(turnedAbout(at, turnBy(at.r, NORMAL.D), round), 2500), { what: 'turn' }, `${turn} ${tip} ${round}`)
-  }
 })

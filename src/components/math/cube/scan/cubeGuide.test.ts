@@ -310,6 +310,19 @@ test('a child who tries things in the flower is not a stranger; a cube that was 
   assert.ok(n > 5, String(n))
 })
 
+test('with a teacher a turn nobody asked for is told of only when it stays so: one half made was blamed for half a second (2026-12-31)', () => {
+  const { h } = taught(), asked = turnCube(h.cube, h.guide.rest[0]), other = turnCube(h.cube, 'F2'), best = (cube: CubeState) => () => ({ cube, ahead: 9, fit: 0.9 })
+  const b = h.guide.belief!, look = () => h.look(round(h.i++)).type
+  assert.notEqual(asked, other)
+  b.simplest = best(other)
+  let n = 1
+  for (; look() !== 'turned'; n++) assert.ok(n < 40)
+  assert.ok(n > 5, `told of after ${n} pictures`)
+  // The one that is asked for is praised at once.
+  b.simplest = best(turnCube(h.guide.cube, h.guide.rest[0]))
+  assert.equal(look(), 'turned')
+})
+
 test('from Lær to Løs and back: the same cube, no new look, and another way home', () => {
   const { h, learn } = taught()
   const way = [...h.guide.rest]

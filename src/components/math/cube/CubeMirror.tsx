@@ -40,7 +40,7 @@ export type Paint = (now: number, view: View) => string
 
 export interface CubeMirrorProps {
   /** What to do now, written at the foot of the picture. Empty under a card, which says it itself. */
-  words: string
+  words: React.ReactNode
   /** The sticker-shaped spots of one picture; returns what to draw on it until the next one: asked every time the screen is painted. */
   onLook: (spots: readonly Blob[], now: number, shape: Shape) => Paint | null
   /** Where the cube was in the last picture, or null: a small one is looked at closer, and shown larger. */

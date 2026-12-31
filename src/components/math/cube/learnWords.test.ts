@@ -3,15 +3,15 @@ import assert from 'node:assert/strict'
 import { CUBE_COLORS, FACES, type Face } from '../../../config/cube/cubeColors.ts'
 import { LEARN_HELP } from '../../../config/cube/cubeHelp.ts'
 import { allCubeLines } from '../../../config/cube/cubePhrases.ts'
-import { SOLVED, scrambleTurns, turnAll, turnCube, type CubeState } from './cubeModel.ts'
+import { NORMAL, SOLVED, scrambleTurns, turnAll, turnCube, turnFace, type CubeState } from './cubeModel.ts'
 import { planOf, type Task } from './learnGuide.ts'
-import { canTeach, holdLine, lineOf, questionOf, stepOf, trickLine, wordFor, wordsOf } from './learnWords.ts'
+import { canTeach, doneLine, holdLine, lineOf, questionOf, stepOf, trickLine, wordFor, wordsOf } from './learnWords.ts'
 import type { Stage } from './methodSolver.ts'
-import { headingOf, sideFor } from './cubeArrow.ts'
+import { facingOf, headingOf } from './cubeArrow.ts'
 import { poseOf } from './cubeHold.ts'
 import { turnedAbout } from './drawnChild.ts'
-import { sidesThatTell } from './scan/cubeBelief.ts'
-import { TURN_WORDS } from '../../../config/cube/cubePhrases.ts'
+import { turnBy } from './scan/cubePose.ts'
+import { QUESTIONS, TURN_WORDS } from '../../../config/cube/cubePhrases.ts'
 import { STANDARD } from './scan/assemble.ts'
 import { seededRng } from './seededRng.ts'
 
@@ -56,8 +56,8 @@ test('what is asked is true: nobody is asked to find a corner in its place when 
 
 test('a middle is called by the colour it HAS, and a cube with yellow somewhere else is not taught', () => {
   const swapped = { ...STANDARD, R: 'L', L: 'R' } as const
-  assert.equal(holdLine({ up: 'D', front: 'R' }, 'R', swapped), 'Den orange midte skal pege mod skærmen. Vend hele terningen.')
-  assert.equal(holdLine({ up: 'D', front: 'R' }, 'D', swapped), 'Hold den gule midte øverst. Vip terningen frem, så du kan se den gule midte på skærmen.')
+  assert.equal(holdLine({ up: 'D', front: 'R' }, 'R', swapped), 'Vis mig den orange midte, og hold den gule øverst.')
+  assert.equal(holdLine({ up: 'D', front: 'R' }, 'D', swapped), 'Vend hele terningen, så den gule midte kommer øverst.')
   assert.ok(canTeach(STANDARD) && canTeach(swapped))
   assert.ok(!canTeach({ ...STANDARD, D: 'B', B: 'D' }))
 })
@@ -69,9 +69,10 @@ test('"op" is up, "ned" is down, "hen" and "hjem" are to the sides, as the child
   for (const cube of cubes.slice(0, 25)) {
     let now: CubeState = cube
     for (const t of planOf(cube)) {
-      if (t.word) for (const round of [0, 20, -20, 90, -90, 180]) {
-        const good = poseOf({ up: t.want.up, front: t.want.front! }), p = round ? turnedAbout(good, [0, -0.707, -0.707], round) : good, side = sideFor(p, t.turn, null, sidesThatTell(now, t.turn))
-        if (!side) continue
+      if (t.word) for (const tip of [-12, 12, 25]) for (const round of [0, 25, -25, 90, -90, 180]) {
+        // The arrow lies on the side in front (`learnAsks.ts`).
+        const good = poseOf({ up: t.want.up, front: t.want.front! }, tip), p = turnedAbout(good, turnBy(good.r, NORMAL[t.want.up]), round), side = FACES.filter((f) => NORMAL[f].every((v, i) => !v || !NORMAL[t.want.up][i])).reduce((a, b) => (facingOf(p, b) > facingOf(p, a) ? b : a))
+        if (side === turnFace(t.turn) || side === { U: 'D', D: 'U', L: 'R', R: 'L', F: 'B', B: 'F' }[turnFace(t.turn)]) continue
         const deg = headingOf(p, t.turn, side), word = wordFor(t.word, deg)
         if (Math.abs(round) < 45) assert.equal(word, t.word, `${t.trick} ${t.word} held as asked: ${deg.toFixed()}`)
         if (word === null) { kept++; continue }
@@ -87,28 +88,36 @@ test('"op" is up, "ned" is down, "hen" and "hjem" are to the sides, as the child
 })
 
 test('a petal that is over its middle is not asked to be turned there, and a piece is called by the colours it has', () => {
-  let over = 0, turn = 0, edges = 0
+  let over = 0, turn = 0, edges = 0, lined = 0
   const name: Record<string, string> = { R: 'rød', F: 'grøn', L: 'orange', B: 'blå' }
   for (const cube of cubes) {
     let now: CubeState = cube, last: Task | null = null
     for (const t of planOf(cube)) {
       if (t.task !== last && t.task.kind === 'cross' && t.task.piece) {
-        const other = t.task.piece.find((f) => f !== 'U')!, line = questionOf(t, now, STANDARD), top = t.turn[0] === 'D'
+        const other: Face = t.task.piece.find((f) => f !== 'U')!, line = questionOf(t, now, STANDARD), top = t.turn[0] === 'D'
         assert.ok(line.includes(name[other]), line)
-        if (top) { turn++; assert.match(line, /Drej toppen/) } else { over++; assert.match(line, /^Et hvidt blad er lige over .* Drej den side to gange\.$/) }
+        if (top) { turn++; assert.match(line, /Drej toppen/) } else { over++; assert.match(line, /^Nu er der \S+ lige over den \S+ midte\. Drej to gange/); assert.equal(now[{ F: 25, R: 16, B: 52, L: 43 }[other as 'F']], other, 'colour over colour, that is what is seen') }
       }
       if (t.task !== last && t.task.kind === 'edge' && t.turn[0] === 'D') {
         // By eye: the edge of the top that has these two, the first on the side.
-        const m = questionOf(t, now, STANDARD).match(/^Find kanten med (\S+) og (\S+)\. Drej toppen/)!
+        const line = questionOf(t, now, STANDARD), at = [[28, 25], [32, 16], [34, 52], [30, 43]] as const
+        if (t.trick) {
+          if (t.first && !t.again) lined++
+          if (t.first && !t.again) assert.equal(line, QUESTIONS.overedge)
+          if (t.first && !t.again) assert.ok(at.some(([up, side]) => now[up] !== 'D' && now[side] === now[Math.floor(side / 9) * 9 + 4]), 'one is over its own colour')
+          last = t.task; now = turnCube(now, t.turn)
+          continue
+        }
+        const m = line.match(/^Find kanten med (\S+) og (\S+)\. Drej toppen/)!
         const word: Record<string, string> = { R: 'rødt', F: 'grønt', L: 'orange', B: 'blåt' }
-        assert.ok([[28, 25], [32, 16], [34, 52], [30, 43]].some(([up, side]) => word[now[side]] === m[1] && word[now[up]] === m[2]), m[0])
+        assert.ok(at.some(([up, side]) => word[now[side]] === m[1] && word[now[up]] === m[2]), m[0])
         edges++
       }
       last = t.task
       now = turnCube(now, t.turn)
     }
   }
-  assert.ok(over > 30 && turn > 30 && edges > 30, `${over} ${turn} ${edges}`)
+  assert.ok(over > 30 && turn > 30 && edges > 30 && lined > 10, `${over} ${turn} ${edges} ${lined}`)
 })
 
 test('a middle that is named is the one in front, so it is on the screen when it is said ("there was no orange there"; owner\'s iPad, WJ47S, 2026-12-30)', () => {
@@ -122,4 +131,27 @@ test('a middle that is named is the one in front, so it is on the screen when it
     }
   }
   assert.deepEqual([...seen].sort(), ['corner', 'cross', 'edge'])
+})
+
+test('what a step made is true of the cube in the hands: no "four petals" when some of them are home already (owner\'s iPad, SU7K9, 2026-12-31)', () => {
+  let four = 0, fewer = 0, corners = 0
+  for (const cube of cubes) {
+    let now: CubeState = cube, stage = 0
+    for (const t of planOf(cube)) {
+      if (stage === 1 && t.stage > 1) {
+        const petals = [28, 30, 32, 34].filter((i) => now[i] === 'U').length, line = doneLine(1, now)
+        assert.equal(/fire hvide blade/.test(line), petals === 4, `${petals}: ${line}`)
+        if (petals === 4) four++; else fewer++
+      }
+      stage = t.stage
+      // "Et hvidt hjørne er lige over sin plads": its three colours are those of the two middles it lies between, and white.
+      if (questionOf(t, now, STANDARD) === QUESTIONS.overcorner) {
+        const right = [[27, 24, 44], [29, 26, 15], [35, 17, 51], [33, 53, 42]].filter((c) => c.map((i) => now[i]).sort().join() === ['U', ...c.slice(1).map((i) => now[Math.floor(i / 9) * 9 + 4])].sort().join())
+        assert.ok(right.length, 'a white corner lies over its place')
+        corners++
+      }
+      now = turnCube(now, t.turn)
+    }
+  }
+  assert.ok(four > 5 && fewer > 0 && corners > 10, `${four} ${fewer} ${corners}`)
 })

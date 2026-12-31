@@ -161,7 +161,8 @@ test('the dot is on the piece wherever it is, and its ring where it ends', () =>
         dots++
       }
       now = turnCube(now, t.turn)
-      if (plan[i + 1]?.task !== task && task.stage <= 4) {
+      if (task.kind === 'deepcorner' || task.kind === 'deepedge') { if (plan[i + 1].task !== task) assert.ok(findPiece(now, task.piece!).includes('D') || isHome(now, task.piece!), 'it is up, or home') }
+      else if (plan[i + 1]?.task !== task && task.stage <= 4) {
         if (task.stage === 1) assert.equal(now[task.place[0]], 'U', 'the white side of the petal is in the ring')
         else assert.ok(isHome(now, findPiece(now, task.piece!)), 'it is home')
       }
@@ -220,4 +221,24 @@ test('the flower\'s table is built a little at a time, and is the same', () => {
   while (!warmMethod((() => { let n = 0; return () => n++ < 400 })())) rounds++
   assert.ok(rounds >= 0)
   assert.ok(stageDone(turnAll(CUBES[0], planOf(CUBES[0]).filter((t) => t.stage <= 2).map((t) => t.turn)), 2))
+})
+
+test('a deep piece is brought up first, and then it is asked for like any other; what is ringed is what the words name (2026-12-31)', () => {
+  let up = 0, middles = 0
+  for (const cube of CUBES) {
+    const plan = planOf(cube)
+    let now = cube
+    plan.forEach((t, i) => {
+      const { task } = t, next = plan[i + 1]?.task, { place } = pointsOf(task, now)
+      if (next && next !== task && (task.kind === 'deepcorner' || task.kind === 'deepedge') && next.piece?.join() === task.piece?.join()) { assert.equal(next.kind, task.kind.slice(4)); up++ }
+      if (task.kind === 'deepcorner' || task.kind === 'deepedge') assert.deepEqual(place, [])
+      if ((task.kind === 'corner' || task.kind === 'edge') && !t.trick) {
+        assert.ok(place.every((k) => k % 9 === 4 && task.piece!.includes(now[k] as never)), `${task.kind}: ${place}`)
+        assert.equal(place.length, task.kind === 'corner' ? 2 : 1)
+        middles++
+      }
+      now = turnCube(now, t.turn)
+    })
+  }
+  assert.ok(up > 40 && middles > 200, `${up} ${middles}`)
 })

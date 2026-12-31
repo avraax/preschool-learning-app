@@ -136,13 +136,13 @@ test('the game is the camera and nothing else: it starts there, always mirrored,
   assert.match(live, /next\.current\.more \? \{ key: 'more', line: MORE_LINE \} : \{ key: 'turn', line: ARROW_LINE, shown: true \}/)
   // A turn that was seen gets its tick before the next arrow; no cube to be seen gets a drawing of where it belongs.
   assert.match(live, /t < ticked \? seenOn\([^\n]* : arrowOn\(\{ \.\.\.held, lens, turn, side, bring, about, age: t - from \}\)/)
-  assert.match(live, /if \(!asks\.at\(now\)\) return missing\(asks\.away, now, shape\)/)
+  assert.match(live, /if \(!asks\(\)\.at\(now\)\) return missing\(asks\(\)\.away, now, shape\)/)
   // The first drawing shows how to begin; once a cube was seen, hands get their time in the scan too.
   assert.match(live, /missing\([^\n]*, now, shape, drawn\.grid \? HERE_MS : FIRST_MS\)/)
   // "Den anden vej" beside an arrow that is right was taken for "against the arrow" (owner's iPad, 2026-12-29).
   assert.doesNotMatch(live, /WRONG_WAY_LINE/)
   // What is said is also written: the voice may be off.
-  assert.match(live, /<CubeMirror words=\{lesson\.card \? '' : words\}/)
+  assert.match(live, /<CubeMirror words=\{lesson\.card \|\| !words \? '' : mode === 'learn' \? <ColorWords text=\{words\} \/> : words\}/)
   // One picture that cannot be read never stops the next one from being looked at.
   assert.match(read('CubeMirror.tsx'), /try \{\s+see\(\)\s+broken = 0\s+\} catch \(err\) \{[\s\S]*?\}\s+if \(mine !== turn\) return\s+const took = [^\n]*\s+again\(/)
   // Nobody touches the screen for minutes: an iPad would lock.
@@ -173,7 +173,7 @@ test('the help goes by what THIS child has done, and nothing else: no level, and
   const lesson = read('useLesson.ts'), live = read('CubeLive.tsx')
   assert.match(lesson, /new StepMemory\(cubeSession\)/)
   assert.match(lesson, /new Teacher\(deps\.asks, memory\.times, memory\.tooHard\)/)
-  assert.match(lesson, /const finished = [\s\S]{0,160}memory\.done\(stage\)/)
+  assert.match(lesson, /const finished = [\s\S]{0,240}memory\.done\(stage\)/)
   assert.match(live, /if \(learnt\) \{ lesson\.home\(\)/)
   assert.match(live, /e\.type === 'whole'\) \{ lesson\.anew\(\)/)
   for (const f of ['useLesson.ts', 'teacher.ts', 'helpLadder.ts', 'stepMemory.ts']) assert.doesNotMatch(read(f), /config\/difficulty|useDifficulty/, f)

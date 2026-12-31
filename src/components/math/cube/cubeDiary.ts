@@ -3,6 +3,7 @@
  * (`services/gameDiary.ts`) — pure. Sides, turns, arrows and pace: never a picture, nor anything else that was in one.
  */
 import type { Asked } from './cubeAsks.ts'
+import type { LearnAsks } from './learnAsks.ts'
 import type { CubeGuide, GuideEvent } from './scan/cubeGuide.ts'
 
 const togo = (guide: CubeGuide) => `to go ${guide.rest.length}${guide.rest.length ? ` (${guide.rest.join(' ')})` : ''}`
@@ -28,6 +29,12 @@ export function eventLine(e: GuideEvent, guide: CubeGuide): string | null {
 /** What is asked of the child: the arrow, the ring, to hold it up, or (Lær) to find it alone. */
 export const askLine = (asked: Asked, guide: CubeGuide): string =>
   asked.what === 'nearer' ? 'far away: hold it nearer' : asked.what === 'bring' ? `ring: bring ${asked.side}, for ${guide.rest[0]}` : asked.what === 'gone' ? 'out of sight' : asked.what === 'hold' ? `hold it ${asked.want.up}${asked.want.front ?? ''} first` : asked.what === 'find' ? `no arrow yet: ${guide.rest[0]}` : `arrow: ${guide.rest[0]}`
+
+/** Lær: how the cube was held just then. "The words did not fit what I looked at" could not be checked without it (owner's iPad, SU7K9, 2026-12-31). */
+export const heldLine = ({ stand: s, lesson }: Pick<LearnAsks, 'stand' | 'lesson'>): string => {
+  const n = (v: number) => Math.round(v), want = lesson?.want
+  return s && want ? ` | held: ${want.up} ${Math.abs(s.roll) > 45 ? 'NOT ' : ''}up (tip ${n(s.tip)}, roll ${n(s.roll)}), ${s.front} in front${want.front ? `, ${want.front} is ${n(Math.abs(s.round))} round` : ''}` : ''
+}
 
 const PACE_MS = 10_000
 

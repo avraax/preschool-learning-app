@@ -25,8 +25,10 @@ export function dotsOn(pose: Pose, lens: Lens, { piece, place }: { piece: readon
   const seen = (i: number) => facingFrom(pose, FACELETS[i].pos, FACELETS[i].normal) > LEAST, size = lens.f / pose.t[2]
   const grown = Math.max(0, Math.min(1, age / DOT.ms)), wide = 1 + 0.1 * Math.sin((age / DOT.breath) * 2 * Math.PI)
   const w = (part: number) => Math.max(1, size * part).toFixed(1)
-  // Home already: a ring round its own dot says nothing more.
-  const rings = place.filter((i) => seen(i) && !piece.includes(i)).map((i) => { const d = circle(pose, lens, i, DOT.ring * grown); return `<path d="${d}" stroke="${CUBE_LOOK.arrowCasing}" stroke-width="${w(DOT.line + DOT.edge * 2)}"/><path d="${d}" stroke="${CUBE_LOOK.arrow}" stroke-width="${w(DOT.line)}"/>` }).join('')
+  // Home already: a ring round its own dot says nothing more. And a ring round any sticker but a middle says "there", while the piece itself is
+  // out of sight: it was taken for the piece.
+  const there = !piece.length || piece.some(seen)
+  const rings = place.filter((i) => seen(i) && !piece.includes(i) && (there || i % 9 === 4)).map((i) => { const d = circle(pose, lens, i, DOT.ring * grown); return `<path d="${d}" stroke="${CUBE_LOOK.arrowCasing}" stroke-width="${w(DOT.line + DOT.edge * 2)}"/><path d="${d}" stroke="${CUBE_LOOK.arrow}" stroke-width="${w(DOT.line)}"/>` }).join('')
   const dots = piece.filter(seen).map((i) => `<path d="${circle(pose, lens, i, DOT.r * grown * wide)}"/>`).join('')
   return `<g data-cube-dots="${piece.filter(seen).length}" opacity="${(grown * fade).toFixed(2)}"><g data-cube-rings fill="none">${rings}</g><g fill="${CUBE_LOOK.arrow}" stroke="${CUBE_LOOK.arrowCasing}" stroke-width="${w(DOT.edge)}">${dots}</g></g>`
 }

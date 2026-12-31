@@ -1,14 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
-import { CUBE_LAYER_ART, CUBE_STEP_ART } from '../../../assets/games/cube'
-import { BROKE_LINE, ARROW_LINE, PLAN_LINE, SCREEN_LINE, TRICK_LINES, TRICK_NAMES, TURN_BACK_LINE } from '../../../config/cube/cubePhrases'
+import { CUBE_LAYER_ART, CUBE_SOLVED, CUBE_STEP_ART } from '../../../assets/games/cube'
+import { BROKE_LINE, ARROW_LINE, PLAN_LINE, TRICK_LINES, TRICK_NAMES, TURN_BACK_LINE } from '../../../config/cube/cubePhrases'
 import { cubeSession } from '../../../services/cubeSession'
 import { gameDiary } from '../../../services/gameDiary'
 import { mascotBus } from '../../../services/mascotBus'
 import { sfx } from '../../../services/sfxClient'
-import type { Asked, CubeAsks } from './cubeAsks'
+import type { Asked } from './cubeAsks'
+import type { LearnAsks } from './learnAsks'
 import type { Card } from './LessonCard'
 import type { Rung } from './helpLadder'
-import { holdLine, lineOf, questionOf, trickLine, wordFor, wordsOf } from './learnWords'
+import { doneLine, holdLine, lineOf, questionOf, trickLine, wordFor, wordsOf } from './learnWords'
 import type { LearnTurn, Task } from './learnGuide'
 import type { Stage } from './methodSolver'
 import type { CubeCoach } from './scan/cubeCoach'
@@ -24,7 +25,7 @@ export interface Ask { key: string; line: string; shown?: boolean; written?: str
 
 export interface LessonDeps {
   guide: CubeGuide
-  asks: CubeAsks
+  asks: LearnAsks
   coach: CubeCoach
   /** Said at once; and said to the end, one after the other, and then `after`. */
   say: (line: string | null) => void
@@ -46,8 +47,6 @@ export interface LessonDeps {
 /** How the whole cube is done is said once while the app is open, to one who has not done the first step often. */
 const PLAN_TIMES = 3
 let planned = false
-/** That the colours are those on the screen is said once too, before the first time a side is called by its middle. */
-let looked = false
 /** The trick's line waits so long for the cube to be held as the rhyme goes: just after a turn it is read as standing otherwise. */
 const RHYME_WAITS_MS = 1500
 
@@ -64,7 +63,7 @@ export function useLesson(deps: LessonDeps) {
   const over = useRef<Card | null>(null)
   const show = (next: Card | null) => { if (next === over.current) return; over.current = next; setCard(next) }
   // While the sides are shown: a card is up for some seconds only, and came without its picture.
-  useEffect(() => { for (const src of [...CUBE_LAYER_ART, ...Object.values(CUBE_STEP_ART)]) new Image().src = src }, [])
+  useEffect(() => { for (const src of [...CUBE_LAYER_ART, ...Object.values(CUBE_STEP_ART), CUBE_SOLVED]) new Image().src = src }, [])
   /** What was asked last, how often each question was said, and since when the dots are there. */
   const mind = useRef({ task: '', said: new Map<string, number>(), rung: null as Rung | null, since: 0, warned: false, given: false, due: 0 })
   /** For the turn that is asked for: its word, if the arrow goes that way. Decided when it is said, or it would change with every shake. */
@@ -91,22 +90,14 @@ export function useLesson(deps: LessonDeps) {
     live.current.sayFirst([...first, wordsOf(stage).goal], begun)
   }
 
-  const begun = () => {
-    if (!over.current || over.current.done) return
-    const { stage } = over.current
-    show(null)
-    // The first thing to do says it by itself ("så du kan se den gule midte på skærmen"), and there was twenty seconds of talk before it.
-    if (looked || stage === 1 || memory.times(stage) >= PLAN_TIMES) return
-    looked = true
-    live.current.sayFirst([SCREEN_LINE])
-  }
+  const begun = () => { if (over.current && !over.current.done) show(null) }
 
   /** A turn was seen. */
   const turned = (now: number): void => {
     const m = teacher.last, { coach, say, sayFirst, onPieces } = live.current
     if (!m) return
     if (m.placed) onPieces(m.placed)
-    if (over.current?.done) { if (m.done) show({ ...over.current, stage: m.done }); return }
+    if (over.current?.done) { if (m.done) show({ ...over.current, stage: m.done, line: doneLine(m.done, live.current.guide.cube) }); return }
     show(null)
     if (m.done) { finished(m.done); return }
     if (m.broke || (m.back && teacher.learn.mends)) {
@@ -128,11 +119,12 @@ export function useLesson(deps: LessonDeps) {
 
   const finished = (stage: Stage) => {
     gameDiary.note('cube', `step ${stage} done`)
-    show({ stage, done: true })
+    const line = doneLine(stage, live.current.guide.cube)
+    show({ stage, done: true, line })
     memory.done(stage)
     mind.current.given = false
     live.current.onCheer()
-    live.current.sayFirst([wordsOf(stage).done], praised)
+    live.current.sayFirst([line], praised)
   }
 
   /** The line about it is said: a sticker, if one is due, and then the two ways on. */
@@ -182,12 +174,14 @@ export function useLesson(deps: LessonDeps) {
   const speak = (asked: Asked, now: number): boolean => {
     const next = teacher.next, m = mind.current, { say, write, silent, guide, coach } = live.current
     if (!next || asked.what === 'hold' || asked.what === 'gone' || asked.what === 'nearer') return false
-    const name = nameOf(next.task), asks = m.task !== name && !next.undo && !teacher.over && asked.what === 'find'
+    // Just given up: the arrow comes with the next picture, or a ring to where it can lie, and no question about what is not held in sight.
+    if (asked.what !== 'turn' && live.current.asks.gaveUp) return asked.what === 'find'
+    const name = nameOf(next.task), asks = m.task !== name && !next.undo && asked.what === 'find'
     // Its question, or the trick's rhyme, is still to be said, when the last line is over and the cube is in sight. Until then nobody else says it: it was heard twice in five seconds.
     if (!silent() || (m.task !== name && !guide.belief?.tracked)) return asks || !!teacher.due && asked.what === 'find'
     if (m.task !== name && !next.undo) {
       m.task = name
-      if (!teacher.over && asked.what !== 'turn') {
+      if (asked.what !== 'turn') {
         const line = questionOf(next, guide.cube, guide.layout), often = m.said.get(line) ?? 0
         m.said.set(line, often + 1)
         coach.mark(`find${name}`, now)
@@ -220,7 +214,7 @@ export function useLesson(deps: LessonDeps) {
     else if (asks.heading !== null && (w.of !== next || live.current.coach.key !== `word${guide.rest.length}`)) { w.of = next; w.is = wordFor(next.word, asks.heading) }
     // What is said is true only while it is held as the words go; what stands in writing is the rhyme all the way, or it flickered after every turn.
     const held = asked.what === 'turn' && next.word ? w.of === next && w.is !== null : asks.heldFor(next.want)
-    const rhyme = next.trick && !next.undo ? (row.rhyme ? TRICK_LINES : TRICK_NAMES)[next.trick] : undefined
+    const rhyme = next.trick && !next.undo && !asks.gaveUp ? (row.rhyme ? TRICK_LINES : TRICK_NAMES)[next.trick] : undefined
     if (asked.what === 'find') return { key: keyOf(next), line: teacher.underWay && rhyme ? rhyme : questionOf(next, guide.cube, guide.layout) }
     if (asked.what !== 'turn' || !rhyme) return null
     // The first times every turn has its word; the rhyme stands in writing all the way.

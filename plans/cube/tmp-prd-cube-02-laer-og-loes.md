@@ -172,7 +172,7 @@ turns and hold both mapped back.
   goes the other way at that moment (the front goes up, so the back goes down). The picture is what carries over to solving
   without the app; whether it confuses the hands is a question for rung 3, and the first thing to ask the owner after W4.
 
-### 4.2 The hold has to be tipped, or a sixth of the arrows can't be drawn
+### 4.2 The hold has to be tipped, or a sixth of the arrows can't be drawn (superseded 2026-12-31, see §10)
 A turn of the side facing the camera has no arrow (rules: "a RING asks for another side"). Straight at the camera that is 17 %
 of the method's turns: the whole door trick begins and ends with one. With the top tipped towards the camera, front and top are
 both in sight and **every** turn has a side to lie on. The hold says so in words and with the ring, and it is asked for again
@@ -396,6 +396,20 @@ The owner asked for all of it without stops, and for open questions to be settle
   a ring to a side that was in front already, only held a little steep.
 - **Known and left:** whoever makes the last turn and one more in the same go, on a side out of sight, can hear that it is whole (1 of 60 rough drawn
   children, before and after this). The cure is to wait longer before "whole", and that was the worse fault ("told to go on, so he turned past it").
+
+**After the owner's next try (2026-12-31, SU7K9, build 83: "a lot of things mentioned doesn't add up with what I was looking at", and the arrow flickered):**
+
+- **How it is held (replaces the tip in §4.2; D12, one hold, stands):** straight to the camera with the right side on top, as he held it by himself all the time. Tipped 45° no
+  hand stayed, and everything that jumped came from there.
+- **The arrow is always on the side in front**, round on it when that side is the one that turns. It lay on a side beside the one just named.
+  So Lær has its own `learnAsks.ts`; Løs is untouched.
+- **What is said, pointed at and pictured is the same thing:** swatches in the words, rings on the middles that are named, step pictures the way up the cube is
+  held (the white cross and the corners seen from below, the last step with white on top).
+- **A piece deep down is two tasks**, or the question was about a place it could not go to yet.
+- **After 20 s in vain the arrow comes alone**, without a word about a top that is not on top.
+- **The story player judges by itself now**: a line that is untrue of what is on the screen is marked, and so is an arrow that changes its mind.
+- **Known and left:** a turn on the far side that nobody asked for is seen only when that side comes round (an experienced child, 1 of 40 turns); by a very bad
+  lamp near the end a drawn game can still lose the cube and look again.
 
 Not known until the owner's iPad (rung 3): the list at the end of §8.
 

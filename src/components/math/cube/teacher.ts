@@ -1,8 +1,8 @@
 /**
  * Lær, all of it but the screen (PRD 02 §3) — pure: the way as tasks (`learnGuide.ts`), how much help there is by now
- * (`helpLadder.ts`), and what that means for what is asked and drawn (`cubeAsks.ts`). A drawn child can be taught by it in a test.
+ * (`helpLadder.ts`), and what that means for what is asked and drawn (`learnAsks.ts`). A drawn child can be taught by it in a test.
  */
-import type { CubeAsks } from './cubeAsks.ts'
+import type { LearnAsks } from './learnAsks.ts'
 import { HelpLadder, type Rung } from './helpLadder.ts'
 import { LearnGuide, pointsOf, type LearnTurn, type Moved, type Task, type Want } from './learnGuide.ts'
 import { FACELETS, type CubeState, type Turn } from './cubeModel.ts'
@@ -26,10 +26,12 @@ export class Teacher implements Route {
   private rhymed: Task | null = null
   /** Its arrow has been there. */
   private drawn: LearnTurn | null = null
+  /** The arrow came for want of anything else that is true (`gaveUp`); it stays for this turn. */
+  private only: LearnTurn | null = null
   private unsure = 0
-  private readonly asks: CubeAsks
+  private readonly asks: LearnAsks
 
-  constructor(asks: CubeAsks, times: (stage: Stage) => number = () => 0, tooHard?: (stage: Stage) => void) {
+  constructor(asks: LearnAsks, times: (stage: Stage) => number = () => 0, tooHard?: (stage: Stage) => void) {
     this.asks = asks
     this.ladder = new HelpLadder(times, tooHard)
   }
@@ -59,7 +61,7 @@ export class Teacher implements Route {
   }
 
   /** What is pointed at. */
-  get points(): ReturnType<typeof pointsOf> { return this.next ? pointsOf(this.next.task, this.learn.cube) : { piece: [], place: [] } }
+  get points(): ReturnType<typeof pointsOf> { return this.next ? pointsOf(this.next.task, this.learn.cube, this.over) : { piece: [], place: [] } }
   /** The piece is over its place already: there is nothing to look for, only the trick to do. */
   get over(): boolean { const n = this.next; return !!n?.first && (n.task.kind === 'corner' || n.task.kind === 'edge') }
 
@@ -70,15 +72,16 @@ export class Teacher implements Route {
     if (!doubt) this.unsure = 0
     else this.unsure ||= now
     const sure = !doubt || now - this.unsure >= UNSURE_MS
-    const rung = this.ladder.look(next, now, clear && sure && silent && !this.asks.tips && !this.due, this.learn.mends), { piece, place } = pointsOf(next.task, this.learn.cube)
+    const rung = this.ladder.look(next, now, clear && sure && silent && !this.asks.tips && !this.due, this.learn.mends), only = this.asks.gaveUp ? (this.only = next) : this.only, bare = only === next, { piece, place } = pointsOf(next.task, this.learn.cube)
     // Which middle a petal belongs to is told by its other colour, and that one is on the side.
     const aside = next.stage === 2 || next.stage === 4 ? piece.filter((i) => FACELETS[i].face !== next.want.up) : piece
-    this.due = this.speaks && next.trick && next.first && !next.again && this.rhymed !== next.task && (rung === 'arrow' || this.ladder.inTrick || this.over) ? next : null
+    // Not held as the words go, and it was asked for long enough: nothing is said of the top or the front, the arrow alone is true.
+    this.due = !bare && this.speaks && next.trick && next.first && !next.again && this.rhymed !== next.task && (rung === 'arrow' || this.ladder.inTrick || this.over) ? next : null
     // No arrow over the rhyme: a child who sees one turns at once. Once it is there it stays: the turn's own word, "Op", took it away again.
-    const arrow = rung === 'arrow' && !this.due && (silent || !next.first || !this.speaks || this.drawn === next)
+    const arrow = (rung === 'arrow' || bare) && !this.due && (silent || !next.first || !this.speaks || this.drawn === next)
     if (arrow) this.drawn = next
     // Where it goes can be out of sight; the piece itself has to be found. When the arrow comes at once it says where to turn.
     this.asks.lesson = { want: this.wants(next, rung), arrow, points: rung === 'point' && this.ladder.row(next.stage).point > 0 ? (aside.length ? aside : place) : null }
-    return rung
+    return bare ? 'arrow' : rung
   }
 }

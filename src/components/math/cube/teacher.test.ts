@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { HARD_IN_A_ROW, LEARN_HELP } from '../../../config/cube/cubeHelp.ts'
-import type { CubeAsks, Lesson } from './cubeAsks.ts'
+import type { LearnAsks, Lesson } from './learnAsks.ts'
 import { planOf } from './learnGuide.ts'
 import { SOLVED, scrambleTurns, turnAll, turnCube } from './cubeModel.ts'
 import { seededRng } from './seededRng.ts'
@@ -11,7 +11,7 @@ const cubeOf = (seed: number) => turnAll(SOLVED, scrambleTurns(25, seededRng(see
 
 /** A whole cube with a child who has done every step so often; `each` for every turn, once the arrow is there. */
 function lesson(times: number, seed: number, each: (l: Lesson[], t: Teacher) => void): Teacher {
-  const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as CubeAsks, () => times)
+  const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as LearnAsks, () => times)
   let cube = cubeOf(seed), now = 0
   t.begin(cube)
   while (t.next) {
@@ -42,7 +42,7 @@ test('in steps 2 to 4 the middle that is spoken of is in front from the beginnin
   // that needed the arrow all the help is back, and nothing is kept back any more.
   const kept = new Set<number>()
   for (const stage of [5, 6, 7]) for (const seed of [2, 3, 4, 5]) {
-    const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as CubeAsks, () => 4)
+    const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as LearnAsks, () => 4)
     let cube = cubeOf(seed)
     for (const p of planOf(cube)) { if (p.stage >= stage) break; cube = turnCube(cube, p.turn) }
     t.begin(cube)
@@ -63,7 +63,7 @@ test('the first times the arrow is there at once and nothing has to be found; la
 })
 
 test('the clock of the help stands while it has to be held another way first', () => {
-  const asks = { lesson: null as Lesson | null, tips: true }, t = new Teacher(asks as unknown as CubeAsks, () => 2)
+  const asks = { lesson: null as Lesson | null, tips: true }, t = new Teacher(asks as unknown as LearnAsks, () => 2)
   t.begin(cubeOf(4))
   for (let now = 0; now < 60_000; now += 100) assert.equal(t.look(now, true), 'ask')
   asks.tips = false
@@ -73,7 +73,7 @@ test('the clock of the help stands while it has to be held another way first', (
 })
 
 test('"Hør igen" is the next help at once, never over the rhyme, and it never comes later for having asked', () => {
-  const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as CubeAsks, () => 4), row = LEARN_HELP[2]
+  const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as LearnAsks, () => 4), row = LEARN_HELP[2]
   t.speaks = true
   t.begin(cubeOf(2))
   let now = 0
@@ -84,7 +84,7 @@ test('"Hør igen" is the next help at once, never over the rhyme, and it never c
   const from = now
   while (look() !== 'arrow') assert.ok(now < 60_000)
   assert.ok(now - from <= row.arrow - row.point + 200, 'as if it had been pointed at by itself')
-  const u = new Teacher(asks as unknown as CubeAsks, () => 4)
+  const u = new Teacher(asks as unknown as LearnAsks, () => 4)
   u.speaks = true
   let cube = cubeOf(2)
   for (const p of planOf(cube)) { if (p.stage >= 5) break; cube = turnCube(cube, p.turn) }
@@ -105,7 +105,7 @@ test('"Hør igen" is the next help at once, never over the rhyme, and it never c
 })
 
 test('a child who does nothing gets help also when it cannot be seen whether the turn is made (owner\'s iPad, 2026-12-30: 24 seconds with nothing on the cube)', () => {
-  const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as CubeAsks, () => 0)
+  const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as LearnAsks, () => 0)
   t.begin(cubeOf(4))
   let at = -1
   for (let now = 0; now < 30_000 && at < 0; now += 100) { t.look(now, true, true, true); if (asks.lesson!.arrow) at = now }
@@ -114,7 +114,7 @@ test('a child who does nothing gets help also when it cannot be seen whether the
 })
 
 test('the arrow stays while the word of its turn is said ("Op" took it away; owner\'s iPad, 2026-12-30)', () => {
-  const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as CubeAsks, () => 0)
+  const asks = { lesson: null as Lesson | null, tips: false }, t = new Teacher(asks as unknown as LearnAsks, () => 0)
   t.speaks = true
   let cube = cubeOf(2)
   for (const p of planOf(cube)) { if (p.stage >= 5) break; cube = turnCube(cube, p.turn) }
@@ -129,4 +129,30 @@ test('the arrow stays while the word of its turn is said ("Op" took it away; own
   t.look((now += 100), true, true)
   assert.equal(asks.lesson!.arrow, true)
   for (let i = 0; i < 10; i++) { t.look((now += 100), true, false); assert.equal(asks.lesson!.arrow, true, 'its word is being said') }
+})
+
+test('it is not held as the words go, and was asked for in vain: the arrow alone, without a rhyme or anything to look for, and it stays for this turn (2026-12-31)', () => {
+  const asks = { lesson: null as Lesson | null, tips: false, gaveUp: true }, t = new Teacher(asks as unknown as LearnAsks, () => 4)
+  t.speaks = true
+  let cube = cubeOf(2)
+  for (const p of planOf(cube)) { if (p.stage >= 5) break; cube = turnCube(cube, p.turn) }
+  t.begin(cube)
+  assert.ok(t.next!.trick)
+  assert.equal(t.look(100, true), 'arrow')
+  assert.deepEqual([t.due, asks.lesson!.arrow], [null, true])
+  t.up(); t.up(); t.up()
+  t.look(150, true)
+  assert.deepEqual([t.due, asks.lesson!.arrow], [null, true], 'no rhyme, however much help there is by now')
+  const held = new Teacher({ lesson: null, tips: false, gaveUp: false } as unknown as LearnAsks, () => 4)
+  held.speaks = true
+  held.begin(cube)
+  held.look(100, true)
+  held.up(); held.up(); held.up()
+  held.look(150, true)
+  assert.ok(held.due, 'held right, the same help begins with the rhyme')
+  asks.gaveUp = false
+  assert.equal(t.look(200, true), 'arrow', 'held right after all: it is not taken away again')
+  const { turn } = t.next!
+  t.moved(turnCube(cube, turn), [turn])
+  assert.equal(t.look(300, true), 'ask', 'the next one is asked as always')
 })

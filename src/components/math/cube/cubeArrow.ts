@@ -3,7 +3,7 @@
  * the picture's own measure out.
  *
  * Two arrows that cannot be mistaken for each other (owner, 2026-12-27): a turn is a flat arrow LYING on the row that turns,
- * with its shadow on the stickers; the whole cube to turn has a ring all the way round it, coming out from behind. Both are
+ * with its shadow on the stickers (in Lær also round on the side in front, when that is the one that turns); the whole cube to turn has a ring all the way round it, coming out from behind. Both are
  * drawn in the layer that is flipped with the picture, so they go the way it will be seen to go. Nothing else is painted: a
  * second cube over the real one was in the way, and so was an edge of light round the part that turns (2026-12-29).
  */
@@ -117,12 +117,14 @@ export interface ArrowAsk {
 }
 export function arrowOn({ pose, lens, turn, side, age, bring = null, about = null, fade = 1 }: ArrowAsk): string {
   const size = lens.f / pose.t[2], there = fade * Math.max(0, Math.min(1, age / FADE_MS))
-  const drawn = bring ? ring(pose, lens, bring, about, size, age) : side ? row(pose, lens, turn, side, size, age) : ''
-  return `<g data-cube-ask="${bring ? 'bring' : side ? 'row' : ''}"${there < 1 ? ` opacity="${there.toFixed(2)}"` : ''}>${drawn}</g>`
+  const round = side === turnFace(turn), drawn = bring ? ring(pose, lens, bring, about, size, age) : side ? (round ? wheel : row)(pose, lens, turn, side, size, age) : ''
+  return `<g data-cube-ask="${bring ? 'bring' : side ? (round ? 'round' : 'row') : ''}"${there < 1 ? ` opacity="${there.toFixed(2)}"` : ''}>${drawn}</g>`
 }
 
 /** Which way the arrow goes for the child, who sees all of it in a mirror, in degrees: 90 is up, 0 is to the right. */
 export function headingOf(pose: Pose, turn: Turn, side: Face): number {
+  // Round: no way in particular, and no word of a rhyme says one.
+  if (side === turnFace(turn)) return 0
   const m = NORMAL[side], n = NORMAL[turnFace(turn)], along = sum([cross(m, n), turnQuarters(turn) === 3 ? -1 : 1])
   const [a, b] = [-1, 1].map((u) => { const [x, y, z] = placeOf(pose, sum([m, 1.5], [n, 1], [along, u])); return { x: x / z, y: y / z } })
   return Math.atan2(a.y - b.y, a.x - b.x) / DEG
@@ -139,6 +141,21 @@ function row(pose: Pose, lens: Lens, turn: Turn, side: Face, size: number, age: 
   const [mid, ahead, aside] = [spot(0, 0), spot(0.5, 0), spot(0, 0.5)], a = { x: ahead.x - mid.x, y: ahead.y - mid.y }, b = { x: aside.x - mid.x, y: aside.y - mid.y }
   const wide = (2 * Math.abs(a.x * b.y - a.y * b.x)) / (Math.hypot(a.x, a.y) || 1) / size, broad = Math.min(BROAD.most, Math.max(1, BROAD.seen / wide))
   return laid((u, w, lift) => spot(u - reach, w, lift), 2 * reach, { ...ROW_ARROW, half: ROW_ARROW.half * broad, head: ROW_ARROW.head * broad }, size, age)
+}
+
+/**
+ * The side in front turns: the arrow lies on it, round its middle and over the top, wherever the top is just now. Only in Lær: there the cube has
+ * one side on top, so a turn in front is told from a cube that is rolled over (`CubeBelief.upright`).
+ */
+const WHEEL = { radius: 1, half: 0.2, head: 0.47, headLong: 0.78, height: 0.13, degrees: 215 }
+function wheel(pose: Pose, lens: Lens, turn: Turn, side: Face, size: number, age: number): string {
+  const { radius, degrees } = WHEEL, n = NORMAL[side], up = turnBy([0, 3, 6, 1, 4, 7, 2, 5, 8].map((i) => pose.r[i]), [0, -1, 0]), top = unit(sum([up, 1], [n, -dot(up, n)])), on = cross(top, n)
+  // Clockwise seen from outside, as every plain turn is.
+  const way = turnQuarters(turn) === 3 ? -1 : 1
+  return laid((u, w, lift) => {
+    const a = u / radius - (degrees / 2) * DEG, r = radius + w
+    return toPicture(lens, placeOf(pose, sum([n, 1.5 + lift], [top, Math.cos(a) * r], [on, Math.sin(a) * r * way])))
+  }, degrees * DEG * radius, WHEEL, size, age, 0.2)
 }
 
 /**

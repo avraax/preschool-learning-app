@@ -138,10 +138,13 @@ const frontOf = (task: Task, part: readonly Raw[]): Omit<Want, 'up'> | undefined
   return task.stage === 3 || task.stage === 4 ? part.find((t) => t.trick)?.want : undefined
 }
 
-/** Cut where a piece comes into place, where a trick is done, and where a step ends. */
+/**
+ * Cut where a piece comes into place, where a trick is done, and where a step ends. A piece that sits deep is two things to do: it is brought up,
+ * and then it is one like any other: "Elevatoren kan hente det op" was said, and all the rest was arrows without a word.
+ */
 function tasks(cube: CubeState, raw: readonly Raw[]): LearnTurn[] {
   const out: LearnTurn[] = []
-  let from = cube, now = cube, part: Raw[] = [], best = raw.length ? piecesPlaced(cube, raw[0].stage) : 0, twists = 0, came = false
+  let from = cube, now = cube, part: Raw[] = [], up: { from: CubeState; part: Raw[] } | null = null, best = raw.length ? piecesPlaced(cube, raw[0].stage) : 0, twists = 0, came = false
   raw.forEach((t, i) => {
     now = turnCube(now, t.turn)
     part.push(t)
@@ -149,13 +152,24 @@ function tasks(cube: CubeState, raw: readonly Raw[]): LearnTurn[] {
     // Never in the middle of a trick: a corner is home before "hjem".
     if (t.trick && next && !next.first && next.trick === t.trick && next.stage === t.stage) { came ||= placed > best; return }
     const run = t.stage >= 5 && t.stage <= 7 && !!t.trick
-    if (!ends && !run && !t.mark && placed <= best && !came) return
+    if (!ends && !run && !t.mark && placed <= best && !came) {
+      // A trick that put nothing into place brought something up.
+      if (t.trick && (t.stage === 3 || t.stage === 4) && next && !next.again && !up) { up = { from, part }; part = []; from = now }
+      return
+    }
     came = false
-    const task = taskOf(t.stage, from, now, part, !twists)
+    let first = up && taskOf(t.stage, up.from, now, up.part, false), task = taskOf(t.stage, from, now, part, !twists)
+    // Not up after all: one thing to do, as it was.
+    if (up && first && (first.kind === task.kind || first.piece?.join() !== task.piece?.join())) { part = [...up.part, ...part]; task = first; first = null }
     if (t.mark) twists++
-    // What is said names the middle it is about, and that one has to be in sight (`frontOf`).
-    const front = frontOf(task, part)
-    out.push(...part.map((p): LearnTurn => ({ ...p, ...(front && !p.trick ? { want: { ...front, up: p.want.up } } : {}), task })))
+    const add = (task: Task, part: readonly Raw[]) => {
+      // What is said names the middle it is about, and that one has to be in sight (`frontOf`).
+      const front = frontOf(task, part)
+      out.push(...part.map((p): LearnTurn => ({ ...p, ...(front && !p.trick ? { want: { ...front, up: p.want.up } } : {}), task })))
+    }
+    if (up && first) add(first, up.part)
+    add(task, part)
+    up = null
     part = []
     from = now
     best = ends && next ? piecesPlaced(now, next.stage) : Math.max(best, placed)
@@ -168,8 +182,11 @@ export const planOf = (cube: CubeState, other = 0): LearnTurn[] => tasks(cube, q
 
 // ── Dots and rings ──────────────────────────────────────────────────────────────────────────────────
 
-/** The stickers to point at: the piece where it is NOW, and the place it belongs to. */
-export function pointsOf(task: Task, cube: CubeState): { piece: number[]; place: readonly number[] } {
+/**
+ * The stickers to point at: the piece where it is NOW, and what the words name as where it goes: the middles, not its place under them. "Find
+ * kanten med grønt og orange" had its rings on another edge, that lies there now. `over`: it is right above its place, and the words say so.
+ */
+export function pointsOf(task: Task, cube: CubeState, over = false): { piece: number[]; place: readonly number[] } {
   const on = (slots: readonly (readonly Face[])[], side: (s: readonly Face[]) => readonly Face[]) => slots.flatMap((s) => side(s).map((f) => slotFacelet(s, f)))
   switch (task.kind) {
     case 'yellow': return { piece: [centre(YELLOW), ...on(YELLOW_EDGES.filter((s) => cube[slotFacelet(s, YELLOW)] === YELLOW), () => [YELLOW])], place: [] }
@@ -184,6 +201,9 @@ export function pointsOf(task: Task, cube: CubeState): { piece: number[]; place:
     default: {
       if (!task.piece) return { piece: [], place: task.place }
       const at = findPiece(cube, task.piece)
+      if (task.kind === 'deepcorner' || task.kind === 'deepedge') return { piece: at.map((f) => slotFacelet(at, f)), place: [] }
+      if (task.kind === 'edge') { const side = at.find((f) => f !== YELLOW)!; return { piece: at.map((f) => slotFacelet(at, f)), place: [centre(cube[slotFacelet(at, side)] as Face)] } }
+      if (task.kind === 'corner' && !over) return { piece: at.map((f) => slotFacelet(at, f)), place: task.piece.filter((f) => f !== WHITE).map(centre) }
       return { piece: at.map((f) => slotFacelet(at, f)), place: task.place }
     }
   }

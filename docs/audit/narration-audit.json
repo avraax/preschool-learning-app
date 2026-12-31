@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-30T17:26:44.864Z",
+  "updatedAt": "2026-12-31T14:34:45.702Z",
   "clips": {
     "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|b": {
       "verdict": "ok",
@@ -48392,6 +48392,262 @@
       "text": "Kig på terningen på skærmen. Når jeg siger en farve, skal du finde den der.",
       "group": "math",
       "updatedAt": 1798651604864
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vend hele terningen, så den gule midte kommer øverst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vend hele terningen, så den gule midte kommer øverst.",
+      "group": "math",
+      "updatedAt": 1798727685701
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vend hele terningen, så den hvide midte kommer øverst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vend hele terningen, så den hvide midte kommer øverst.",
+      "group": "math",
+      "updatedAt": 1798727685701
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Et hvidt hjørne er lige over sin plads. Nu kører elevatoren det ned på plads.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Et hvidt hjørne er lige over sin plads. Nu kører elevatoren det ned på plads.",
+      "group": "math",
+      "updatedAt": 1798727685701
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu passer kanten med midten under sig. Så skal den ned på plads.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu passer kanten med midten under sig. Så skal den ned på plads.",
+      "group": "math",
+      "updatedAt": 1798727685701
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig den røde midte, og hold den gule øverst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig den røde midte, og hold den gule øverst.",
+      "group": "math",
+      "updatedAt": 1798727685701
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig den røde midte, og hold den hvide øverst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig den røde midte, og hold den hvide øverst.",
+      "group": "math",
+      "updatedAt": 1798727685701
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide blad med rødt på siden. Drej toppen, så det røde kommer hen over den røde midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide blad med rødt på siden. Drej toppen, så det røde kommer hen over den røde midte.",
+      "group": "math",
+      "updatedAt": 1798727685701
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu er der rødt lige over den røde midte. Drej to gange, så kommer det hvide blad ned i bunden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu er der rødt lige over den røde midte. Drej to gange, så kommer det hvide blad ned i bunden.",
+      "group": "math",
+      "updatedAt": 1798727685701
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig den grønne midte, og hold den gule øverst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig den grønne midte, og hold den gule øverst.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig den grønne midte, og hold den hvide øverst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig den grønne midte, og hold den hvide øverst.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide blad med grønt på siden. Drej toppen, så det grønne kommer hen over den grønne midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide blad med grønt på siden. Drej toppen, så det grønne kommer hen over den grønne midte.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu er der grønt lige over den grønne midte. Drej to gange, så kommer det hvide blad ned i bunden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu er der grønt lige over den grønne midte. Drej to gange, så kommer det hvide blad ned i bunden.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig den orange midte, og hold den gule øverst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig den orange midte, og hold den gule øverst.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig den orange midte, og hold den hvide øverst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig den orange midte, og hold den hvide øverst.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide blad med orange på siden. Drej toppen, så det orange kommer hen over den orange midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide blad med orange på siden. Drej toppen, så det orange kommer hen over den orange midte.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu er der orange lige over den orange midte. Drej to gange, så kommer det hvide blad ned i bunden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu er der orange lige over den orange midte. Drej to gange, så kommer det hvide blad ned i bunden.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig den blå midte, og hold den gule øverst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig den blå midte, og hold den gule øverst.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig den blå midte, og hold den hvide øverst.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig den blå midte, og hold den hvide øverst.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Find det hvide blad med blåt på siden. Drej toppen, så det blå kommer hen over den blå midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Find det hvide blad med blåt på siden. Drej toppen, så det blå kommer hen over den blå midte.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu er der blåt lige over den blå midte. Drej to gange, så kommer det hvide blad ned i bunden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu er der blåt lige over den blå midte. Drej to gange, så kommer det hvide blad ned i bunden.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig både den røde og den grønne midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig både den røde og den grønne midte.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig både den røde og den orange midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig både den røde og den orange midte.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig både den røde og den blå midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig både den røde og den blå midte.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig både den grønne og den orange midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig både den grønne og den orange midte.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig både den grønne og den blå midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig både den grønne og den blå midte.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Vis mig både den orange og den blå midte.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Vis mig både den orange og den blå midte.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu er alle de hvide kanter klar. Så kan vi lave et hvidt kors i bunden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu er alle de hvide kanter klar. Så kan vi lave et hvidt kors i bunden.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu laver vi et hvidt kors i bunden. Bladene har hver en farve på siden. Når farven passer med midten under sig, drejer vi bladet ned i bunden.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu laver vi et hvidt kors i bunden. Bladene har hver en farve på siden. Når farven passer med midten under sig, drejer vi bladet ned i bunden.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Løft terningen op, og kig under den. Der er det hvide kors. Det er starten på det nederste lag.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Løft terningen op, og kig under den. Der er det hvide kors. Det er starten på det nederste lag.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu mangler det nederste lag kun de hvide hjørner. Dem kører vi ned med elevatoren.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu mangler det nederste lag kun de hvide hjørner. Dem kører vi ned med elevatoren.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Løft terningen op, og kig under den. Bunden er helt hvid. Det nederste lag er på plads.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Løft terningen op, og kig under den. Bunden er helt hvid. Det nederste lag er på plads.",
+      "group": "math",
+      "updatedAt": 1798727685702
+    },
+    "azure|da-DK-ChristelNeural|da-DK|r1.05|lex1|Nu kommer det midterste lag. Hver kant skal først hen til sin egen farve, og så ned på plads.": {
+      "verdict": "ok",
+      "note": "Bulk-approved (PRD-11 owner listen pass)",
+      "candidateIpa": "",
+      "text": "Nu kommer det midterste lag. Hver kant skal først hen til sin egen farve, og så ned på plads.",
+      "group": "math",
+      "updatedAt": 1798727685702
     }
   }
 }
