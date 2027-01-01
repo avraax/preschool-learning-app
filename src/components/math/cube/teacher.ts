@@ -4,7 +4,7 @@
  */
 import type { LearnAsks } from './learnAsks.ts'
 import { HelpLadder, type Rung } from './helpLadder.ts'
-import { LearnGuide, pointsOf, type LearnTurn, type Moved, type Task, type Want } from './learnGuide.ts'
+import { LearnGuide, outOfSight, pointsOf, type LearnTurn, type Moved, type Task, type Want } from './learnGuide.ts'
 import { FACELETS, type CubeState, type Turn } from './cubeModel.ts'
 import type { Stage } from './methodSolver.ts'
 import type { Route } from './scan/cubeGuide.ts'
@@ -57,11 +57,18 @@ export class Teacher implements Route {
    * After them a front is only asked for when a trick is about to be done or shown: before that it would give the answer away.
    */
   private wants({ want, trick, stage }: LearnTurn, rung: Rung): Want {
+    // "Find en hvid kant": any way it likes, until it is pointed at.
+    if (stage === 1 && rung === 'ask') return { up: want.up }
     return stage === 8 || stage <= 4 || (trick && (rung === 'arrow' || this.ladder.inTrick)) ? want : { up: want.up }
   }
 
   /** What is pointed at. */
-  get points(): ReturnType<typeof pointsOf> { return this.next ? pointsOf(this.next.task, this.learn.cube, this.over) : { piece: [], place: [] } }
+  get points(): ReturnType<typeof pointsOf> {
+    if (!this.next) return { piece: [], place: [] }
+    const at = pointsOf(this.next.task, this.learn.cube, this.over)
+    // Said to be on the other side: then no dot lies on the one sticker of it that looks round the edge.
+    return outOfSight(this.next, this.learn.cube) ? { ...at, piece: [] } : at
+  }
   /** The piece is over its place already: there is nothing to look for, only the trick to do. */
   get over(): boolean { const n = this.next; return !!n?.first && (n.task.kind === 'corner' || n.task.kind === 'edge') }
 
@@ -72,7 +79,7 @@ export class Teacher implements Route {
     if (!doubt) this.unsure = 0
     else this.unsure ||= now
     const sure = !doubt || now - this.unsure >= UNSURE_MS
-    const rung = this.ladder.look(next, now, clear && sure && silent && !this.asks.tips && !this.due, this.learn.mends), only = this.asks.gaveUp ? (this.only = next) : this.only, bare = only === next, { piece, place } = pointsOf(next.task, this.learn.cube)
+    const rung = this.ladder.look(next, now, clear && sure && silent && !this.asks.tips && !this.asks.afoot && !this.due, this.learn.mends), only = this.asks.gaveUp ? (this.only = next) : this.only, bare = only === next, { piece, place } = pointsOf(next.task, this.learn.cube)
     // Which middle a petal belongs to is told by its other colour, and that one is on the side.
     const aside = next.stage === 2 || next.stage === 4 ? piece.filter((i) => FACELETS[i].face !== next.want.up) : piece
     // Not held as the words go, and it was asked for long enough: nothing is said of the top or the front, the arrow alone is true.
@@ -81,7 +88,7 @@ export class Teacher implements Route {
     const arrow = (rung === 'arrow' || bare) && !this.due && (silent || !next.first || !this.speaks || this.drawn === next)
     if (arrow) this.drawn = next
     // Where it goes can be out of sight; the piece itself has to be found. When the arrow comes at once it says where to turn.
-    this.asks.lesson = { want: this.wants(next, rung), arrow, points: rung === 'point' && this.ladder.row(next.stage).point > 0 ? (aside.length ? aside : place) : null }
+    this.asks.lesson = { searching: !arrow && !this.ladder.inTrick, want: this.wants(next, rung), arrow, points: rung === 'point' && this.ladder.row(next.stage).point > 0 ? (aside.length ? aside : place) : null }
     return bare ? 'arrow' : rung
   }
 }

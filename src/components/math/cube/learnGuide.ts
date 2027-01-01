@@ -76,6 +76,8 @@ export function piecesPlaced(cube: CubeState, stage: Stage): number {
   if (stageDone(cube, stage)) return 4
   return standing(cube, stage) ? homes(cube, stage === 2 ? WHITE_EDGES : stage === 3 ? WHITE_CORNERS : MIDDLE_EDGES) : 0
 }
+/** The side on which the white of this piece is to be seen now. */
+export const whiteOf = (cube: CubeState, piece: readonly Face[]): Face => { const at = findPiece(cube, piece); return at.find((f) => cube[slotFacelet(at, f)] === WHITE)! }
 const FULL = (stage: Stage) => (stage <= 4 ? 4 : 1)
 
 // ── The way as tasks ────────────────────────────────────────────────────────────────────────────────
@@ -133,7 +135,9 @@ function taskOf(stage: Stage, from: CubeState, to: CubeState, part: readonly Raw
  * The middle that a piece belongs to is in front from the beginning, while the top is turned too: "lige over den orange midte" was said
  * with green in front, and there was no orange to be seen (owner's iPad, WJ47S and B83FS, 2026-12-30).
  */
-const frontOf = (task: Task, part: readonly Raw[]): Omit<Want, 'up'> | undefined => {
+const frontOf = (task: Task, part: readonly Raw[], from: CubeState): Omit<Want, 'up'> | undefined => {
+  // The side with the white on it, all the way up; under the cube it is not to be seen, and then it is the side the edge belongs to (PA6AF, 2027-01-01).
+  if (task.kind === 'petal' && task.piece) { const at = findPiece(from, task.piece), white = whiteOf(from, task.piece); return { front: white === WHITE || white === YELLOW ? at.find((f) => f !== white)! : white } }
   if (task.stage === 2) { const front = task.piece?.find((f) => f !== WHITE); return front && { front } }
   return task.stage === 3 || task.stage === 4 ? part.find((t) => t.trick)?.want : undefined
 }
@@ -162,13 +166,13 @@ function tasks(cube: CubeState, raw: readonly Raw[]): LearnTurn[] {
     // Not up after all: one thing to do, as it was.
     if (up && first && (first.kind === task.kind || first.piece?.join() !== task.piece?.join())) { part = [...up.part, ...part]; task = first; first = null }
     if (t.mark) twists++
-    const add = (task: Task, part: readonly Raw[]) => {
+    const add = (task: Task, part: readonly Raw[], from: CubeState) => {
       // What is said names the middle it is about, and that one has to be in sight (`frontOf`).
-      const front = frontOf(task, part)
+      const front = frontOf(task, part, from)
       out.push(...part.map((p): LearnTurn => ({ ...p, ...(front && !p.trick ? { want: { ...front, up: p.want.up } } : {}), task })))
     }
-    if (up && first) add(first, up.part)
-    add(task, part)
+    if (up && first) add(first, up.part, up.from)
+    add(task, part, from)
     up = null
     part = []
     from = now
@@ -207,6 +211,13 @@ export function pointsOf(task: Task, cube: CubeState, over = false): { piece: nu
       return { piece: at.map((f) => slotFacelet(at, f)), place: task.place }
     }
   }
+}
+
+/** The piece that is to come to its place in front is not in sight there; of a white corner it is the white that has to be. */
+export function outOfSight({ task: { kind, piece }, want }: LearnTurn, cube: CubeState): boolean {
+  if (!piece || !want.front || (kind !== 'cross' && kind !== 'corner' && kind !== 'edge')) return false
+  const near = (f: Face) => f === want.front || f === want.aside
+  return kind === 'corner' ? ![want.up, want.front, want.aside].includes(whiteOf(cube, piece)) || !findPiece(cube, piece).some(near) : !findPiece(cube, piece).some(near)
 }
 
 // ── Off the way ─────────────────────────────────────────────────────────────────────────────────────

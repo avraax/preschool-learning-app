@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { CUBE_COLORS, FACES, type Face } from '../../../config/cube/cubeColors.ts'
 import { LEARN_HELP } from '../../../config/cube/cubeHelp.ts'
 import { allCubeLines } from '../../../config/cube/cubePhrases.ts'
-import { NORMAL, SOLVED, scrambleTurns, turnAll, turnCube, turnFace, type CubeState } from './cubeModel.ts'
+import { NORMAL, SOLVED, findPiece, scrambleTurns, slotFacelet, turnAll, turnCube, turnFace, type CubeState } from './cubeModel.ts'
 import { planOf, type Task } from './learnGuide.ts'
 import { canTeach, doneLine, holdLine, lineOf, questionOf, stepOf, trickLine, wordFor, wordsOf } from './learnWords.ts'
 import type { Stage } from './methodSolver.ts'
@@ -85,6 +85,47 @@ test('"op" is up, "ned" is down, "hen" and "hjem" are to the sides, as the child
   assert.equal(wordFor('Op', null), null)
   const trick = planOf(cubes[0]).find((t) => t.trick === 'elevator' && t.first && !t.again)!
   assert.equal(trickLine(trick, LEARN_HELP[0], false), 'Elevatoren.', 'the rhyme goes another way too')
+})
+
+test('what is said of a white edge is there to be seen: its white in front, or under the cube and told so, and a taken place is told of (owner\'s iPad, PA6AF, 2027-01-01)', () => {
+  const said = new Set<string>()
+  for (const cube of cubes) {
+    let now: CubeState = cube
+    for (const t of planOf(cube).filter((x) => x.stage === 1)) {
+      const line = questionOf(t, now, STANDARD, true), asked = questionOf(t, now, STANDARD), at = 'URFDLB'.indexOf(t.want.front!) * 9, white = now.slice(at, at + 9)
+      // By eye, on the side in front: its four edges are the stickers 1, 3, 5 and 7.
+      const there = [1, 3, 5, 7].some((i) => white[i] === 'U')
+      if (/^Her er en hvid kant\./.test(line)) assert.ok(there, line)
+      if (/^Her i bunden/.test(line)) { assert.match(asked, /^Kig under terningen\. Der sidder en hvid kant/); assert.ok([1, 3, 5, 7].some((i) => now[i] === 'U'), 'white on the bottom') } else assert.equal(asked, 'Find en hvid kant. Den skal op til den gule midte.')
+      assert.equal(/Drej først toppen/.test(line), t.turn[0] === 'D', line)
+      if (/Drej to gange/.test(line)) { const then = turnCube(turnCube(now, t.turn), t.turn); assert.ok([28, 30, 32, 34].filter((i) => then[i] === 'U').length > [28, 30, 32, 34].filter((i) => now[i] === 'U').length) }
+      said.add(line)
+      now = turnCube(now, t.turn)
+    }
+  }
+  assert.deepEqual([...said].sort(), [QUESTIONS.petalhere, QUESTIONS.petalroom, QUESTIONS.petaldown, QUESTIONS.petaldownroom, QUESTIONS.petalmore].sort())
+})
+
+test('a piece that cannot be seen is never asked to be found while it is pointed at, and a colour that is named is in sight (2027-01-01)', () => {
+  let away = 0, found = 0, under = 0, side = 0
+  for (const cube of cubes) {
+    let now: CubeState = cube, last: Task | null = null
+    for (const t of planOf(cube)) {
+      if (t.task !== last) {
+        const line = questionOf(t, now, STANDARD, true), near = [t.want.front, t.want.aside].filter(Boolean) as Face[], sees = (f: Face) => near.includes(f) || f === t.want.up
+        const at: readonly Face[] | null = t.task.piece && findPiece(now, t.task.piece), bright = at && (t.task.stage < 5 ? 'U' : 'D'), on: Face | undefined = at?.find((f: Face) => now[slotFacelet(at, f)] === bright)
+        if (/gemmer sig/.test(line)) { assert.ok(!at!.some((f) => near.includes(f)) || !sees(on!), line); away++ }
+        if (/^Find det hvide hjørne/.test(line)) { assert.ok(sees(on!) && at!.some((f) => near.includes(f)), line); found++ }
+        assert.doesNotMatch(line, /^Find (det hvide blad|kanten)/, 'with its place in front it is never in sight')
+        if (/hvidt hjørne sidder forkert/.test(line)) assert.equal(/på undersiden/.test(line), on === 'U')
+        if (/^Nederst er der et gult hjørne/.test(line)) { assert.equal(on, t.want.front); under++ }
+        if (/^Hjørnet nederst/.test(line)) { assert.notEqual(on, t.want.front); side++ }
+      }
+      last = t.task
+      now = turnCube(now, t.turn)
+    }
+  }
+  assert.ok(away > 50 && found > 20 && under > 5 && side > 5, `${away} ${found} ${under} ${side}`)
 })
 
 test('a petal that is over its middle is not asked to be turned there, and a piece is called by the colours it has', () => {

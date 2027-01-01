@@ -165,10 +165,19 @@ export const pairLine = (a: Face, b: Face): string => { const [x, y] = inOrder(a
 /** A task by its kind (`learnGuide.ts`); each is only asked where it is true. */
 export const QUESTIONS = {
   petal: 'Find en hvid kant. Den skal op til den gule midte.',
+  // Heard as something else: "det hvide vender nedad" as "venner nede", "Drej den samme side" as "drengen".
+  // Pointed at, with its side in front. What is said has to be there to be seen: the white of an edge can be under the cube, and a place can be taken.
+  petalhere: 'Her er en hvid kant. Den skal op til den gule midte.',
+  petalroom: 'Her er en hvid kant. Drej først toppen, så der bliver plads til den.',
+  petalunder: 'Kig under terningen. Der sidder en hvid kant. Den skal op til den gule midte.',
+  petaldown: 'Her i bunden sidder en hvid kant. Det hvide er på undersiden. Drej to gange, så kommer det op til den gule midte.',
+  petaldownroom: 'Her i bunden sidder en hvid kant. Det hvide er på undersiden. Drej først toppen, så der bliver plads til den.',
+  petalmore: 'Den hvide kant er på vej op. Drej samme side én gang til.',
   cross: 'Drej toppen, til et hvidt blad er hos sin egen farve.',
   corner: 'Find et hvidt hjørne øverst. Drej toppen, til hjørnet kommer hen over sin plads.',
   overcorner: 'Et hvidt hjørne er lige over sin plads. Nu kører elevatoren det ned på plads.',
   deepcorner: 'Et hvidt hjørne sidder forkert længere nede. Elevatoren kan hente det op.',
+  deepcornerdown: 'Et hvidt hjørne sidder forkert længere nede, og det hvide er på undersiden. Elevatoren kan hente det op.',
   edge: 'Find en kant øverst uden gul farve. Drej toppen, til farven møder sin egen midte.',
   overedge: 'Nu passer kanten med midten under sig. Så skal den ned på plads.',
   deepedge: 'En kant sidder forkert i det midterste lag. Den skal op i toppen først.',
@@ -179,6 +188,7 @@ export const QUESTIONS = {
   placed: 'Find et hjørne, der er på sin plads. Farverne skal passe, også hvis det vender forkert.',
   unplaced: 'Ingen af hjørnerne er på deres plads endnu. Vi kører i karrusel.',
   first: 'Nederst er der et gult hjørne, som vender forkert. Elevatoren drejer det, til det passer.',
+  firstaside: 'Hjørnet nederst skal drejes. Det gule vender ud til siden. Elevatoren drejer det, til det passer.',
   twist: 'Nu kommer det næste gule hjørne. Drej kun bunden.',
   bottom: 'Drej kun bunden, så alle sider bliver ens.',
 } as const
@@ -190,6 +200,10 @@ export const overLine = (f: Face): string => `Nu er der ${neuter[f]} lige over d
 export const cornerLine = (a: Face, b: Face): string => { const [x, y] = inOrder(a, b); return `Find det hvide hjørne med ${neuter[x]} og ${neuter[y]}. Drej toppen, så det kommer hen mellem den ${name(x)} og den ${name(y)} midte.` }
 /** `side`: the colour on the side of the cube, that has to come over its middle; `top`: the other one. */
 export const edgeLine = (side: Face, top: Face): string => `Find kanten med ${neuter[side]} og ${neuter[top]}. Drej toppen, så det ${name(side)} kommer hen over den ${name(side)} midte.`
+/** The same three, pointed at with their place in front, and the piece itself is not in sight: it was to be found, and could not be (2027-01-01). */
+export const crossAwayLine = (f: Face): string => `Det hvide blad med ${neuter[f]} gemmer sig på den anden side. Drej toppen, så det ${name(f)} kommer hen over den ${name(f)} midte.`
+export const cornerAwayLine = (a: Face, b: Face): string => { const [x, y] = inOrder(a, b); return `Det hvide hjørne med ${neuter[x]} og ${neuter[y]} gemmer sig på den anden side. Drej toppen, så det kommer hen mellem den ${name(x)} og den ${name(y)} midte.` }
+export const edgeAwayLine = (side: Face, top: Face): string => `Kanten med ${neuter[side]} og ${neuter[top]} gemmer sig på den anden side. Drej toppen, så det ${name(side)} kommer hen over den ${name(side)} midte.`
 export const BROKE_LINE = 'Hovsa, nu gik noget i stykker. Følg pilen tilbage.'
 /** The whole cube, by the child in Lær; the second one without a single arrow. */
 export const LEARNT_LINE = 'Du har løst hele din terning.'
@@ -214,9 +228,9 @@ export function allCubeLines(): string[] {
     ...Object.values(HOLD_LINES), ...Object.values(QUESTIONS),
   ])
   // White and yellow are top and bottom in Lær.
-  for (const f of FACES) if (f !== 'U' && f !== 'D') lines.add(frontLine(f, 'D')).add(frontLine(f, 'U')).add(crossLine(f)).add(overLine(f))
+  for (const f of FACES) if (f !== 'U' && f !== 'D') lines.add(frontLine(f, 'D')).add(frontLine(f, 'U')).add(crossLine(f)).add(crossAwayLine(f)).add(overLine(f))
   const round = FACES.filter((f) => f !== 'U' && f !== 'D')
-  for (const a of round) for (const b of round) if (a !== b) lines.add(cornerLine(a, b)).add(edgeLine(a, b)).add(pairLine(a, b))
+  for (const a of round) for (const b of round) if (a !== b) lines.add(cornerLine(a, b)).add(edgeLine(a, b)).add(pairLine(a, b)).add(cornerAwayLine(a, b)).add(edgeAwayLine(a, b))
   for (const w of Object.values(LESSON_WORDS) as LessonWords[]) {
     for (const text of [w.title, w.goal, w.done, w.warn, w.fewer]) if (text) lines.add(text)
   }

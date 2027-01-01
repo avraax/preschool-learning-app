@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { HARD_IN_A_ROW, LEARN_HELP } from '../../../config/cube/cubeHelp.ts'
 import type { LearnAsks, Lesson } from './learnAsks.ts'
-import { planOf } from './learnGuide.ts'
+import { outOfSight, planOf } from './learnGuide.ts'
 import { SOLVED, scrambleTurns, turnAll, turnCube } from './cubeModel.ts'
 import { seededRng } from './seededRng.ts'
 import { Teacher } from './teacher.ts'
@@ -70,6 +70,31 @@ test('the clock of the help stands while it has to be held another way first', (
   let at = 0
   for (let now = 60_000; !at; now += 100) if (t.look(now, true) === 'point') at = now
   assert.ok(at - 60_000 <= LEARN_HELP[1].point + 200)
+})
+
+test('the clock of the help stands while the cube is turned over to look for it, and it is told that one is looking (owner\'s iPad, N9WRT, 2027-01-01)', () => {
+  const asks = { lesson: null as Lesson | null, tips: false, afoot: true }, t = new Teacher(asks as unknown as LearnAsks, () => 2)
+  t.begin(cubeOf(1))
+  for (let now = 0; now < 60_000; now += 100) assert.equal(t.look(now, true), 'ask')
+  assert.equal(asks.lesson?.searching, true)
+  assert.deepEqual(asks.lesson?.want, { up: 'D' }, '"find en hvid kant": any side in front will do')
+  asks.afoot = false
+  let now = 60_000
+  while (t.look(now, true) === 'ask') now += 100
+  assert.ok(asks.lesson?.want?.front, 'pointed at, its white is to be in front')
+  while (t.look(now, true) !== 'arrow') now += 100
+  assert.equal(asks.lesson?.searching, false)
+})
+
+test('no dot lies on a piece that is said to be on the other side (2027-01-01)', () => {
+  let hidden = 0, shown = 0
+  for (let seed = 1; seed <= 3; seed++) lesson(0, seed, (_, t) => {
+    if (!t.next?.task.piece) return
+    const away = outOfSight(t.next, t.learn.cube)
+    assert.equal(t.points.piece.length === 0, away)
+    if (away) hidden++; else shown++
+  })
+  assert.ok(hidden && shown, `${hidden} hidden, ${shown} shown`)
 })
 
 test('"Hør igen" is the next help at once, never over the rhyme, and it never comes later for having asked', () => {

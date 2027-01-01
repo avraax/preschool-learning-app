@@ -55,6 +55,10 @@ addresses lead here. Never say "Rubik" anywhere public (trademark; guarded).
   arrow: all help back for this cube, and one less remembered. Not Let/Normal/Svær. "Hør igen" is the next help at once, never over a rhyme.
 - **Any turn that helps is right** (D9, D10): the child's own way is followed in silence, its piece is never taken out, only a finished part
   that breaks is told. The whole way is never planned again for every turn, or it wanders. `ASTRAY_TAUGHT`: one who tries is no stranger.
+- **The flower is one white edge at a time** (`petalWay`), its white on the side in front until it is up; under the cube it is told so. The shortest way to four petals went
+  to and fro between them: "Find en hvid kant" with no white in sight, and arrows that had nothing to do with it (owner, PA6AF, 2027-01-01). A piece on the far side "gemmer sig", without a dot (`outOfSight`).
+- **Who is told to find something turns the cube over and about** (`Lesson.searching`): no help comes meanwhile and the hold is asked for late. `belief.stand` is given ONLY while
+  the side in front is to be turned and the cube stands still (`AFOOT`), or the rolled cube is read as turns: 33 in 48 searches, and "four white petals" that were nowhere (N9WRT). Measure with `searches` in `drawnChild.ts`.
 - The questions must be TRUE of this cube (`questionOf`): "find a corner in its place" when there is none is a lie. Said twice a game, then written.
 - Steps can need no turns (step 5 in 13 % of cubes, 7 in 9 %), so a lesson can end at step 6 or 7. Yellow not opposite white: `canTeach` says no, and it is Løs.
 - A test with one child from start to end soon has all the help back and sees nothing more: begin a fresh one at each step.
@@ -104,7 +108,7 @@ Step pictures are generated ON TOP of an exact drawing (`plans/cube/cube-02.art.
 - **Never follow a stranger**: a cube over three turns away, or a net of five turns nobody asked for (`ASTRAY`), is `lost` and the
   belief is thrown away; so it is when a cube that was "known again" is lost once more within 90 s (`TWICE_MS`). It walked from cube to cube, each fitting the two sides in sight, for four minutes.
 - **`CubeWitness` keeps an account of every sticker**, wherever it is turned to: four that have another colour each time they are seen, and it is another
-  cube. A whole picture's fit does not tell: one with 8 of 54 wrong was followed for 24 minutes (now half a minute).
+  cube. A whole picture's fit does not tell: one with 8 of 54 wrong was followed for 24 minutes (now 12 to 51 s, 31 on average).
 - **A turn that was made must not be asked for again** (owner, 2026-12-29: whole, and told to go on, so he turned past it). When the
   side that was asked for has come round, nothing is asked until it is plain that the turn is not made (`CHECK`). Of cubes that look alike from
   here the one asked for wins (`simplest`), and all equally good ways of holding it are kept (`BEST`: a side of one colour has four).

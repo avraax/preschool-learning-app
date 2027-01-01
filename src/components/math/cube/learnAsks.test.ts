@@ -244,3 +244,32 @@ test('for the diary: how it is held, and which side is in front', () => {
   assert.ok(Math.abs(stand!.tip - 5) < 6 && Math.abs(Math.abs(stand!.round) - 60) < 8, JSON.stringify(stand))
   assert.notEqual(stand!.front, 'F')
 })
+
+test('"find en hvid kant": whoever looks for it turns the cube over, and that is no turn of the front (owner\'s iPad, N9WRT, 2027-01-01)', () => {
+  const want = { up: 'D', front: 'F' } as const, held = poseOf(want), last = (s: ReturnType<typeof scene>) => s.stood[s.stood.length - 1]
+  // Only a turn of the side in FRONT looks like the cube rolled over, and only when it is asked for.
+  const front = scene('F', { want, arrow: true, points: null }); front.see(held, 2000)
+  assert.equal(last(front), 'D')
+  front.asks.lesson = { want: { up: 'D' }, arrow: false, points: null, searching: true }; front.see(held, 300)
+  assert.equal(last(front), null, 'nothing is to be turned yet')
+  const row = scene('R', { want, arrow: true, points: null }); row.see(held, 2000)
+  assert.deepEqual([row.asks.side, last(row)], ['F', null], 'a row in front is seen as it is')
+  // With the arrow there, too: tipped to be looked at from above or from below, and it has to stand still again first.
+  for (const [name, away] of [['tipped', turnedAbout(held, [1, 0, 0], 59)], ['turned away', round(held, 'D', 68)]] as const) {
+    const over = scene('F', { want, arrow: true, points: null }); over.see(held, 2000); over.see(away, 300)
+    assert.equal(last(over), null, name)
+    over.see(held, 300); assert.equal(last(over), null, `${name}, just back`)
+    over.see(held, 1200); assert.equal(last(over), 'D', name)
+  }
+})
+
+test('one who was told to look for something is left to it: the ring for the hold comes late', () => {
+  const s = scene('F', { want: { up: 'D' }, arrow: false, points: null, searching: true }), held = poseOf({ up: 'D', front: 'F' }), over = turnedAbout(held, [1, 0, 0], 90)
+  s.see(held, 1500)
+  assert.equal(s.asks.afoot, false)
+  assert.deepEqual(s.see(over, 4000), { what: 'find' })
+  assert.equal(s.asks.afoot, true, 'and the next help waits meanwhile')
+  assert.equal(s.see(over, 3500)?.what, 'hold')
+  const t = scene('F', { want: { up: 'D' }, arrow: false, points: null }); t.see(held, 1500)
+  assert.equal(t.see(over, 2500)?.what, 'hold')
+})

@@ -10,8 +10,8 @@
  */
 import type { Face } from '../../../config/cube/cubeColors.ts'
 import {
-  ALL_TURNS, CORNER_SLOTS, EDGE_SLOTS, FACELETS, SOLVED, cubeProblem, findPiece, heldFaces,
-  holdsWithUp, isHome, isPlaced, isSolved, makeTurn, slotFacelet, turnAll, turnCube, turnsInHold,
+  CORNER_SLOTS, EDGE_SLOTS, SOLVED, cubeProblem, findPiece, heldFaces,
+  holdsWithUp, isHome, isPlaced, isSolved, makeTurn, slotFacelet, turnAll, turnQuarters, turnsInHold,
   type CubeState, type Hold, type Turn,
 } from './cubeModel.ts'
 
@@ -103,59 +103,44 @@ const shortest = (options: readonly MethodStep[][]): MethodStep[] =>
 // ── Stage 1: the daisy ──────────────────────────────────────────────────────────────────────────────
 
 /**
- * Distance to a daisy for every arrangement of the four white edge stickers (C(24,4) = 10 626), so the
- * hint is right from ANY position the child wanders into. Built once: a little at a time while the cube is being shown
- * (`warmMethod`), or the picture stands still just when the first question comes; else whole, on first use.
+ * One white edge at a time, as a person teaches it: it was the fewest turns to four petals, and they went to and fro between the four of them, so half
+ * of the turns had nothing to do with the white edge that was asked for, and the white was not in sight (owner's iPad, PA6AF, 2027-01-01).
+ *
+ * The white is on a SIDE: that side is held in front, and the one beside it takes the edge up. At the top or the bottom of that side it is first brought to the middle of it.
+ * The white is UNDER: the side it belongs to goes round twice. Before all of them the top is turned until nothing is in the way there.
  */
-const EDGE_FACELETS = FACELETS.filter((f) => f.pos.filter((n) => n === 0).length === 1).map((f) => f.index)
-const daisyKey = (state: CubeState) => EDGE_FACELETS.filter((i) => state[i] === WHITE).join()
-const daisy = { table: new Map<string, number>(), frontier: [] as string[], next: [] as string[], at: 0, depth: 0, done: false }
-
-/** Works at the flower's table until `goOn` says no; true when it is all there. */
-export function warmMethod(goOn: () => boolean = () => true): boolean {
-  const d = daisy
-  if (!d.table.size) {
-    const marks = new Set(YELLOW_EDGES.map((s) => slotFacelet(s, YELLOW)))
-    const start = Array.from({ length: 54 }, (_, i) => (marks.has(i) ? WHITE : '.')).join('')
-    d.table.set(daisyKey(start), 0)
-    d.frontier = [start]
-    d.depth = 1
+const petalWay = (state: CubeState, piece: readonly Face[]): Turn[] => {
+  const petal = (s: CubeState, side: Face) => s[slotFacelet([YELLOW, side], YELLOW)] === WHITE
+  /** The top goes round until this side has room. */
+  const room = (s: CubeState, side: Face): Turn[] => topTurn(([0, 1, 3, 2] as const).find((q) => !petal(turnAll(s, topTurn(q)), side))!)
+  const up = (s: CubeState): Turn[] => {
+    const at = findPiece(s, piece), white = at.find((f) => s[slotFacelet(at, f)] === WHITE)!, other = at.find((f) => f !== white)!
+    if (white === YELLOW) return []
+    const first = other === YELLOW ? [] : room(s, white === WHITE || other !== WHITE ? other : white), there = turnAll(s, first)
+    if (white === WHITE) return [...first, makeTurn(other, 2)]
+    const ways = ([1, 3] as const).map((q): Turn[] => {
+      const turn = makeTurn(other === YELLOW || other === WHITE ? white : other, q), next = turnAll(there, [turn])
+      if (other !== YELLOW && other !== WHITE) return petalCount(next) > petalCount(there) ? [...first, turn] : []
+      return [...first, turn, ...up(next)]
+    }).filter((w) => w.length)
+    return ways.reduce((a, b) => (quarters(b) < quarters(a) ? b : a))
   }
-  while (!d.done && goOn()) {
-    if (d.at === d.frontier.length) {
-      if (!d.next.length) { d.done = true; d.frontier = []; break }
-      d.frontier = d.next; d.next = []; d.at = 0; d.depth++
-      continue
-    }
-    const state = d.frontier[d.at++]
-    for (const turn of ALL_TURNS) {
-      const moved = turnCube(state, turn), key = daisyKey(moved)
-      if (!d.table.has(key)) { d.table.set(key, d.depth); d.next.push(moved) }
-    }
-  }
-  return d.done
+  return up(state)
 }
-function daisyDistances(): Map<string, number> {
-  if (!daisy.done) warmMethod()
-  return daisy.table
-}
+const quarters = (turns: readonly Turn[]) => turns.reduce((n, t) => n + (turnQuarters(t) === 2 ? 2 : 1), 0)
 
-/** Fewest turns to four petals. */
-export const daisyDistance = (state: CubeState): number => daisyDistances().get(daisyKey(state))!
-
-/** `other`: another, equally short flower. What comes after it is much longer from one than from another. */
+/** `other`: another flower, as good. What comes after it is much longer from one than from another. */
 function daisySteps(state: CubeState, other = 0): MethodStep[] {
-  const steps: MethodStep[] = []
-  const hold = holdWhere((h) => h.F === 'F')
+  const steps: MethodStep[] = [], hold = holdWhere((h) => h.F === 'F')
   // Petals and edges that are home already, four in all, will do: the cross can be made.
-  for (let left = daisyDistance(state); left > 0 && !crossReady(state); left--) {
-    // Among equally short ways, keep the petals already made: undoing one reads as going backwards.
-    const good = ALL_TURNS.filter((t) => daisyDistance(turnCube(state, t)) === left - 1)
-    const petals = (t: Turn) => petalCount(turnCube(state, t)), ranked = good.sort((a, b) => petals(b) - petals(a))
-    const turn = ranked[other % ranked.length]
-    other = Math.floor(other / ranked.length)
-    steps.push(freeStep(1, hold, [turn]))
-    state = turnCube(state, turn)
+  while (!crossReady(state)) {
+    const left = WHITE_EDGES.filter((p) => !isHome(state, p)).map((p) => ({ turns: petalWay(state, p), under: state[slotFacelet(findPiece(state, p), WHITE)] === WHITE })).filter((w) => w.turns.length)
+    // The nearest first, and of two as near the one whose white is to be seen; one that is home already is left there when it can be.
+    const homes = (s: CubeState) => WHITE_EDGES.filter((p) => isHome(s, p)).length, cost = (w: (typeof left)[number]) => quarters(w.turns) + (w.under ? 0.5 : 0) + 2 * Math.max(0, homes(state) - homes(turnAll(state, w.turns))), ranked = left.sort((a, b) => cost(a) - cost(b)), near = ranked.filter((w) => cost(w) <= cost(ranked[0]) + 1)
+    const { turns } = near[other % near.length]
+    other = Math.floor(other / near.length)
+    steps.push(...turns.map((t) => freeStep(1, hold, [t])))
+    state = turnAll(state, turns)
   }
   return steps
 }

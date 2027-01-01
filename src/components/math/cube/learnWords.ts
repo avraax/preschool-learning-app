@@ -3,11 +3,11 @@
  * just now is decided here.
  */
 import type { Face } from '../../../config/cube/cubeColors.ts'
-import { HOLD_LINES, LESSON_WORDS, PLAN_LINE, QUESTIONS, TRICK_LINES, TRICK_NAMES, TURN_WORDS, cornerLine, crossLine, edgeLine, frontLine, overLine, pairLine, type LessonId, type LessonWords } from '../../../config/cube/cubePhrases.ts'
+import { HOLD_LINES, LESSON_WORDS, PLAN_LINE, QUESTIONS, TRICK_LINES, TRICK_NAMES, TURN_WORDS, cornerAwayLine, cornerLine, crossAwayLine, crossLine, edgeAwayLine, edgeLine, frontLine, overLine, pairLine, type LessonId, type LessonWords } from '../../../config/cube/cubePhrases.ts'
 import type { HelpRow } from '../../../config/cube/cubeHelp.ts'
-import { pointsOf, type LearnTurn, type Want } from './learnGuide.ts'
+import { outOfSight, pointsOf, whiteOf, type LearnTurn, type Want } from './learnGuide.ts'
 import { petalCount } from './methodSolver.ts'
-import { FACELETS, type CubeState } from './cubeModel.ts'
+import { FACELETS, findPiece, slotFacelet, type CubeState } from './cubeModel.ts'
 import type { Stage } from './methodSolver.ts'
 import type { Layout } from './scan/assemble.ts'
 
@@ -25,21 +25,38 @@ export const doneLine = (stage: Stage, cube: CubeState): string => { const w = w
 export const lineOf = (card: { stage: Stage; done: boolean; plan?: boolean; line?: string }): string => (card.plan ? PLAN_LINE : card.line ?? wordsOf(card.stage)[card.done ? 'done' : 'goal'])
 
 /**
+ * A white edge on its way up, as it is now. `shown`: it is pointed at, with its side in front. "Find en hvid kant", and the dot was on a piece with its
+ * white under the cube: there was no white to be seen anywhere (owner's iPad, PA6AF, 2027-01-01).
+ */
+export function petalOf({ task: { piece }, turn, want }: LearnTurn, cube: CubeState, shown: boolean): 'petal' | 'petalhere' | 'petalroom' | 'petalunder' | 'petaldown' | 'petaldownroom' | 'petalmore' {
+  if (!piece) return 'petal'
+  const white = whiteOf(cube, piece), room = turn[0] === want.up
+  if (white === 'U') return !shown ? 'petalunder' : room ? 'petaldownroom' : 'petaldown'
+  if (!shown) return 'petal'
+  // Half way up from under the cube it is on the side beside.
+  return want.front && white !== want.front ? 'petalmore' : room ? 'petalroom' : 'petalhere'
+}
+
+/**
  * The piece is called by its own colours: "the other colour meets its own middle" was not to be understood, not even by an adult
  * (owner, 2026-12-30). Half of the petals are over their middle already, and then nobody is asked to turn the top.
  */
-export function questionOf(next: LearnTurn, cube: CubeState, layout: Layout): string {
+export function questionOf(next: LearnTurn, cube: CubeState, layout: Layout, shown = false): string {
   const { task: { kind, piece }, task, want } = next, lined = next.turn[0] !== want.up
+  if (kind === 'petal') return QUESTIONS[petalOf(next, cube, shown)]
   if (kind === 'placed' && !pointsOf(task, cube).piece.length) return QUESTIONS.unplaced
   if (kind === 'match' && next.trick) return QUESTIONS.matched
   const colours = piece?.filter((f) => f !== 'U') ?? []
-  if (kind === 'cross' && colours.length === 1) return (lined ? overLine : crossLine)(layout[colours[0]])
+  const at = piece ? findPiece(cube, piece) : [], away = shown && outOfSight(next, cube)
+  if (kind === 'deepcorner' && whiteOf(cube, piece!) === 'U') return QUESTIONS.deepcornerdown
+  if (kind === 'first' && piece && cube[slotFacelet(at, want.front!)] !== 'D') return QUESTIONS.firstaside
+  if (kind === 'cross' && colours.length === 1) return (lined ? overLine : away ? crossAwayLine : crossLine)(layout[colours[0]])
   // The piece is over its place: the trick begins. Once it has begun it is neither there nor at home, so only the trick is named.
   if (next.trick && (kind === 'corner' || kind === 'edge')) return !next.first || next.again ? TRICK_NAMES[next.trick] : kind === 'corner' ? QUESTIONS.overcorner : QUESTIONS.overedge
-  if (kind === 'corner' && colours.length === 2) return cornerLine(layout[colours[0]], layout[colours[1]])
+  if (kind === 'corner' && colours.length === 2) return (away ? cornerAwayLine : cornerLine)(layout[colours[0]], layout[colours[1]])
   if (kind === 'edge' && colours.length === 2) {
     const side = pointsOf(task, cube).piece.find((i) => FACELETS[i].face !== want.up)
-    if (side !== undefined) return edgeLine(layout[cube[side] as Face], layout[colours.find((f) => f !== cube[side])!])
+    if (side !== undefined) return (away ? edgeAwayLine : edgeLine)(layout[cube[side] as Face], layout[colours.find((f) => f !== cube[side])!])
   }
   return QUESTIONS[kind]
 }

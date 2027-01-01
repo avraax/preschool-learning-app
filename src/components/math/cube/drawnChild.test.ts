@@ -35,3 +35,11 @@ test('mixed out of sight by a clumsy child: no stranger is followed step by step
   const p = play(142, { rough: 1, glare: 0.25 }, 56_000)
   assert.match(p.log.join('\n'), /MIXED OUT OF SIGHT[\s\S]*LOST[\s\S]*knows it/)
 })
+
+test('"find en hvid kant": the cube goes round, over and on its side in the hands, and nothing of that is taken for a turn (owner\'s iPad, N9WRT, 2027-01-01)', () => {
+  // 33 turns nobody made in 48 searches, and then a flower "with four white petals" that was nowhere on the cube.
+  let searched = 0, untrue = 0
+  for (const seed of [3, 4]) { const p = play(seed, { rough: 0.4, glare: 0.25, learns: 0.6, times: 4, searches: 0.6 }, 40_000); searched += p.log.filter((l) => l.includes('searches')).length; untrue += p.untrue }
+  assert.ok(searched >= 4, `${searched}`)
+  assert.equal(untrue, 0)
+})

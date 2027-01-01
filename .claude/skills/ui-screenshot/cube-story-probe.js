@@ -2,7 +2,8 @@
 // drawn is followed, after a moment. Everything that is said or written is noted with what is in sight just then (`window.__story`).
 // It holds the cube as the owner does: one side to the camera, never quite still, a little lower or a little round after a while.
 // Every line is held against the cube in the hands as well (`window.__untrue`): what it names has to be on the screen, "op" has to go up.
-// Run by cube-story.mjs. __kind: 'follows' | 'idle' (never turns anything) | 'wrong' (every fifth turn another one) | 'finds' (does what is asked before the arrow comes).
+// Run by cube-story.mjs. __kind: 'follows' | 'idle' (never turns anything) | 'wrong' (every fifth turn another one) | 'finds' (does what is asked before the arrow comes)
+// | 'searches' (told of something to find, it turns the whole cube over, round and on its side to look for it, and only then follows).
 // __seed, __from (step; __left: only so many turns of it), __until (step: stops when it begins), __times (has done every step so often), __max ms.
 (async () => {
   const wait = (ms) => new Promise((r) => setTimeout(r, ms)), $ = (s) => document.querySelector(s), btn = (n) => $(`[data-cube-control=${n}] button`)
@@ -55,6 +56,7 @@
   const check = (text) => {
     const c = window.__cube, next = c?.lesson.teacher.next, up = next?.want.up, asks = c?.asks
     owed = null
+    said = text
     if (!next || c.guide.phase !== 'turn' || $('[data-cube-card]')) { if (/fire hvide blade\./.test(text) && [28, 30, 32, 34].some((i) => cube[i] !== 'U')) wrong('not four petals', text); if (/^Løft/.test(text) && [1, 3, 4, 5, 7].some((i) => cube[i] !== 'U')) wrong('no cross underneath', text); return }
     const word = text.toLowerCase()
     if (['op', 'ned', 'hen', 'hjem'].includes(word)) { const way = goes(next.turn); if (word === 'op' || word === 'ned' ? way !== word : way !== 'aside') wrong(`it goes ${way}`, text); return }
@@ -62,6 +64,11 @@
     const names = [...text.matchAll(/den (\S+)(?: og den (\S+))? midte/g)].flatMap((x) => [NAMED[x[1]], NAMED[x[2]]]).filter(Boolean)
     if (/øverst|toppen/i.test(text) && !isUp(up)) wrong(`${COLOUR[up]} is not on top`, text)
     if (/^Nu er der/.test(text)) { const f = names[0], s = { F: 25, R: 16, B: 52, L: 43 }[f]; if (cube[s] !== f || !['28', '32', '34', '30'].some((i) => cube[+i] === 'U')) wrong('it is not over it', text) }
+    // What is pointed at is there: the white of an edge on the side in front, or under the cube and told so; or it is on the other side, and told so.
+    const side = 'URFDLB'.indexOf(inFront()) * 9, edges = [1, 3, 5, 7]
+    if (/^Her er en hvid kant/.test(text) && !edges.some((i) => cube[side + i] === 'U')) wrong('no white edge in front', text)
+    if (/^Her i bunden sidder en hvid kant/.test(text) && !edges.some((i) => cube[i] === 'U')) wrong('no white edge at the bottom', text)
+    if (/på den anden side/.test(text) && next.task.piece && m.findPiece(cube, next.task.piece).includes(inFront()) && next.task.kind !== 'corner') wrong('it is in front', text)
     if (names.length) owed = { text, names: new Set(names), till: performance.now() + 3500 }
   }
   const watch = () => {
@@ -123,6 +130,20 @@
     turns++
     tell('child', `turns ${turn}`)
   }
+  let sought = null
+  const search = async () => {
+    tell('child', 'looks for it, over and under')
+    still = true
+    for (let n = 3 + Math.floor(rnd() * 3); n > 0; n--) {
+      const axis = [[1, 0, 0], [0, 1, 0], [0, 0, 1]][Math.floor(rnd() * 3)].map((v) => v + rnd() * 0.3 - 0.15), by = rnd() < 0.5 ? 6 : -6
+      for (let i = 0; i < 15; i++) { pose = dc.turnedAbout(pose, axis, by); await beat() }
+      await rest(400 + rnd() * 1200)
+    }
+    still = false
+    drew = [] // the ring goes with the cube, and that was all over the place
+    drewWhen = []
+    tell('child', 'has looked')
+  }
   while (performance.now() - t0 < (window.__max ?? 900000)) {
     await beat()
     if (btn('new') || m.isSolved(cube) && !window.__cube) break
@@ -147,6 +168,7 @@
     still = ring
     if (now !== last) { last = now; since = performance.now() }
     const for_ = performance.now() - since
+    if (kind === 'searches' && !ring && c.lesson.teacher.next.task !== sought && /^(Find|Her|Kig|Der|Et|En|Hj|Ne|Se)/.test(said)) { sought = c.lesson.teacher.next.task; await rest(700); await search(); last = ''; continue }
     if (kind === 'idle') { if (ring && window.__holds) { /* below */ } else continue }
     if (ring && for_ > 900) {
       const axis = a.about ?? (() => { const n = l.turnBy(pose.r, m.NORMAL[a.bring]); return m.cross(n, [0, 0, -1]) })()

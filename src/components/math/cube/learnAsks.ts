@@ -25,6 +25,8 @@ export interface Lesson {
   arrow: boolean
   /** Pointed at, for some time: one of these stickers has to be in sight. */
   points: readonly number[] | null
+  /** Asked to find something, and so the whole cube is turned over and about in the hands. */
+  searching?: boolean
 }
 
 const NOTHING: Lesson = { want: null, arrow: true, points: null }
@@ -43,6 +45,8 @@ const FIND = { ms: 1200, facing: 0.3, until: 0.7, again: 6000 }
  * another side is asked for, once, round the top. `still`: nothing was done yet.
  */
 const HIDDEN = { stirred: 1800, still: 9000, blink: 120, facing: 0.45 }
+/** The whole cube is on its way round in the hands: the side that was in front is tipped or turned so far away. With one in front for so long it stands again. */
+const AFOOT = { facing: 0.5, ms: 500 }
 /** That side is here: nothing is drawn until it is plain that the turn is not made. */
 const CHECK = { sure: 450, most: 3000 }
 
@@ -72,6 +76,9 @@ export class LearnAsks implements Asks {
   private round: Face | null = null
   /** This side is on top. */
   private stands: Face | null = null
+  /** Since when it has been held so, with this side in front. */
+  private upright = 0
+  private stood: Face | null = null
   private lost = 0
   /** The side of the piece was brought round for this turn already. */
   private fetched = false
@@ -96,6 +103,8 @@ export class LearnAsks implements Asks {
   at(now: number): { pose: Pose; fade: number } | null { return this.checks ? null : drawnAt(this.held, now) }
   /** Held as it is wanted for this turn, so "op" is up. */
   heldFor(want: Want): boolean { return !!this.held.pose && heldSo(this.held.pose, want) }
+  /** It is being looked for: turned over in the hands just now, so the next help waits. Left so, it is asked to be held up again. */
+  get afoot(): boolean { const { pose } = this.held; return !!this.lesson?.searching && !!pose && !topUp(pose, this.up) }
   /** It was asked for in vain for so long that it goes on as it is held: what is said of the top or the front is not to be seen then. */
   get gaveUp(): boolean { return !!this.holding.gone && this.holding.gone !== 'aside' }
   /** Which way the arrow goes as it is drawn now (`headingOf`); null when there is none. */
@@ -125,7 +134,7 @@ export class LearnAsks implements Asks {
       this.freshFrom ||= now
       const was = this.bring, side = this.side, fresh = now - this.freshFrom < FRESH_MS
       soon = fresh && (this.holding.isNew(l.want) || l.arrow && !!this.side && this.side === OPPOSITE[turnFace(this.guide.rest[0])])
-      this.tips = !fresh && this.holding.look(pose, l.want, now, !this.guide.doubt && !this.show && !(was && !this.tips))
+      this.tips = !fresh && this.holding.look(pose, l.want, now, !this.guide.doubt && !this.show && !(was && !this.tips), l.searching)
       this.choose(pose, now)
       const way = this.tips ? this.holding.way! : null, bring = way || soon ? null : l.arrow ? this.toShow(pose, now) : this.toFind(pose, l.points, now)
       this.bring = way?.side ?? bring
@@ -134,10 +143,16 @@ export class LearnAsks implements Asks {
     }
     // So the guide can read a turn of the side in front. It stays so in the middle of one, when the cube looks as if it were rolled over; until it is
     // held so long otherwise that it is asked for again.
+    // Tipped over or turned away, though, it is on its way round in the hands, and a turn of the front never looks like that: then it has to stand still first.
+    const front = l.want && tracked && topUp(tracked.pose, l.want.up) ? nearest(tracked.pose, l.want.up) : null, away = tracked && this.stood && facingOf(tracked.pose, this.stood) < AFOOT.facing
+    if (away) this.stands = null
+    if (away || !this.stands && front !== this.stood) { this.upright = now; this.stood = front }
     if (!l.want || this.tips && this.holding.way!.of === 'top') this.stands = null
-    else if (pose && topUp(pose, l.want.up) && (this.stands || tracked && topUp(tracked.pose, l.want.up))) this.stands = l.want.up
+    else if (pose && topUp(pose, l.want.up) && (this.stands || front && now - this.upright >= AFOOT.ms)) { this.stands = l.want.up; if (front) this.stood = front }
     else if (this.stands !== l.want.up) this.stands = null
-    this.guide.belief!.stand(this.stands)
+    // Only while a turn of the side in FRONT is asked for, or made in a rhyme. "Find en hvid kant", and whoever looks for it turns the cube over and on
+    // its side: every second look was taken for a turn, and the flower was "done" on another cube than his (owner's iPad, N9WRT, 2027-01-01).
+    this.guide.belief!.stand(!l.searching && this.side === turnFace(this.guide.rest[0]) ? this.stands : null)
     this.waits = soon
     const plain: Asked = this.tips ? { what: 'hold', want: l.want! } : this.bring ? { what: 'bring', side: this.bring } : { what: l.arrow ? 'turn' : 'find' }
     this.found ||= now

@@ -9,7 +9,7 @@ import type { Asked } from './cubeAsks'
 import type { LearnAsks } from './learnAsks'
 import type { Card } from './LessonCard'
 import type { Rung } from './helpLadder'
-import { doneLine, holdLine, lineOf, questionOf, trickLine, wordFor, wordsOf } from './learnWords'
+import { doneLine, holdLine, lineOf, petalOf, questionOf, trickLine, wordFor, wordsOf } from './learnWords'
 import type { LearnTurn, Task } from './learnGuide'
 import type { Stage } from './methodSolver'
 import type { CubeCoach } from './scan/cubeCoach'
@@ -70,7 +70,9 @@ export function useLesson(deps: LessonDeps) {
   const word = useRef({ of: null as LearnTurn | null, is: null as string | null })
 
   const keyOf = (next: LearnTurn) => (teacher.underWay ? `trick${next.trick}` : `find${nameOf(next.task)}`)
-  const nameOf = (t: Task) => `${t.stage}${t.kind}${t.piece?.join('') ?? ''}`
+  // A white edge that was to be found and is now pointed at is another thing to say; so is one that has room now.
+  const shown = () => teacher.ladder.rung !== 'ask'
+  const nameOf = (t: Task) => `${t.stage}${t.kind}${t.piece?.join('') ?? ''}${t.kind === 'petal' && teacher.next?.task === t ? petalOf(teacher.next, live.current.guide.cube, shown()) : ''}`
 
   /** The picture of the step, for as long as its line lasts; before the first one, the whole way. */
   const step = (first: readonly string[] = []) => {
@@ -182,7 +184,7 @@ export function useLesson(deps: LessonDeps) {
     if (m.task !== name && !next.undo) {
       m.task = name
       if (asked.what !== 'turn') {
-        const line = questionOf(next, guide.cube, guide.layout), often = m.said.get(line) ?? 0
+        const line = questionOf(next, guide.cube, guide.layout, shown()), often = m.said.get(line) ?? 0
         m.said.set(line, often + 1)
         coach.mark(`find${name}`, now)
         // It looks wrecked from here on, until the last corner.
@@ -215,7 +217,7 @@ export function useLesson(deps: LessonDeps) {
     // What is said is true only while it is held as the words go; what stands in writing is the rhyme all the way, or it flickered after every turn.
     const held = asked.what === 'turn' && next.word ? w.of === next && w.is !== null : asks.heldFor(next.want)
     const rhyme = next.trick && !next.undo && !asks.gaveUp ? (row.rhyme ? TRICK_LINES : TRICK_NAMES)[next.trick] : undefined
-    if (asked.what === 'find') return { key: keyOf(next), line: teacher.underWay && rhyme ? rhyme : questionOf(next, guide.cube, guide.layout) }
+    if (asked.what === 'find') return { key: keyOf(next), line: teacher.underWay && rhyme ? rhyme : questionOf(next, guide.cube, guide.layout, shown()) }
     if (asked.what !== 'turn' || !rhyme) return null
     // The first times every turn has its word; the rhyme stands in writing all the way.
     return row.words && next.word && held ? { key: `word${guide.rest.length}`, line: next.word, written: rhyme } : { key: 'turn', line: ARROW_LINE, shown: true, written: rhyme }

@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { SOLVED, heldFaces, isSolved, scrambleTurns, turnAll, turnFace } from './cubeModel.ts'
-import { STAGES, TRICKS, crossReady, currentStage, daisyDistance, petalCount, solveMethod, stageDone, type MethodStep, type Stage } from './methodSolver.ts'
+import { STAGES, TRICKS, crossReady, currentStage, petalCount, solveMethod, stageDone, type MethodStep, type Stage } from './methodSolver.ts'
 import { seededRng } from './seededRng.ts'
 
 const CUBES = Array.from({ length: 1000 }, (_, seed) => turnAll(SOLVED, scrambleTurns(30, seededRng(seed))))
@@ -58,8 +58,9 @@ test('the daisy hint is right from anywhere, and petals count in any order and p
   daisies.forEach((s) => assert.ok(crossReady(s)))
   // A petal anywhere on top still counts after the top is turned round.
   assert.equal(petalCount(turnAll(daisies.find((s) => petalCount(s) === 4)!, ['D'])), 4)
-  CUBES.forEach((cube, i) => petalCount(daisies[i]) < 4 ||
-    assert.equal(daisyDistance(cube), solutions()[i].filter((s) => s.stage === 1).length, `cube ${i}`))
+  // One edge at a time costs a few turns more than all four at once (six or seven), and can be followed.
+  const long = CUBES.map((_, i) => solutions()[i].filter((s) => s.stage === 1).length)
+  assert.ok(long.reduce((a, b) => a + b, 0) / long.length < 9 && Math.max(...long) <= 16, `${long.reduce((a, b) => a + b, 0) / long.length}, ${Math.max(...long)}`)
 })
 
 test('it starts from wherever the cube stands, and refuses an impossible one', () => {

@@ -413,6 +413,15 @@ The owner asked for all of it without stops, and for open questions to be settle
 
 Not known until the owner's iPad (rung 3): the list at the end of §8.
 
+**After the owner's next try (2027-01-01, build 84: PA6AF "the help doesn't have a hvid kant", N9WRT "fire hvide blade … I can't find that on any of the sides"):**
+
+- **PA6AF.** The flower was planned as the fewest turns to four petals, so about half of the turns had nothing to do with the edge that was named, and the first edge of his
+  cube had its white UNDER the cube. Now one white edge at a time, nearest first, its white on the side in front; seven lines that say where the white is, whether the top has to make room, or that it
+  is under the cube. Hidden pieces in steps 2 to 4 are said to be on the other side. The flower costs a few turns more.
+- **N9WRT.** He turned the cube over to look for the edge, and `belief.stand(up)` ("nobody rolls the cube over to make a turn") read that as turns: the flower was done on a cube that was not his.
+  Drawn children who search: 33 invented turns in 48 searches before, 1 in 61 after. An ordinary child: as before. Løs: untouched.
+- Left: one who tumbles the cube about while an arrow for the side in front is shown can still, rarely, have a turn invented; it is found out within a minute (`CubeWitness`: 12 wrong cubes took 12 to 51 s).
+
 ---
 
 ## 11. Kickoff prompt

@@ -2,7 +2,7 @@ import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ALL_TURNS, SOLVED, invertTurn, scrambleTurns, turnAll, turnCube, type CubeState, type Turn } from '../cubeModel.ts'
 import { seededRng } from '../seededRng.ts'
-import { CubeBelief, JUDGE_MS, sideToShow, type Tracked } from './cubeBelief.ts'
+import { CubeBelief, JUDGE_MS, rolledOver, sideToShow, type Tracked } from './cubeBelief.ts'
 import { lensOf, turnBetween, type Pose } from './cubePose.ts'
 import { closeness, type Palette } from './cubeLook.ts'
 import { NOMINAL, type Light } from './facelets.ts'
@@ -380,4 +380,10 @@ test('the asked turn is made and fits as well as anything, and "that one and the
   assert.notEqual(e.b.simplest(NEAR, turnCube(NEAR, 'R')).cube, turnCube(NEAR, 'R'))
   e.b.trust(asked)
   assert.ok(e.is(asked))
+})
+
+test('looked at from above or from below it is not "rolled over": which way its top is round is only noise there (owner\'s iPad, N9WRT, 2027-01-01)', () => {
+  const held = poseOf({ up: 'D', front: 'F' }), rolled = (p: Pose) => turnedAbout(p, [0, 0, 1], 90)
+  assert.ok(rolledOver(rolled(held), 'D') > 0.9, 'on its side it is')
+  for (const tip of [70, -70, 88, -88]) assert.equal(rolledOver(rolled(turnedAbout(held, [1, 0, 0], tip)), 'D'), 0, `${tip}`)
 })

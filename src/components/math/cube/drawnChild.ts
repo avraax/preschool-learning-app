@@ -28,7 +28,7 @@ import { LAMP_PALETTE } from './scan/realTurns.ts'
 import { findBlobs } from './scan/stickerBlobs.ts'
 
 /** `rough` 0–1: how untidy the hands are. `glare`: how much of the lamp is on top of the colours at most. */
-export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow device: 300, the owner's iPad: 20. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number; /** Held so many times further away than the usual 20 cm; `stays`: and it does not come nearer when asked. */ far?: number; stays?: boolean; /** One side straight to the camera, as the owner holds it: then a turn of that side is not to be seen. */ front?: boolean; /** Lær: how often it finds the turn alone, 0–1; with this, how often it has done each step before. */ learns?: number; times?: number; /** Lær: so many turns before it changes to Løs for a while, and back. */ changes?: number }
+export interface Habits { rough: number; glare: number; /** From one picture to the next; a slow device: 300, the owner's iPad: 20. */ every?: number; /** The camera stands upright, as on a phone. */ upright?: boolean; /** So many turns from whole; else any number. */ deep?: number; /** Held so many times further away than the usual 20 cm; `stays`: and it does not come nearer when asked. */ far?: number; stays?: boolean; /** One side straight to the camera, as the owner holds it: then a turn of that side is not to be seen. */ front?: boolean; /** Lær: how often it finds the turn alone, 0–1; with this, how often it has done each step before. */ learns?: number; times?: number; /** Lær: so many turns before it changes to Løs for a while, and back. */ changes?: number; /** Lær: asked to find something, it looks for it, 0–1: the whole cube goes round, over and on its side in the hands, and nothing is turned. */ searches?: number }
 export interface Played {
   seed: number
   /** 'home': it said so, and the cube IS whole, or was within a second and a half: two turns in one go, and the second on a side that is out of sight. 'false home': it said so, and it is not. */
@@ -73,7 +73,7 @@ export function turnedAbout(pose: Pose, axis: Vec, degrees: number): Pose {
 }
 const camera = (v: number): number => 255 * Math.max(0, Math.min(1, v)) ** (1 / 2.2)
 
-export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: turnsAway, far = 1, stays = false, front = false, learns, times = 0, changes = 0 }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true, peek?: (now: number, cube: CubeState, held: Pose, guide: CubeGuide, asks: CubeAsks | LearnAsks, e: GuideEvent) => void): Played {
+export function playWhole(seed: number, { rough, glare, every = 100, upright = false, deep: turnsAway, far = 1, stays = false, front = false, learns, times = 0, changes = 0, searches = 0 }: Habits, solve: (cube: CubeState) => Turn[], most = 300_000, goOn: () => boolean = () => true, peek?: (now: number, cube: CubeState, held: Pose, guide: CubeGuide, asks: CubeAsks | LearnAsks, e: GuideEvent) => void): Played {
   const [W, H] = upright ? [240, 320] : [320, 240], LENS = lensOf(W, H)
   const r = seededRng(seed * 77 + 5), some = (a: number, b: number) => a + r() * (b - a), pick = <T,>(all: readonly T[]): T => all[Math.floor(r() * all.length)]
   const drawn = Math.floor(some(4, 26)), deep = turnsAway ?? drawn, start = turnAll(SOLVED, scrambleTurns(deep > 14 ? 25 : deep, seededRng(seed * 3 + 1)))
@@ -218,6 +218,21 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     fingers = hands(Math.floor(r() * 3))
   }
 
+  /** "Find en hvid kant": over, under and round, stopping where there is something to look at, and then held up again. */
+  const search = (): void => {
+    lately = [cube]
+    still = true
+    fingers = hands(1 + Math.floor(r() * 2))
+    for (let n = Math.floor(some(2, 7)); n > 0 && !over && guide.phase === 'turn'; n--) {
+      // By the screen: tipped, round like a carousel, on its side. Nearly always a quarter, and never exactly.
+      const axis = pick<Vec>([[1, 0, 0], [0, 1, 0], [0, 0, 1]]).map((v) => v + some(-0.15, 0.15)) as unknown as Vec, speed = some(70, 200) * (r() < 0.5 ? 1 : -1), far = pick([45, 90, 90, 90, 180]) + some(-12, 12)
+      for (let a = 0; a < far && !over && guide.phase === 'turn'; a += (Math.abs(speed) * every) / 1000) { held = turnedAbout(held, axis, (speed * every) / 1000); look() }
+      for (let k = Math.floor(some(3, 20) * many); k > 0 && !over && guide.phase === 'turn'; k--) look()
+    }
+    still = false
+    if (!over && guide.phase === 'turn') hold(anyWay(), some(500, 1100))
+  }
+
   const mess = r() < 0.5 * rough ? Math.floor(r() * deep) : -1
   while (!over && now < most && goOn()) {
     if (guide.phase === 'look') {
@@ -258,11 +273,14 @@ export function playWhole(seed: number, { rough, glare, every = 100, upright = f
     if (what.what === 'bring') { hold(straight(what.side, 30 + 30 * rough), some(500, 1100)); continue }
 
     if (what.what === 'find') {
-      // No arrow yet: it thinks, finds it alone, or tries something of its own.
+      // No arrow yet: it thinks, looks for it, finds it alone, or tries something of its own.
       if (r() > often(0.25)) continue
+      if (r() < searches) { note('the child: searches'); search(); continue }
       const s = teacher!.next!.stage, free = s <= 2 || (!teacher!.next!.trick && standing(cube, s))
       if (r() > learns!) { if (!(free && r() < 0.5)) continue; const t = pick(ALL_TURNS.filter((x) => turnQuarters(x) !== 2 && (s === 1 || x[0] === 'D'))); lately = [cube]; played.turns++; note('the child: tries', t); make(t); continue }
     }
+    // With the arrow there too: where is that white edge it was told of?
+    if (searches && taught && r() < searches / 3) { note('the child: searches, with the arrow there'); search(); continue }
     const turn = guide.rest[0], chance = r() / Math.max(0.001, rough)
     let made: Turn[] = [turn], how = 'as asked'
     lately = [cube]

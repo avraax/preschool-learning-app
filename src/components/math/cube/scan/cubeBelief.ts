@@ -53,12 +53,12 @@ export const ALIKE = 0.2
  * with that side round at the edge has so much against it, from so many degrees on, and all of it so many further. It is no part of the score, and
  * counts only while ONE side is in sight (`alone`: so well the next one is seen): two sides say by themselves how it is held, also a cube that IS rolled over.
  */
-const ROLLED = { cost: 9, from: 40, over: 25, alone: 0.6, two: 0.75, /** Nobody rolls it over to make a turn, but to look below they do, and then nothing held upright looks like it, by so much. */ plain: 0.5 }
+const ROLLED = { cost: 9, from: 40, over: 25, alone: 0.6, two: 0.75, /** Seen from above or from below it is not rolled over: which way its top is "round" is only noise then, and no turn looks like it. */ towards: 0.8, /** Nobody rolls it over to make a turn, but to look below they do, and then nothing held upright looks like it, by so much. */ plain: 0.5 }
 /** So much speaks against holding it like this, 0–1: the side that should be on top is round towards the edge, and nothing but the front is seen. */
 export function rolledOver(pose: Pose, up: Face): number {
-  const [x, y] = turnBy(pose.r, NORMAL[up]), next = [0, 1, 2].map((k) => Math.abs(pose.r[6 + k])).sort((a, b) => b - a)[1]
+  const [x, y, z] = turnBy(pose.r, NORMAL[up]), next = [0, 1, 2].map((k) => Math.abs(pose.r[6 + k])).sort((a, b) => b - a)[1]
   const part = (v: number, from: number, over: number) => Math.max(0, Math.min(1, (v - from) / over))
-  return part((Math.abs(Math.atan2(x, -y)) * 180) / Math.PI, ROLLED.from, ROLLED.over) * part(ROLLED.two - next, 0, ROLLED.two - ROLLED.alone)
+  return part((Math.abs(Math.atan2(x, -y)) * 180) / Math.PI, ROLLED.from, ROLLED.over) * part(ROLLED.towards - Math.abs(z), 0, 0.3) * part(ROLLED.two - next, 0, ROLLED.two - ROLLED.alone)
 }
 
 const at = (cube: Known): Belief => ({ cube, score: 0, pose: null, at: 0, fit: 0, speaks: 0, look: 0, name: 0, lean: 0 })

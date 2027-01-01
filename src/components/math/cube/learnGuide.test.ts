@@ -1,8 +1,8 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { ALL_TURNS, SOLVED, findPiece, isHome, scrambleTurns, turnAll, turnCube, turnFace, turnQuarters, type CubeState, type Turn } from './cubeModel.ts'
-import { LearnGuide, piecesPlaced, planOf, pointsOf, standing, wayBack, type LearnTurn, type Moved } from './learnGuide.ts'
-import { crossReady, otherWays, stageDone, warmMethod, type Stage } from './methodSolver.ts'
+import { LearnGuide, piecesPlaced, planOf, pointsOf, standing, wayBack, whiteOf, type LearnTurn, type Moved } from './learnGuide.ts'
+import { crossReady, otherWays, type Stage } from './methodSolver.ts'
 import { mirrorCube, mirrorTurn } from './mirrorMethod.ts'
 import { seededRng } from './seededRng.ts'
 
@@ -216,12 +216,27 @@ test('the way back: what cancels is cancelled, half turns go back the way they c
   }
 })
 
-test('the flower\'s table is built a little at a time, and is the same', () => {
-  let rounds = 0
-  while (!warmMethod((() => { let n = 0; return () => n++ < 400 })())) rounds++
-  assert.ok(rounds >= 0)
-  assert.ok(stageDone(turnAll(CUBES[0], planOf(CUBES[0]).filter((t) => t.stage <= 2).map((t) => t.turn)), 2))
+test('a white edge is brought up alone, with its white on the side in front until it is up; under the cube it is the side it belongs to (owner\'s iPad, PA6AF, 2027-01-01)', () => {
+  const seen = { side: 0, under: 0, room: 0 }
+  for (const cube of CUBES) {
+    let now = cube, task: unknown = null, under = false
+    for (const t of planOf(cube).filter((x) => x.stage === 1)) {
+      const { piece } = t.task, white = whiteOf(now, piece!), { front } = t.want, turned = turnFace(t.turn), slot = findPiece(now, piece!)
+      if (t.task !== task) { task = t.task; under = white === 'U'; if (under) seen.under++; else seen.side++ }
+      if (turned === 'D') seen.room++
+      else {
+        // What is turned takes this very edge along, and no other petal.
+        assert.ok(slot.includes(turned), `${t.turn} moves ${piece}`)
+        assert.ok(petals(turnCube(now, t.turn)) >= petals(now))
+      }
+      if (under) assert.equal(turned === 'D' || turned === front, true)
+      else assert.equal(white, front, 'the white is in front')
+      now = turnCube(now, t.turn)
+    }
+  }
+  assert.ok(seen.side > 50 && seen.under > 5 && seen.room > 10, JSON.stringify(seen))
 })
+const petals = (c: CubeState) => [28, 30, 32, 34].filter((i) => c[i] === 'U').length
 
 test('a deep piece is brought up first, and then it is asked for like any other; what is ringed is what the words name (2026-12-31)', () => {
   let up = 0, middles = 0

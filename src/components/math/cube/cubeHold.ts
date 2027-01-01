@@ -14,7 +14,7 @@ const TIP = 12, DEG = Math.PI / 180
  * to one side; `fore`, `back`: how far it is tipped towards the camera or away from it; `round`: how far the front is from the camera.
  */
 interface Loose { roll: number; fore: number; back: number; round: number }
-const HELD: { until: Loose; off: Loose; ms: number } = { until: { roll: 30, fore: 52, back: 34, round: 28 }, off: { roll: 50, fore: 66, back: 50, round: 58 }, ms: 1500 }
+const HELD: { until: Loose; off: Loose; ms: number; /** One who was told to find something turns it over and looks: that is not to be interrupted. */ searching: number } = { until: { roll: 30, fore: 52, back: 34, round: 28 }, off: { roll: 50, fore: 66, back: 50, round: 58 }, ms: 1500, searching: 6000 }
 /**
  * Two middles are spoken of: turned so far towards the second one that both are plainly in sight. That is asked for once for each piece; let go
  * again it is still held with the front in front, and that is enough for every arrow. The front stays the nearer one: past the middle the hands
@@ -106,8 +106,8 @@ export class HoldAsk {
   /** Another way than until now, or it is not held as it was asked for yet. */
   isNew(want: Want | null): boolean { return !!want && (!this.held || want.up !== this.want?.up || !!want.front && (want.front !== this.want?.front || !!want.aside && want.aside !== this.want?.aside)) }
 
-  /** `sure`: no hands are turning it at this moment. True while it has to be held another way first. */
-  look(pose: Pose | null, want: Want | null, now: number, sure: boolean): boolean {
+  /** `sure`: no hands are turning it at this moment. `searching`: it was asked to look for something, and does. True while it has to be held another way first. */
+  look(pose: Pose | null, want: Want | null, now: number, sure: boolean, searching = false): boolean {
     if (want?.up !== this.want?.up || want?.front !== this.want?.front || want?.aside !== this.want?.aside) {
       // Any front will do now, or one of two: nothing to ask for when it is held so already.
       if (!(want && this.want && want.up === this.want.up && (!want.front || (want.front === this.want.front && !want.aside)))) {
@@ -137,7 +137,7 @@ export class HoldAsk {
     }
     if (heldSo(pose, want) || !sure) { this.since = null; return false }
     this.since ??= now
-    if (now - this.since >= HELD.ms) { this.held = false; this.since = null; this.way = null; this.lead(pose, want, now) }
+    if (now - this.since >= (searching ? HELD.searching : HELD.ms)) { this.held = false; this.since = null; this.way = null; this.lead(pose, want, now) }
     return !this.held
   }
 

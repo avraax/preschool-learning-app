@@ -21,7 +21,6 @@ import GoalChip from './GoalChip'
 import { arrowOn } from './cubeArrow'
 import { dotsOn } from './cubeDots'
 import { canTeach, lineOf } from './learnWords'
-import { warmMethod } from './methodSolver'
 import { useLesson, type Ask } from './useLesson'
 import { CubeAsks, type Asked, type Asks } from './cubeAsks'
 import { HERE_MS } from './cubeInSight'
@@ -63,8 +62,6 @@ const GRID_MS = 260
 const readMs = (line: string) => Math.max(READ_MS, 900 + line.length * 55)
 /** A clip needs a moment before it is known how long it lasts. */
 const STARTS_MS = 500
-/** The flower's table is built while the sides are shown, a little with each picture: at once it would stand still. */
-const WARM_MS = 4
 /** A sheet lies over the game (feedback, "Hvem spiller?", the PIN): it waits, and is quiet. It went on talking while the owner wrote. */
 const covered = () => !!document.querySelector('[role=dialog]')
 /** What Lær is, is said once while the app is open. */
@@ -301,7 +298,6 @@ const CubeLive: React.FC<CubeLiveProps> = ({ audio, mode, onMode, celebration, o
     // One thing at a time: while it is asked for, only the frame that is to be filled is shown.
     const come: Paint | null = far ? (t, view) => nearerOn(nearer.place!, view, shape.height, t - nearer.from) : null
     if (guide.phase === 'look') {
-      if (how.current.mode === 'learn') { const till = performance.now() + WARM_MS; warmMethod(() => performance.now() < till) }
       const g = guide.scan.grid, drawn = grid.current
       if (g) { grid.current = { grid: g, at: now }; sight.current.side = now }
       const ask = last.current = far ? inWords({ what: 'nearer' }) : help.current
